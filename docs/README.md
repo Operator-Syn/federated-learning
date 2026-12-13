@@ -3,7 +3,7 @@ title: "Source library index"
 type: index
 status: active
 created: 2026-11-11
-updated: 2026-11-18
+updated: 2026-12-11
 source: "PDF inventory in docs/"
 ---
 
@@ -36,14 +36,22 @@ existing `.bib` untouched. A single item that yields no BibTeX is handled differ
 with a `warning:` line on stderr and the file **is** rewritten without that entry, so read the warnings
 rather than assuming the export is complete.
 
-**94 source PDFs across 17 categories.** The only other PDF under `docs/` is the compiled
+**126 source PDFs across 17 categories.** The only other PDF under `docs/` is the compiled
 `spec/technical-spec.pdf`, which is a build artifact and not part of this index.
+
+## How the literature was identified
+
+`literature/method/01-method.md` records which sources were searched, with which strings and filters
+and on what date, the criteria each work the review relies on was admitted under, and what the search
+did not find. The three logs beside it are held to the same standard as this index:
+`make literature-check` fails when a log disagrees with the stored search responses or when a PDF
+listed here has no row in the screening log.
 
 ## Categories
 
 | Category | PDFs |
 |---|---|
-| [federated-learning/applications](#federated-learningapplications) | 2 |
+| [federated-learning/applications](#federated-learningapplications) | 9 |
 | [federated-learning/clustering](#federated-learningclustering) | 4 |
 | [federated-learning/connectivity-and-offline](#federated-learningconnectivity-and-offline) | 12 |
 | [federated-learning/fairness-and-equity](#federated-learningfairness-and-equity) | 3 |
@@ -55,16 +63,23 @@ rather than assuming the export is complete.
 | [federated-learning/personalization](#federated-learningpersonalization) | 5 |
 | [federated-learning/platforms](#federated-learningplatforms) | 5 |
 | [federated-learning/privacy-and-security](#federated-learningprivacy-and-security) | 3 |
-| [federated-learning/selection-and-inclusion](#federated-learningselection-and-inclusion) | 12 |
-| [interoperability](#interoperability) | 6 |
+| [federated-learning/selection-and-inclusion](#federated-learningselection-and-inclusion) | 18 |
+| [interoperability](#interoperability) | 12 |
 | [literature/methods](#literaturemethods) | 17 |
-| [literature](#literature) | 3 |
+| [literature](#literature) | 16 |
 | [reference](#reference) | 1 |
 
 ## federated-learning/applications
 
+- [Bakas2026 - Federated Learning in Healthcare: From Research to Real-World Deployment](federated-learning/applications/pdf/Bakas2026%20-%20Federated%20Learning%20in%20Healthcare%3A%20From%20Research%20to%20Real-World%20Deployment.pdf)
+- [Bapatla2023 - FortiRx 2.0: Smart Privacy-Preserved Demand Forecasting of Prescription Drugs in Healthcare-CPS](federated-learning/applications/pdf/Bapatla2023%20-%20FortiRx%202.0%3A%20Smart%20Privacy-Preserved%20Demand%20Forecasting%20of%20Prescription%20Drugs%20in%20Healthcare-CPS.pdf)
+- [Chaddad2024 - Federated Learning for Healthcare Applications](federated-learning/applications/pdf/Chaddad2024%20-%20Federated%20Learning%20for%20Healthcare%20Applications.pdf)
 - [Crowson2022 - A systematic review of federated learning applications for biomedical data](federated-learning/applications/pdf/Crowson2022%20-%20A%20systematic%20review%20of%20federated%20learning%20applications%20for%20biomedical%20data.pdf)
 - [Joshi2022 - Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges](federated-learning/applications/pdf/Joshi2022%20-%20Federated%20Learning%20for%20Healthcare%20Domain%20-%20Pipeline%2C%20Applications%20and%20Challenges.pdf)
+- [Li2025 - From challenges and pitfalls to recommendations and opportunities: Implementing federated learning in healthcare](federated-learning/applications/pdf/Li2025%20-%20From%20challenges%20and%20pitfalls%20to%20recommendations%20and%20opportunities%3A%20Implementing%20federated%20learning%20in%20healthcare.pdf)
+- [Mirugwe2026 - Secure and Efficient Federated Learning for Predictive Modeling in Resource-Constrained Healthcare Systems](federated-learning/applications/pdf/Mirugwe2026%20-%20Secure%20and%20Efficient%20Federated%20Learning%20for%20Predictive%20Modeling%20in%20Resource-Constrained%20Healthcare%20Systems.pdf) (Medinformatics 3(2), 2026; https://doi.org/10.47852/bonviewmedin52027621)
+- [Nasajpour2025 - Federated Learning in Smart Healthcare: A Survey of Applications, Challenges, and Future Directions](federated-learning/applications/pdf/Nasajpour2025%20-%20Federated%20Learning%20in%20Smart%20Healthcare%3A%20A%20Survey%20of%20Applications%2C%20Challenges%2C%20and%20Future%20Directions.pdf)
+- [Shah2025 - Federated Learning in Public Health: A Systematic Review of Decentralized, Equitable, and Secure Disease Prevention Approaches](federated-learning/applications/pdf/Shah2025%20-%20Federated%20Learning%20in%20Public%20Health%3A%20A%20Systematic%20Review%20of%20Decentralized%2C%20Equitable%2C%20and%20Secure%20Disease%20Prevention%20Approaches.pdf)
 
 ## federated-learning/clustering
 
@@ -76,7 +91,7 @@ rather than assuming the export is complete.
 ## federated-learning/connectivity-and-offline
 
 - [Caldas2018 - LEAF: A Benchmark for Federated Settings](federated-learning/connectivity-and-offline/pdf/Caldas2018%20-%20LEAF%3A%20A%20Benchmark%20for%20Federated%20Settings.pdf)
-- [Chukwu2021 - Electricity, Computing Hardware, and Internet Infrastructures in Health Facilities in Sierra Leone: Field Mapping Study](federated-learning/connectivity-and-offline/pdf/Chukwu2021%20-%20Electricity%2C%20Computing%20Hardware%2C%20and%20Internet%20Infrastructures%20in%20Health%20Facilities%20in%20Sierra%20Leone%3A%20Field%20Mapping%20Study.pdf)
+- [Chukwu2022 - Electricity, Computing Hardware, and Internet Infrastructures in Health Facilities in Sierra Leone: Field Mapping Study](federated-learning/connectivity-and-offline/pdf/Chukwu2022%20-%20Electricity%2C%20Computing%20Hardware%2C%20and%20Internet%20Infrastructures%20in%20Health%20Facilities%20in%20Sierra%20Leone%3A%20Field%20Mapping%20Study.pdf)
 - [Kenny2020 - Design and implementation of a mobile health electronic data capture platform that functions in fully-disconnected settings: a pilot study in rural Liberia](federated-learning/connectivity-and-offline/pdf/Kenny2020%20-%20Design%20and%20implementation%20of%20a%20mobile%20health%20electronic%20data%20capture%20platform%20that%20functions%20in%20fully-disconnected%20settings%3A%20a%20pilot%20study%20in%20rural%20Liberia.pdf)
 - [King2014 - Electronic data capture in a rural African setting: evaluating experiences with different systems in Malawi](federated-learning/connectivity-and-offline/pdf/King2014%20-%20Electronic%20data%20capture%20in%20a%20rural%20African%20setting%3A%20evaluating%20experiences%20with%20different%20systems%20in%20Malawi.pdf)
 - [Lai2022 - FedScale: Benchmarking Model and System Performance of Federated Learning at Scale](federated-learning/connectivity-and-offline/pdf/Lai2022%20-%20FedScale%3A%20Benchmarking%20Model%20and%20System%20Performance%20of%20Federated%20Learning%20at%20Scale.pdf)
@@ -154,26 +169,38 @@ rather than assuming the export is complete.
 
 ## federated-learning/selection-and-inclusion
 
+- [Behfar2026 - Cumulative Utility Parity for Fair Federated Learning under Intermittent Client Participation](federated-learning/selection-and-inclusion/pdf/Behfar2026%20-%20Cumulative%20Utility%20Parity%20for%20Fair%20Federated%20Learning%20under%20Intermittent%20Client%20Participation.pdf)
 - [Chai2020 - TiFL: A Tier-based Federated Learning System](federated-learning/selection-and-inclusion/pdf/Chai2020%20-%20TiFL%3A%20A%20Tier-based%20Federated%20Learning%20System.pdf)
 - [Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies](federated-learning/selection-and-inclusion/pdf/Cho2020%20-%20Client%20Selection%20in%20Federated%20Learning%3A%20Convergence%20Analysis%20and%20Power-of-Choice%20Selection%20Strategies.pdf)
+- [Fu2023 - Client Selection in Federated Learning: Principles, Challenges, and Opportunities](federated-learning/selection-and-inclusion/pdf/Fu2023%20-%20Client%20Selection%20in%20Federated%20Learning%3A%20Principles%2C%20Challenges%2C%20and%20Opportunities.pdf)
 - [Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability](federated-learning/selection-and-inclusion/pdf/Gu2021%20-%20Fast%20Federated%20Learning%20in%20the%20Presence%20of%20Arbitrary%20Device%20Unavailability.pdf)
 - [Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee](federated-learning/selection-and-inclusion/pdf/Huang2021%20-%20An%20Efficiency-boosting%20Client%20Selection%20Scheme%20for%20Federated%20Learning%20with%20Fairness%20Guarantee.pdf)
+- [Huang2022 - Stochastic Client Selection for Federated Learning With Volatile Clients](federated-learning/selection-and-inclusion/pdf/Huang2022%20-%20Stochastic%20Client%20Selection%20for%20Federated%20Learning%20With%20Volatile%20Clients.pdf)
 - [Lai2021 - Oort: Efficient Federated Learning via Guided Participant Selection](federated-learning/selection-and-inclusion/pdf/Lai2021%20-%20Oort%3A%20Efficient%20Federated%20Learning%20via%20Guided%20Participant%20Selection.pdf)
 - [Li2020 - Fair Resource Allocation in Federated Learning](federated-learning/selection-and-inclusion/pdf/Li2020%20-%20Fair%20Resource%20Allocation%20in%20Federated%20Learning.pdf)
 - [Mohri2019 - Agnostic Federated Learning](federated-learning/selection-and-inclusion/pdf/Mohri2019%20-%20Agnostic%20Federated%20Learning.pdf)
 - [Nishio2019 - Client Selection for Federated Learning with Heterogeneous Resources in Mobile Edge](federated-learning/selection-and-inclusion/pdf/Nishio2019%20-%20Client%20Selection%20for%20Federated%20Learning%20with%20Heterogeneous%20Resources%20in%20Mobile%20Edge.pdf)
 - [Ribero2022 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints](federated-learning/selection-and-inclusion/pdf/Ribero2022%20-%20Federated%20Learning%20Under%20Intermittent%20Client%20Availability%20and%20Time-Varying%20Communication%20Constraints.pdf)
 - [Shi2023 - Fairness-Aware Client Selection for Federated Learning](federated-learning/selection-and-inclusion/pdf/Shi2023%20-%20Fairness-Aware%20Client%20Selection%20for%20Federated%20Learning.pdf)
+- [Smestad2023 - A Systematic Literature Review on Client Selection in Federated Learning](federated-learning/selection-and-inclusion/pdf/Smestad2023%20-%20A%20Systematic%20Literature%20Review%20on%20Client%20Selection%20in%20Federated%20Learning.pdf)
 - [Soltani2022 - A Survey on Participant Selection for Federated Learning in Mobile Networks](federated-learning/selection-and-inclusion/pdf/Soltani2022%20-%20A%20Survey%20on%20Participant%20Selection%20for%20Federated%20Learning%20in%20Mobile%20Networks.pdf)
 - [Wang2021 - Federated Learning with Fair Averaging](federated-learning/selection-and-inclusion/pdf/Wang2021%20-%20Federated%20Learning%20with%20Fair%20Averaging.pdf)
+- [Zhu2022b - Client Selection for Asynchronous Federated Learning with Fairness Consideration](federated-learning/selection-and-inclusion/pdf/Zhu2022b%20-%20Client%20Selection%20for%20Asynchronous%20Federated%20Learning%20with%20Fairness%20Consideration.pdf)
+- [Zhu2023a - Online Client Selection for Asynchronous Federated Learning With Fairness Consideration](federated-learning/selection-and-inclusion/pdf/Zhu2023a%20-%20Online%20Client%20Selection%20for%20Asynchronous%20Federated%20Learning%20With%20Fairness%20Consideration.pdf)
 
 ## interoperability
 
 - [Akhmetov2025 - Enhancing healthcare data privacy and interoperability with federated learning](interoperability/pdf/Akhmetov2025%20-%20Enhancing%20healthcare%20data%20privacy%20and%20interoperability%20with%20federated%20learning.pdf)
+- [Antonio2025 - Free Wi-Fi project extends to more upland barangays in Iligan](interoperability/pdf/Antonio2025%20-%20Free%20Wi-Fi%20project%20extends%20to%20more%20upland%20barangays%20in%20Iligan.pdf) (PIA, 5 August 2025; captured from the publisher's page on 13 December 2026)
+- [Bagumbaran2025 - Medical mission brings health services to remote Iligan barangays](interoperability/pdf/Bagumbaran2025%20-%20Medical%20mission%20brings%20health%20services%20to%20remote%20Iligan%20barangays.pdf) (PIA, 1 October 2025; captured from the publisher's page on 13 December 2026)
+- [Evio2024 - Formative Evaluation of the Implementation of eHealth in the Philippines: A Qualitative Study](interoperability/pdf/Evio2024%20-%20Formative%20Evaluation%20of%20the%20Implementation%20of%20eHealth%20in%20the%20Philippines%3A%20A%20Qualitative%20Study.pdf)
 - [Mandl2020 - Push Button Population Health: The SMART-HL7 FHIR Bulk Data Access Application Programming Interface](interoperability/pdf/Mandl2020%20-%20Push%20Button%20Population%20Health%3A%20The%20SMART-HL7%20FHIR%20Bulk%20Data%20Access%20Application%20Programming%20Interface.pdf)
 - [PhilHealth2016 - Electronic Medical Record System](interoperability/pdf/PhilHealth2016%20-%20Electronic%20Medical%20Record%20System.pdf)
 - [PhilHealth2022 - National Health Data Repository Framework](interoperability/pdf/PhilHealth2022%20-%20National%20Health%20Data%20Repository%20Framework.pdf)
+- [PSA2025 - Percentage of Households with Internet Connection Increased to 48.8 percent in 2024](interoperability/pdf/PSA2025%20-%20Percentage%20of%20Households%20with%20Internet%20Connection%20Increased%20to%2048.8%20percent%20in%202024.pdf)
+- [RA11223_2019 - Universal Health Care Act](interoperability/pdf/RA11223_2019%20-%20Universal%20Health%20Care%20Act.pdf)
 - [Rocha2024 - The Implementation of IClinicSys in Rural Health Units](interoperability/pdf/Rocha2024%20-%20The%20Implementation%20of%20IClinicSys%20in%20Rural%20Health%20Units.pdf)
+- [Ulep2021 - Primary Health Care and Management of Noncommunicable Diseases in the Philippines](interoperability/pdf/Ulep2021%20-%20Primary%20Health%20Care%20and%20Management%20of%20Noncommunicable%20Diseases%20in%20the%20Philippines.pdf)
 - [Zuniga2026 - Development and implementation of an interoperable local health information exchange platform for the attainment of universal health coverage in the Philippines](interoperability/pdf/Zuniga2026%20-%20Development%20and%20implementation%20of%20an%20interoperable%20local%20health%20information%20exchange%20platform%20for%20the%20attainment%20of%20universal%20health%20coverage%20in%20the%20Philippines.pdf)
 
 ## literature/methods
@@ -199,8 +226,21 @@ rather than assuming the export is complete.
 ## literature
 
 - [Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review](literature/pdf/Aryani2026%20-%20Determinants%2C%20Models%2C%20performances%2C%20and%20strategies%20of%20supply%20chain%20to%20address%20medicine%20stockouts%20in%20primary%20health%20care%3A%20a%20scoping%20review.pdf)
+- [Biadigilign2026 - The prediction of essential medicine demand using machine learning and traditional methods on EPSS Gondar hub 2018–2022 data](literature/pdf/Biadigilign2026%20-%20The%20prediction%20of%20essential%20medicine%20demand%20using%20machine%20learning%20and%20traditional%20methods%20on%20EPSS%20Gondar%20hub%202018%E2%80%932022%20data.pdf)
+- [Islam2026 - Implementation of a Predictive-Analytics Framework for Pharmaceutical Demand Forecasting and Supply-Chain Resilience in U.S. Healthcare Markets](literature/pdf/Islam2026%20-%20Implementation%20of%20a%20Predictive-Analytics%20Framework%20for%20Pharmaceutical%20Demand%20Forecasting%20and%20Supply-Chain%20Resilience%20in%20U.S.%20Healthcare%20Markets.pdf)
 - [Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare](literature/pdf/Johnson2026%20-%20Triple%20A%3A%20How%20Analytics%2C%20AI%2C%20and%20Algorithms%20Are%20Improving%20Inventory%20Management%20in%20Healthcare.pdf)
+- [Karimi2021 - Managing Commodity Stock-outs in Public Health Supply Chains in Developing Countries: An Empirical Analysis](literature/pdf/Karimi2021%20-%20Managing%20Commodity%20Stock-outs%20in%20Public%20Health%20Supply%20Chains%20in%20Developing%20Countries%3A%20An%20Empirical%20Analysis.pdf)
+- [Lim2022 - Barangay Integrated Management System with Mobile Support](literature/pdf/Lim2022%20-%20Barangay%20Integrated%20Management%20System%20with%20Mobile%20Support.pdf)
+- [Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study](literature/pdf/Liu2026%20-%20Optimising%20hospital%20pharmacy%20inventory%20for%20high-value%2C%20intermittent-demand%20drugs%20using%20a%20machine-learning%20approach%20with%20LightGBM-Tweedie%20regression%3A%20a%20single-centre%2C%20retrospective%20study.pdf)
+- [Luciano2023 - Medicine Management System: Its Design and Development](literature/pdf/Luciano2023%20-%20Medicine%20Management%20System%3A%20Its%20Design%20and%20Development.pdf)
+- [Mousa2023 - Predicting medicine demand using deep learning techniques: A review](literature/pdf/Mousa2023%20-%20Predicting%20medicine%20demand%20using%20deep%20learning%20techniques%3A%20A%20review.pdf)
+- [Olaniran2022 - Stock-outs of essential medicines among community health workers (CHWs) in low- and middle-income countries (LMICs): a systematic literature review of the extent, reasons, and consequences](literature/pdf/Olaniran2022%20-%20Stock-outs%20of%20essential%20medicines%20among%20community%20health%20workers%20%28CHWs%29%20in%20low-%20and%20middle-income%20countries%20%28LMICs%29%3A%20a%20systematic%20literature%20review%20of%20the%20extent%2C%20reasons%2C%20and%20consequences.pdf)
+- [Pall2023 - Predicting drug shortages using pharmacy data and machine learning](literature/pdf/Pall2023%20-%20Predicting%20drug%20shortages%20using%20pharmacy%20data%20and%20machine%20learning.pdf)
+- [Priyadharshini2025 - Optimizing Pharmaceutical Supply Chains using a Hybrid CNN-LSTM Model for Accurate Medicine Demand Forecasting](literature/pdf/Priyadharshini2025%20-%20Optimizing%20Pharmaceutical%20Supply%20Chains%20using%20a%20Hybrid%20CNN-LSTM%20Model%20for%20Accurate%20Medicine%20Demand%20Forecasting.pdf)
+- [Ramadhan2026 - Machine Learning Approaches for Pharmaceutical Demand Forecasting: A Bibliometric and Systematic Review of Methods and Research Trends](literature/pdf/Ramadhan2026%20-%20Machine%20Learning%20Approaches%20for%20Pharmaceutical%20Demand%20Forecasting%3A%20A%20Bibliometric%20and%20Systematic%20Review%20of%20Methods%20and%20Research%20Trends.pdf)
+- [Roe2026 - Drug shortage in South Korea: machine learning-based prediction models and analysis of duration and causal factors](literature/pdf/Roe2026%20-%20Drug%20shortage%20in%20South%20Korea%3A%20machine%20learning-based%20prediction%20models%20and%20analysis%20of%20duration%20and%20causal%20factors.pdf)
 - [Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study](literature/pdf/Wei2023%20-%20Federated%20Blood%20Supply%20Chain%20Demand%20Forecasting%3A%20A%20Case%20Study.pdf)
+- [Yanto2023 - Prediction of Drug Demand Based on Deep Learning Approach and Classification Model](literature/pdf/Yanto2023%20-%20Prediction%20of%20Drug%20Demand%20Based%20on%20Deep%20Learning%20Approach%20and%20Classification%20Model.pdf)
 
 ## reference
 
