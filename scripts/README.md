@@ -9,7 +9,7 @@ uv run python scripts/check_spec.py
 ```
 
 The `Makefile` is *not* here: it lives at the repository root, because `make` reads `./Makefile` from
-the directory you are standing in, and its targets use root-relative paths. Its fourteen targets:
+the directory you are standing in, and its targets use root-relative paths. Its fifteen targets:
 
 ```bash
 make help      # list every target, generated from the Makefile's own comments
@@ -23,11 +23,13 @@ make help      # list every target, generated from the Makefile's own comments
 | `make spec-check` | glossary names vs the implementation's policy registry | after adding, renaming or removing a policy |
 | `make spec-audit` | builds the PDF and audits it: the symbol each display equation defines must appear in the notation table, and a fixed list of repository-only phrases must not appear in the PDF. Page fill, stranded headings and overfull lines are **reported as notes, never failures** — layout is the author's call | before sending the specification to anyone |
 | `make selftest` | feeds each checker a fixture it must reject, so a gate that has stopped biting fails the build instead of passing everything | whenever a checker or a Makefile target changes |
+| `make eda` | runs `notebooks/01-lrd-eda.ipynb` and writes a PDF snapshot of that run to `notebooks/snapshots/`, one timestamped file per run, never overwriting an earlier one | after changing the notebook, so the commit keeps the rendered run it describes |
 | `make lint` | ruff errors only — the tier the pre-commit hook blocks on | before committing |
 | `make format` | applies `ruff format` to `src` and `scripts` | when the hook warns about formatting drift |
 | `make notebooks` | notebook storage check, judging the form git would commit | before committing a notebook |
 | `make literature` | runs the literature searches and rebuilds `02-search-log.csv` and `03-screening-log.csv`; needs network access | when the searches are re-run |
 | `make literature-check` | fails when the method logs disagree with the stored search responses, or a held PDF has no row | in `make check` |
+| `make literature-figure` | rebuilds `literature-flow.svg` from the method logs; the check fails when the figure's counts disagree with them | after any log changes |
 | `make literature-match` | checks every included work against the DOI registries and OpenAlex, rewriting `05-openalex-match.csv`; needs network access | after the bibliography changes |
 | `make check` | `lint` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
 | `make clean` | removes the spec PDF, LaTeX auxiliaries, ruff/pytest caches and `__pycache__` | when the tree looks cluttered |
@@ -50,6 +52,8 @@ worse than none.
 | `literature_search.py` | runs the nine literature searches from `docs/literature/method/01-method.md` against OpenAlex and Crossref and stores each response under `method/raw/`. Reads `OPENALEX_API_KEY` from the environment or a gitignored `.env`; with a key the OpenAlex result set is cursor-paged in full, without one only the first page is reachable. `--log` rebuilds `02-search-log.csv` from the stored responses, and `--link` also re-derives `found_by_search` and `search_ids` in `04-included.csv`; neither touches the network | when the searches are re-run, or the log needs rebuilding |
 | `literature_screening.py` | rebuilds `03-screening-log.csv` from the PDFs in `docs/` and the included works in `04-included.csv` | after adding a paper to the library or the included list |
 | `openalex_match.py` | asks the DOI registries (Crossref, then DataCite) about every included work and falls back to an OpenAlex title search where no DOI is recorded, writing `05-openalex-match.csv` with a verdict per work: exact, version mismatch, metadata differs, DOI missing, not indexed | after the bibliography changes, or before quoting a citation in the chapter |
+| `export_eda_snapshot.py` | executes the EDA notebook and renders it to a timestamped PDF; the file is created exclusively, so a second run cannot replace the first |
+| `build_literature_figure.py` | draws the five-stage flow figure from the logs, an explicit SVG because Mermaid pushes every side box one rank down | when the logs change |
 | `openalex_match.py` (second pass) | for a work with no DOI the index cannot place, the location is traced by hand and recorded in `06-web-location.csv`; the check fails when a not-indexed work has no traced URL, or a trace omits the engine, the query or the evidence | after the match report changes |
 | `check_literature_method.py` | fails when a search-log row disagrees with the response it summarises, when a search has no string or a future date, when an included work is marked in a recency band its year does not belong to, or when a held PDF has no screening row. Prints the funnel and the content findings (works outside the window, works cited but not held) without failing on them | in `make check`, before handing the chapter to a reader |
 
