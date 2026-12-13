@@ -1,0 +1,24 @@
+flowchart TB
+    REF["Chapter 1 and Chapter 2<br/>reference lists"]
+    LIB["Library: 127 PDFs<br/>already on disk"]
+    SS["Nine strings, run 2026-12-13<br/>OpenAlex and Crossref"]
+    REC["11,267 records<br/>9,753 after deduplication"]
+    SNOW["Read by topic and by citation<br/>chaining, backward then forward"]
+    R1["21 of the 35 reached by reading"]
+    R2["14 of the 35 returned by the strings"]
+    CITED["35 works cited"]
+    REG["28 resolve by DOI<br/>title, year and author agree"]
+    WEB["7 traced to a web page<br/>engine, query and date recorded"]
+    WIN["28 inside the window<br/>5 foundational, 1 statute, 1 outside"]
+
+    SS --> REC
+    REC --> R2
+    LIB --> SNOW
+    SNOW --> R1
+    REF --> CITED
+    R1 --> CITED
+    R2 --> CITED
+    CITED --> REG
+    CITED --> WEB
+    REG --> WIN
+    WEB --> WIN
