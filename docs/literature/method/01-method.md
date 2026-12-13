@@ -32,12 +32,14 @@ date. That is the honest position, and it is why the distinction between the arm
 So the record has three parts, reported separately rather than merged into one flattering funnel:
 
 - **The library.** 127 PDFs are held under `docs/`, and every one was searched for, found and
-  downloaded rather than sitting on a shelf: 56 from arXiv, 8 from IEEE, 8 from Elsevier, 7 from ACM,
-  5 from a Monash University working-paper series, and 43 from 31 other publishers, agencies and
-  repositories. `09-library-provenance.csv` carries a row per file with the evidence that
-  decided its source, DOI prefix or page text, so a reader can disagree with one call without trusting
-  the rest. Thirty-five carry a citation in Chapter 1 or Chapter 2; the other 92 are read for
-  background, used by the technical specification, or outside the review's topics.
+  downloaded rather than sitting on a shelf: 56 from arXiv, 8 from IEEE,
+  7 from Elsevier, 7 from ACM, 5 from a Monash University working-paper
+  series, and 44 from 32 other publishers, agencies and repositories. One of the 127 is
+  the course's own CSC198 topic brief, held for reference and not a source.
+  `09-library-provenance.csv` carries a row per file with the evidence that decided its source, DOI
+  prefix or page text, so a reader can disagree with one call without trusting the rest. Thirty-five
+  carry a citation in Chapter 1 or Chapter 2; the other 92 are read for background, used by
+  the technical specification, or outside the review's topics.
 - **The included works.** The 35 works cited in the reference lists of the two chapter tabs in the
   shared document — Chapter 1 and Chapter 2 — take precedence over any earlier list. Those two lists
   are the authority for what the review includes, and `04-included.csv` is built from them.
