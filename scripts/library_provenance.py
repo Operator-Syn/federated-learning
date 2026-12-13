@@ -66,6 +66,8 @@ PREFIXES = {
 
 # Text signals, in the order they are trusted. The first hit wins.
 SIGNALS: list[tuple[str, tuple[str, ...]]] = [
+    # first, because a file that is not a paper at all often cites publishers inside it
+    ("Course material, not a source", ("csc198", "topic brief")),
     ("arXiv", ("arxiv:", "arxiv.org", "arxiv e-print")),
     ("IEEE", ("ieeexplore", "institute of electrical and electronics engineers", "ieee xplore")),
     ("ACM", ("association for computing machinery", "acm digital library", "acm isbn")),
@@ -98,7 +100,6 @@ SIGNALS: list[tuple[str, tuple[str, ...]]] = [
     ("UIJRT", ("united international journal for research",)),
     ("IJASEIT", ("insightsociety", "2088-5334", "advanced science, engineering and information")),
     ("JSTOR", ("jstor", "operational research quarterly")),
-    ("Course material", ("csc198", "topic brief")),
 ]
 
 
@@ -149,7 +150,11 @@ def main() -> int:
     for path in pdfs:
         text = first_page(path)
         doi = doi_in(text)
-        publisher, evidence = classify(text, doi)
+        # a file that is not a paper at all can cite publishers inside it, so its own name decides
+        if "csc198" in path.name.lower() or "topic brief" in path.name.lower():
+            publisher, evidence = "Course material, not a source", "filename"
+        else:
+            publisher, evidence = classify(text, doi)
         if publisher == "Unidentified":
             # a web-printed page opens with navigation, so look further before giving up
             deeper = first_page(path, pages=6)
