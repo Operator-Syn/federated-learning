@@ -1,116 +1,99 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="771" viewBox="0 0 980 771">
-<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/></marker></defs>
-<rect width="980" height="771" fill="#ffffff"/>
-<text x="12" y="24" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#111111">The searches: nine strings, run 2026-12-13 in OpenAlex and Crossref</text>
-<text x="12" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#555555">Each string below is the exact text sent; the full log, with filters and dates, is 02-search-log.csv.</text>
-<text x="12" y="82" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="bold" fill="#111111">id</text>
-<text x="54" y="82" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="bold" fill="#111111">string sent</text>
-<text x="700" y="82" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="bold" fill="#111111" text-anchor="end">OpenAlex</text>
-<text x="800" y="82" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="bold" fill="#111111" text-anchor="end">Crossref, one page</text>
-<line x1="12" y1="88" x2="968" y2="88" stroke="#999999" stroke-width="0.9"/>
-<line x1="12" y1="104" x2="968" y2="104" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="98" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S1</text>
-<text x="54" y="98" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">"federated learning" "client selection"</text>
-<text x="700" y="98" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">1,598</text>
-<text x="800" y="98" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="125" x2="968" y2="125" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="119" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S2</text>
-<text x="54" y="119" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">"federated learning" intermittent availability</text>
-<text x="700" y="119" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">91</text>
-<text x="800" y="119" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="146" x2="968" y2="146" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="140" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S3</text>
-<text x="54" y="140" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">"federated learning" straggler dropout</text>
-<text x="700" y="140" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">35</text>
-<text x="800" y="140" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="167" x2="968" y2="167" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="161" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S4</text>
-<text x="54" y="161" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">"federated learning" fairness participation</text>
-<text x="700" y="161" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">386</text>
-<text x="800" y="161" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="188" x2="968" y2="188" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="182" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S5</text>
-<text x="54" y="182" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">"federated learning" healthcare demand forecasting</text>
-<text x="700" y="182" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">54</text>
-<text x="800" y="182" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="209" x2="968" y2="209" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="203" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S6</text>
-<text x="54" y="203" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">medicine demand forecasting stockout health facility</text>
-<text x="700" y="203" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">4</text>
-<text x="800" y="203" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="230" x2="968" y2="230" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="224" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S7</text>
-<text x="54" y="224" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">"federated learning" "non-iid"</text>
-<text x="700" y="224" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">4,000*</text>
-<text x="800" y="224" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="251" x2="968" y2="251" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="245" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S8</text>
-<text x="54" y="245" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">"federated learning" personalization</text>
-<text x="700" y="245" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">4,000*</text>
-<text x="800" y="245" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<line x1="12" y1="272" x2="968" y2="272" stroke="#dddddd" stroke-width="0.7"/>
-<text x="12" y="266" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222">S9</text>
-<text x="54" y="266" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111">medicine demand forecasting machine learning</text>
-<text x="700" y="266" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">199</text>
-<text x="800" y="266" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#222222" text-anchor="end">100</text>
-<text x="54" y="287" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="bold" fill="#111111">total retrieved 11,267 · after removing duplicates 9,753</text>
-<text x="54" y="302" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#444444">* S7 returned 4,000 of the 7,140 the source holds; paging stopped at the guard</text>
-<text x="54" y="316" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#444444">* S8 returned 4,000 of the 6,877 the source holds; paging stopped at the guard</text>
-<text x="12" y="382.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">Where the records</text>
-<text x="12" y="398.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">came from</text>
-<rect x="186" y="361" width="330" height="58" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="351.0" y="374.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Studies identified through database searching</text>
-<text x="351.0" y="390.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">9 strings, 18 searches, 2 sources</text>
-<text x="351.0" y="406.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 11,267</text>
-<line x1="516" y1="390.0" x2="548" y2="390.0" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<rect x="548" y="361" width="300" height="58" fill="#ffffff" stroke="#777777" stroke-dasharray="5 4" stroke-width="1.2"/>
-<text x="698.0" y="374.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Removed as duplicates</text>
-<text x="698.0" y="390.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">same DOI, or title and year</text>
-<text x="698.0" y="406.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 1,514</text>
-<line x1="351.0" y1="419" x2="351.0" y2="435" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<text x="12" y="456.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">What was already</text>
-<text x="12" y="472.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">on disk</text>
-<rect x="186" y="435" width="330" height="58" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="351.0" y="448.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Studies already in the library</text>
-<text x="351.0" y="464.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">read by topic and by citation chaining</text>
-<text x="351.0" y="480.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 127</text>
-<line x1="516" y1="464.0" x2="548" y2="464.0" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<rect x="548" y="435" width="300" height="58" fill="#ffffff" stroke="#777777" stroke-dasharray="5 4" stroke-width="1.2"/>
-<text x="698.0" y="456.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Held, not cited by either chapter</text>
-<text x="698.0" y="472.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 92</text>
-<line x1="351.0" y1="493" x2="351.0" y2="509" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<text x="12" y="530.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">What the chapters</text>
-<text x="12" y="546.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">cite</text>
-<rect x="186" y="509" width="330" height="58" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="351.0" y="522.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Works cited in Chapter 1 and Chapter 2</text>
-<text x="351.0" y="538.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">taken from the two reference lists</text>
-<text x="351.0" y="554.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 35</text>
-<line x1="516" y1="538.0" x2="548" y2="538.0" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<rect x="548" y="509" width="300" height="58" fill="#ffffff" stroke="#777777" stroke-dasharray="5 4" stroke-width="1.2"/>
-<text x="698.0" y="522.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Not returned by the database search</text>
-<text x="698.0" y="538.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">found by reading</text>
-<text x="698.0" y="554.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 21</text>
-<line x1="351.0" y1="567" x2="351.0" y2="583" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<text x="12" y="604.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">Whether the</text>
-<text x="12" y="620.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">registry holds it</text>
-<rect x="186" y="583" width="330" height="58" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="351.0" y="596.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Confirmed by the DOI registries</text>
-<text x="351.0" y="612.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">title, year and DOI agree</text>
-<text x="351.0" y="628.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 28</text>
-<line x1="516" y1="612.0" x2="548" y2="612.0" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<rect x="548" y="583" width="300" height="58" fill="#ffffff" stroke="#777777" stroke-dasharray="5 4" stroke-width="1.2"/>
-<text x="698.0" y="596.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">In no bibliographic index</text>
-<text x="698.0" y="612.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">traced to a web page</text>
-<text x="698.0" y="628.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 7</text>
-<line x1="351.0" y1="641" x2="351.0" y2="657" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<text x="12" y="678.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">Whether it is inside</text>
-<text x="12" y="694.0" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#222222" dominant-baseline="middle">the four-year rule</text>
-<rect x="186" y="657" width="330" height="58" fill="#ffffff" stroke="#222222" stroke-width="1.2"/>
-<text x="351.0" y="678.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Inside the four-year window</text>
-<text x="351.0" y="694.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 28</text>
-<line x1="516" y1="686.0" x2="548" y2="686.0" stroke="#222222" stroke-width="1.2" marker-end="url(#head)"/>
-<rect x="548" y="657" width="300" height="58" fill="#ffffff" stroke="#777777" stroke-dasharray="5 4" stroke-width="1.2"/>
-<text x="698.0" y="678.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="normal" fill="#111111" text-anchor="middle" dominant-baseline="middle">Outside it, no justification recorded</text>
-<text x="698.0" y="694.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#111111" text-anchor="middle" dominant-baseline="middle">n = 1</text>
-<text x="490.0" y="749" font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#111111" text-anchor="middle">Figure 1. The searches behind the literature and where each of the 35 cited works came from.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="887" viewBox="0 0 980 887">
+<rect width="980" height="887" fill="#ffffff"/>
+<text x="56" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="19" fill="#111111" font-weight="bold" text-anchor="start">The searches behind the literature</text>
+<text x="56" y="72" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#5a5a5a" font-weight="normal" text-anchor="start">Nine strings were run on 2026-12-13 in OpenAlex and Crossref, returning 11,267 records and 9,753</text>
+<text x="56" y="89" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#5a5a5a" font-weight="normal" text-anchor="start">after duplicates were removed. Chapters 1 and 2 cite 35 works; the five checks below say where each</text>
+<text x="56" y="106" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#5a5a5a" font-weight="normal" text-anchor="start">one came from and whether it can be opened.</text>
+<text x="56" y="137" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#111111" font-weight="bold" text-anchor="start">id</text>
+<text x="110" y="137" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#111111" font-weight="bold" text-anchor="start">string sent</text>
+<text x="770" y="137" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#111111" font-weight="bold" text-anchor="end">OpenAlex</text>
+<text x="912" y="137" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#111111" font-weight="bold" text-anchor="end">Crossref, one page</text>
+<line x1="56" y1="144" x2="924" y2="144" stroke="#9a9a9a" stroke-width="0.9"/>
+<text x="56" y="162" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S1</text>
+<text x="110" y="162" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">"federated learning" "client selection"</text>
+<text x="770" y="162" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">1,598</text>
+<text x="912" y="162" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="174" x2="924" y2="174" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="184" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S2</text>
+<text x="110" y="184" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">"federated learning" intermittent availability</text>
+<text x="770" y="184" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">91</text>
+<text x="912" y="184" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="196" x2="924" y2="196" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="206" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S3</text>
+<text x="110" y="206" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">"federated learning" straggler dropout</text>
+<text x="770" y="206" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">35</text>
+<text x="912" y="206" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="218" x2="924" y2="218" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="228" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S4</text>
+<text x="110" y="228" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">"federated learning" fairness participation</text>
+<text x="770" y="228" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">386</text>
+<text x="912" y="228" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="240" x2="924" y2="240" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="250" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S5</text>
+<text x="110" y="250" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">"federated learning" healthcare demand forecasting</text>
+<text x="770" y="250" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">54</text>
+<text x="912" y="250" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="262" x2="924" y2="262" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="272" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S6</text>
+<text x="110" y="272" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">medicine demand forecasting stockout health facility</text>
+<text x="770" y="272" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">4</text>
+<text x="912" y="272" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="284" x2="924" y2="284" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="294" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S7</text>
+<text x="110" y="294" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">"federated learning" "non-iid"</text>
+<text x="770" y="294" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">4,000*</text>
+<text x="912" y="294" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="306" x2="924" y2="306" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="316" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S8</text>
+<text x="110" y="316" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">"federated learning" personalization</text>
+<text x="770" y="316" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">4,000*</text>
+<text x="912" y="316" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<line x1="56" y1="328" x2="924" y2="328" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="338" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="start">S9</text>
+<text x="110" y="338" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#111111" font-weight="normal" text-anchor="start">medicine demand forecasting machine learning</text>
+<text x="770" y="338" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">199</text>
+<text x="912" y="338" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="normal" text-anchor="end">100</text>
+<text x="110" y="364" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#111111" font-weight="bold" text-anchor="start">11,267 records retrieved, 9,753 distinct, 1,514 duplicates</text>
+<text x="110" y="379" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#5a5a5a" font-weight="normal" text-anchor="start">* S7 returned 4,000 of the 7,140 the source holds; paging stopped at the guard</text>
+<text x="110" y="394" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#5a5a5a" font-weight="normal" text-anchor="start">* S8 returned 4,000 of the 6,877 the source holds; paging stopped at the guard</text>
+<text x="56" y="440" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#111111" font-weight="bold" text-anchor="start">Where the works came from, and what can be opened</text>
+<text x="56" y="460" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#5a5a5a" font-weight="normal" text-anchor="start">five checks on the same 35 works, each answered in words</text>
+<text x="56" y="482" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#5a5a5a" font-weight="bold" text-anchor="start" letter-spacing="0.7">THE QUESTION</text>
+<text x="372" y="482" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#5a5a5a" font-weight="bold" text-anchor="start" letter-spacing="0.7">WHAT THE RECORD SHOWS</text>
+<text x="924" y="482" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#5a5a5a" font-weight="bold" text-anchor="end">HOW IT LANDS</text>
+<line x1="56" y1="489" x2="924" y2="489" stroke="#9a9a9a" stroke-width="0.9"/>
+<text x="56" y="505" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">Did the nine strings find</text>
+<text x="56" y="520" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">them?</text>
+<text x="372" y="505" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">14 of the 35 works came back from the search. The other 21 were</text>
+<text x="372" y="520" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">reached by reading and by following citations, so no string would</text>
+<text x="372" y="535" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">have found them.</text>
+<text x="924" y="505" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#5a5a5a" font-weight="bold" text-anchor="end">stated, not hidden</text>
+<line x1="56" y1="562" x2="924" y2="562" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="572" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">Is every cited work held?</text>
+<text x="372" y="572" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">All 35. The last gap closed on 2026-12-13, when the WHO fact sheet</text>
+<text x="372" y="587" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">was saved as a six-page print, so every citation rests on a copy</text>
+<text x="372" y="602" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">in the library.</text>
+<text x="924" y="572" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#1a6b3c" font-weight="bold" text-anchor="end">complete</text>
+<line x1="56" y1="629" x2="924" y2="629" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="639" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">Does a DOI registry hold them?</text>
+<text x="372" y="639" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">28 resolve by DOI, with title, year and first author agreeing. 7</text>
+<text x="372" y="654" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">sit outside every index and are traced to a web page instead, with</text>
+<text x="372" y="669" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">the engine, the query and the date recorded.</text>
+<text x="924" y="639" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#1a6b3c" font-weight="bold" text-anchor="end">traced</text>
+<line x1="56" y1="696" x2="924" y2="696" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="706" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">Are they inside the four-year</text>
+<text x="56" y="721" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">rule?</text>
+<text x="372" y="706" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">28 are inside the four-year window, 5 are admitted as foundational</text>
+<text x="372" y="721" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">because they introduce the mechanism they are cited for, and 1 is</text>
+<text x="372" y="736" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">a statute. 1 is outside with no justification yet: Ulep et al.</text>
+<text x="372" y="751" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">(2021).</text>
+<text x="924" y="706" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#8a5a00" font-weight="bold" text-anchor="end">one outstanding</text>
+<line x1="56" y1="778" x2="924" y2="778" stroke="#d4d4d4" stroke-width="0.7"/>
+<text x="56" y="788" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">Do the copies agree with the</text>
+<text x="56" y="803" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">record?</text>
+<text x="372" y="788" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">24 are exact: the same title, year and DOI. Gu and Nguyen carry no</text>
+<text x="372" y="803" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">DOI in the bibliography, and McMahan and Ogier du Terrail cite a</text>
+<text x="372" y="818" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">different year from the registry.</text>
+<text x="924" y="788" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#1a6b3c" font-weight="bold" text-anchor="end">exact</text>
+<text x="490.0" y="865" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="middle">Figure 1. The searches behind the literature, and what became of the 35 works it cites.</text>
 </svg>
