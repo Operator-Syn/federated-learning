@@ -1,0 +1,2454 @@
+{
+ "spreadsheet_id": "1ihfkKTPdfhxc81LDtEbLQaLqSVeLrwFYaxffD-GxGpg",
+ "spreadsheet_title": "matrix",
+ "fetched_at_utc": "2026-11-26T14:23:07.136609+00:00",
+ "account_alias": "school",
+ "read_only": true,
+ "headline_distinct_count": 23,
+ "count_without_prose_only_incomplete": 22,
+ "per_tab": {
+  "Literature Synthesis Matrix": {
+   "distinct_works_cited": 21,
+   "source_entries": 21,
+   "distinct_source_files": 21,
+   "work_ids": [
+    "cho2020",
+    "gu2021",
+    "huang2021",
+    "joshi2022",
+    "li2021_fedbn",
+    "li2021_niid",
+    "mcmahan2017",
+    "mu2021",
+    "nguyen2022",
+    "ribero2022",
+    "shi2023",
+    "shin2022",
+    "wei2023",
+    "yemini2022",
+    "aryani2026",
+    "gao2022",
+    "huang2022",
+    "johnson2026",
+    "liu2026",
+    "ogier2023",
+    "yang2024"
+   ]
+  },
+  "Methodology Matrix": {
+   "distinct_works_cited": 22,
+   "source_entries": 21,
+   "distinct_source_files": 21,
+   "work_ids": [
+    "cho2020",
+    "gu2021",
+    "huang2021",
+    "joshi2022",
+    "li2021_fedbn",
+    "li2021_niid",
+    "mcmahan2017",
+    "mu2021",
+    "nguyen2022",
+    "ribero2022",
+    "shi2023",
+    "shin2022",
+    "wei2023",
+    "yemini2022",
+    "aryani2026",
+    "gao2022",
+    "huang2022",
+    "johnson2026",
+    "liu2026",
+    "ogier2023",
+    "yang2024",
+    "albayrak2023"
+   ]
+  },
+  "Research Gap Matrix": {
+   "distinct_works_cited": 20,
+   "source_entries": 31,
+   "distinct_source_files": 20,
+   "work_ids": [
+    "cho2020",
+    "gu2021",
+    "huang2021",
+    "li2021_fedbn",
+    "li2021_niid",
+    "mcmahan2017",
+    "mu2021",
+    "nguyen2022",
+    "ribero2022",
+    "shi2023",
+    "shin2022",
+    "wei2023",
+    "yemini2022",
+    "aryani2026",
+    "huang2022",
+    "johnson2026",
+    "liu2026",
+    "ogier2023",
+    "yang2024",
+    "croston1972"
+   ]
+  }
+ },
+ "source_entries_by_tab": {
+  "Literature Synthesis Matrix": [
+   "Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf",
+   "Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf",
+   "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf",
+   "Joshi2022 - Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.pdf",
+   "Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf",
+   "Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf",
+   "McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf",
+   "Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf",
+   "Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf",
+   "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf",
+   "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf",
+   "Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf",
+   "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf",
+   "Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf",
+   "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf",
+   "Gao2022 - A Survey on Heterogeneous Federated Learning.pdf",
+   "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf",
+   "Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf",
+   "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf",
+   "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf",
+   "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf"
+  ],
+  "Methodology Matrix": [
+   "Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf",
+   "Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf",
+   "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf",
+   "Joshi2022 - Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.pdf",
+   "Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf",
+   "Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf",
+   "McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf",
+   "Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf",
+   "Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf",
+   "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf",
+   "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf",
+   "Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf",
+   "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf",
+   "Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf",
+   "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf",
+   "Gao2022 - A Survey on Heterogeneous Federated Learning.pdf",
+   "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf",
+   "Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf",
+   "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf",
+   "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf",
+   "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf"
+  ],
+  "Research Gap Matrix": [
+   "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf",
+   "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf",
+   "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf",
+   "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf",
+   "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf",
+   "Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf",
+   "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf",
+   "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf",
+   "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf",
+   "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf",
+   "Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf",
+   "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf",
+   "Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf",
+   "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf",
+   "Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf",
+   "Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf",
+   "McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf",
+   "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf",
+   "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf",
+   "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf",
+   "Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf",
+   "Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf",
+   "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf",
+   "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf",
+   "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf",
+   "Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf",
+   "Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf",
+   "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf",
+   "Croston1972 - Forecasting and Stock Control for Intermittent Demands.pdf",
+   "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf",
+   "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf"
+  ]
+ },
+ "unmatched_source_files": [],
+ "prose_only_work_ids": [
+  "albayrak2023"
+ ],
+ "works": [
+  {
+   "id": "cho2020",
+   "title": "Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies",
+   "authors": "Cho, Wang & Joshi",
+   "year": "2020",
+   "pdf": "Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "choClientSelectionFederated2020",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 2,
+     "filename": "Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 2,
+     "filename": "Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 2,
+     "column": 1,
+     "header": "Topic / Sub-domain"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 2,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 2,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 2,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 2,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 11,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "gu2021",
+   "title": "Fast Federated Learning in the Presence of Arbitrary Device Unavailability",
+   "authors": "Gu, Huang, Zhang & Huang",
+   "year": "2021",
+   "pdf": "Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "guFastFederatedLearning2021",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 3,
+     "filename": "Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 3,
+     "filename": "Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Topic / Sub-domain"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 3,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 3,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "huang2021",
+   "title": "An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee",
+   "authors": "Huang, Lin, Wu, He, Li & Zomaya",
+   "year": "2021/2023",
+   "pdf": "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "huangEfficiencyboostingClientSelection2021",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 4,
+     "filename": "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 4,
+     "filename": "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "filename": "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "filename": "Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Topic / Sub-domain"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 4,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 4,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 4,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 4,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 4,
+     "column": 3,
+     "header": "Methodological Limitations"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 12,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 12,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "joshi2022",
+   "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+   "authors": "Joshi, Pal & Sankarasubbu",
+   "year": "2022",
+   "pdf": "Joshi2022 - Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "joshiFederatedLearningHealthcare2022",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix"
+   ],
+   "n_tabs": 2,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 5,
+     "filename": "Joshi2022 - Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 5,
+     "filename": "Joshi2022 - Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 5,
+     "column": 5,
+     "header": "Contribution"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "li2021_fedbn",
+   "title": "FedBN: Federated Learning on Non-IID Features via Local Batch Normalization",
+   "authors": "Li, Jiang, Zhang, Kamp & Dou",
+   "year": "2021",
+   "pdf": "Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "liFedBNFederatedLearning2021",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 6,
+     "filename": "Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 6,
+     "filename": "Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 6,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 6,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 6,
+     "column": 4,
+     "header": "Stated Limitations"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 6,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 6,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "li2021_niid",
+   "title": "Federated Learning on Non-IID Data Silos: An Experimental Study",
+   "authors": "Li, Diao, Chen & He",
+   "year": "2021",
+   "pdf": "Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "liFederatedLearningNonIID2021",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 7,
+     "filename": "Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 7,
+     "filename": "Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "filename": "Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 7,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "mcmahan2017",
+   "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+   "authors": "McMahan, Moore, Ramage, Hampson & Agüera y Arcas",
+   "year": "2017",
+   "pdf": "McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "mcmahanCommunicationEfficientLearningDeep2023",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 8,
+     "filename": "McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 8,
+     "filename": "McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 3,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 3,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 6,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 7,
+     "column": 1,
+     "header": "Topic / Sub-domain"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 7,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 7,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 7,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 8,
+     "column": 1,
+     "header": "Topic / Sub-domain"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 8,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 8,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 8,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 11,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 14,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 14,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 14,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 15,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 21,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 21,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 22,
+     "column": 1,
+     "header": "Topic / Sub-domain"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 22,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 22,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 2,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 5,
+     "column": 3,
+     "header": "Methodological Limitations"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 6,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 7,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 7,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 8,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 8,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 9,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 9,
+     "column": 3,
+     "header": "Methodological Limitations"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 10,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 11,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 11,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 13,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 13,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 14,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 15,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 15,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 21,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 21,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 22,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 22,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "mu2021",
+   "title": "FedProc: Prototypical Contrastive Federated Learning on Non-IID data",
+   "authors": "Mu, Shen, Cheng, Geng, Fu, Zhang & Zhang",
+   "year": "2021/2023",
+   "pdf": "Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "muFedProcPrototypicalContrastive2023",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 9,
+     "filename": "Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 9,
+     "filename": "Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "filename": "Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 9,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 9,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 9,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 9,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "nguyen2022",
+   "title": "Federated Learning with Buffered Asynchronous Aggregation",
+   "authors": "Nguyen, Malik, Zhan, Yousefpour, Rabbat, Malek & Huba",
+   "year": "2022",
+   "pdf": "Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "nguyenFederatedLearningBuffered2022",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 10,
+     "filename": "Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 10,
+     "filename": "Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "filename": "Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 10,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 10,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 10,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 10,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 10,
+     "column": 3,
+     "header": "Methodological Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "ribero2022",
+   "title": "Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints",
+   "authors": "Ribero, Vikalo & de Veciana",
+   "year": "2022/2023",
+   "pdf": "Ribero2022 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "riberoFederatedLearningIntermittent2023",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 11,
+     "filename": "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 11,
+     "filename": "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "Ribero2023 - Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 11,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 11,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 11,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 11,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 11,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "shi2023",
+   "title": "Fairness-Aware Client Selection for Federated Learning",
+   "authors": "Shi, Liu, Shi & Yu",
+   "year": "2023",
+   "pdf": "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "shiFairnessAwareClientSelection2023",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 12,
+     "filename": "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 12,
+     "filename": "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "filename": "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Shi2023 - Fairness-Aware Client Selection for Federated Learning.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 12,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 12,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 12,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 12,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 12,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 12,
+     "column": 3,
+     "header": "Methodological Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "shin2022",
+   "title": "FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients",
+   "authors": "Shin, Li, Liu & Lee",
+   "year": "2022",
+   "pdf": "Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "shinFedBalancerDataPace2022",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 13,
+     "filename": "Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 13,
+     "filename": "Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "filename": "Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 13,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 13,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 13,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "wei2023",
+   "title": "Federated Blood Supply Chain Demand Forecasting: A Case Study",
+   "authors": "Wei, Li, Wu, Zhou & Drew",
+   "year": "2023",
+   "pdf": "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "weiFederatedBloodSupply2023",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 14,
+     "filename": "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 14,
+     "filename": "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "filename": "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 7,
+     "filename": "Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 14,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 7,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "yemini2022",
+   "title": "Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying",
+   "authors": "Yemini, Saha, Ozfatura, Gündüz & Goldsmith",
+   "year": "2022/2024",
+   "pdf": "Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "yeminiRobustSemiDecentralizedFederated2024",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 15,
+     "filename": "Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 15,
+     "filename": "Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 15,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 15,
+     "column": 3,
+     "header": "Key Findings"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 15,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 15,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 15,
+     "column": 2,
+     "header": "Evaluation Metrics (e.g., Accuracy, F1, Latency)"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 15,
+     "column": 3,
+     "header": "Methodological Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "aryani2026",
+   "title": "Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review",
+   "authors": "Aryani, Destiani, Satibi, Harsanto & Pradipta",
+   "year": "2026",
+   "pdf": "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "aryaniDeterminantsModelsPerformances2026",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 16,
+     "filename": "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 16,
+     "filename": "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "filename": "Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 16,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "gao2022",
+   "title": "A Survey on Heterogeneous Federated Learning",
+   "authors": "Gao, Yao & Yang",
+   "year": "2022",
+   "pdf": "Gao2022 - A Survey on Heterogeneous Federated Learning.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "gaoSurveyHeterogeneousFederated2022",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix"
+   ],
+   "n_tabs": 2,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 17,
+     "filename": "Gao2022 - A Survey on Heterogeneous Federated Learning.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 17,
+     "filename": "Gao2022 - A Survey on Heterogeneous Federated Learning.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 17,
+     "column": 5,
+     "header": "Contribution"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "huang2022",
+   "title": "Cross-Silo Federated Learning: Challenges and Opportunities",
+   "authors": "C. Huang, Huang & Liu",
+   "year": "2022",
+   "pdf": "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "huangCrossSiloFederatedLearning2022",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 18,
+     "filename": "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 18,
+     "filename": "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 18,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "johnson2026",
+   "title": "Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare",
+   "authors": "Johnson & Ebakivie",
+   "year": "2026",
+   "pdf": "Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "johnsonTripleHowAnalytics2026",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 19,
+     "filename": "Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 19,
+     "filename": "Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 19,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "liu2026",
+   "title": "Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study",
+   "authors": "Liu, Zhou, Yu, An, Nie, Ji & Wang",
+   "year": "2026",
+   "pdf": "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf",
+   "pdf_on_disk": true,
+   "bib_key": null,
+   "bib_present": false,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 20,
+     "filename": "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 20,
+     "filename": "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "filename": "Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 20,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "ogier2023",
+   "title": "FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings",
+   "authors": "Ogier du Terrail et al.",
+   "year": "2023",
+   "pdf": "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "terrailFLambyDatasetsBenchmarks2023",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": false
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 21,
+     "filename": "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 21,
+     "filename": "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "filename": "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 21,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 21,
+     "column": 4,
+     "header": "Stated Limitations"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 21,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 3,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "yang2024",
+   "title": "FLASH: Heterogeneity-Aware Federated Learning at Scale",
+   "authors": "Yang et al.",
+   "year": "2024",
+   "pdf": "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "yangFLASHHeterogeneityAwareFederated2024",
+   "bib_present": true,
+   "tabs": [
+    "Literature Synthesis Matrix",
+    "Methodology Matrix",
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 3,
+   "evidence": {
+    "Literature Synthesis Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Methodology Matrix": {
+     "row": true,
+     "source": true,
+     "prose": true
+    },
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 22,
+     "filename": "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 22,
+     "filename": "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "filename": "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "filename": "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "filename": "Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 22,
+     "column": 2,
+     "header": "Core Approach / Algorithm"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 22,
+     "column": 4,
+     "header": "Stated Limitations"
+    },
+    {
+     "tab": "Literature Synthesis Matrix",
+     "row": 22,
+     "column": 5,
+     "header": "Contribution"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 13,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Methodology Matrix",
+     "row": 22,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "column": 1,
+     "header": "Current State of Literature"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 2,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 4,
+     "column": 2,
+     "header": "Unresolved Limitations"
+    },
+    {
+     "tab": "Research Gap Matrix",
+     "row": 5,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "croston1972",
+   "title": "Forecasting and Stock Control for Intermittent Demands",
+   "authors": "Croston",
+   "year": "1972",
+   "pdf": "Croston1972 - Forecasting and Stock Control for Intermittent Demands.pdf",
+   "pdf_on_disk": true,
+   "bib_key": "crostonForecastingStockControl1972",
+   "bib_present": true,
+   "tabs": [
+    "Research Gap Matrix"
+   ],
+   "n_tabs": 1,
+   "evidence": {
+    "Research Gap Matrix": {
+     "row": false,
+     "source": true,
+     "prose": true
+    }
+   },
+   "source_entries": [
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "filename": "Croston1972 - Forecasting and Stock Control for Intermittent Demands.pdf"
+    }
+   ],
+   "prose_hits": [
+    {
+     "tab": "Research Gap Matrix",
+     "row": 6,
+     "column": 1,
+     "header": "Current State of Literature"
+    }
+   ],
+   "prose_only": false,
+   "note": ""
+  },
+  {
+   "id": "albayrak2023",
+   "title": "Applications of Artificial Intelligence in Inventory Management: A Systematic Review of the Literature",
+   "authors": "Albayrak Ünal, Erkayman & Usanmaz",
+   "year": "2023",
+   "pdf": null,
+   "pdf_on_disk": false,
+   "bib_key": null,
+   "bib_present": false,
+   "tabs": [
+    "Methodology Matrix"
+   ],
+   "n_tabs": 1,
+   "evidence": {
+    "Methodology Matrix": {
+     "row": false,
+     "source": false,
+     "prose": true
+    }
+   },
+   "source_entries": [],
+   "prose_hits": [
+    {
+     "tab": "Methodology Matrix",
+     "row": 19,
+     "column": 1,
+     "header": "System Architecture / Dataset Used"
+    }
+   ],
+   "prose_only": true,
+   "note": "Incomplete in-sheet citation (no year, no source entry); identified from Johnson 2026 reference [31]."
+  }
+ ],
+ "named_methods_not_counted": [
+  {
+   "name": "FedProx",
+   "title": "Federated Optimization in Heterogeneous Networks",
+   "identification": "Li et al., 2020",
+   "pdf": "Li2020 - Federated Optimization in Heterogeneous Networks.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "SCAFFOLD",
+   "title": "SCAFFOLD: Stochastic Controlled Averaging for Federated Learning",
+   "identification": "Karimireddy et al., 2020",
+   "pdf": "Karimireddy2020 - SCAFFOLD: Stochastic Controlled Averaging for Federated Learning.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "FedNova",
+   "title": "Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization",
+   "identification": "Wang et al., 2020",
+   "pdf": "Wang2020 - Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "FedAdam/FedYogi/FedAdagrad",
+   "title": "Adaptive Federated Optimization",
+   "identification": "Reddi et al., 2021",
+   "pdf": "Reddi2021 - Adaptive Federated Optimization.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "q-FedAvg/q-FFL",
+   "title": "Fair Resource Allocation in Federated Learning",
+   "identification": "Li et al., 2020",
+   "pdf": "Li2020 - Fair Resource Allocation in Federated Learning.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "Oort",
+   "title": "Oort: Efficient Federated Learning via Guided Participant Selection",
+   "identification": "Lai et al., 2021",
+   "pdf": "Lai2021 - Oort: Efficient Federated Learning via Guided Participant Selection.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "FedCS",
+   "title": "Client Selection for Federated Learning with Heterogeneous Resources in Mobile Edge",
+   "identification": "Nishio & Yoneyama, 2019",
+   "pdf": "Nishio2019 - Client Selection for Federated Learning with Heterogeneous Resources in Mobile Edge.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "MOON",
+   "title": "Model-Contrastive Federated Learning",
+   "identification": "Li, Wang & Chen, 2021",
+   "pdf": null,
+   "pdf_on_disk": false
+  },
+  {
+   "name": "SignSGD",
+   "title": "signSGD: Compressed Optimisation for Non-Convex Problems",
+   "identification": "Bernstein et al., 2018",
+   "pdf": null,
+   "pdf_on_disk": false
+  },
+  {
+   "name": "Structured Updates",
+   "title": "Federated Learning: Strategies for Improving Communication Efficiency",
+   "identification": "Konečný et al., 2016",
+   "pdf": "Konečný2016 - Federated Learning: Strategies for Improving Communication Efficiency.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "LEAF",
+   "title": "LEAF: A Benchmark for Federated Settings",
+   "identification": "Caldas et al., 2018",
+   "pdf": "Caldas2018 - LEAF: A Benchmark for Federated Settings.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "Flower",
+   "title": "Flower: A Friendly Federated Learning Framework",
+   "identification": "Beutel et al., 2022",
+   "pdf": "Beutel2022 - Flower: A Friendly Federated Learning Framework.pdf",
+   "pdf_on_disk": true
+  },
+  {
+   "name": "Syntetos-Boylan",
+   "title": "On the categorization of demand patterns / The accuracy of intermittent demand estimates",
+   "identification": "Syntetos & Boylan, 2005 (two papers)",
+   "pdf": "Syntetos2005 - On the categorization of demand patterns.pdf",
+   "pdf_on_disk": true
+  }
+ ]
+}
