@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -40,6 +41,8 @@ INCLUDED = METHOD / "04-included.csv"
 MATCH_LOG = METHOD / "05-openalex-match.csv"
 WEB_LOG = METHOD / "06-web-location.csv"
 FIGURE = METHOD / "literature-flow.svg"
+NOTE = METHOD / "01-method.md"
+DIAGRAM = METHOD / "literature-process.mmd"
 
 WINDOW_START = 2022
 SOURCES = {"openalex", "crossref"}
@@ -406,6 +409,31 @@ def check_web(
                 problems.append(f"06-web-location.csv: row {row['n']} is dated in the future")
 
 
+def check_diagram(problems: list[str]) -> None:
+    """The note's Mermaid block must equal the generated diagram.
+
+    The diagram is the simplified view a reader follows first, and it is the easiest place for a
+    count to go stale because nothing renders it during a check. Comparing the fenced block with
+    ``literature-process.mmd`` catches a hand-edited number the way the figure check catches a
+    hand-drawn one.
+    """
+    if not DIAGRAM.is_file():
+        problems.append("literature-process.mmd: missing; run make literature-diagram")
+        return
+    if not NOTE.is_file():
+        problems.append("01-method.md: missing, so the diagram cannot be in the note")
+        return
+    match = re.search(r"```mermaid\n(.*?)\n```", NOTE.read_text(encoding="utf-8"), re.S)
+    if match is None:
+        problems.append("01-method.md: no mermaid block; run make literature-diagram")
+        return
+    if match.group(1).rstrip() != DIAGRAM.read_text(encoding="utf-8").rstrip():
+        problems.append(
+            "01-method.md: the mermaid block disagrees with literature-process.mmd; "
+            "run make literature-diagram"
+        )
+
+
 def check_figure(
     retrieved: int,
     duplicates: int,
@@ -424,15 +452,20 @@ def check_figure(
     if not FIGURE.is_file():
         problems.append("literature-flow.svg: missing; run make literature-figure")
         return
-    svg = FIGURE.read_text(encoding="utf-8")
+    # Compare against the visible text, not the markup: the figure wraps a sentence across several
+    # <text> elements, so a phrase is contiguous to a reader and not to a raw string search.
+    svg = " ".join(re.sub(r"<[^>]+>", " ", FIGURE.read_text(encoding="utf-8")).split())
     expected = {
-        "records retrieved": f"n = {retrieved:,}",
-        "duplicates": f"n = {duplicates:,}",
-        "included works": f"n = {included:,}",
-        "registry traces": f"n = {registry:,}",
-        "web traces": f"n = {web:,}",
-        "works in the window": f"n = {in_window:,}",
-        "works outside it": f"n = {outside:,}",
+        # Each count must appear with its noun. A bare "n = 4" beside a flow of boxes read as a
+        # total number of references, so the figure states "4 is outside with no justification yet"
+        # and this check holds it to that phrasing.
+        "records retrieved": f"{retrieved:,} records retrieved",
+        "duplicates": f"{duplicates:,} duplicates",
+        "included works": f"{included} works",
+        "registry traces": f"{registry} resolve by DOI",
+        "web traces": f"{web} sit outside every index",
+        "works in the window": f"{in_window} are inside the four-year window",
+        "works outside it": f"{outside} is outside with no justification yet",
     }
     for label, needle in expected.items():
         if needle not in svg:
@@ -511,6 +544,7 @@ def main() -> int:
     if included_rows:
         registry = sum(1 for row in web_rows if row["trace_kind"] == "registry")
         web = sum(1 for row in web_rows if row["trace_kind"] == "web")
+        check_diagram(problems)
         check_figure(
             retrieved=retrieved,
             duplicates=retrieved - len(unique),
