@@ -1,0 +1,715 @@
+{
+  "search_id": "S5",
+  "source": "crossref",
+  "topic": "healthcare demand forecasting",
+  "exact_string": "\"federated learning\" healthcare demand forecasting",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 3577168,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.32657/10356/152961",
+      "title": "Federated learning based appliance-level energy demand forecasting for residential buildings",
+      "year": null,
+      "doi": "10.32657/10356/152961",
+      "venue": ""
+    },
+    {
+      "id": "10.59324/ejsmt.2025.1(1).06",
+      "title": "Privacy-Preserving Federated Demand Forecasting across Healthcare and Pharmacy Networks",
+      "year": 2025,
+      "doi": "10.59324/ejsmt.2025.1(1).06",
+      "venue": "EJSMT"
+    },
+    {
+      "id": "10.21275/sr261111062849",
+      "title": "Federated Demand Forecasting for Retail Supply Chains",
+      "year": 2026,
+      "doi": "10.21275/sr261111062849",
+      "venue": "International Journal of Science and Research (IJSR)"
+    },
+    {
+      "id": "10.1117/12.3121319",
+      "title": "Federated learning-enhanced digital twin for intelligent warehouse management and demand forecasting",
+      "year": 2026,
+      "doi": "10.1117/12.3121319",
+      "venue": "International Conference on Machine Vision and Deep Learning (MVDL 2026)"
+    },
+    {
+      "id": "10.31449/inf.v49i31.10292",
+      "title": "Enhancing Supply Chain Demand Forecasting Through Gated Graph Neural Networks and Federated Learning Systems",
+      "year": 2025,
+      "doi": "10.31449/inf.v49i31.10292",
+      "venue": "Informatica"
+    },
+    {
+      "id": "10.1109/ccic68129.2026.11485983",
+      "title": "Cross-Silo Federated Learning for Reliable Demand Forecasting and Inventory Optimization",
+      "year": 2026,
+      "doi": "10.1109/ccic68129.2026.11485983",
+      "venue": "2026 Contemporary Computing Innovations Conference (CCIC)"
+    },
+    {
+      "id": "10.1117/12.3134525",
+      "title": "A federated learning-based collaborative demand forecasting framework for multinational oil companies",
+      "year": 2026,
+      "doi": "10.1117/12.3134525",
+      "venue": "International Conference on Optical Imaging and Deep Learning (OIDL 2026)"
+    },
+    {
+      "id": "10.1109/gridedge54130.2023.10102739",
+      "title": "Federated Learning vs Edge Learning for Hot Water Demand Forecasting in Distributed Electric Water Heaters for Demand Side Flexibility Aggregation",
+      "year": 2023,
+      "doi": "10.1109/gridedge54130.2023.10102739",
+      "venue": "2023 IEEE PES Grid Edge Technologies Conference &amp; Exposition (Grid Edge)"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00001-1",
+      "title": "Digital healthcare systems in a federated learning perspective",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00001-1",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1109/access.2024.3377661",
+      "title": "Energy Demand Forecasting for Electric Vehicles Using Blockchain-Based Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/access.2024.3377661",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.2139/ssrn.6000258",
+      "title": "Electricity Demand Forecasting Using Federated and Centralized Learning: Assessment of Key Components",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6000258",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/9781003595540-3",
+      "title": "Enhancing Federated Learning in Healthcare Using Adaptive Genetic Model Aggregation",
+      "year": 2026,
+      "doi": "10.1201/9781003595540-3",
+      "venue": "Federated Learning for Healthcare"
+    },
+    {
+      "id": "10.1891/9780826126535.0010",
+      "title": "Forecasting Demand",
+      "year": 2016,
+      "doi": "10.1891/9780826126535.0010",
+      "venue": "Operations Management in Healthcare"
+    },
+    {
+      "id": "10.1201/9781003546559-12",
+      "title": "Revolutionizing Healthcare Systems with Federated Learning and Blockchain",
+      "year": 2025,
+      "doi": "10.1201/9781003546559-12",
+      "venue": "Decentralized Healing"
+    },
+    {
+      "id": "10.1891/9780826147721.0003",
+      "title": "Forecasting Demand",
+      "year": 2021,
+      "doi": "10.1891/9780826147721.0003",
+      "venue": "Operations Management in Healthcare"
+    },
+    {
+      "id": "10.1201/9781032694870-16",
+      "title": "FedHealth in Wearable Healthcare, Orchestrated Federated Deep Learning for Smart Healthcare",
+      "year": 2024,
+      "doi": "10.1201/9781032694870-16",
+      "venue": "Federated Deep Learning for Healthcare"
+    },
+    {
+      "id": "10.56975/tijer.v12i6.158213",
+      "title": "Secure Federated Learning for Automotive Supply Chains: A Hybrid Encryption Framework for Privacy-Preserving Demand Forecasting",
+      "year": 2025,
+      "doi": "10.56975/tijer.v12i6.158213",
+      "venue": "Technix International Journal for Engineering Research"
+    },
+    {
+      "id": "10.1201/9781003595540-7",
+      "title": "Artificial Intelligence-Based Federated Learning in Healthcare",
+      "year": 2026,
+      "doi": "10.1201/9781003595540-7",
+      "venue": "Federated Learning for Healthcare"
+    },
+    {
+      "id": "10.1109/tits.2023.3325936",
+      "title": "Multimodal Transport Demand Forecasting via Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/tits.2023.3325936",
+      "venue": "IEEE Transactions on Intelligent Transportation Systems"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00021-2",
+      "title": "Breaking the boundaried and optimizing healthcare in the metaverse through federated learning",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00021-2",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1109/iceccme64568.2025.11277432",
+      "title": "A Clustered Federated Learning solution for Power Demand Forecasting",
+      "year": 2025,
+      "doi": "10.1109/iceccme64568.2025.11277432",
+      "venue": "2025 5th International Conference on Electrical, Computer, Communications and Mechatronics Engineering (ICECCME)"
+    },
+    {
+      "id": "10.1201/9781003466581-6",
+      "title": "Federated Learning in Healthcare",
+      "year": 2024,
+      "doi": "10.1201/9781003466581-6",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00022-4",
+      "title": "The metaverse shift: adapting to decentralized computing in federated learning for healthcare",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00022-4",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1109/icaiihi67124.2025.11403491",
+      "title": "Integrating Federated Learning and Deep Q-Networks for Resilient Healthcare Supply Chain Optimization amidst Uncertain Demand",
+      "year": 2025,
+      "doi": "10.1109/icaiihi67124.2025.11403491",
+      "venue": "2025 2nd International Conference on Artificial Intelligence for Innovations in Healthcare Industries (ICAIIHI)"
+    },
+    {
+      "id": "10.1016/c2024-0-01601-3",
+      "title": "Federated Learning in Metaverse Healthcare",
+      "year": 2026,
+      "doi": "10.1016/c2024-0-01601-3",
+      "venue": ""
+    },
+    {
+      "id": "10.1038/s41598-024-52181-6",
+      "title": "A collaborative privacy-preserving approach for passenger demand forecasting of autonomous taxis empowered by federated learning in smart cities",
+      "year": 2024,
+      "doi": "10.1038/s41598-024-52181-6",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00024-8",
+      "title": "A collaborated federated learning for healthcare informatics: solution and challenges",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00024-8",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1109/pesgm52009.2025.11225059",
+      "title": "Domain-Adaptive Clustered Federated Transfer Learning for EV Charging Demand Forecasting",
+      "year": 2025,
+      "doi": "10.1109/pesgm52009.2025.11225059",
+      "venue": "2025 IEEE Power &amp;amp; Energy Society General Meeting (PESGM)"
+    },
+    {
+      "id": "10.4018/979-8-3693-1874-4.ch007",
+      "title": "Case Studies in Federated Learning for Healthcare",
+      "year": 2024,
+      "doi": "10.4018/979-8-3693-1874-4.ch007",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.1109/powertech59965.2025.11180597",
+      "title": "Federated Learning with Mixed Encryption for Distributed Energy Resources: Forecasting Electricity Charging Demand at Multiple Electrical Vehicle Charging Stations",
+      "year": 2025,
+      "doi": "10.1109/powertech59965.2025.11180597",
+      "venue": "2025 IEEE Kiel PowerTech"
+    },
+    {
+      "id": "10.1109/ecbios61468.2024.10885465",
+      "title": "Machine Learning-Based Market Demand Forecasting in Product Development",
+      "year": 2024,
+      "doi": "10.1109/ecbios61468.2024.10885465",
+      "venue": "2024 IEEE 6th Eurasia Conference on Biomedical Engineering, Healthcare and Sustainability (ECBIOS)"
+    },
+    {
+      "id": "10.1201/9781032694870-1",
+      "title": "Revolutionizing Healthcare through Federated Learning",
+      "year": 2024,
+      "doi": "10.1201/9781032694870-1",
+      "venue": "Federated Deep Learning for Healthcare"
+    },
+    {
+      "id": "10.1201/9781003595540-4",
+      "title": "Energy Efficiency IoT Devices in Healthcare Field Using Federated Learning",
+      "year": 2026,
+      "doi": "10.1201/9781003595540-4",
+      "venue": "Federated Learning for Healthcare"
+    },
+    {
+      "id": "10.1016/c2022-0-02726-4",
+      "title": "Federated Learning for Digital Healthcare Systems",
+      "year": 2024,
+      "doi": "10.1016/c2022-0-02726-4",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00009-6",
+      "title": "Technical considerations of federated learning in digital healthcare systems",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00009-6",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1109/mdm71479.2026.00055",
+      "title": "HFedBike: A Hybrid Federated Learning System for Urban Bike-Sharing Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1109/mdm71479.2026.00055",
+      "venue": "2026 27th IEEE International Conference on Mobile Data Management (MDM)"
+    },
+    {
+      "id": "10.1016/j.apenergy.2023.121503",
+      "title": "Federated deep contrastive learning for mid-term natural gas demand forecasting",
+      "year": 2023,
+      "doi": "10.1016/j.apenergy.2023.121503",
+      "venue": "Applied Energy"
+    },
+    {
+      "id": "10.1201/9781003591085-1",
+      "title": "Federated learning in healthcare 6.0 paradigm, technologies and challenges",
+      "year": 2025,
+      "doi": "10.1201/9781003591085-1",
+      "venue": "Federated Learning for Neural Disorders in Healthcare 6.0"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00008-4",
+      "title": "Taxonomy for federated learning in digital healthcare systems",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00008-4",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.52589/bjcnit-uxutld",
+      "title": "An Explainable Machine Learning Framework for Healthcare Building Energy Demand Forecasting",
+      "year": 2026,
+      "doi": "10.52589/bjcnit-uxutld",
+      "venue": "British Journal of Computer Networking and Information Technology"
+    },
+    {
+      "id": "10.5220/0013527500004619",
+      "title": "Intelligent Healthcare with Federated Learning: A Brief Investigation",
+      "year": 2024,
+      "doi": "10.5220/0013527500004619",
+      "venue": "Proceedings of the 2nd International Conference on Data Analysis and Machine Learning"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00014-x",
+      "title": "Legal implications of federated learning integration in digital healthcare systems",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00014-x",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1201/9781032694870-6",
+      "title": "Federated Multi-Task Learning to Solve Various Healthcare Challenges",
+      "year": 2024,
+      "doi": "10.1201/9781032694870-6",
+      "venue": "Federated Deep Learning for Healthcare"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00007-8",
+      "title": "Navigating the virtual frontier: challenges and solutions for ethical federated learning in metaverse healthcare in India",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00007-8",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1155/2022/4109070",
+      "title": "Federated Learning for Supply Chain Demand Forecasting",
+      "year": 2022,
+      "doi": "10.1155/2022/4109070",
+      "venue": "Mathematical Problems in Engineering"
+    },
+    {
+      "id": "10.1201/9781032694870-10",
+      "title": "Federated Deep Learning System for Application of Healthcare in Pandemic Situation",
+      "year": 2024,
+      "doi": "10.1201/9781032694870-10",
+      "venue": "Federated Deep Learning for Healthcare"
+    },
+    {
+      "id": "10.1016/b978-0-44-344433-3.00022-8",
+      "title": "Federated learning framework for survival analysis in healthcare",
+      "year": 2026,
+      "doi": "10.1016/b978-0-44-344433-3.00022-8",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1145/3778335.3778345",
+      "title": "FLPBC: A Federated Learning Framework Based on Blockchain for Product Sales Demand Forecasting and Inventory Optimization",
+      "year": 2025,
+      "doi": "10.1145/3778335.3778345",
+      "venue": "Proceedings of the 2025 6th International Conference on Blockchain Technology"
+    },
+    {
+      "id": "10.1109/escience65000.2025.00014",
+      "title": "Optimizing Federated Learning for Scalable Power-demand Forecasting in Microgrids",
+      "year": 2025,
+      "doi": "10.1109/escience65000.2025.00014",
+      "venue": "2025 IEEE International Conference on eScience (eScience)"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00020-0",
+      "title": "Copyright",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00020-0",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00007-2",
+      "title": "Case studies and recommendations for designing federated learning models for digital healthcare systems",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00007-2",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1201/9781003595540-2",
+      "title": "Federated Learning for Internet of Things",
+      "year": 2026,
+      "doi": "10.1201/9781003595540-2",
+      "venue": "Federated Learning for Healthcare"
+    },
+    {
+      "id": "10.4018/979-8-3693-1082-3.ch006",
+      "title": "Federated Learning and Artificial Intelligence in E-Healthcare",
+      "year": 2023,
+      "doi": "10.4018/979-8-3693-1082-3.ch006",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.1109/eem64765.2025.11050180",
+      "title": "Sensor Fault Impact on Federated Learning for Electricity Demand Forecasting",
+      "year": 2025,
+      "doi": "10.1109/eem64765.2025.11050180",
+      "venue": "2025 21st International Conference on the European Energy Market (EEM)"
+    },
+    {
+      "id": "10.1016/j.asoc.2025.113561",
+      "title": "A comparative trade-off analysis on accuracy and efficiency for federated learning in demand forecasting",
+      "year": 2025,
+      "doi": "10.1016/j.asoc.2025.113561",
+      "venue": "Applied Soft Computing"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00004-7",
+      "title": "Federated learning challenges and risks in modern digital healthcare systems",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00004-7",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1201/9781003384854-10",
+      "title": "Collaborative Federated Learning in Healthcare Systems",
+      "year": 2023,
+      "doi": "10.1201/9781003384854-10",
+      "venue": "Handbook on Federated Learning"
+    },
+    {
+      "id": "10.1201/9781003546559-13",
+      "title": "Securing and Managing Data in Federated Learning for Healthcare Cyber-Physical Systems",
+      "year": 2025,
+      "doi": "10.1201/9781003546559-13",
+      "venue": "Decentralized Healing"
+    },
+    {
+      "id": "10.70675/9ef03a68z0bd5z40a9zb7e4z86fbbf856227",
+      "title": "Secured federated machine learning and watermarking technology in healthcare",
+      "year": null,
+      "doi": "10.70675/9ef03a68z0bd5z40a9zb7e4z86fbbf856227",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00019-9",
+      "title": "Copyright",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00019-9",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1002/9781394461295.ch4",
+      "title": "Engineering and Deployment of Federated Learning Systems in Agricultural Supply Chains",
+      "year": 2026,
+      "doi": "10.1002/9781394461295.ch4",
+      "venue": "Agricultural Supply Chain Using Federated Learning"
+    },
+    {
+      "id": "10.31979/etd.tujq-uxhp",
+      "title": "Bias and Fairness in Federated Learning for Healthcare",
+      "year": null,
+      "doi": "10.31979/etd.tujq-uxhp",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/9781032694870-4",
+      "title": "Applications of Federated Deep Learning Models in Healthcare Era",
+      "year": 2024,
+      "doi": "10.1201/9781032694870-4",
+      "venue": "Federated Deep Learning for Healthcare"
+    },
+    {
+      "id": "10.1201/9781003591085-8",
+      "title": "Ensuring data privacy and security in federated learning for healthcare data",
+      "year": 2025,
+      "doi": "10.1201/9781003591085-8",
+      "venue": "Federated Learning for Neural Disorders in Healthcare 6.0"
+    },
+    {
+      "id": "10.1007/978-3-030-96896-0_23",
+      "title": "Advancing Healthcare Solutions with Federated Learning",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-96896-0_23",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1504/ijsn.2025.10077155",
+      "title": "Supply Chain Demand Forecasting based on Gated Graph Neural Networks and Federated Learning",
+      "year": 2025,
+      "doi": "10.1504/ijsn.2025.10077155",
+      "venue": "International Journal of Security and Networks"
+    },
+    {
+      "id": "10.4018/979-8-3693-1874-4.ch018",
+      "title": "Secure and Privacy-Preserving Federated Learning With Explainable Artificial Intelligence for Smart Healthcare Systems",
+      "year": 2024,
+      "doi": "10.4018/979-8-3693-1874-4.ch018",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.4018/979-8-3693-1082-3.ch005",
+      "title": "Recent Trends of Federated Learning for Smart Healthcare Systems",
+      "year": 2023,
+      "doi": "10.4018/979-8-3693-1082-3.ch005",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00012-6",
+      "title": "Government and economic regulations on federated learning in emerging digital healthcare systems",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00012-6",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00030-3",
+      "title": "Index",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00030-3",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00002-9",
+      "title": "Contents",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00002-9",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1109/iscc65549.2025.11326299",
+      "title": "Blockchain Federated Learning for Sustainable Retail: Reducing Waste through Collaborative Demand Forecasting",
+      "year": 2025,
+      "doi": "10.1109/iscc65549.2025.11326299",
+      "venue": "2025 IEEE Symposium on Computers and Communications (ISCC)"
+    },
+    {
+      "id": "10.21248/gups.98141",
+      "title": "Deep learning in digital healthcare: from centralized models to heterogeneity-aware federated learning",
+      "year": null,
+      "doi": "10.21248/gups.98141",
+      "venue": ""
+    },
+    {
+      "id": "10.1142/9789811287947_0007",
+      "title": "Federated Learning for Securing Data Access and its Applications in Healthcare",
+      "year": 2024,
+      "doi": "10.1142/9789811287947_0007",
+      "venue": "Federated Learning Techniques and Its Application in the Healthcare Industry"
+    },
+    {
+      "id": "10.1109/icisct68600.2025.11441516",
+      "title": "Forecasting Regional Healthcare Workforce Demand in Turkey using Machine Learning Algorithms",
+      "year": 2025,
+      "doi": "10.1109/icisct68600.2025.11441516",
+      "venue": "2025 International Conference on Information Science and Communications Technologies (ICISCT)"
+    },
+    {
+      "id": "10.1142/9789811287947_0006",
+      "title": "Fundamental Theory of Federated Learning, Protocols and Enabling Technologies for Healthcare",
+      "year": 2024,
+      "doi": "10.1142/9789811287947_0006",
+      "venue": "Federated Learning Techniques and Its Application in the Healthcare Industry"
+    },
+    {
+      "id": "10.4018/979-8-3693-1082-3.ch016",
+      "title": "Application Domains of Federated Learning in Healthcare 5.0",
+      "year": 2023,
+      "doi": "10.4018/979-8-3693-1082-3.ch016",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.4018/979-8-3693-2639-8.ch006",
+      "title": "Federated Learning and Fusion of IoT for Smart Healthcare Applications",
+      "year": 2023,
+      "doi": "10.4018/979-8-3693-2639-8.ch006",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.1142/9789811287947_0001",
+      "title": "Federated Learning Techniques and Its Application in the Healthcare Industry",
+      "year": 2024,
+      "doi": "10.1142/9789811287947_0001",
+      "venue": "Federated Learning Techniques and Its Application in the Healthcare Industry"
+    },
+    {
+      "id": "10.1201/9781003546559-8",
+      "title": "Secure Federated Learning Framework for Training Deep Learning Models",
+      "year": 2025,
+      "doi": "10.1201/9781003546559-8",
+      "venue": "Decentralized Healing"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00015-7",
+      "title": "Privacy and profit: the dual benefits of federated learning in metaverse healthcare systems",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00015-7",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00006-0",
+      "title": "Preface",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00006-0",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.4018/979-8-3693-2639-8.ch005",
+      "title": "The Impact of Federated Learning on AI-Enhanced Healthcare Delivery",
+      "year": 2023,
+      "doi": "10.4018/979-8-3693-2639-8.ch005",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.4018/979-8-3373-3306-9.ch002",
+      "title": "Advancing AI Integration in Healthcare Using Federated Learning",
+      "year": 2025,
+      "doi": "10.4018/979-8-3373-3306-9.ch002",
+      "venue": "Advances in Computational Intelligence and Robotics"
+    },
+    {
+      "id": "10.3390/su132313050",
+      "title": "Demand Forecasting of E-Commerce Enterprises Based on Horizontal Federated Learning from the Perspective of Sustainable Development",
+      "year": 2021,
+      "doi": "10.3390/su132313050",
+      "venue": "Sustainability"
+    },
+    {
+      "id": "10.1088/1742-6596/2914/1/012008",
+      "title": "A framework for demand response load forecasting based on federated learning",
+      "year": 2024,
+      "doi": "10.1088/1742-6596/2914/1/012008",
+      "venue": "Journal of Physics: Conference Series"
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00020-5",
+      "title": "Contents",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00020-5",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.26756/th.2022.474",
+      "title": "On-Demand Client Deployment And Selection In Federated Learning. (c2022)",
+      "year": null,
+      "doi": "10.26756/th.2022.474",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/b978-0-443-13897-3.00022-9",
+      "title": "Index",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-13897-3.00022-9",
+      "venue": "Federated Learning for Digital Healthcare Systems"
+    },
+    {
+      "id": "10.1016/b978-0-443-33789-5.00031-5",
+      "title": "Title page",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33789-5.00031-5",
+      "venue": "Federated Learning in Metaverse Healthcare"
+    },
+    {
+      "id": "10.1201/9781032694870-3",
+      "title": "Federated Deep Learning Systems in Healthcare",
+      "year": 2024,
+      "doi": "10.1201/9781032694870-3",
+      "venue": "Federated Deep Learning for Healthcare"
+    },
+    {
+      "id": "10.1109/aimla63829.2025.11040764",
+      "title": "Design and Development of a Federated Learning Scheme for EV Charging with Demand Based Priority",
+      "year": 2025,
+      "doi": "10.1109/aimla63829.2025.11040764",
+      "venue": "2025 3rd International Conference on Artificial Intelligence and Machine Learning Applications Theme: Healthcare and Internet of Things (AIMLA)"
+    },
+    {
+      "id": "10.1201/9781003591085-7",
+      "title": "AI and federated learning",
+      "year": 2025,
+      "doi": "10.1201/9781003591085-7",
+      "venue": "Federated Learning for Neural Disorders in Healthcare 6.0"
+    },
+    {
+      "id": "10.1109/icpsasia61913.2024.10761280",
+      "title": "Day-ahead Demand Response Potential Forecasting Method for Data Centers Based on Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/icpsasia61913.2024.10761280",
+      "venue": "2024 IEEE/IAS Industrial and Commercial Power System Asia (I&amp;amp;CPS Asia)"
+    },
+    {
+      "id": "10.5220/0012967700004508",
+      "title": "Distributed Learning in Healthcare: Application of Federated Learning to Skin Cancer Diagnosis",
+      "year": 2024,
+      "doi": "10.5220/0012967700004508",
+      "venue": "Proceedings of the 1st International Conference on Engineering Management, Information Technology and Intelligence"
+    },
+    {
+      "id": "10.2139/ssrn.6040114",
+      "title": "Privacy-Preserving Federated Learning for Healthcare IoT Systems",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6040114",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013635000003979",
+      "title": "Learning Without Sharing: A Comparative Study of Federated Learning Models for Healthcare",
+      "year": 2025,
+      "doi": "10.5220/0013635000003979",
+      "venue": "Proceedings of the 22nd International Conference on Security and Cryptography"
+    },
+    {
+      "id": "10.7717/peerj-cs.3942/table-1",
+      "title": "Table 1: Summary of ophthalmology and federated learning (FL) applications in healthcare.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.3942/table-1",
+      "venue": ""
+    },
+    {
+      "id": "10.4018/979-8-3693-1874-4.ch016",
+      "title": "Overview of Federated Learning and Its Advantages",
+      "year": 2024,
+      "doi": "10.4018/979-8-3693-1874-4.ch016",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    },
+    {
+      "id": "10.4018/979-8-3693-1874-4.ch008",
+      "title": "Federated Learning Approach to Safeguard User Privacy",
+      "year": 2024,
+      "doi": "10.4018/979-8-3693-1874-4.ch008",
+      "venue": "Advances in Healthcare Information Systems and Administration"
+    }
+  ]
+}
