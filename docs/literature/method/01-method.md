@@ -23,16 +23,20 @@ which the numbers below state rather than hide.
 
 ## What was actually done
 
-The papers were collected by reading by topic, by following citations out of papers already in
-hand, and from reading lists assembled outside this project. No record of the searches behind those
-lists survives: not a string, not a database, not a date. That is the honest position, and it is
-why the distinction between the two arms below matters.
+The papers were searched for, found and downloaded — through search engines, publisher and repository
+pages, and Zotero's own lookups — then filed by category. Papers were also reached by reading by topic,
+by following citations out of papers already in hand, and from reading lists assembled outside this
+project. What did not survive is the **record** of those searches: not a string, not an engine, not a
+date. That is the honest position, and it is why the distinction between the arms below matters.
 
-So the record has two arms, and they are reported separately rather than merged into one flattering
-funnel:
+So the record has three parts, reported separately rather than merged into one flattering funnel:
 
-- **The library.** 124 PDFs are held under `docs/`. They were identified by the reading described
-  above. Thirty-three of them carry a citation in Chapter 1 or Chapter 2; the other 93 are read for
+- **The library.** 127 PDFs are held under `docs/`, and every one was searched for, found and
+  downloaded rather than sitting on a shelf: 56 from arXiv, 8 from IEEE, 8 from Elsevier, 7 from ACM,
+  5 from a Monash University working-paper series, and 43 from 31 other publishers, agencies and
+  repositories. `09-library-provenance.csv` carries a row per file with the evidence that
+  decided its source, DOI prefix or page text, so a reader can disagree with one call without trusting
+  the rest. Thirty-five carry a citation in Chapter 1 or Chapter 2; the other 92 are read for
   background, used by the technical specification, or outside the review's topics.
 - **The included works.** The 35 works cited in the reference lists of the two chapter tabs in the
   shared document — Chapter 1 and Chapter 2 — take precedence over any earlier list. Those two lists
@@ -50,7 +54,7 @@ top to bottom, this is the whole method:
 ```mermaid
 flowchart TB
     REF["Chapter 1 and Chapter 2<br/>reference lists"]
-    LIB["Library: 127 PDFs<br/>already on disk"]
+    LIB["Library: 127 PDFs<br/>searched for, found and downloaded"]
     SS["Nine strings, run 2026-12-13<br/>OpenAlex and Crossref"]
     REC["11,267 records<br/>9,753 after deduplication"]
     SNOW["Read by topic and by citation<br/>chaining, backward then forward"]
@@ -272,6 +276,7 @@ reporting shape, not the method.
 | `05-openalex-match.csv` | one verdict per included work, from the DOI registries and the index |
 | `06-web-location.csv` | the engine, exact query, date, URL and page evidence for every included work: a DOI where one resolves, a traced web page where none exists |
 | `07-snowballing.csv` | which of the 35 works cite each other, from the reference list held for each DOI |
+| `09-library-provenance.csv` | where every held PDF came from, with the DOI prefix or page text that decided it |
 | `raw/` | the stored responses `02-search-log.csv` is generated from |
 
 `scripts/literature_search.py` runs the searches and can rewrite the log from stored responses
