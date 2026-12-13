@@ -1,0 +1,639 @@
+{
+ "document_id": "1fTaBWXwEbXUzes3FAXZzh_DEdLiJVnP0Wzy8s5zwduY",
+ "document_title": "198 RRLs hehehe",
+ "tab_id": "t.d0rfswjmdkw",
+ "tab_title": "Chapter 2 Draft",
+ "read_only": true,
+ "matrix_basis": {
+  "headline_distinct": 23,
+  "source_backed_distinct": 22,
+  "shared_row_distinct": 21
+ },
+ "narrative": {
+  "distinct_works": 21,
+  "citation_instances": 38,
+  "duplicate_mentions": 17,
+  "counts": {
+   "aryani2026": 1,
+   "cho2020": 3,
+   "gao2022": 1,
+   "gu2021": 2,
+   "huang2021": 2,
+   "huang2022": 1,
+   "johnson2026": 1,
+   "joshi2022": 4,
+   "li2021_fedbn": 1,
+   "li2021_niid": 3,
+   "liu2026": 1,
+   "mcmahan2017": 3,
+   "mu2021": 1,
+   "nguyen2022": 2,
+   "ogier2023": 1,
+   "ribero2022": 2,
+   "shi2023": 2,
+   "shin2022": 2,
+   "wei2023": 2,
+   "yang2024": 1,
+   "yemini2022": 2
+  },
+  "instances": [
+   {
+    "paragraph": 6,
+    "match": "Aryani et al. 2026)",
+    "surname": "Aryani",
+    "initial": "",
+    "year": "2026",
+    "work_id": "aryani2026"
+   },
+   {
+    "paragraph": 7,
+    "match": "Liu et al. 2026)",
+    "surname": "Liu",
+    "initial": "",
+    "year": "2026",
+    "work_id": "liu2026"
+   },
+   {
+    "paragraph": 7,
+    "match": "Johnson and Ebakivie 2026)",
+    "surname": "Johnson",
+    "initial": "",
+    "year": "2026",
+    "work_id": "johnson2026"
+   },
+   {
+    "paragraph": 8,
+    "match": "Joshi et al. 2022)",
+    "surname": "Joshi",
+    "initial": "",
+    "year": "2022",
+    "work_id": "joshi2022"
+   },
+   {
+    "paragraph": 8,
+    "match": "C. Huang et al. 2022)",
+    "surname": "Huang",
+    "initial": "C",
+    "year": "2022",
+    "work_id": "huang2022"
+   },
+   {
+    "paragraph": 9,
+    "match": "Ogier du Terrail et al. 2023)",
+    "surname": "Ogier du Terrail",
+    "initial": "",
+    "year": "2023",
+    "work_id": "ogier2023"
+   },
+   {
+    "paragraph": 9,
+    "match": "Q. Li et al. 2022)",
+    "surname": "Li",
+    "initial": "Q",
+    "year": "2022",
+    "work_id": "li2021_niid"
+   },
+   {
+    "paragraph": 10,
+    "match": "Wei et al. 2023)",
+    "surname": "Wei",
+    "initial": "",
+    "year": "2023",
+    "work_id": "wei2023"
+   },
+   {
+    "paragraph": 14,
+    "match": "Joshi et al. 2022",
+    "surname": "Joshi",
+    "initial": "",
+    "year": "2022",
+    "work_id": "joshi2022"
+   },
+   {
+    "paragraph": 14,
+    "match": "McMahan et al. 2017)",
+    "surname": "McMahan",
+    "initial": "",
+    "year": "2017",
+    "work_id": "mcmahan2017"
+   },
+   {
+    "paragraph": 15,
+    "match": "McMahan et al. 2017)",
+    "surname": "McMahan",
+    "initial": "",
+    "year": "2017",
+    "work_id": "mcmahan2017"
+   },
+   {
+    "paragraph": 15,
+    "match": "Joshi et al. 2022)",
+    "surname": "Joshi",
+    "initial": "",
+    "year": "2022",
+    "work_id": "joshi2022"
+   },
+   {
+    "paragraph": 15,
+    "match": "Wei et al. (2023)",
+    "surname": "Wei",
+    "initial": "",
+    "year": "2023",
+    "work_id": "wei2023"
+   },
+   {
+    "paragraph": 16,
+    "match": "McMahan et al. (2017)",
+    "surname": "McMahan",
+    "initial": "",
+    "year": "2017",
+    "work_id": "mcmahan2017"
+   },
+   {
+    "paragraph": 16,
+    "match": "Joshi et al. (2022)",
+    "surname": "Joshi",
+    "initial": "",
+    "year": "2022",
+    "work_id": "joshi2022"
+   },
+   {
+    "paragraph": 16,
+    "match": "Li et al. (2022)",
+    "surname": "Li",
+    "initial": "",
+    "year": "2022",
+    "work_id": "li2021_niid"
+   },
+   {
+    "paragraph": 20,
+    "match": "Gao et al. 2022)",
+    "surname": "Gao",
+    "initial": "",
+    "year": "2022",
+    "work_id": "gao2022"
+   },
+   {
+    "paragraph": 21,
+    "match": "X. Li et al. 2021)",
+    "surname": "Li",
+    "initial": "X",
+    "year": "2021",
+    "work_id": "li2021_fedbn"
+   },
+   {
+    "paragraph": 21,
+    "match": "Mu et al. 2023)",
+    "surname": "Mu",
+    "initial": "",
+    "year": "2023",
+    "work_id": "mu2021"
+   },
+   {
+    "paragraph": 22,
+    "match": "Shin et al. 2022)",
+    "surname": "Shin",
+    "initial": "",
+    "year": "2022",
+    "work_id": "shin2022"
+   },
+   {
+    "paragraph": 22,
+    "match": "Yang et al. 2024)",
+    "surname": "Yang",
+    "initial": "",
+    "year": "2024",
+    "work_id": "yang2024"
+   },
+   {
+    "paragraph": 23,
+    "match": "Q. Li et al. 2022)",
+    "surname": "Li",
+    "initial": "Q",
+    "year": "2022",
+    "work_id": "li2021_niid"
+   },
+   {
+    "paragraph": 27,
+    "match": "Gu et al., 2021",
+    "surname": "Gu",
+    "initial": "",
+    "year": "2021",
+    "work_id": "gu2021"
+   },
+   {
+    "paragraph": 27,
+    "match": "Nguyen et al., 2022",
+    "surname": "Nguyen",
+    "initial": "",
+    "year": "2022",
+    "work_id": "nguyen2022"
+   },
+   {
+    "paragraph": 27,
+    "match": "Ribero et al., 2022",
+    "surname": "Ribero",
+    "initial": "",
+    "year": "2022",
+    "work_id": "ribero2022"
+   },
+   {
+    "paragraph": 27,
+    "match": "Yemini et al., 2022)",
+    "surname": "Yemini",
+    "initial": "",
+    "year": "2022",
+    "work_id": "yemini2022"
+   },
+   {
+    "paragraph": 28,
+    "match": "Gu et al. (2021)",
+    "surname": "Gu",
+    "initial": "",
+    "year": "2021",
+    "work_id": "gu2021"
+   },
+   {
+    "paragraph": 28,
+    "match": "Nguyen et al. (2022)",
+    "surname": "Nguyen",
+    "initial": "",
+    "year": "2022",
+    "work_id": "nguyen2022"
+   },
+   {
+    "paragraph": 29,
+    "match": "Ribero et al. (2022)",
+    "surname": "Ribero",
+    "initial": "",
+    "year": "2022",
+    "work_id": "ribero2022"
+   },
+   {
+    "paragraph": 29,
+    "match": "Yemini et al. (2022)",
+    "surname": "Yemini",
+    "initial": "",
+    "year": "2022",
+    "work_id": "yemini2022"
+   },
+   {
+    "paragraph": 33,
+    "match": "Cho et al. 2020",
+    "surname": "Cho",
+    "initial": "",
+    "year": "2020",
+    "work_id": "cho2020"
+   },
+   {
+    "paragraph": 33,
+    "match": "T. Huang et al. 2021",
+    "surname": "Huang",
+    "initial": "T",
+    "year": "2021",
+    "work_id": "huang2021"
+   },
+   {
+    "paragraph": 33,
+    "match": "Shi et al. 2023)",
+    "surname": "Shi",
+    "initial": "",
+    "year": "2023",
+    "work_id": "shi2023"
+   },
+   {
+    "paragraph": 34,
+    "match": "Cho et al. (2020)",
+    "surname": "Cho",
+    "initial": "",
+    "year": "2020",
+    "work_id": "cho2020"
+   },
+   {
+    "paragraph": 34,
+    "match": "Shin et al. 2022)",
+    "surname": "Shin",
+    "initial": "",
+    "year": "2022",
+    "work_id": "shin2022"
+   },
+   {
+    "paragraph": 35,
+    "match": "Cho et al. 2020)",
+    "surname": "Cho",
+    "initial": "",
+    "year": "2020",
+    "work_id": "cho2020"
+   },
+   {
+    "paragraph": 35,
+    "match": "Huang et al. (2021)",
+    "surname": "Huang",
+    "initial": "",
+    "year": "2021",
+    "work_id": "huang2021"
+   },
+   {
+    "paragraph": 35,
+    "match": "Shi et al. (2023)",
+    "surname": "Shi",
+    "initial": "",
+    "year": "2023",
+    "work_id": "shi2023"
+   }
+  ],
+  "unmatched": []
+ },
+ "bibliography": {
+  "entries": [
+   {
+    "authors": "Aryani, Fina, Dika P. Destiani, Satibi Satibi, Budi Harsanto, and Ivan S. Pradipta",
+    "year": "2026",
+    "title": "Determinants, Models, Performances, and Strategies of Supply Chain to Address Medicine Stockouts in Primary Health Care: A Scoping Review",
+    "raw": "Aryani, Fina, Dika P. Destiani, Satibi Satibi, Budi Harsanto, and Ivan S. Pradipta. 2026. “Determinants, Models, Performances, and Strategies of Supply Chain to Address Medicine Stockouts in Primary Health Care: A Scoping Review.” Journal of Pharmaceutical Policy and Practice 19 (1): 2659077. https://doi.org/10.1080/20523211.2026.2659077.",
+    "paragraph": 47,
+    "work_id": "aryani2026"
+   },
+   {
+    "authors": "Cho, Yae Jee, Jianyu Wang, and Gauri Joshi",
+    "year": "2020",
+    "title": "Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies",
+    "raw": "Cho, Yae Jee, Jianyu Wang, and Gauri Joshi. 2020. “Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.” arXiv:2010.01243. Preprint, arXiv, October 3. https://doi.org/10.48550/arXiv.2010.01243.",
+    "paragraph": 48,
+    "work_id": "cho2020"
+   },
+   {
+    "authors": "Gao, Dashan, Xin Yao, and Qiang Yang",
+    "year": "2022",
+    "title": "A Survey on Heterogeneous Federated Learning",
+    "raw": "Gao, Dashan, Xin Yao, and Qiang Yang. 2022. “A Survey on Heterogeneous Federated Learning.” arXiv:2210.04505. Preprint, arXiv, October 10. https://doi.org/10.48550/arXiv.2210.04505.",
+    "paragraph": 49,
+    "work_id": "gao2022"
+   },
+   {
+    "authors": "Huang, Chao, Jianwei Huang, and Xin Liu",
+    "year": "2022",
+    "title": "Cross-Silo Federated Learning: Challenges and Opportunities",
+    "raw": "Huang, Chao, Jianwei Huang, and Xin Liu. 2022. “Cross-Silo Federated Learning: Challenges and Opportunities.” arXiv:2206.12949. Preprint, arXiv, June 26. https://doi.org/10.48550/arXiv.2206.12949.",
+    "paragraph": 50,
+    "work_id": "huang2022"
+   },
+   {
+    "authors": "Huang, Tiansheng, Weiwei Lin, Wentai Wu, Ligang He, Keqin Li, and Albert Y. Zomaya",
+    "year": "2021",
+    "title": "An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee",
+    "raw": "Huang, Tiansheng, Weiwei Lin, Wentai Wu, Ligang He, Keqin Li, and Albert Y. Zomaya. 2021. “An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.” IEEE Transactions on Parallel and Distributed Systems 32 (7): 1552–64. https://doi.org/10.1109/TPDS.2020.3040887.",
+    "paragraph": 51,
+    "work_id": "huang2021"
+   },
+   {
+    "authors": "Johnson, Laquanda Leaven, and Oghenetejiri Ebakivie",
+    "year": "2026",
+    "title": "Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare",
+    "raw": "Johnson, Laquanda Leaven, and Oghenetejiri Ebakivie. 2026. “Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.” Logistics 10 (5): 103. https://doi.org/10.3390/logistics10050103.",
+    "paragraph": 52,
+    "work_id": "johnson2026"
+   },
+   {
+    "authors": "Joshi, Madhura, Ankit Pal, and Malaikannan Sankarasubbu",
+    "year": "2022",
+    "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+    "raw": "Joshi, Madhura, Ankit Pal, and Malaikannan Sankarasubbu. 2022. “Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.” ACM Trans. Comput. Healthcare 3 (4): 40:1-40:36. https://doi.org/10.1145/3533708.",
+    "paragraph": 53,
+    "work_id": "joshi2022"
+   },
+   {
+    "authors": "Li, Qinbin, Yiqun Diao, Quan Chen, and Bingsheng He",
+    "year": "2022",
+    "title": "Federated Learning on Non-IID Data Silos: An Experimental Study",
+    "raw": "Li, Qinbin, Yiqun Diao, Quan Chen, and Bingsheng He. 2022. “Federated Learning on Non-IID Data Silos: An Experimental Study.” 2022 IEEE 38th International Conference on Data Engineering (ICDE), May, 965–78. https://doi.org/10.1109/ICDE53745.2022.00077.",
+    "paragraph": 54,
+    "work_id": "li2021_niid"
+   },
+   {
+    "authors": "Li, Xiaoxiao, Meirui Jiang, Xiaofei Zhang, Michael Kamp, and Qi Dou",
+    "year": "2021",
+    "title": "FedBN: Federated Learning on Non-IID Features via Local Batch Normalization",
+    "raw": "Li, Xiaoxiao, Meirui Jiang, Xiaofei Zhang, Michael Kamp, and Qi Dou. 2021. “FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.” arXiv:2102.07623. Preprint, arXiv, May 11. https://doi.org/10.48550/arXiv.2102.07623.",
+    "paragraph": 55,
+    "work_id": "li2021_fedbn"
+   },
+   {
+    "authors": "Liu, Yiwei, Muzi Zhou, Jiahui Yu, et al",
+    "year": "2026",
+    "title": "Optimising Hospital Pharmacy Inventory for High-Value, Intermittent-Demand Drugs Using a Machine-Learning Approach with LightGBM-Tweedie Regression: A Single-Centre, Retrospective Study",
+    "raw": "Liu, Yiwei, Muzi Zhou, Jiahui Yu, et al. 2026. “Optimising Hospital Pharmacy Inventory for High-Value, Intermittent-Demand Drugs Using a Machine-Learning Approach with LightGBM-Tweedie Regression: A Single-Centre, Retrospective Study.” BMJ Open 16 (10): e119366. https://doi.org/10.1136/bmjopen-2026-119366.",
+    "paragraph": 56,
+    "work_id": "liu2026"
+   },
+   {
+    "authors": "McMahan, H. Brendan, Eider Moore, Daniel Ramage, Seth Hampson, and Blaise Agüera y Arcas",
+    "year": "2017",
+    "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+    "raw": "McMahan, H. Brendan, Eider Moore, Daniel Ramage, Seth Hampson, and Blaise Agüera y Arcas. 2017. “Communication-Efficient Learning of Deep Networks from Decentralized Data.” Proceedings of the 20th International Conference on Artificial Intelligence and Statistics 54 (April): 1273–82. https://doi.org/10.48550/arXiv.1602.05629.",
+    "paragraph": 57,
+    "work_id": "mcmahan2017"
+   },
+   {
+    "authors": "Mu, Xutong, Yulong Shen, Ke Cheng, et al",
+    "year": "2023",
+    "title": "FedProc: Prototypical Contrastive Federated Learning on Non-IID Data",
+    "raw": "Mu, Xutong, Yulong Shen, Ke Cheng, et al. 2023. “FedProc: Prototypical Contrastive Federated Learning on Non-IID Data.” Future Generation Computer Systems 143 (June): 93–104. https://doi.org/10.1016/j.future.2023.01.019.",
+    "paragraph": 58,
+    "work_id": "mu2021"
+   },
+   {
+    "authors": "Ogier du Terrail, Jean, Samy-Safwan Ayed, Edwige Cyffers, et al",
+    "year": "2023",
+    "title": "FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings",
+    "raw": "Ogier du Terrail, Jean, Samy-Safwan Ayed, Edwige Cyffers, et al. 2023. “FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.” arXiv:2210.04620. Preprint, arXiv, May 5. https://doi.org/10.48550/arXiv.2210.04620.",
+    "paragraph": 59,
+    "work_id": "ogier2023"
+   },
+   {
+    "authors": "Shi, Yuxin, Zelei Liu, Zhuan Shi, and Han Yu",
+    "year": "2023",
+    "title": "Fairness-Aware Client Selection for Federated Learning",
+    "raw": "Shi, Yuxin, Zelei Liu, Zhuan Shi, and Han Yu. 2023. “Fairness-Aware Client Selection for Federated Learning.” arXiv:2307.10738. Preprint, arXiv, July 20. https://doi.org/10.48550/arXiv.2307.10738.",
+    "paragraph": 60,
+    "work_id": "shi2023"
+   },
+   {
+    "authors": "Shin, Jaemin, Yuanchun Li, Yunxin Liu, and Sung-Ju Lee",
+    "year": "2022",
+    "title": "FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients",
+    "raw": "Shin, Jaemin, Yuanchun Li, Yunxin Liu, and Sung-Ju Lee. 2022. “FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.” Proceedings of the 20th Annual International Conference on Mobile Systems, Applications and Services, June 27, 436–49. https://doi.org/10.1145/3498361.3538917.",
+    "paragraph": 61,
+    "work_id": "shin2022"
+   },
+   {
+    "authors": "Wei, Hanzhe, Na Li, Jiajun Wu, Jiayu Zhou, and Steve Drew",
+    "year": "2023",
+    "title": "Federated Blood Supply Chain Demand Forecasting: A Case Study",
+    "raw": "Wei, Hanzhe, Na Li, Jiajun Wu, Jiayu Zhou, and Steve Drew. 2023. “Federated Blood Supply Chain Demand Forecasting: A Case Study.” Paper presented at KDD Workshop on Federated Learning for Data Mining (FL4Data-Mining). KDD FL4Data-Mining ’23, August 7. https://openreview.net/forum?id=2c0hdQDvf5g.",
+    "paragraph": 62,
+    "work_id": "wei2023"
+   },
+   {
+    "authors": "Yang, Chengxu, Mengwei Xu, Qipeng Wang, et al",
+    "year": "2024",
+    "title": "FLASH: Heterogeneity-Aware Federated Learning at Scale",
+    "raw": "Yang, Chengxu, Mengwei Xu, Qipeng Wang, et al. 2024. “FLASH: Heterogeneity-Aware Federated Learning at Scale.” IEEE Transactions on Mobile Computing 23 (1): 483–500. https://doi.org/10.1109/TMC.2022.3214234.",
+    "paragraph": 63,
+    "work_id": "yang2024"
+   }
+  ],
+  "distinct_works": 17,
+  "duplicates": 0,
+  "counts": {
+   "aryani2026": 1,
+   "cho2020": 1,
+   "gao2022": 1,
+   "huang2021": 1,
+   "huang2022": 1,
+   "johnson2026": 1,
+   "joshi2022": 1,
+   "li2021_fedbn": 1,
+   "li2021_niid": 1,
+   "liu2026": 1,
+   "mcmahan2017": 1,
+   "mu2021": 1,
+   "ogier2023": 1,
+   "shi2023": 1,
+   "shin2022": 1,
+   "wei2023": 1,
+   "yang2024": 1
+  },
+  "unmatched": []
+ },
+ "internal_rrl": {
+  "narrative_only_not_in_bibliography": [
+   {
+    "id": "gu2021",
+    "title": "Fast Federated Learning in the Presence of Arbitrary Device Unavailability",
+    "authors": "Gu, Huang, Zhang & Huang",
+    "year": "2021"
+   },
+   {
+    "id": "nguyen2022",
+    "title": "Federated Learning with Buffered Asynchronous Aggregation",
+    "authors": "Nguyen, Malik, Zhan, Yousefpour, Rabbat, Malek & Huba",
+    "year": "2022"
+   },
+   {
+    "id": "ribero2022",
+    "title": "Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints",
+    "authors": "Ribero, Vikalo & de Veciana",
+    "year": "2022/2023"
+   },
+   {
+    "id": "yemini2022",
+    "title": "Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying",
+    "authors": "Yemini, Saha, Ozfatura, Gündüz & Goldsmith",
+    "year": "2022/2024"
+   }
+  ],
+  "bibliography_only_not_in_narrative": [],
+  "works_in_both": 17
+ },
+ "matrix_vs_rrl": {
+  "matrix_only_vs_narrative": [
+   {
+    "id": "albayrak2023",
+    "title": "Applications of Artificial Intelligence in Inventory Management: A Systematic Review of the Literature",
+    "authors": "Albayrak Ünal, Erkayman & Usanmaz",
+    "year": "2023"
+   },
+   {
+    "id": "croston1972",
+    "title": "Forecasting and Stock Control for Intermittent Demands",
+    "authors": "Croston",
+    "year": "1972"
+   }
+  ],
+  "rrl_narrative_only_vs_matrix": [],
+  "matrix_only_vs_bibliography": [
+   {
+    "id": "albayrak2023",
+    "title": "Applications of Artificial Intelligence in Inventory Management: A Systematic Review of the Literature",
+    "authors": "Albayrak Ünal, Erkayman & Usanmaz",
+    "year": "2023"
+   },
+   {
+    "id": "croston1972",
+    "title": "Forecasting and Stock Control for Intermittent Demands",
+    "authors": "Croston",
+    "year": "1972"
+   },
+   {
+    "id": "gu2021",
+    "title": "Fast Federated Learning in the Presence of Arbitrary Device Unavailability",
+    "authors": "Gu, Huang, Zhang & Huang",
+    "year": "2021"
+   },
+   {
+    "id": "nguyen2022",
+    "title": "Federated Learning with Buffered Asynchronous Aggregation",
+    "authors": "Nguyen, Malik, Zhan, Yousefpour, Rabbat, Malek & Huba",
+    "year": "2022"
+   },
+   {
+    "id": "ribero2022",
+    "title": "Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints",
+    "authors": "Ribero, Vikalo & de Veciana",
+    "year": "2022/2023"
+   },
+   {
+    "id": "yemini2022",
+    "title": "Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying",
+    "authors": "Yemini, Saha, Ozfatura, Gündüz & Goldsmith",
+    "year": "2022/2024"
+   }
+  ],
+  "rrl_bibliography_only_vs_matrix": []
+ },
+ "matrix_only_if_source_backed_22": {
+  "vs_narrative": [
+   {
+    "id": "croston1972",
+    "title": "Forecasting and Stock Control for Intermittent Demands",
+    "authors": "Croston",
+    "year": "1972"
+   }
+  ],
+  "vs_bibliography": [
+   {
+    "id": "croston1972",
+    "title": "Forecasting and Stock Control for Intermittent Demands",
+    "authors": "Croston",
+    "year": "1972"
+   },
+   {
+    "id": "gu2021",
+    "title": "Fast Federated Learning in the Presence of Arbitrary Device Unavailability",
+    "authors": "Gu, Huang, Zhang & Huang",
+    "year": "2021"
+   },
+   {
+    "id": "nguyen2022",
+    "title": "Federated Learning with Buffered Asynchronous Aggregation",
+    "authors": "Nguyen, Malik, Zhan, Yousefpour, Rabbat, Malek & Huba",
+    "year": "2022"
+   },
+   {
+    "id": "ribero2022",
+    "title": "Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints",
+    "authors": "Ribero, Vikalo & de Veciana",
+    "year": "2022/2023"
+   },
+   {
+    "id": "yemini2022",
+    "title": "Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying",
+    "authors": "Yemini, Saha, Ozfatura, Gündüz & Goldsmith",
+    "year": "2022/2024"
+   }
+  ],
+  "rrl_only_vs_narrative": [],
+  "rrl_only_vs_bibliography": []
+ }
+}
