@@ -9,6 +9,7 @@ dependencies = [
     "jupyterlab>=4.2",
     "matplotlib>=3.9",
     "numpy>=2.0",
+    "openpyxl>=3.1",
     "pandas>=2.2",
 ]
 
@@ -32,6 +33,9 @@ packages = ["src/fl_thesis"]
 [tool.ruff]
 line-length = 100
 src = ["src", "notebooks", "scripts"]
+# runs/ and data/ are generated or partner-supplied; docs/literature/snapshots holds frozen
+# one-off analysis scripts kept as evidence, not as maintained code.
+extend-exclude = ["runs", "data", "docs/literature/snapshots"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -40,3 +44,14 @@ select = ["E", "F", "I", "UP", "B"]
 # matplotlib.use("Agg") must run before pyplot is imported, so those imports cannot sit
 # at the top of the file.
 "src/fl_thesis/figures.py" = ["E402"]
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+pythonVersion = "3.13"
+# Scoped deliberately: docs/ is prose and frozen snapshots, not maintained code.
+include = ["src", "scripts"]
+extraPaths = ["src"]
+venvPath = "."
+venv = ".venv"
+# scripts/ are run as files, not imported as a package, so their sibling imports are fine.
+reportImplicitRelativeImport = "none"
