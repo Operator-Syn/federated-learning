@@ -1,0 +1,715 @@
+{
+  "search_id": "S7",
+  "source": "crossref",
+  "topic": "statistical heterogeneity",
+  "exact_string": "\"federated learning\" \"non-iid\"",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 4571328,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.1109/tmc.2025.3585538/mm1",
+      "title": "From Non-IID to IID: Mobility-aware Hierarchical Federated Learning with Client-Edge Association Control_supp1-3585538.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2025.3585538/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/jiot.2026.3724967/mm1",
+      "title": "FedPLN: Federated Learning with Prototype Learning Networks on Non-IID Data_supp1-3724967.pdf",
+      "year": null,
+      "doi": "10.1109/jiot.2026.3724967/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2024.3376697/mm1",
+      "title": "FedCiR: Client-Invariant Representation Learning for Federated Non-IID Features_supp1-3376697.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2024.3376697/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2024.3517592/mm1",
+      "title": "Digital Twin-Empowered Federated Incremental Learning for Non-IID Privacy Data_supp1-3517592.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2024.3517592/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tsc.2023.3332102/mm1",
+      "title": "Differentially Private Auction Design for Federated Learning with non-IID Data_supp1-3332102.pdf",
+      "year": null,
+      "doi": "10.1109/tsc.2023.3332102/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tsc.2025.3536309/mm1",
+      "title": "Enhancing Federated Learning through Layer-wise Aggregation over Non-IID Data_supp1-3536309.pdf",
+      "year": null,
+      "doi": "10.1109/tsc.2025.3536309/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/flta67013.2025.11336705",
+      "title": "Energy Efficiency Factors in Federated Learning: IID and Non-IID Considerations",
+      "year": 2025,
+      "doi": "10.1109/flta67013.2025.11336705",
+      "venue": "2025 3rd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.7717/peerj-cs.3589/fig-6",
+      "title": "Figure 6: The accuracy of federated learning models under different client quantities and non-IID settings.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.3589/fig-6",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2026.3698469/mm1",
+      "title": "Efficient Serverless Federated Learning with Edge Model Migration on Non-IID Data_supp1-3698469.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2026.3698469/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tc.2025.3625233/mm1",
+      "title": "Toward Personalized Federated Meta-learning with Constrained Hypernetwork on Non-IID Data_supp1-3625233.pdf",
+      "year": null,
+      "doi": "10.1109/tc.2025.3625233/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2024.3503682/mm1",
+      "title": "Mitigating Update Conflict in Non-IID Federated Learning via Orthogonal Class Gradients_supp1-3503682.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2024.3503682/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/ton.2025.3565822/mm1",
+      "title": "Expediting Federated Learning on Non-IID Data by Maximizing Communication Channel Utilization_supp1-3565822.pdf",
+      "year": null,
+      "doi": "10.1109/ton.2025.3565822/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tnse.2025.3638885/mm1",
+      "title": "Knowledge-Centric Split Federated Learning With Partial Client Participation for Non-IID Data_supp1-3638885.pdf",
+      "year": null,
+      "doi": "10.1109/tnse.2025.3638885/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tkde.2024.3379001/mm1",
+      "title": "Differentially Private Federated Learning on Non-iid Data: Convergence Analysis and Adaptive Optimization_supp1-3379001.pdf",
+      "year": null,
+      "doi": "10.1109/tkde.2024.3379001/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0014495300004084",
+      "title": "Generalizable Hyperparameter Optimization for Federated Learning on Non-IID Cancer Images",
+      "year": 2026,
+      "doi": "10.5220/0014495300004084",
+      "venue": "Proceedings of the 21st International Conference on Computer Vision Theory and Applications"
+    },
+    {
+      "id": "10.2139/ssrn.7589296",
+      "title": "Jointly Budgeted Bidirectional Compression with Downlink Error Feedback for Non-IID Federated Learning​",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7589296",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tvt.2025.3597870/mm1",
+      "title": "GPAFed: Gradient Projection-Guided Adaptive Aggregation Strategy for Federated Learning under non-IID Data_supp1-3597870.pdf",
+      "year": null,
+      "doi": "10.1109/tvt.2025.3597870/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmi.2025.3631235/mm1",
+      "title": "Metadata-Driven Federated Learning of Connectional Brain Templates in Non-IID Multi-Domain Scenarios_supp1-3631235.pdf",
+      "year": null,
+      "doi": "10.1109/tmi.2025.3631235/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tccn.2026.3670272/mm1",
+      "title": "Federated Learning with Stage-wise Trajectory Matching for UAV Networks on Non-IID Data_supp1-3670272.pdf",
+      "year": null,
+      "doi": "10.1109/tccn.2026.3670272/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7265391",
+      "title": "FedPGP: Prototype-Guided Gradient Projection for Non-IID Federated Learning",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7265391",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tai.2024.3430250/mm1",
+      "title": "A Study of Enhancing Federated Learning on Non-IID Data with Server Learning_supp1-3430250.pdf",
+      "year": null,
+      "doi": "10.1109/tai.2024.3430250/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4411404",
+      "title": "Federated Learning with Non-Iid Data Via Local Model Pruning",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4411404",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4656626",
+      "title": "Metaclusterfl: Personalized Federated Learning on Non-Iid Data with Meta-Learning and Clustering",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4656626",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013685100004000",
+      "title": "Peer-to-Peer Federated Learning with Trusted Data Sharing for Non-IID Mitigation",
+      "year": 2025,
+      "doi": "10.5220/0013685100004000",
+      "venue": "Proceedings of the 17th International Joint Conference on Knowledge Discovery, Knowledge Engineering and Knowledge Management"
+    },
+    {
+      "id": "10.1109/tifs.2025.3623924/mm1",
+      "title": "LPP-FL: A Lightweight Privacy-Preserving Federated Learning Against Byzantine Attacks on Non-IID Data_supp1-3623924.pdf",
+      "year": null,
+      "doi": "10.1109/tifs.2025.3623924/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tsc.2026.3686986/mm1",
+      "title": "AdpFL: A Privacy-Preserving Federated Learning Framework through Adaptive Model Pruning on Non-IID Data_supp1-3686986.pdf",
+      "year": null,
+      "doi": "10.1109/tsc.2026.3686986/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7776825",
+      "title": "Fairness-Aware Reliability Calibration and Personalized Federated Learning for Non-IID Edge Intelligence: A Review",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7776825",
+      "venue": ""
+    },
+    {
+      "id": "10.58837/chula.the.2023.881",
+      "title": "Enhancing the performance of federated learning with diffusion models: leveraging synthetic data to address non-IID data challenges",
+      "year": null,
+      "doi": "10.58837/chula.the.2023.881",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/jiot.2026.3740854/mm1",
+      "title": "DCFL-LI: A Dynamic Clustered Federated Learning Framework with Layer-Aware Inheritance for Non-IID Data_supp1-3740854.pdf",
+      "year": null,
+      "doi": "10.1109/jiot.2026.3740854/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/asyu71790.2026.11772439",
+      "title": "Comparison of Centralized Learning and Federated Learning Approaches for Stroke Prediction under IID and Non-IID Data Distributions",
+      "year": 2026,
+      "doi": "10.1109/asyu71790.2026.11772439",
+      "venue": "2026 Innovations in Intelligent Systems and Applications Conference (ASYU)"
+    },
+    {
+      "id": "10.1109/tmc.2026.3681477/mm1",
+      "title": "Adaptive Model Slimming for Communication and Computation Efficient Federated Edge Learning Under Non-IID Data Distribution_supp1-3681477.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2026.3681477/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4887224",
+      "title": "Multi-Level Analyzation of Imbalance to Resolve Non-Iid-Ness in Federated Learning",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4887224",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/ton.2026.3692159/mm1",
+      "title": "SemiSFL: A Novel Semi-Supervised Split Federated Learning System for Efficient Training with Non-IID Data_supp1-3692159.pdf",
+      "year": null,
+      "doi": "10.1109/ton.2026.3692159/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/access.2025.3589535/mm1",
+      "title": "SPATL-XLC: An Explainability-Driven Framework for Efficient and Robust Federated Learning under Non-IID Data_supp1-3589535.mp4",
+      "year": null,
+      "doi": "10.1109/access.2025.3589535/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tetci.2026.3692489/mm1",
+      "title": "Communication-Efficient Federated Learning via Fractional-Order Gradient Descent With Adaptive Momentum Under Non-IID Data_supp1-3692489.pdf",
+      "year": null,
+      "doi": "10.1109/tetci.2026.3692489/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/mis.2022.3167955",
+      "title": "Non-IID Federated Learning",
+      "year": 2022,
+      "doi": "10.1109/mis.2022.3167955",
+      "venue": "IEEE Intelligent Systems"
+    },
+    {
+      "id": "10.54254/2755-2721/2026.34043",
+      "title": "Impact of IID and Non-IID Data Distributions on Federated Learning for Air Quality Prediction",
+      "year": 2026,
+      "doi": "10.54254/2755-2721/2026.34043",
+      "venue": "Applied and Computational Engineering"
+    },
+    {
+      "id": "10.1109/icuis70669.2026.11791117",
+      "title": "Performance Evaluation of Federated Learning Algorithms Under IID and Non-IID Data Distributions",
+      "year": 2026,
+      "doi": "10.1109/icuis70669.2026.11791117",
+      "venue": "2026 6th International Conference on Ubiquitous Computing and Intelligent Information Systems (ICUIS)"
+    },
+    {
+      "id": "10.56726/irjmets98533",
+      "title": "Federated Learning for non-IID Healthcare Data",
+      "year": 2026,
+      "doi": "10.56726/irjmets98533",
+      "venue": "International Research Journal of Modernization in Engineering Technology &amp; Science"
+    },
+    {
+      "id": "10.1109/tmc.2026.3689261/mm1",
+      "title": "Federated Split Learning-enabled Adaptive Gradient Quantization Method for the Internet of Vehicles with non-IID data_supp1-3689261.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2026.3689261/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/info16100861",
+      "title": "Addressing Non-IID with Data Quantity Skew in Federated Learning",
+      "year": 2025,
+      "doi": "10.3390/info16100861",
+      "venue": "Information"
+    },
+    {
+      "id": "10.21203/rs.3.rs-11786771/v1",
+      "title": "DCKD-PFL: Dynamic Clustering and Knowledge Distillation for Personalized Federated Learning on Non-IID Data",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-11786771/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5269607",
+      "title": "Towards Customized Model Discrepancies in Personalized Federated Learning on Non-Iid Data",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5269607",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icss55994.2022.00054",
+      "title": "Differentially Private Auction for Federated Learning with Non-IID Data",
+      "year": 2022,
+      "doi": "10.1109/icss55994.2022.00054",
+      "venue": "2022 International Conference on Service Science (ICSS)"
+    },
+    {
+      "id": "10.47749/t/unicamp.2025.1507329",
+      "title": "HVCFL",
+      "year": null,
+      "doi": "10.47749/t/unicamp.2025.1507329",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/wcnc55385.2023.10118804",
+      "title": "Discrepancy-Aware Federated Learning for Non-IID Data",
+      "year": 2023,
+      "doi": "10.1109/wcnc55385.2023.10118804",
+      "venue": "2023 IEEE Wireless Communications and Networking Conference (WCNC)"
+    },
+    {
+      "id": "10.3390/math11194123",
+      "title": "Privacy-Enhanced Federated Learning for Non-IID Data",
+      "year": 2023,
+      "doi": "10.3390/math11194123",
+      "venue": "Mathematics"
+    },
+    {
+      "id": "10.1002/9781119913924.ch2",
+      "title": "Federated Learning with non‐IID data in Mobile Edge Computing Systems",
+      "year": 2023,
+      "doi": "10.1002/9781119913924.ch2",
+      "venue": "Federated Learning for Future Intelligent Wireless Networks"
+    },
+    {
+      "id": "10.7840/kics.2024.49.8.1118",
+      "title": "Adaptive Federated Learning in Non-IID Data Environment",
+      "year": 2024,
+      "doi": "10.7840/kics.2024.49.8.1118",
+      "venue": "The Journal of Korean Institute of Communications and Information Sciences"
+    },
+    {
+      "id": "10.1109/vtc2023-spring57618.2023.10200108",
+      "title": "Fast converging Federated Learning with Non-IID Data",
+      "year": 2023,
+      "doi": "10.1109/vtc2023-spring57618.2023.10200108",
+      "venue": "2023 IEEE 97th Vehicular Technology Conference (VTC2023-Spring)"
+    },
+    {
+      "id": "10.1109/tmc.2024.3365295/mm1",
+      "title": "Feature Matching Data Synthesis for Non-IID Federated Learning_supp1-3365295.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2024.3365295/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5332998",
+      "title": "Fedemmd: Entropy and Mmd-Based Data and Aggregation Selection for Non-Iid and Long-Tailed Data in Federated Learning",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5332998",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.neucom.2026.135379",
+      "title": "FedPGP: Prototype-guided gradient projection for non-IID federated learning",
+      "year": 2027,
+      "doi": "10.1016/j.neucom.2026.135379",
+      "venue": "Neurocomputing"
+    },
+    {
+      "id": "10.3390/electronics14163286",
+      "title": "FedDPA: Dynamic Prototypical Alignment for Federated Learning with Non-IID Data",
+      "year": 2025,
+      "doi": "10.3390/electronics14163286",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.22541/au.174731423.33892933/v1",
+      "title": "Quantum-Classical Federated Learning: Enhancing Robustness Against Backdoor Attacks in Non-IID Environments",
+      "year": 2025,
+      "doi": "10.22541/au.174731423.33892933/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7271806",
+      "title": "Federated Causal Feature Selection for Non-IID High-Dimensional Data",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7271806",
+      "venue": ""
+    },
+    {
+      "id": "10.21203/rs.3.rs-10863189/v1",
+      "title": "ASWA: An Adaptive Similarity-Weighted Aggregation Algorithm for Communication-Efficient Federated Learning under Non-IID Data",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-10863189/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/s22218263",
+      "title": "DAG-Based Blockchain Sharding for Secure Federated Learning with Non-IID Data",
+      "year": 2022,
+      "doi": "10.3390/s22218263",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.2139/ssrn.5736501",
+      "title": "Quorum Federated Learning (QFL): A Data-Aware Semi-Asynchronous Strategy for Robust Performance in Non-IID Environments",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5736501",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5240771",
+      "title": "Autoencoder-Based Clustered Federated Learning with Importance-Aware Aggregation for Sentiment Analysis on Non-Iid Data",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5240771",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/southeastcon63549.2026.11476171",
+      "title": "Secure Federated Learning Under Non-IID and Multimodal Breast Imaging",
+      "year": 2026,
+      "doi": "10.1109/southeastcon63549.2026.11476171",
+      "venue": "SoutheastCon 2026"
+    },
+    {
+      "id": "10.3390/electronics12071580",
+      "title": "Towards Convergence in Federated Learning via Non-IID Analysis in a Distributed Solar Energy Grid",
+      "year": 2023,
+      "doi": "10.3390/electronics12071580",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1117/12.2640939",
+      "title": "An efficient federated learning optimization algorithm on non-IID data",
+      "year": 2022,
+      "doi": "10.1117/12.2640939",
+      "venue": "International Conference on Cloud Computing, Performance Computing, and Deep Learning (CCPCDL 2022)"
+    },
+    {
+      "id": "10.21437/interspeech.2022-720",
+      "title": "Decoupled Federated Learning for ASR with Non-IID Data",
+      "year": 2022,
+      "doi": "10.21437/interspeech.2022-720",
+      "venue": "Interspeech 2022"
+    },
+    {
+      "id": "10.2139/ssrn.6946181",
+      "title": "FedRaDR: Reliability-Aware Distillation and Regularization for Non-IID Federated Learning",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6946181",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/aiahpc66801.2025.11290216",
+      "title": "Federated Learning in News Text Classification: Comparing Fed-Avg and Fed-Prox Under IID and Non-IID Conditions",
+      "year": 2025,
+      "doi": "10.1109/aiahpc66801.2025.11290216",
+      "venue": "2025 5th International Conference on Artificial Intelligence, Automation and High Performance Computing (AIAHPC)"
+    },
+    {
+      "id": "10.1109/eiecs72464.2026.11805816",
+      "title": "A Stage- and Drift-Aware Dynamic Proximal Federated Optimization Method for Non-IID Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/eiecs72464.2026.11805816",
+      "venue": "2026 6th International Conference on Electronic Information Engineering and Computer Science (EIECS)"
+    },
+    {
+      "id": "10.1109/i5cps67958.2026.11452524",
+      "title": "Addressing Non-IID Challenges in Federated Learning with Transfer Learning",
+      "year": 2026,
+      "doi": "10.1109/i5cps67958.2026.11452524",
+      "venue": "2026 International Conference on Computing, Communication, Control and Cyber-Physical Systems (I5CPS)"
+    },
+    {
+      "id": "10.1002/9781394271382.ch11",
+      "title": "Navigating Bias and Ensuring Fairness in Federated Learning",
+      "year": 2025,
+      "doi": "10.1002/9781394271382.ch11",
+      "venue": "Federated Intelligent System for Healthcare"
+    },
+    {
+      "id": "10.2139/ssrn.5294247",
+      "title": "Diffusion Model for Efficient Federated Learning Considering Non-Iid Data in Industry Scenarios",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5294247",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.neucom.2021.07.098",
+      "title": "Federated learning on non-IID data: A survey",
+      "year": 2021,
+      "doi": "10.1016/j.neucom.2021.07.098",
+      "venue": "Neurocomputing"
+    },
+    {
+      "id": "10.1109/icmla66185.2025.00038",
+      "title": "A Generative Adversarial based Approach for Continual Federated Learning with Non-IID Data",
+      "year": 2025,
+      "doi": "10.1109/icmla66185.2025.00038",
+      "venue": "2025 International Conference on Machine Learning and Applications (ICMLA)"
+    },
+    {
+      "id": "10.3390/s23031152",
+      "title": "Performance Enhancement in Federated Learning by Reducing Class Imbalance of Non-IID Data",
+      "year": 2023,
+      "doi": "10.3390/s23031152",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.1109/flta67013.2025.11336655",
+      "title": "Client-Aware Model Aggregation for Non-IID Data in Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/flta67013.2025.11336655",
+      "venue": "2025 3rd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.1109/iceace60673.2023.10442280",
+      "title": "Federated learning optimisation algorithm based on Non-IID data",
+      "year": 2023,
+      "doi": "10.1109/iceace60673.2023.10442280",
+      "venue": "2023 IEEE International Conference on Electrical, Automation and Computer Engineering (ICEACE)"
+    },
+    {
+      "id": "10.1109/icsit70359.2026.11765197",
+      "title": "Federated Credit Risk Modeling Using Federated Learning and Attention-Based Deep Neural Network for Non-Iid Attributes",
+      "year": 2026,
+      "doi": "10.1109/icsit70359.2026.11765197",
+      "venue": "2026 International Conference on Sustainability, Innovation &amp; Technology (ICSIT)"
+    },
+    {
+      "id": "10.1109/infocom41043.2020.9155494",
+      "title": "Optimizing Federated Learning on Non-IID Data with Reinforcement Learning",
+      "year": 2020,
+      "doi": "10.1109/infocom41043.2020.9155494",
+      "venue": "IEEE INFOCOM 2020 - IEEE Conference on Computer Communications"
+    },
+    {
+      "id": "10.1145/3651671.3651704",
+      "title": "FedRL: Federated Learning with Non-IID Data via Review Learning",
+      "year": 2024,
+      "doi": "10.1145/3651671.3651704",
+      "venue": "Proceedings of the 2024 16th International Conference on Machine Learning and Computing"
+    },
+    {
+      "id": "10.20944/preprints202505.0439.v4",
+      "title": "Federated Learning for XSS Detection: Analysing OOD, Non-IID Challenges, and Embedding Sensitivity",
+      "year": 2025,
+      "doi": "10.20944/preprints202505.0439.v4",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.neucom.2025.129528",
+      "title": "Multi-level analyzation of imbalance to resolve non-IID-ness in federated learning",
+      "year": 2025,
+      "doi": "10.1016/j.neucom.2025.129528",
+      "venue": "Neurocomputing"
+    },
+    {
+      "id": "10.3390/s23229226",
+      "title": "An Optimization Method for Non-IID Federated Learning Based on Deep Reinforcement Learning",
+      "year": 2023,
+      "doi": "10.3390/s23229226",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.1109/gcon69192.2026.11648411",
+      "title": "Federated Learning in the Presence of Non-IID Data: A Systematic Survey",
+      "year": 2026,
+      "doi": "10.1109/gcon69192.2026.11648411",
+      "venue": "2026 IEEE Guwahati Subsection Conference (GCON)"
+    },
+    {
+      "id": "10.3390/electronics14224454",
+      "title": "Clustered Federated Learning with Adaptive Similarity for Non-IID Data",
+      "year": 2025,
+      "doi": "10.3390/electronics14224454",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1109/tai.2026.3677838/mm1",
+      "title": "Redefining non-IID Data in Federated Learning for Computer Vision Tasks: Migrating from Labels to Embeddings for Task-Specific Data Distributions_supp1-3677838.pdf",
+      "year": null,
+      "doi": "10.1109/tai.2026.3677838/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/ijcnn60899.2024.10651181",
+      "title": "MetaClusterFL: Personalized Federated Learning on Non-IID data with Meta-learning and Clustering",
+      "year": 2024,
+      "doi": "10.1109/ijcnn60899.2024.10651181",
+      "venue": "2024 International Joint Conference on Neural Networks (IJCNN)"
+    },
+    {
+      "id": "10.21203/rs.3.rs-8425166/v1",
+      "title": "FedXGB-OptDP: A Privacy-Optimised Federated XGBoost Framework with Differential Privacy for IID and Non-IID healthcare data",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-8425166/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.20944/preprints202505.0439.v1",
+      "title": "Federated Learning for XSS Detection: Analysing OOD, Non-IID Challenges, and Embedding Sensitivity",
+      "year": 2025,
+      "doi": "10.20944/preprints202505.0439.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.20944/preprints202505.0439.v3",
+      "title": "Federated Learning for XSS Detection: Analysing OOD, Non-IID Challenges, and Embedding Sensitivity",
+      "year": 2025,
+      "doi": "10.20944/preprints202505.0439.v3",
+      "venue": ""
+    },
+    {
+      "id": "10.54254/2755-2721/86/20241581",
+      "title": "Comparative analysis of federated learning algorithms under non-IID data",
+      "year": 2024,
+      "doi": "10.54254/2755-2721/86/20241581",
+      "venue": "Applied and Computational Engineering"
+    },
+    {
+      "id": "10.1109/access.2023.3271517",
+      "title": "FedLC: Optimizing Federated Learning in Non-IID Data via Label-Wise Clustering",
+      "year": 2023,
+      "doi": "10.1109/access.2023.3271517",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1109/ijcnn60899.2024.10650791",
+      "title": "DCFL: Non-IID Awareness Dataset Condensation Aided Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/ijcnn60899.2024.10650791",
+      "venue": "2024 International Joint Conference on Neural Networks (IJCNN)"
+    },
+    {
+      "id": "10.1007/s42484-022-00091-z",
+      "title": "Non-IID quantum federated learning with one-shot communication complexity",
+      "year": 2023,
+      "doi": "10.1007/s42484-022-00091-z",
+      "venue": "Quantum Machine Intelligence"
+    },
+    {
+      "id": "10.1109/insai60116.2023.00067",
+      "title": "Learning to be Fair: A Federated Learning Aggregation Approach on Non-IID Data",
+      "year": 2023,
+      "doi": "10.1109/insai60116.2023.00067",
+      "venue": "2023 3rd International Conference on Networking Systems of AI (INSAI)"
+    },
+    {
+      "id": "10.1109/compsac69091.2026.00016",
+      "title": "Agent-Orchestrated Federated Representation Learning for Non-IID Data",
+      "year": 2026,
+      "doi": "10.1109/compsac69091.2026.00016",
+      "venue": "2026 IEEE 50th Annual Computers, Software, and Applications Conference (COMPSAC)"
+    },
+    {
+      "id": "10.1109/mlnlp63328.2024.10800660",
+      "title": "Poisoning Attacks Against Non-IID Federated Learning with Mixed-Data Calibration",
+      "year": 2024,
+      "doi": "10.1109/mlnlp63328.2024.10800660",
+      "venue": "2024 7th International Conference on Machine Learning and Natural Language Processing (MLNLP)"
+    },
+    {
+      "id": "10.1109/gcwkshps68340.2025.11591180",
+      "title": "Federated Learning Poisoning Guard in Non-IID IDS",
+      "year": 2025,
+      "doi": "10.1109/gcwkshps68340.2025.11591180",
+      "venue": "2025 IEEE Globecom Workshops (GC Wkshps)"
+    },
+    {
+      "id": "10.21203/rs.3.rs-7850701/v1",
+      "title": "A Novel Neural Network-Based Federated Learning System for Imbalanced and Non-IID Data",
+      "year": 2025,
+      "doi": "10.21203/rs.3.rs-7850701/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/electronics12071660",
+      "title": "A Clustered Federated Learning Method of User Behavior Analysis Based on Non-IID Data",
+      "year": 2023,
+      "doi": "10.3390/electronics12071660",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1109/icoict71118.2026.11664782",
+      "title": "Federated Learning with Differential Privacy for Fraud Detection: Evaluating Performance Under IID and Non-IID Data Distributions",
+      "year": 2026,
+      "doi": "10.1109/icoict71118.2026.11664782",
+      "venue": "2026 14th International Conference on Information and Communication Technology (ICoICT)"
+    },
+    {
+      "id": "10.20944/preprints202505.0439.v2",
+      "title": "Federated Learning for XSS Detection: Analysing OOD, Non-IID Challenges, and Embedding Sensitivity",
+      "year": 2025,
+      "doi": "10.20944/preprints202505.0439.v2",
+      "venue": ""
+    }
+  ]
+}
