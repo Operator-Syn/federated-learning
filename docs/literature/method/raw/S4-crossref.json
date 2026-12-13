@@ -1,0 +1,715 @@
+{
+  "search_id": "S4",
+  "source": "crossref",
+  "topic": "fairness and participation",
+  "exact_string": "\"federated learning\" fairness participation",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 3035373,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.32657/10356/200726",
+      "title": "Fairness-aware federated learning",
+      "year": null,
+      "doi": "10.32657/10356/200726",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/access.2026.3737209/mm1",
+      "title": "Federated Learning with Multiple Fairness Constraints_supp1-3737209.pdf",
+      "year": null,
+      "doi": "10.1109/access.2026.3737209/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.31979/etd.tujq-uxhp",
+      "title": "Bias and Fairness in Federated Learning for Healthcare",
+      "year": null,
+      "doi": "10.31979/etd.tujq-uxhp",
+      "venue": ""
+    },
+    {
+      "id": "10.7717/peerj-cs.3589/fig-9",
+      "title": "Figure 9: Fairness and performance comparison using reputation management in federated learning.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.3589/fig-9",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/b978-0-44-323641-9.00016-9",
+      "title": "Improving performance fairness in federated learning for heterogeneous medical images",
+      "year": 2025,
+      "doi": "10.1016/b978-0-44-323641-9.00016-9",
+      "venue": "Federated Learning for Medical Imaging"
+    },
+    {
+      "id": "10.14711/thesis-991013351458303412",
+      "title": "Improving fairness-aware federated learning for facial image classification",
+      "year": null,
+      "doi": "10.14711/thesis-991013351458303412",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tpami.2024.3418862/mm1",
+      "title": "Federated Learning for Generalization, Robustness, Fairness: A Survey and Benchmark_supp1-3418862.pdf",
+      "year": null,
+      "doi": "10.1109/tpami.2024.3418862/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tpds.2025.3649863/mm1",
+      "title": "FairGFL: Privacy-Preserving Fairness-Aware Federated Learning with Overlapping Subgraphs_supp1-3649863.pdf",
+      "year": null,
+      "doi": "10.1109/tpds.2025.3649863/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-030-96896-0_8",
+      "title": "Federated Learning and Fairness",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-96896-0_8",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/icses63445.2024.10763231",
+      "title": "PIM-FFL: Evaluating Participation Index Metrics for Fairness Enhancement in Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/icses63445.2024.10763231",
+      "venue": "2024 4th International Conference on Sustainable Expert Systems (ICSES)"
+    },
+    {
+      "id": "10.5220/0013397900003967",
+      "title": "Fair Client Selection in Federated Learning: Enhancing Fairness in Collaborative AI Systems",
+      "year": 2025,
+      "doi": "10.5220/0013397900003967",
+      "venue": "Proceedings of the 14th International Conference on Data Science, Technology and Applications"
+    },
+    {
+      "id": "10.1201/9781003466581-4",
+      "title": "User Participation and Incentives in Federated Learning",
+      "year": 2024,
+      "doi": "10.1201/9781003466581-4",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/jiot.2026.3732626/mm1",
+      "title": "Cost-Benefit Aware Participation in Federated Learning Client Selection_supp1-3732626.pdf",
+      "year": null,
+      "doi": "10.1109/jiot.2026.3732626/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-030-63076-8_14",
+      "title": "Collaborative Fairness in Federated Learning",
+      "year": 2020,
+      "doi": "10.1007/978-3-030-63076-8_14",
+      "venue": "Lecture Notes in Computer Science"
+    },
+    {
+      "id": "10.2139/ssrn.7776825",
+      "title": "Fairness-Aware Reliability Calibration and Personalized Federated Learning for Non-IID Edge Intelligence: A Review",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7776825",
+      "venue": ""
+    },
+    {
+      "id": "10.1145/3531146.3533081",
+      "title": "Minimax Demographic Group Fairness in Federated Learning",
+      "year": 2022,
+      "doi": "10.1145/3531146.3533081",
+      "venue": "2022 ACM Conference on Fairness Accountability and Transparency"
+    },
+    {
+      "id": "10.1109/tmc.2025.3566421/mm1",
+      "title": "Enhancing Convergence, Privacy and Fairness for Wireless Personalized Federated Learning: Quantization-Assisted Min-Max Fair Scheduling_supp1-3566421.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2025.3566421/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1609/aaaiss.v10i1.43442",
+      "title": "Fairness Is Not Universal: Towards Contextualized and Autonomous Fairness in Federated Learning",
+      "year": 2026,
+      "doi": "10.1609/aaaiss.v10i1.43442",
+      "venue": "Proceedings of the AAAI Symposium Series"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00016-8",
+      "title": "Fairness in federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00016-8",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.2139/ssrn.4601101",
+      "title": "Enforcing Group Fairness in Privacy-Preserving Federated Learning",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4601101",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2024.3392212/mm1",
+      "title": "Embracing Federated Learning: Enabling Weak Client Participation via Partial Model Training_supp1-3392212.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2024.3392212/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.21203/rs.3.rs-11072587/v1",
+      "title": "Beyond Dirichlet Alpha: Realized Client Heterogeneity for Privacy–Utility–Fairness Evaluation in Federated Learning",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-11072587/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6990082",
+      "title": "Causal graph based fairness auditing for federated learning under selection bias",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6990082",
+      "venue": ""
+    },
+    {
+      "id": "10.1609/aies.v8i3.36730",
+      "title": "Fairness in Federated Learning: Fairness for Whom?",
+      "year": 2025,
+      "doi": "10.1609/aies.v8i3.36730",
+      "venue": "Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society"
+    },
+    {
+      "id": "10.1109/access.2026.3718281",
+      "title": "Fairness-Aware Federated Learning Framework for ICU Mortality Prediction",
+      "year": 2026,
+      "doi": "10.1109/access.2026.3718281",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1109/tnsm.2026.3759730/mm1",
+      "title": "DCFS-FL: Dynamic Clustering and Fairness-Aware Selection for Federated Learning Radio Link Failure Detection in 5G Networks_supp1-3759730.pdf",
+      "year": null,
+      "doi": "10.1109/tnsm.2026.3759730/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/access.2026.3737209",
+      "title": "Federated Learning With Multiple Fairness Constraints",
+      "year": 2026,
+      "doi": "10.1109/access.2026.3737209",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.4324/9780203883556-18",
+      "title": "Fairness in Participation in Preschool",
+      "year": 2009,
+      "doi": "10.4324/9780203883556-18",
+      "venue": "Participatory Learning in the Early Years"
+    },
+    {
+      "id": "10.24963/ijcai.2025/761",
+      "title": "Learning Heterogeneous Performance-Fairness Trade-offs in Federated Learning",
+      "year": 2025,
+      "doi": "10.24963/ijcai.2025/761",
+      "venue": "Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence"
+    },
+    {
+      "id": "10.1109/tnse.2025.3638885/mm1",
+      "title": "Knowledge-Centric Split Federated Learning With Partial Client Participation for Non-IID Data_supp1-3638885.pdf",
+      "year": null,
+      "doi": "10.1109/tnse.2025.3638885/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4885246",
+      "title": "Sffl: Self-Aware Fairness Federated Learning Framework for Heterogeneous Data Distributions",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4885246",
+      "venue": ""
+    },
+    {
+      "id": "10.1145/3737899.3768525",
+      "title": "Towards Lightweight Input Control for Cross-Device Federated Learning With Dynamic Participation",
+      "year": 2025,
+      "doi": "10.1145/3737899.3768525",
+      "venue": "Proceedings of the Federated Learning and Edge AI for Privacy and Mobility"
+    },
+    {
+      "id": "10.20944/preprints202410.1060.v1",
+      "title": "Addressing Bias and Fairness using Fair Federated Learning: A Systematic Literature Review",
+      "year": 2024,
+      "doi": "10.20944/preprints202410.1060.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.32604/cmes.2023.029451",
+      "title": "AI Fairness–From Machine Learning to Federated Learning",
+      "year": 2024,
+      "doi": "10.32604/cmes.2023.029451",
+      "venue": "Computer Modeling in Engineering &amp; Sciences"
+    },
+    {
+      "id": "10.2139/ssrn.5145003",
+      "title": "Fairness-Optimized Dynamic Aggregation (Foda): A Novel Approach to Equitable Federated Learning in Heterogeneous Environments",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5145003",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/cdma61895.2025.00011",
+      "title": "Questionable Fairness in Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/cdma61895.2025.00011",
+      "venue": "2025 8th International Conference on Data Science and Machine Learning Applications (CDMA)"
+    },
+    {
+      "id": "10.1109/isit54713.2023.10206945",
+      "title": "Differentially Private Online Federated Learning With Personalization and Fairness",
+      "year": 2023,
+      "doi": "10.1109/isit54713.2023.10206945",
+      "venue": "2023 IEEE International Symposium on Information Theory (ISIT)"
+    },
+    {
+      "id": "10.1109/isit54713.2023.10206590",
+      "title": "Federated Learning with Local Fairness Constraints",
+      "year": 2023,
+      "doi": "10.1109/isit54713.2023.10206590",
+      "venue": "2023 IEEE International Symposium on Information Theory (ISIT)"
+    },
+    {
+      "id": "10.2139/ssrn.6387101",
+      "title": "TailorFed: Group-Fairness-Aware Personalized Federated Learning",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6387101",
+      "venue": ""
+    },
+    {
+      "id": "10.1145/3593013.3594102",
+      "title": "Improving Fairness in AI Models on Electronic Health Records: The Case for Federated Learning Methods",
+      "year": 2023,
+      "doi": "10.1145/3593013.3594102",
+      "venue": "2023 ACM Conference on Fairness Accountability and Transparency"
+    },
+    {
+      "id": "10.1186/s13677-023-00535-2",
+      "title": "FedEem: a fairness-based asynchronous federated learning mechanism",
+      "year": 2023,
+      "doi": "10.1186/s13677-023-00535-2",
+      "venue": "Journal of Cloud Computing"
+    },
+    {
+      "id": "10.1109/tnse.2025.3648495/mm1",
+      "title": "EF21 with Momentum and Partial Participation for Non-Convex Federated Learning under Biased Compression_supp1-3648495.pdf",
+      "year": null,
+      "doi": "10.1109/tnse.2025.3648495/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4718107",
+      "title": "Multi-Objective Federated Learning: Balancing Global Performance and Individual Fairness",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4718107",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/gcwkshps68340.2025.11591224",
+      "title": "Decentralized Fairness Aware Multi Task Federated Learning for VR Network",
+      "year": 2025,
+      "doi": "10.1109/gcwkshps68340.2025.11591224",
+      "venue": "2025 IEEE Globecom Workshops (GC Wkshps)"
+    },
+    {
+      "id": "10.1109/access.2023.3295412",
+      "title": "The Current State and Challenges of Fairness in Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/access.2023.3295412",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1109/infocomwkshps65812.2025.11152720",
+      "title": "Fully-Distributed Fairness-Aware Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/infocomwkshps65812.2025.11152720",
+      "venue": "IEEE INFOCOM 2025 - IEEE Conference on Computer Communications Workshops (INFOCOM WKSHPS)"
+    },
+    {
+      "id": "10.1201/9781003731689-83",
+      "title": "Fairness-aware federated learning for text classification",
+      "year": 2025,
+      "doi": "10.1201/9781003731689-83",
+      "venue": "Artificial Intelligence and Sustainable Innovation"
+    },
+    {
+      "id": "10.1109/insai60116.2023.00019",
+      "title": "Optimizing Computing Efficiency and Performance Fairness in Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/insai60116.2023.00019",
+      "venue": "2023 3rd International Conference on Networking Systems of AI (INSAI)"
+    },
+    {
+      "id": "10.1109/tmc.2023.3298935/mm1",
+      "title": "A Novel Federated Learning-Based Smart Power and 3D Trajectory Control for Fairness Optimization in Secure UAV-Assisted MEC Services_supp1-3298935.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2023.3298935/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5889098",
+      "title": "FDF-MARL: Federated Multi-Agent Reinforcement Learning for Demographic Fairness",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5889098",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tencon66050.2025.11375416",
+      "title": "Data Oriented Fairness in Cross-Silo Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/tencon66050.2025.11375416",
+      "venue": "TENCON 2025 - 2025 IEEE Region 10 Conference (TENCON)"
+    },
+    {
+      "id": "10.1145/3701716.3717646",
+      "title": "Quantifying Individual Fairness in Continual Federated Learning",
+      "year": 2025,
+      "doi": "10.1145/3701716.3717646",
+      "venue": "Companion Proceedings of the ACM on Web Conference 2025"
+    },
+    {
+      "id": "10.52202/079017-1516",
+      "title": "Does Egalitarian Fairness Lead to Instability? The Fairness Bounds in Stable Federated Learning Under Altruistic Behaviors",
+      "year": 2024,
+      "doi": "10.52202/079017-1516",
+      "venue": "Advances in Neural Information Processing Systems 37"
+    },
+    {
+      "id": "10.1201/9781003483144-1",
+      "title": "Federated Learning by Contextual Model for Advanced AI Assistance",
+      "year": 2025,
+      "doi": "10.1201/9781003483144-1",
+      "venue": "Cognitive Fairness-Aware Techniques for Human-Machine Interface"
+    },
+    {
+      "id": "10.21203/rs.3.rs-11073326/v1",
+      "title": "Personalized Federated Learning Under Severe Statistical Heterogeneity: A Multi-Dataset Analysis of Accuracy, Tail Performance, and Client Fairness",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-11073326/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/electronics13234664",
+      "title": "Addressing Bias and Fairness Using Fair Federated Learning: A Synthetic Review",
+      "year": 2024,
+      "doi": "10.3390/electronics13234664",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1109/tnnls.2023.3263594",
+      "title": "Towards Fairness-Aware Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/tnnls.2023.3263594",
+      "venue": "IEEE Transactions on Neural Networks and Learning Systems"
+    },
+    {
+      "id": "10.1109/access.2025.3586943",
+      "title": "Federated Learning for All: A Reinforcement Learning-Based Approach for Ensuring Fairness in Client Selection",
+      "year": 2025,
+      "doi": "10.1109/access.2025.3586943",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.7840/kics.2023.48.6.677",
+      "title": "A Survey on Fairness Provision Schemes for Federated Learning Networks",
+      "year": 2023,
+      "doi": "10.7840/kics.2023.48.6.677",
+      "venue": "The Journal of Korean Institute of Communications and Information Sciences"
+    },
+    {
+      "id": "10.3837/tiis.2026.03.010",
+      "title": "Communication Efficiency of Asynchronous Federated Learning with Proportional Fairness in Smart Substations",
+      "year": 2026,
+      "doi": "10.3837/tiis.2026.03.010",
+      "venue": "KSII Transactions on Internet and Information Systems"
+    },
+    {
+      "id": "10.53941/jmlis.2025.100004",
+      "title": "FedFE: A Fairness-Equilibrium Framework for Federated Learning Systems",
+      "year": 2025,
+      "doi": "10.53941/jmlis.2025.100004",
+      "venue": "Journal of Machine Learning and Information Security"
+    },
+    {
+      "id": "10.1109/ton.2026.3654575/mm1",
+      "title": "Exploring Performance-Fairness Trade-offs in Federated Learning_supp1-3654575.pdf",
+      "year": null,
+      "doi": "10.1109/ton.2026.3654575/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.52202/068431-2209",
+      "title": "Personalized Federated Learning Towards Communication Efficiency, Robustness and Fairness",
+      "year": 2022,
+      "doi": "10.52202/068431-2209",
+      "venue": "Advances in Neural Information Processing Systems 35"
+    },
+    {
+      "id": "10.1016/j.ins.2025.122710",
+      "title": "FedGraph-Fair: Federated learning with personalization and fairness via dynamic graphs and distributionally robust optimization",
+      "year": 2026,
+      "doi": "10.1016/j.ins.2025.122710",
+      "venue": "Information Sciences"
+    },
+    {
+      "id": "10.1109/icoecit68303.2026.11497288",
+      "title": "Personalised Federated Learning in Healthcare: Balancing Accuracy, Fairness and Security",
+      "year": 2026,
+      "doi": "10.1109/icoecit68303.2026.11497288",
+      "venue": "2026 IEEE International Conference on Emerging Computing and Intelligent Technologies (ICoECIT)"
+    },
+    {
+      "id": "10.1109/bigdata55660.2022.10020554",
+      "title": "Robust Personalized Federated Learning under Demographic Fairness Heterogeneity",
+      "year": 2022,
+      "doi": "10.1109/bigdata55660.2022.10020554",
+      "venue": "2022 IEEE International Conference on Big Data (Big Data)"
+    },
+    {
+      "id": "10.1145/3805689.3812242",
+      "title": "Toward Individual Fairness Without Centralized Data: Selective Counterfactual Consistency for Vertical Federated Learning",
+      "year": 2026,
+      "doi": "10.1145/3805689.3812242",
+      "venue": "Proceedings of the 2026 ACM Conference on Fairness, Accountability, and Transparency"
+    },
+    {
+      "id": "10.1109/icme55011.2023.00063",
+      "title": "Fairness-Aware Client Selection for Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/icme55011.2023.00063",
+      "venue": "2023 IEEE International Conference on Multimedia and Expo (ICME)"
+    },
+    {
+      "id": "10.1145/3832810.3832833",
+      "title": "SCPFL: A Safety Reinforcement Learning Framework for Joint Energy-Fairness Optimization in Long-term Federated Learning",
+      "year": 2026,
+      "doi": "10.1145/3832810.3832833",
+      "venue": "Proceedings of the 55th International Conference on Parallel Processing"
+    },
+    {
+      "id": "10.1016/j.comcom.2025.108104",
+      "title": "DFFL: A dual fairness framework for federated learning",
+      "year": 2025,
+      "doi": "10.1016/j.comcom.2025.108104",
+      "venue": "Computer Communications"
+    },
+    {
+      "id": "10.1109/ton.2026.3654575",
+      "title": "Exploring Performance-Fairness Trade-Offs in Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/ton.2026.3654575",
+      "venue": "IEEE Transactions on Networking"
+    },
+    {
+      "id": "10.52202/068431-0415",
+      "title": "Fairness in Federated Learning Via Core-Stability",
+      "year": 2022,
+      "doi": "10.52202/068431-0415",
+      "venue": "Advances in Neural Information Processing Systems 35"
+    },
+    {
+      "id": "10.1016/j.knosys.2024.111467",
+      "title": "Fairness-aware loss history based federated learning heuristic algorithm",
+      "year": 2024,
+      "doi": "10.1016/j.knosys.2024.111467",
+      "venue": "Knowledge-Based Systems"
+    },
+    {
+      "id": "10.3390/s25010019",
+      "title": "Adaptive Tip Selection for DAG-Shard-Based Federated Learning with High Concurrency and Fairness",
+      "year": 2024,
+      "doi": "10.3390/s25010019",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.1109/mdm55031.2022.00103",
+      "title": "Towards Group Fairness via Semi-Centralized Adversarial Training in Federated Learning",
+      "year": 2022,
+      "doi": "10.1109/mdm55031.2022.00103",
+      "venue": "2022 23rd IEEE International Conference on Mobile Data Management (MDM)"
+    },
+    {
+      "id": "10.1016/j.comnet.2021.108621",
+      "title": "Fairness, integrity, and privacy in a scalable blockchain-based federated learning system",
+      "year": 2022,
+      "doi": "10.1016/j.comnet.2021.108621",
+      "venue": "Computer Networks"
+    },
+    {
+      "id": "10.7717/peerj-cs.3171",
+      "title": "Skin cancer classification using novel fairness based federated learning algorithm",
+      "year": 2025,
+      "doi": "10.7717/peerj-cs.3171",
+      "venue": "PeerJ Computer Science"
+    },
+    {
+      "id": "10.1109/tnnls.2022.3233093",
+      "title": "Balanced Federated Semisupervised Learning With Fairness-Aware Pseudo-Labeling",
+      "year": 2024,
+      "doi": "10.1109/tnnls.2022.3233093",
+      "venue": "IEEE Transactions on Neural Networks and Learning Systems"
+    },
+    {
+      "id": "10.1109/ispa67752.2025.00056",
+      "title": "A Personalized Fairness-Aware Federated Learning Framework Based on Collaboration Learning",
+      "year": 2025,
+      "doi": "10.1109/ispa67752.2025.00056",
+      "venue": "2025 IEEE International Symposium on Parallel and Distributed Processing with Applications (ISPA)"
+    },
+    {
+      "id": "10.1109/spw67851.2025.00021",
+      "title": "FedTilt: Towards Multi-Level Fairness-Preserving and Robust Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/spw67851.2025.00021",
+      "venue": "2025 IEEE Security and Privacy Workshops (SPW)"
+    },
+    {
+      "id": "10.1109/nana66698.2025.00074",
+      "title": "A Grouping-based Federated Learning Framework with Fairness Guarantee",
+      "year": 2025,
+      "doi": "10.1109/nana66698.2025.00074",
+      "venue": "2025 International Conference on Networking and Network Applications (NaNA)"
+    },
+    {
+      "id": "10.1109/jiot.2024.3504548",
+      "title": "Fairness-Aware Reverse Auction-Based Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/jiot.2024.3504548",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1002/aisy.202400836",
+      "title": "Fairness in Federated Learning: Trends, Challenges, and Opportunities",
+      "year": 2025,
+      "doi": "10.1002/aisy.202400836",
+      "venue": "Advanced Intelligent Systems"
+    },
+    {
+      "id": "10.1016/j.ins.2026.123979",
+      "title": "Causal graph based fairness auditing for federated learning under selection bias",
+      "year": 2027,
+      "doi": "10.1016/j.ins.2026.123979",
+      "venue": "Information Sciences"
+    },
+    {
+      "id": "10.54254/2755-2721/2026.34419",
+      "title": "Fairness-Aware Client Scheduling Strategy for Federated Learning in Energy-Constrained Vehicular Networks",
+      "year": 2026,
+      "doi": "10.54254/2755-2721/2026.34419",
+      "venue": "Applied and Computational Engineering"
+    },
+    {
+      "id": "10.1145/3630106.3658954",
+      "title": "Mitigating Group Bias in Federated Learning for Heterogeneous Devices",
+      "year": 2024,
+      "doi": "10.1145/3630106.3658954",
+      "venue": "The 2024 ACM Conference on Fairness, Accountability, and Transparency"
+    },
+    {
+      "id": "10.1016/j.neunet.2025.108160",
+      "title": "Fine-tuning large language models in federated learning with fairness-aware prompt selection",
+      "year": 2026,
+      "doi": "10.1016/j.neunet.2025.108160",
+      "venue": "Neural Networks"
+    },
+    {
+      "id": "10.1109/icc51166.2024.10623037",
+      "title": "Fairness-Aware Federated Learning Framework on Heterogeneous Data Distributions",
+      "year": 2024,
+      "doi": "10.1109/icc51166.2024.10623037",
+      "venue": "ICC 2024 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1145/3579375.3579392",
+      "title": "ICB FL: Implicit Class Balancing Towards Fairness in Federated Learning",
+      "year": 2023,
+      "doi": "10.1145/3579375.3579392",
+      "venue": "2023 Australasian Computer Science Week"
+    },
+    {
+      "id": "10.1109/cscwd64889.2025.11033367",
+      "title": "DFFL: Federated Learning with Data Fairness",
+      "year": 2025,
+      "doi": "10.1109/cscwd64889.2025.11033367",
+      "venue": "2025 28th International Conference on Computer Supported Cooperative Work in Design (CSCWD)"
+    },
+    {
+      "id": "10.2139/ssrn.7493759",
+      "title": "RiskCal-FL: Certified Risk-Budgeted Participation for Byzantine-Robust Federated Learning",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7493759",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tsc.2024.3489437/mm1",
+      "title": "FedUP: Bridging Fairness and Efficiency in Cross-Silo Federated Learning_supp1-3489437.pdf",
+      "year": null,
+      "doi": "10.1109/tsc.2024.3489437/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1137/1.9781611976700.21",
+      "title": "Fairness-aware Agnostic Federated Learning",
+      "year": 2021,
+      "doi": "10.1137/1.9781611976700.21",
+      "venue": "Proceedings of the 2021 SIAM International Conference on Data Mining (SDM)"
+    },
+    {
+      "id": "10.1109/icassp48485.2024.10447084",
+      "title": "Fairness-Aware Job Scheduling for Multi-Job Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/icassp48485.2024.10447084",
+      "venue": "ICASSP 2024 - 2024 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    },
+    {
+      "id": "10.1145/3805689.3812290",
+      "title": "Rashomon Sets and Model Multiplicity in Federated Learning",
+      "year": 2026,
+      "doi": "10.1145/3805689.3812290",
+      "venue": "Proceedings of the 2026 ACM Conference on Fairness, Accountability, and Transparency"
+    },
+    {
+      "id": "10.4324/9780203065051-7",
+      "title": "In fairness to children: why thinking through teaching is so vital",
+      "year": 2013,
+      "doi": "10.4324/9780203065051-7",
+      "venue": "Thinking Through Teaching"
+    },
+    {
+      "id": "10.1109/dsn-s70715.2026.00059",
+      "title": "Data Quality and Fairness in Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/dsn-s70715.2026.00059",
+      "venue": "2026 56th Annual IEEE International Conference on Dependable Systems and Networks - Supplemental Volume (DSN-S)"
+    },
+    {
+      "id": "10.1109/iccworkshops63917.2026.11586349",
+      "title": "FairEnergy: Contribution-Based Fairness meets Energy Efficiency in Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/iccworkshops63917.2026.11586349",
+      "venue": "2026 IEEE International Conference on Communications Workshops (ICC Workshops)"
+    },
+    {
+      "id": "10.1109/milcom67113.2026.11820171",
+      "title": "FEDFresh: Contribution Fairness in Federated Learning with Missed Model Updates",
+      "year": 2026,
+      "doi": "10.1109/milcom67113.2026.11820171",
+      "venue": "MILCOM 2026 - 2026 IEEE Military Communications Conference (MILCOM)"
+    },
+    {
+      "id": "10.1016/j.cose.2023.103336",
+      "title": "Improve individual fairness in federated learning via adversarial training",
+      "year": 2023,
+      "doi": "10.1016/j.cose.2023.103336",
+      "venue": "Computers &amp; Security"
+    }
+  ]
+}
