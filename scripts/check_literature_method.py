@@ -39,6 +39,7 @@ SCREENING_LOG = METHOD / "03-screening-log.csv"
 INCLUDED = METHOD / "04-included.csv"
 MATCH_LOG = METHOD / "05-openalex-match.csv"
 WEB_LOG = METHOD / "06-web-location.csv"
+FIGURE = METHOD / "literature-flow.svg"
 
 WINDOW_START = 2022
 SOURCES = {"openalex", "crossref"}
@@ -281,8 +282,14 @@ def check_included(
             problems.append(f"04-included.csv: row {number} has found_by_search {found!r}")
             continue
         title_key = row["title"].lower().strip()
+        # Three significant words minimum, matching the rule the search linker uses: a two-word
+        # title sits inside hundreds of unrelated titles and would "match" by accident.
+        words = [word for word in title_key.split() if len(word) > 3][:6]
         in_results = bool(row["doi"]) and row["doi"].lower() in retrieved_ids
-        in_results = in_results or any(title_key[:60] in title for title in retrieved_titles)
+        if len(words) >= 3:
+            in_results = in_results or any(
+                all(word in title for word in words) for title in retrieved_titles
+            )
         if found == "yes" and not in_results:
             problems.append(
                 f"04-included.csv: row {number} claims the search found it, but no stored "
@@ -399,6 +406,41 @@ def check_web(
                 problems.append(f"06-web-location.csv: row {row['n']} is dated in the future")
 
 
+def check_figure(
+    retrieved: int,
+    duplicates: int,
+    included: int,
+    registry: int,
+    web: int,
+    in_window: int,
+    outside: int,
+    problems: list[str],
+) -> None:
+    """The generated figure must carry the counts the logs hold now.
+
+    A figure is a second copy of a number, and the copy a reader sees first is the one in the
+    picture. Rebuilding it is `make literature-figure`; this stops a stale one shipping.
+    """
+    if not FIGURE.is_file():
+        problems.append("literature-flow.svg: missing; run make literature-figure")
+        return
+    svg = FIGURE.read_text(encoding="utf-8")
+    expected = {
+        "records retrieved": f"n = {retrieved:,}",
+        "duplicates": f"n = {duplicates:,}",
+        "included works": f"n = {included:,}",
+        "registry traces": f"n = {registry:,}",
+        "web traces": f"n = {web:,}",
+        "works in the window": f"n = {in_window:,}",
+        "works outside it": f"n = {outside:,}",
+    }
+    for label, needle in expected.items():
+        if needle not in svg:
+            problems.append(
+                f"literature-flow.svg: {label} should read {needle!r}; rebuild the figure"
+            )
+
+
 def main() -> int:
     """Check the three logs and their stored responses; print the funnel and the findings."""
     problems: list[str] = []
@@ -423,6 +465,7 @@ def main() -> int:
         check_screening(screening_rows, included_rows, problems)
 
     match_rows: list[dict[str, str]] = []
+    web_rows: list[dict[str, str]] = []
     if MATCH_LOG.is_file() and included_rows:
         match_rows = read_csv(MATCH_LOG, MATCH_FIELDS, problems)
         require_rows(MATCH_LOG, match_rows, problems)
@@ -464,6 +507,20 @@ def main() -> int:
     )
     print(f"held in the library: {len(screening_rows) - held}; included by the review: {included}")
     print(f"included works the verification search recovered: {found} of {included}")
+
+    if included_rows:
+        registry = sum(1 for row in web_rows if row["trace_kind"] == "registry")
+        web = sum(1 for row in web_rows if row["trace_kind"] == "web")
+        check_figure(
+            retrieved=retrieved,
+            duplicates=retrieved - len(unique),
+            included=included,
+            registry=registry,
+            web=web,
+            in_window=sum(1 for row in included_rows if row["year_status"] == "in_window"),
+            outside=sum(1 for row in included_rows if row["year_status"] == "outside_window"),
+            problems=problems,
+        )
 
     for finding in findings:
         print(f"finding: {finding}")
