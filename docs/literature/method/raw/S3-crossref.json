@@ -1,0 +1,715 @@
+{
+  "search_id": "S3",
+  "source": "crossref",
+  "topic": "stragglers and dropped clients",
+  "exact_string": "\"federated learning\" straggler dropout",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 2821026,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.7717/peerj-cs.3354/fig-9",
+      "title": "Figure 9: Dropout enabled randomization LSTM deep learning for federated learning process.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.3354/fig-9",
+      "venue": ""
+    },
+    {
+      "id": "10.1038/s41598-026-72922-z",
+      "title": "LESA: Lyapunov-controlled wireless federated learning with adaptive straggler mitigation",
+      "year": 2026,
+      "doi": "10.1038/s41598-026-72922-z",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.5772/intechopen.1016146",
+      "title": "Approximate Coded Matrix Multiplication with Partial Straggler Recovery for Scalable Federated Learning",
+      "year": 2026,
+      "doi": "10.5772/intechopen.1016146",
+      "venue": "Artificial Intelligence"
+    },
+    {
+      "id": "10.1007/978-3-030-96896-0_11",
+      "title": "Straggler Management",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-96896-0_11",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/latincom50620.2020.9282334",
+      "title": "Straggler Remission for Federated Learning via Decentralized Redundant Cayley Tree",
+      "year": 2020,
+      "doi": "10.1109/latincom50620.2020.9282334",
+      "venue": "2020 IEEE Latin-American Conference on Communications (LATINCOM)"
+    },
+    {
+      "id": "10.1109/infocom55648.2025.11044562",
+      "title": "Lightweight Federated Learning with Differential Privacy and Straggler Resilience",
+      "year": 2025,
+      "doi": "10.1109/infocom55648.2025.11044562",
+      "venue": "IEEE INFOCOM 2025 - IEEE Conference on Computer Communications"
+    },
+    {
+      "id": "10.1109/icc45855.2022.9838986",
+      "title": "Coding for Straggler Mitigation in Federated Learning",
+      "year": 2022,
+      "doi": "10.1109/icc45855.2022.9838986",
+      "venue": "ICC 2022 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.23919/eusipco55093.2022.9909849",
+      "title": "Straggler-Resilient Secure Aggregation for Federated Learning",
+      "year": 2022,
+      "doi": "10.23919/eusipco55093.2022.9909849",
+      "venue": "2022 30th European Signal Processing Conference (EUSIPCO)"
+    },
+    {
+      "id": "10.1109/ijcnn55064.2022.9892777",
+      "title": "Optimized and Adaptive Federated Learning for Straggler-Resilient Device Selection",
+      "year": 2022,
+      "doi": "10.1109/ijcnn55064.2022.9892777",
+      "venue": "2022 International Joint Conference on Neural Networks (IJCNN)"
+    },
+    {
+      "id": "10.1109/icssit69151.2026.11656475",
+      "title": "Straggler-Aware Asynchronous Federated Learning via Temporal Cost Clustering for Fair and Efficient Heterogeneous Model Training",
+      "year": 2026,
+      "doi": "10.1109/icssit69151.2026.11656475",
+      "venue": "2026 7th International Conference on Smart Systems and Inventive Technology (ICSSIT)"
+    },
+    {
+      "id": "10.1016/j.dcan.2024.12.004",
+      "title": "FedStrag: Straggler-aware federated learning for low resource devices",
+      "year": 2025,
+      "doi": "10.1016/j.dcan.2024.12.004",
+      "venue": "Digital Communications and Networks"
+    },
+    {
+      "id": "10.1109/tcomm.2025.3594773",
+      "title": "Adaptive Coded Federated Learning: Privacy Preservation and Straggler Mitigation",
+      "year": 2025,
+      "doi": "10.1109/tcomm.2025.3594773",
+      "venue": "IEEE Transactions on Communications"
+    },
+    {
+      "id": "10.52202/085713-1062",
+      "title": "Towards Straggler-Resilient Split Federated Learning: An Unbalanced Update Approach",
+      "year": 2025,
+      "doi": "10.52202/085713-1062",
+      "venue": "Advances in Neural Information Processing Systems 38"
+    },
+    {
+      "id": "10.1016/j.array.2026.101065",
+      "title": "ODFU: Off-Diagonal Correlation-Aware federated unlearning for dropout attack defense in federated learning",
+      "year": 2026,
+      "doi": "10.1016/j.array.2026.101065",
+      "venue": "Array"
+    },
+    {
+      "id": "10.1109/icc45041.2023.10279635",
+      "title": "A General Solution for Straggler Effect and Unreliable Communication in Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/icc45041.2023.10279635",
+      "venue": "ICC 2023 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/msn60784.2023.00079",
+      "title": "A Straggler-resilient Federated Learning Framework for Non-IID Data Based on Harmonic Coding",
+      "year": 2023,
+      "doi": "10.1109/msn60784.2023.00079",
+      "venue": "2023 19th International Conference on Mobility, Sensing and Networking (MSN)"
+    },
+    {
+      "id": "10.1109/esci63694.2025.10988162",
+      "title": "Intrusion Detection using Federated Learning with Application of Federated Dropout",
+      "year": 2025,
+      "doi": "10.1109/esci63694.2025.10988162",
+      "venue": "2025 International Conference on Emerging Smart Computing and Informatics (ESCI)"
+    },
+    {
+      "id": "10.1109/infocomwkshps51825.2021.9484526",
+      "title": "Adaptive Federated Dropout: Improving Communication Efficiency and Generalization for Federated Learning",
+      "year": 2021,
+      "doi": "10.1109/infocomwkshps51825.2021.9484526",
+      "venue": "IEEE INFOCOM 2021 - IEEE Conference on Computer Communications Workshops (INFOCOM WKSHPS)"
+    },
+    {
+      "id": "10.21203/rs.3.rs-10305486/v1",
+      "title": "Auditable Federated Learning for Multimodal Brain Tumor Classification under Label Skew and Client Dropout",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-10305486/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.52202/075280-0493",
+      "title": "Federated Learning via Meta-Variational Dropout",
+      "year": 2023,
+      "doi": "10.52202/075280-0493",
+      "venue": "Advances in Neural Information Processing Systems 36"
+    },
+    {
+      "id": "10.1109/icassp43922.2022.9747806",
+      "title": "Adaptive Node Participation for Straggler-Resilient Federated Learning",
+      "year": 2022,
+      "doi": "10.1109/icassp43922.2022.9747806",
+      "venue": "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    },
+    {
+      "id": "10.58459/icce.2025.5927",
+      "title": "A Federated Learning Neural Network For Student Dropout Prediction",
+      "year": 2025,
+      "doi": "10.58459/icce.2025.5927",
+      "venue": "International Conference on Computers in Education"
+    },
+    {
+      "id": "10.1109/icc51166.2024.10622224",
+      "title": "FedCore: Straggler-Free Federated Learning with Distributed Coresets",
+      "year": 2024,
+      "doi": "10.1109/icc51166.2024.10622224",
+      "venue": "ICC 2024 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/icpads67057.2025.11323144",
+      "title": "ProFL: A Proactive and Privacy-Preserving Client Selection Framework for Straggler Mitigation in Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/icpads67057.2025.11323144",
+      "venue": "2025 IEEE 31th International Conference on Parallel and Distributed Systems (ICPADS)"
+    },
+    {
+      "id": "10.52202/075280-3202",
+      "title": "FLuID: Mitigating Stragglers in Federated Learning using Invariant Dropout",
+      "year": 2023,
+      "doi": "10.52202/075280-3202",
+      "venue": "Advances in Neural Information Processing Systems 36"
+    },
+    {
+      "id": "10.1109/infocom52122.2024.10621440",
+      "title": "Efficient and Straggler-Resistant Homomorphic Encryption for Heterogeneous Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/infocom52122.2024.10621440",
+      "venue": "IEEE INFOCOM 2024 - IEEE Conference on Computer Communications"
+    },
+    {
+      "id": "10.23919/jcc.fa.2023-0180.202408",
+      "title": "Mitigating straggler effect in federated learning based on reconfigurable intelligent surface over Internet of Vehicles",
+      "year": 2024,
+      "doi": "10.23919/jcc.fa.2023-0180.202408",
+      "venue": "China Communications"
+    },
+    {
+      "id": "10.1109/ecoc66593.2025.11263140",
+      "title": "Straggler-Aware Resource Allocation in Semi-Decentralized Federated Learning for Large-Scale Models Over OTNs",
+      "year": 2025,
+      "doi": "10.1109/ecoc66593.2025.11263140",
+      "venue": "2025 European Conference on Optical Communications (ECOC)"
+    },
+    {
+      "id": "10.1109/lwc.2022.3149783",
+      "title": "Federated Dropout—A Simple Approach for Enabling Federated Learning on Resource Constrained Devices",
+      "year": 2022,
+      "doi": "10.1109/lwc.2022.3149783",
+      "venue": "IEEE Wireless Communications Letters"
+    },
+    {
+      "id": "10.1109/icc51166.2024.10623049",
+      "title": "Straggler-Aware Federated Learning Based on Adaptive Clustering to Support Edge Intelligence",
+      "year": 2024,
+      "doi": "10.1109/icc51166.2024.10623049",
+      "venue": "ICC 2024 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/tcomm.2023.3244243",
+      "title": "CodedPaddedFL and CodedSecAgg: Straggler Mitigation and Secure Aggregation in Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/tcomm.2023.3244243",
+      "venue": "IEEE Transactions on Communications"
+    },
+    {
+      "id": "10.1109/mcom.001.2300419",
+      "title": "Mitigating the Communication Straggler Effect in Federated Learning via Named Data Networking",
+      "year": 2024,
+      "doi": "10.1109/mcom.001.2300419",
+      "venue": "IEEE Communications Magazine"
+    },
+    {
+      "id": "10.1145/3766882.3767180",
+      "title": "FLOSS: Federated Learning with Opt-Out and Straggler Support",
+      "year": 2025,
+      "doi": "10.1145/3766882.3767180",
+      "venue": "Proceedings of the 4th Workshop on Practical Adoption Challenges of ML for Systems"
+    },
+    {
+      "id": "10.1109/tbdata.2022.3231277",
+      "title": "Cascade Vertical Federated Learning Towards Straggler Mitigation and Label Privacy Over Distributed Labels",
+      "year": 2024,
+      "doi": "10.1109/tbdata.2022.3231277",
+      "venue": "IEEE Transactions on Big Data"
+    },
+    {
+      "id": "10.1109/syscon66367.2026.11503495",
+      "title": "Modeling the Impact of Network Link Dropout on Robust Federated Learning in Distributed Compute Environments",
+      "year": 2026,
+      "doi": "10.1109/syscon66367.2026.11503495",
+      "venue": "2026 IEEE International Systems Conference (SysCon)"
+    },
+    {
+      "id": "10.1145/3627703.3629559",
+      "title": "Dordis: Efficient Federated Learning with Dropout-Resilient Differential Privacy",
+      "year": 2024,
+      "doi": "10.1145/3627703.3629559",
+      "venue": "Proceedings of the Nineteenth European Conference on Computer Systems"
+    },
+    {
+      "id": "10.2139/ssrn.7565128",
+      "title": "Privacy-Preserving Federated Learning for Industrial Time Series via Dropout-Resilient Dynamic Masking and Quality-Aware Secure Aggregation",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7565128",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icc42927.2021.9500541",
+      "title": "Straggler Effect Mitigation for Federated Learning in Cell-Free Massive MIMO",
+      "year": 2021,
+      "doi": "10.1109/icc42927.2021.9500541",
+      "venue": "ICC 2021 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/tvt.2026.3656768",
+      "title": "Straggler-Resilient Federated Learning Over a Hybrid Conventional and Pinching Antenna Network",
+      "year": 2026,
+      "doi": "10.1109/tvt.2026.3656768",
+      "venue": "IEEE Transactions on Vehicular Technology"
+    },
+    {
+      "id": "10.1109/icassp48485.2024.10447268",
+      "title": "Friends to Help: Saving Federated Learning from Client Dropout",
+      "year": 2024,
+      "doi": "10.1109/icassp48485.2024.10447268",
+      "venue": "ICASSP 2024 - 2024 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    },
+    {
+      "id": "10.1109/jiot.2026.3739323",
+      "title": "Straggler-Resilient Hierarchical Split Federated Learning via Smashed Data Generation",
+      "year": 2026,
+      "doi": "10.1109/jiot.2026.3739323",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1007/s13042-024-02238-9",
+      "title": "ASR-Fed: agnostic straggler-resilient semi-asynchronous federated learning technique for secured drone network",
+      "year": 2024,
+      "doi": "10.1007/s13042-024-02238-9",
+      "venue": "International Journal of Machine Learning and Cybernetics"
+    },
+    {
+      "id": "10.1109/tc.2025.3584272",
+      "title": "<b>Fed-OGD:</b>\n                    Mitigating Straggler Effects in Federated Learning via Orthogonal Gradient Descent",
+      "year": 2025,
+      "doi": "10.1109/tc.2025.3584272",
+      "venue": "IEEE Transactions on Computers"
+    },
+    {
+      "id": "10.1117/12.2671145",
+      "title": "A dropout-resilient verifiable privacy-preserving federated learning",
+      "year": 2023,
+      "doi": "10.1117/12.2671145",
+      "venue": "Third International Conference on Artificial Intelligence and Computer Engineering (ICAICE 2022)"
+    },
+    {
+      "id": "10.3390/math11244977",
+      "title": "Enhancing Dropout Prediction in Distributed Educational Data Using Learning Pattern Awareness: A Federated Learning Approach",
+      "year": 2023,
+      "doi": "10.3390/math11244977",
+      "venue": "Mathematics"
+    },
+    {
+      "id": "10.52710/jisem.v5i4.10",
+      "title": "Privacy-Preserving Cross-Carrier Auto Physical Damage Fraud Detection Using Non-IID Federated Learning, Dropout-Resilient Secure Aggregation, and Cross-Carrier Generalization",
+      "year": 2020,
+      "doi": "10.52710/jisem.v5i4.10",
+      "venue": "Journal of Information Systems Engineering and Management"
+    },
+    {
+      "id": "10.1109/cbdcom68404.2025.00023",
+      "title": "Correlated Dropout-Aware Client Selection Framework for Efficient Decentralized Federated Learning Systems",
+      "year": 2025,
+      "doi": "10.1109/cbdcom68404.2025.00023",
+      "venue": "2025 IEEE Conference on Cloud and Big Data Computing (CBDCom)"
+    },
+    {
+      "id": "10.1109/aiea70743.2026.11632887",
+      "title": "Drift-Aware Straggler Mitigation for Heterogeneous Split Federated Learning via Proactive Cut-Layer and Asynchronous Server Updates",
+      "year": 2026,
+      "doi": "10.1109/aiea70743.2026.11632887",
+      "venue": "2026 7th International Conference on Artificial Intelligence and Electromechanical Automation (AIEA)"
+    },
+    {
+      "id": "10.24963/ijcai.2024/419",
+      "title": "Breaking Barriers of System Heterogeneity: Straggler-Tolerant Multimodal Federated Learning via Knowledge Distillation",
+      "year": 2024,
+      "doi": "10.24963/ijcai.2024/419",
+      "venue": "Proceedings of the Thirty-ThirdInternational Joint Conference on Artificial Intelligence"
+    },
+    {
+      "id": "10.1109/jsait.2022.3205475",
+      "title": "Straggler-Resilient Federated Learning: Leveraging the Interplay Between Statistical Accuracy and System Heterogeneity",
+      "year": 2022,
+      "doi": "10.1109/jsait.2022.3205475",
+      "venue": "IEEE Journal on Selected Areas in Information Theory"
+    },
+    {
+      "id": "10.1109/tcomm.2024.3412763",
+      "title": "Adaptive Clustering-Based Straggler-Aware Federated Learning in Wireless Edge Networks",
+      "year": 2024,
+      "doi": "10.1109/tcomm.2024.3412763",
+      "venue": "IEEE Transactions on Communications"
+    },
+    {
+      "id": "10.52202/068431-0765",
+      "title": "DReS-FL: Dropout-Resilient Secure Federated Learning for Non-IID Clients Via Secret Data Sharing",
+      "year": 2022,
+      "doi": "10.52202/068431-0765",
+      "venue": "Advances in Neural Information Processing Systems 35"
+    },
+    {
+      "id": "10.1109/tnse.2025.3577910",
+      "title": "Straggler-resilient Federated Learning: Tackling Computation Heterogeneity with Layer-wise Partial Model Training in Mobile Edge Network",
+      "year": 2025,
+      "doi": "10.1109/tnse.2025.3577910",
+      "venue": "IEEE Transactions on Network Science and Engineering"
+    },
+    {
+      "id": "10.1007/s10586-024-04850-4",
+      "title": "Advancing elderly social care dropout prediction with federated learning: client selection and imbalanced data management",
+      "year": 2024,
+      "doi": "10.1007/s10586-024-04850-4",
+      "venue": "Cluster Computing"
+    },
+    {
+      "id": "10.1109/fmec59375.2023.10306129",
+      "title": "Federated Learning for Early Dropout Prediction on Healthy Ageing Applications",
+      "year": 2023,
+      "doi": "10.1109/fmec59375.2023.10306129",
+      "venue": "2023 Eighth International Conference on Fog and Mobile Edge Computing (FMEC)"
+    },
+    {
+      "id": "10.1007/s10489-024-05956-3",
+      "title": "Stabilizing and improving federated learning with highly non-iid data and client dropout",
+      "year": 2024,
+      "doi": "10.1007/s10489-024-05956-3",
+      "venue": "Applied Intelligence"
+    },
+    {
+      "id": "10.1109/bigdata62323.2024.10825311",
+      "title": "ACFed: Communication-Efficient &amp; Class-Balancing Federated Learning with Adaptive Consensus Dropout &amp; Model Quantization",
+      "year": 2024,
+      "doi": "10.1109/bigdata62323.2024.10825311",
+      "venue": "2024 IEEE International Conference on Big Data (BigData)"
+    },
+    {
+      "id": "10.1007/978-3-031-28996-5_7",
+      "title": "Fast Server Learning Rate Tuning for Coded Federated Dropout",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-28996-5_7",
+      "venue": "Lecture Notes in Computer Science"
+    },
+    {
+      "id": "10.1109/fllm67465.2025.11391036",
+      "title": "Privacy Preserving Federated Learning for Student Dropout Prediction Using Sensor and EMA Data",
+      "year": 2025,
+      "doi": "10.1109/fllm67465.2025.11391036",
+      "venue": "2025 3rd International Conference on Foundation and Large Language Models (FLLM)"
+    },
+    {
+      "id": "10.1016/j.dcan.2024.09.005",
+      "title": "DB-FL: DAG blockchain-enabled generalized federated dropout learning",
+      "year": 2025,
+      "doi": "10.1016/j.dcan.2024.09.005",
+      "venue": "Digital Communications and Networks"
+    },
+    {
+      "id": "10.1109/cscwd61410.2024.10580559",
+      "title": "Communication-efficient Federated Learning Framework with Parameter-Ordered Dropout",
+      "year": 2024,
+      "doi": "10.1109/cscwd61410.2024.10580559",
+      "venue": "2024 27th International Conference on Computer Supported Cooperative Work in Design (CSCWD)"
+    },
+    {
+      "id": "10.1109/tii.2025.3586039",
+      "title": "Lightweight and Dropout Toleration Aggregation for Privacy Crowdsourcing Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/tii.2025.3586039",
+      "venue": "IEEE Transactions on Industrial Informatics"
+    },
+    {
+      "id": "10.1109/ccgrid57682.2023.00037",
+      "title": "HDFL: A Heterogeneity and Client Dropout-Aware Federated Learning Framework",
+      "year": 2023,
+      "doi": "10.1109/ccgrid57682.2023.00037",
+      "venue": "2023 IEEE/ACM 23rd International Symposium on Cluster, Cloud and Internet Computing (CCGrid)"
+    },
+    {
+      "id": "10.1109/icassp48485.2024.10446609",
+      "title": "DROPFL: Client Dropout Attacks Against Federated Learning Under Communication Constraints",
+      "year": 2024,
+      "doi": "10.1109/icassp48485.2024.10446609",
+      "venue": "ICASSP 2024 - 2024 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    },
+    {
+      "id": "10.1109/nnice64954.2025.11063751",
+      "title": "FedCFM: Tackling Client Dropout in Federated Learning through Model Contrastive Fusion",
+      "year": 2025,
+      "doi": "10.1109/nnice64954.2025.11063751",
+      "venue": "2025 5th International Conference on Neural Networks, Information and Communication Engineering (NNICE)"
+    },
+    {
+      "id": "10.24963/ijcai.2023/394",
+      "title": "FedOBD: Opportunistic Block Dropout for Efficiently Training Large-scale Neural Networks through Federated Learning",
+      "year": 2023,
+      "doi": "10.24963/ijcai.2023/394",
+      "venue": "Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence"
+    },
+    {
+      "id": "10.1016/j.sysarc.2025.103575",
+      "title": "Efficient Dropout-resilient and Verifiable Federated learning scheme for AIoT healthcare system",
+      "year": 2025,
+      "doi": "10.1016/j.sysarc.2025.103575",
+      "venue": "Journal of Systems Architecture"
+    },
+    {
+      "id": "10.33545/26633582.2025.v7.i2a.203",
+      "title": "Federated deep learning for early dropout prediction in online courses",
+      "year": 2025,
+      "doi": "10.33545/26633582.2025.v7.i2a.203",
+      "venue": "International Journal of Engineering in Computer Science"
+    },
+    {
+      "id": "10.1109/tifs.2026.3659401",
+      "title": "Safeguarding Federated Learning From Data Reconstruction Attacks via Gradient Dropout",
+      "year": 2026,
+      "doi": "10.1109/tifs.2026.3659401",
+      "venue": "IEEE Transactions on Information Forensics and Security"
+    },
+    {
+      "id": "10.1109/is3c65361.2025.11131036",
+      "title": "Blockchain-Based Adaptive Historical Averaging for Client Dropout Resilience in Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/is3c65361.2025.11131036",
+      "venue": "2025 Seventh International Symposium on Computer, Consumer and Control (IS3C)"
+    },
+    {
+      "id": "10.7717/peerjcs.995/fig-9",
+      "title": "Figure 9:  Learning losses without dropout.",
+      "year": null,
+      "doi": "10.7717/peerjcs.995/fig-9",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/mass58611.2023.00059",
+      "title": "A Deep Reinforcement Learning Perspective on Adaptive Federated Dropout",
+      "year": 2023,
+      "doi": "10.1109/mass58611.2023.00059",
+      "venue": "2023 IEEE 20th International Conference on Mobile Ad Hoc and Smart Systems (MASS)"
+    },
+    {
+      "id": "10.1109/globecom54140.2023.10437934",
+      "title": "DTPP-DFL: A Dropout-Tolerated Privacy-Preserving Decentralized Federated Learning Framework",
+      "year": 2023,
+      "doi": "10.1109/globecom54140.2023.10437934",
+      "venue": "GLOBECOM 2023 - 2023 IEEE Global Communications Conference"
+    },
+    {
+      "id": "10.1109/tnse.2026.3727620",
+      "title": "Data Poisoning Detection for Secure Federated Learning With Dropout-Resilient Aggregation",
+      "year": 2026,
+      "doi": "10.1109/tnse.2026.3727620",
+      "venue": "IEEE Transactions on Network Science and Engineering"
+    },
+    {
+      "id": "10.1145/3727353.3727468",
+      "title": "An Efficient Privacy-Preserving Federated Learning Scheme for Collusion Resistance and Dropout Prevention",
+      "year": 2025,
+      "doi": "10.1145/3727353.3727468",
+      "venue": "Proceedings of the 2025 4th International Conference on Big Data, Information and Computer Network"
+    },
+    {
+      "id": "10.7717/peerjcs.995/fig-8",
+      "title": "Figure 8:  Learning accuracies without dropout.",
+      "year": null,
+      "doi": "10.7717/peerjcs.995/fig-8",
+      "venue": ""
+    },
+    {
+      "id": "10.33140/jctcsr.02.03.05",
+      "title": "Empirical Study of Straggler Problem in Parameter Server on Iterative Convergent Distributed Machine Learning",
+      "year": 2023,
+      "doi": "10.33140/jctcsr.02.03.05",
+      "venue": "Journal of Current Trends in Computer Science Research"
+    },
+    {
+      "id": "10.1109/ipdps54959.2023.00056",
+      "title": "FedBIAD: Communication-Efficient and Accuracy-Guaranteed Federated Learning with Bayesian Inference-Based Adaptive Dropout",
+      "year": 2023,
+      "doi": "10.1109/ipdps54959.2023.00056",
+      "venue": "2023 IEEE International Parallel and Distributed Processing Symposium (IPDPS)"
+    },
+    {
+      "id": "10.1109/tit.2022.3165400",
+      "title": "<i>X</i>-Secure <i>T</i>-Private Federated Submodel Learning With Elastic Dropout Resilience",
+      "year": 2022,
+      "doi": "10.1109/tit.2022.3165400",
+      "venue": "IEEE Transactions on Information Theory"
+    },
+    {
+      "id": "10.1109/tifs.2025.3536777",
+      "title": "Enhancing Federated Learning Robustness Using Locally Benignity-Assessable Bayesian Dropout",
+      "year": 2025,
+      "doi": "10.1109/tifs.2025.3536777",
+      "venue": "IEEE Transactions on Information Forensics and Security"
+    },
+    {
+      "id": "10.1109/tpami.2026.3752851",
+      "title": "SplitKD: Enhancing Generalization and Straggler Resistance of Federated Learning via Parameter Split and Distillation",
+      "year": 2026,
+      "doi": "10.1109/tpami.2026.3752851",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+    },
+    {
+      "id": "10.1109/isit50566.2022.9834750",
+      "title": "SwiftAgg: Communication-Efficient and Dropout-Resistant Secure Aggregation for Federated Learning with Worst-Case Security Guarantees",
+      "year": 2022,
+      "doi": "10.1109/isit50566.2022.9834750",
+      "venue": "2022 IEEE International Symposium on Information Theory (ISIT)"
+    },
+    {
+      "id": "10.1109/jiot.2023.3315730",
+      "title": "A Dropout-Tolerated Privacy-Preserving Method for Decentralized Crowdsourced Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/jiot.2023.3315730",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/icassp55912.2026.11461370",
+      "title": "Accelerating Federated Learning through Dropout of Renewable Neuron Parameters",
+      "year": 2026,
+      "doi": "10.1109/icassp55912.2026.11461370",
+      "venue": "ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    },
+    {
+      "id": "10.1109/globecom59602.2025.11432204",
+      "title": "Mitigating Jamming Attacks in Over-the-Air Federated Learning via Coordinated Dropout",
+      "year": 2025,
+      "doi": "10.1109/globecom59602.2025.11432204",
+      "venue": "GLOBECOM 2025 - 2025 IEEE Global Communications Conference"
+    },
+    {
+      "id": "10.47392/irjaeh.2026.0797",
+      "title": "Federation Matters More Under Privacy: Differentially Private Federated Learning for Early Dropout Prediction Across Heterogeneous Degree Programmes",
+      "year": 2026,
+      "doi": "10.47392/irjaeh.2026.0797",
+      "venue": "International Research Journal on Advanced Engineering Hub (IRJAEH)"
+    },
+    {
+      "id": "10.1145/3734477.3734719",
+      "title": "Standing Firm in 5G: A Single-Round, Dropout-Resilient Secure Aggregation for Federated Learning",
+      "year": 2025,
+      "doi": "10.1145/3734477.3734719",
+      "venue": "18th ACM Conference on Security and Privacy in Wireless and Mobile Networks"
+    },
+    {
+      "id": "10.1109/lcomm.2022.3170878",
+      "title": "Federated Learning for Indoor Localization via Model Reliability With Dropout",
+      "year": 2022,
+      "doi": "10.1109/lcomm.2022.3170878",
+      "venue": "IEEE Communications Letters"
+    },
+    {
+      "id": "10.1109/tgcn.2023.3277251",
+      "title": "Fast Secure Aggregation With High Dropout Resilience for Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/tgcn.2023.3277251",
+      "venue": "IEEE Transactions on Green Communications and Networking"
+    },
+    {
+      "id": "10.1036/1097-8542.757202",
+      "title": "Blue straggler star",
+      "year": null,
+      "doi": "10.1036/1097-8542.757202",
+      "venue": "AccessScience"
+    },
+    {
+      "id": "10.4108/eetsis.11991",
+      "title": "An Efficient Privacy-Preserving Secure Aggregation Scheme for Federated Learning with Input Verification and Dropout Resistance",
+      "year": 2026,
+      "doi": "10.4108/eetsis.11991",
+      "venue": "ICST Transactions on Scalable Information Systems"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00028-4",
+      "title": "Federated quantum natural gradient descent for quantum federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00028-4",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/icassp39728.2021.9414120",
+      "title": "Federated Dropout Learning for Hybrid Beamforming with Spatial Path Index Modulation in Multi-User Mmwave-Mimo Systems",
+      "year": 2021,
+      "doi": "10.1109/icassp39728.2021.9414120",
+      "venue": "ICASSP 2021 - 2021 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    },
+    {
+      "id": "10.2139/ssrn.4781133",
+      "title": "Adaptive Worker Group Management for Mitigating Straggler Problem in Distributed Deep Learning Systems",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4781133",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/globecom46510.2021.9685710",
+      "title": "Communication-Efficient Heterogeneous Federated Dropout in Cross-device Settings",
+      "year": 2021,
+      "doi": "10.1109/globecom46510.2021.9685710",
+      "venue": "2021 IEEE Global Communications Conference (GLOBECOM)"
+    },
+    {
+      "id": "10.1093/owc/9780199537853.003.0010",
+      "title": "The Return of the Straggler",
+      "year": 2009,
+      "doi": "10.1093/owc/9780199537853.003.0010",
+      "venue": "Greenmantle"
+    },
+    {
+      "id": "10.1007/978-981-96-9884-4_30",
+      "title": "MS2SA: A Federated Learning Method with a Dynamic Straggler Processing Strategy",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-9884-4_30",
+      "venue": "Lecture Notes in Computer Science"
+    },
+    {
+      "id": "10.11606/d.45.2019.tde-17032019-222659",
+      "title": "Deep active learning using Monte Carlo Dropout",
+      "year": null,
+      "doi": "10.11606/d.45.2019.tde-17032019-222659",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.neunet.2018.03.016",
+      "title": "Biased Dropout and Crossmap Dropout: Learning towards effective Dropout regularization in convolutional neural network",
+      "year": 2018,
+      "doi": "10.1016/j.neunet.2018.03.016",
+      "venue": "Neural Networks"
+    },
+    {
+      "id": "10.1109/jiot.2025.3541535",
+      "title": "Sensing–Communication–Computation Integration for Federated Edge Learning With Controllable Model Dropout",
+      "year": 2025,
+      "doi": "10.1109/jiot.2025.3541535",
+      "venue": "IEEE Internet of Things Journal"
+    }
+  ]
+}
