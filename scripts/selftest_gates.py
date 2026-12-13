@@ -946,6 +946,49 @@ def literature_stale_figure() -> None:
     assert problems, "a figure carrying none of the current counts was accepted"
 
 
+@register("literature: a typed library count that drifts fails the check")
+def literature_prose_drift() -> None:
+    """The paragraphs are typed, so the gate has to hold them to the number in the log."""
+    original = (check_literature_method.NOTE, check_literature_method.PROVENANCE)
+    with tempfile.TemporaryDirectory() as directory:
+        note = Path(directory) / "01-method.md"
+        prov = Path(directory) / "09-library-provenance.csv"
+        try:
+            check_literature_method.NOTE = note
+            check_literature_method.PROVENANCE = prov
+            rows = [
+                "file,category,publisher,doi,evidence",
+                "a.pdf,x,arXiv,,text",
+                "b.pdf,x,IEEE,,text",
+                "c.pdf,x,Elsevier,,text",
+                "d.pdf,x,ACM,,text",
+                "e.pdf,x,Monash University working paper,,text",
+            ]
+            prov.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            note.write_text(
+                "124 PDFs are held. the other 93 are read. 1 from arXiv.", encoding="utf-8"
+            )
+            problems: list[str] = []
+            check_literature_method.check_prose(held=127, uncited=92, problems=problems)
+            assert problems, "a stale library count was accepted"
+
+            parts = [
+                "127 PDFs are held.",
+                "the other 92 are read.",
+                "1 from arXiv",
+                "1 from IEEE",
+                "1 from Elsevier",
+                "1 from ACM",
+                "1 from a Monash University working-paper series.",
+            ]
+            note.write_text(" ".join(parts), encoding="utf-8")
+            problems = []
+            check_literature_method.check_prose(held=127, uncited=92, problems=problems)
+            assert not problems, problems
+        finally:
+            check_literature_method.NOTE, check_literature_method.PROVENANCE = original
+
+
 @register("literature: a hand-edited diagram fails the check")
 def literature_diagram_drift() -> None:
     """The diagram is the first thing a reader follows, and nothing renders it during a check."""
