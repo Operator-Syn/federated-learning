@@ -8,18 +8,29 @@ by tracking stock positions and recommending allocation, is open decision OD-3 i
 Section~\ref{sec:open}; the entities for it are defined so that the answer can change without
 redesigning the record.
 Federated learning supplies the mechanism: each facility trains on its own records and
-only model parameters cross to an aggregator, the coordinating server.
+only model parameters and four counts per facility cross to an aggregator, the coordinating
+server: how many held-out surge and non-surge periods the model classified correctly and how many it
+missed. No row, label or record for an individual observation ever leaves a facility. Those counts
+are the sufficient statistic an evaluation needs --- they are not rows, and they are named here
+because they are not parameters either (Section~\ref{sec:deployment}, OD-8). Under the hosting answer
+proposed as OD-5, the aggregator runs at the City Health Office, so those counts arrive at the body
+that already receives the facility's aggregate reporting rather than at a new one.
 
 \subsection{Two modes of use}
-The same entity definitions serve both, because a simulated facility must be the same
-\emph{kind} of thing as a real one:
+The deployment is the reference case; the simulation stands in for it while records are unavailable.
+The same entity definitions serve both, because a simulated facility must be the same \emph{kind} of
+thing as a real one, and every synthetic value has a named deployment counterpart that replaces it
+without redesigning the record:
 \begin{description}[leftmargin=1.5em,itemsep=0.2em]
-  \item[Simulated mode] Every entity is instantiated with synthetic values. This is the mode the
-    thesis evaluates until a data-sharing agreement with the City Health Office is signed, and
-    every artifact produced in it is labelled synthetic.
-  \item[Deployment mode] Entities are instantiated from City Health Office (CHO) records under
-    that agreement. It supersedes simulated mode for the pilot sites once the agreement exists;
-    until then the study is a simulation, not a deployed service.
+  \item[Deployment mode] Entities are instantiated from City Health Office (CHO) records under a
+    signed agreement; the aggregator runs at the office (OD-5); and the quality counts of
+    Section~\ref{sec:metrics} arrive where the facility's aggregate reporting already arrives. This
+    is the case the design is written for, and the one every claim in this document is measured
+    against.
+  \item[Simulated mode] Every entity is instantiated with synthetic values, and every artifact is
+    labelled synthetic. It exists so the prototype can be run, measured and reviewed before the
+    agreement is signed. It is a stand-in for the deployment rather than a different system, so a
+    result that cannot be restated in deployment terms is a defect in the stand-in.
 \end{description}
 
 \subsection{What this specification does not claim}
