@@ -90,6 +90,34 @@ the figure says so instead of letting the strings take credit for them. Everythi
 node is verification: whether a registry holds each work, whether it can be opened, and whether it
 sits inside the recency rule.
 
+## Where every file came from, and how to find it again
+
+The searches that originally found these PDFs were never logged, and no work now can recover a string
+that was never written down. What can be done is what the cited works already got: a locator that
+resolves to the item itself rather than to a result page that may reorder tomorrow.
+
+`10-library-trace.csv` holds one row per file — the publisher, the DOI, the arXiv identifier, the URL
+that resolves, and, where a query for that work was recorded in `06-web-location.csv`, the engine, the
+exact query and the date. Over 127 files:
+
+| locator | files | what it means |
+|---|---|---|
+| publisher DOI | 90 | resolves at doi.org and names the publisher's own record |
+| arXiv identifier | 31 | resolves at arxiv.org and names the version held |
+| none | 6 | findable by title only; the six are named below |
+
+The six are three Philippine government or news pages (Philippine Information Agency twice, Philippine
+Statistics Authority once), the IClinicSys paper in *UIJRT*, Wei et al.'s blood-supply study, and the
+course's own CSC198 topic brief, which is not a source at all and is now marked as one.
+
+**Most of the arXiv copies are published work, not preprints.** Fifty-six files came from arXiv, and
+arXiv is where an open copy happens to live rather than a statement about the work's status:
+**38 of the 56 are published** — seven at NeurIPS, three at ICML, three at ICAI, two at ICLR, and the
+rest in IEEE journals, *Management Science*, *Medical Image Analysis* and ACM proceedings — while
+**18 exist only as preprints**, seventeen on arXiv and one on HAL. Where a chapter cites one of the
+38, the published version is the one to cite, and the trace row names the venue so the choice is
+visible.
+
 ## Criteria
 
 These are the criteria the 35 included works were checked against, one row at a time, in
@@ -277,6 +305,7 @@ reporting shape, not the method.
 | `06-web-location.csv` | the engine, exact query, date, URL and page evidence for every included work: a DOI where one resolves, a traced web page where none exists |
 | `07-snowballing.csv` | which of the 35 works cite each other, from the reference list held for each DOI |
 | `09-library-provenance.csv` | where every held PDF came from, with the DOI prefix or page text that decided it |
+| `10-library-trace.csv` | the locator for every held PDF: DOI, arXiv id, the recorded query where one exists |
 | `raw/` | the stored responses `02-search-log.csv` is generated from |
 
 `scripts/literature_search.py` runs the searches and can rewrite the log from stored responses
