@@ -1,0 +1,715 @@
+{
+  "search_id": "S2",
+  "source": "crossref",
+  "topic": "intermittent availability",
+  "exact_string": "\"federated learning\" intermittent availability",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 2944728,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.1109/jstsp.2022.3224590",
+      "title": "Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints",
+      "year": 2023,
+      "doi": "10.1109/jstsp.2022.3224590",
+      "venue": "IEEE Journal of Selected Topics in Signal Processing"
+    },
+    {
+      "id": "10.23919/eusipco63237.2025.11226769",
+      "title": "Risk-Aware Decentralized Federated Learning with Intermittent Communications",
+      "year": 2025,
+      "doi": "10.23919/eusipco63237.2025.11226769",
+      "venue": "2025 33rd European Signal Processing Conference (EUSIPCO)"
+    },
+    {
+      "id": "10.1109/access.2026.3737983",
+      "title": "LunarFL: Federated Terrain Learning Across Distributed Planetary Surface Assets Under Intermittent, Thermally Gated Connectivity",
+      "year": 2026,
+      "doi": "10.1109/access.2026.3737983",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1287/ijoc.2022.0057.cd",
+      "title": "Code and Data Repository for Federated Optimization Under Intermittent Client Availability",
+      "year": 2023,
+      "doi": "10.1287/ijoc.2022.0057.cd",
+      "venue": "INFORMS Journal on Computing"
+    },
+    {
+      "id": "10.1145/3721146.3721964",
+      "title": "Client Availability in Federated Learning: It Matters!",
+      "year": 2025,
+      "doi": "10.1145/3721146.3721964",
+      "venue": "Proceedings of the 5th Workshop on Machine Learning and Systems"
+    },
+    {
+      "id": "10.1109/prdc63035.2024.00020",
+      "title": "FLARE: Availability Awareness for Resource-Efficient Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/prdc63035.2024.00020",
+      "venue": "2024 IEEE 29th Pacific Rim International Symposium on Dependable Computing (PRDC)"
+    },
+    {
+      "id": "10.1109/globecom54140.2023.10437111",
+      "title": "Federated Learning with Client Availability Budgets",
+      "year": 2023,
+      "doi": "10.1109/globecom54140.2023.10437111",
+      "venue": "GLOBECOM 2023 - 2023 IEEE Global Communications Conference"
+    },
+    {
+      "id": "10.1109/ictc55196.2022.9952884",
+      "title": "OFedIT: Communication-Efficient Online Federated Learning with Intermittent Transmission",
+      "year": 2022,
+      "doi": "10.1109/ictc55196.2022.9952884",
+      "venue": "2022 13th International Conference on Information and Communication Technology Convergence (ICTC)"
+    },
+    {
+      "id": "10.4018/979-8-3373-6224-3.ch013",
+      "title": "Quantitative Risk Assessment Attack Success Rate, Availability Degradation, and Model Integrity in Federated Learning",
+      "year": 2026,
+      "doi": "10.4018/979-8-3373-6224-3.ch013",
+      "venue": "Advances in Computational Intelligence and Robotics"
+    },
+    {
+      "id": "10.1109/infocom53939.2023.10228876",
+      "title": "Federated Learning under Heterogeneous and Correlated Client Availability",
+      "year": 2023,
+      "doi": "10.1109/infocom53939.2023.10228876",
+      "venue": "IEEE INFOCOM 2023 - IEEE Conference on Computer Communications"
+    },
+    {
+      "id": "10.1145/3538969.3544422",
+      "title": "Federated learning based IDS approach for the IoV",
+      "year": 2022,
+      "doi": "10.1145/3538969.3544422",
+      "venue": "Proceedings of the 17th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1145/3600160.3605032",
+      "title": "Mitigate Data Poisoning Attack by Partially Federated Learning",
+      "year": 2023,
+      "doi": "10.1145/3600160.3605032",
+      "venue": "Proceedings of the 18th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1287/ijoc.2022.0057",
+      "title": "Federated Optimization Under Intermittent Client Availability",
+      "year": 2024,
+      "doi": "10.1287/ijoc.2022.0057",
+      "venue": "INFORMS Journal on Computing"
+    },
+    {
+      "id": "10.1109/icassp48485.2024.10448318",
+      "title": "Federated Learning under Restricted user Availability",
+      "year": 2024,
+      "doi": "10.1109/icassp48485.2024.10448318",
+      "venue": "ICASSP 2024 - 2024 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+    },
+    {
+      "id": "10.1109/wcsp58612.2023.10404488",
+      "title": "Availability-Aware Group-Personalized Federated Learning in Wireless Edge Networks",
+      "year": 2023,
+      "doi": "10.1109/wcsp58612.2023.10404488",
+      "venue": "2023 International Conference on Wireless Communications and Signal Processing (WCSP)"
+    },
+    {
+      "id": "10.1016/j.neucom.2022.11.011",
+      "title": "Study of the performance and scalability of federated learning for medical imaging with intermittent clients",
+      "year": 2023,
+      "doi": "10.1016/j.neucom.2022.11.011",
+      "venue": "Neurocomputing"
+    },
+    {
+      "id": "10.3390/electronics15204746",
+      "title": "Participation Bias Correction for Byzantine-Robust Federated Learning Under Heterogeneous Client Availability",
+      "year": 2026,
+      "doi": "10.3390/electronics15204746",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1109/smartnets69662.2026.11604773",
+      "title": "FL4MDS: A Federated Learning Framework for Misbehavior Detection in Connected Vehicles Under Intermittent Client Participation",
+      "year": 2026,
+      "doi": "10.1109/smartnets69662.2026.11604773",
+      "venue": "2026 International Conference on Smart Applications, Communications and Networking (SmartNets)"
+    },
+    {
+      "id": "10.1109/icc59461.2026.11588212",
+      "title": "Asynchronous Satellite Federated Learning with Intermittent Ground-to-Satellite Links",
+      "year": 2026,
+      "doi": "10.1109/icc59461.2026.11588212",
+      "venue": "ICC 2026 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/uemcon70256.2026.11775432",
+      "title": "Ubiquitous Federated Learning: Context-Aware Debiased Aggregation Under Non-Stationary Device Availability",
+      "year": 2026,
+      "doi": "10.1109/uemcon70256.2026.11775432",
+      "venue": "2026 IEEE 17th Annual Ubiquitous Computing, Electronics &amp; Mobile Communication Conference (UEMCON)"
+    },
+    {
+      "id": "10.1109/icc45041.2023.10279228",
+      "title": "A2FL: Availability-Aware Selection for Machine Learning on Clients with Federated Big Data",
+      "year": 2023,
+      "doi": "10.1109/icc45041.2023.10279228",
+      "venue": "ICC 2023 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/vtc2022-spring54318.2022.9860913",
+      "title": "Modeling and Analysis of Intermittent Federated Learning Over Cellular-Connected UAV Networks",
+      "year": 2022,
+      "doi": "10.1109/vtc2022-spring54318.2022.9860913",
+      "venue": "2022 IEEE 95th Vehicular Technology Conference: (VTC2022-Spring)"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00028-4",
+      "title": "Federated quantum natural gradient descent for quantum federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00028-4",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1145/3812836.3814772",
+      "title": "Data-Availability Co-Correlation: A Missing Dimension in Fair Federated Learning",
+      "year": 2026,
+      "doi": "10.1145/3812836.3814772",
+      "venue": "Proceedings of the 24th Annual International Conference on Mobile Systems, Applications and Services Workshops"
+    },
+    {
+      "id": "10.1145/3664476.3670873",
+      "title": "DealSecAgg: Efficient Dealer-Assisted Secure Aggregation for Federated Learning",
+      "year": 2024,
+      "doi": "10.1145/3664476.3670873",
+      "venue": "Proceedings of the 19th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1145/3725536.3725544",
+      "title": "Taming Client Availability in Federated Learning in the Presence of Arbitrary and Unknown Dynamics",
+      "year": 2025,
+      "doi": "10.1145/3725536.3725544",
+      "venue": "ACM SIGMETRICS Performance Evaluation Review"
+    },
+    {
+      "id": "10.1109/iccit60459.2023.10441326",
+      "title": "Client Availability Aware Privacy-Preserving Federated Learning for Language Models",
+      "year": 2023,
+      "doi": "10.1109/iccit60459.2023.10441326",
+      "venue": "2023 26th International Conference on Computer and Information Technology (ICCIT)"
+    },
+    {
+      "id": "10.1109/embc58623.2025.11254258",
+      "title": "In-The-Wild Detection of Intermittent Parkinsonian Tremor: A Federated, Self-Supervised Learning Approach Using Attention-Based Multiple Instance Learning",
+      "year": 2025,
+      "doi": "10.1109/embc58623.2025.11254258",
+      "venue": "2025 47th Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC)"
+    },
+    {
+      "id": "10.14293/gof.23.06",
+      "title": "Federated Machine Learning for Systems Medicine",
+      "year": 2023,
+      "doi": "10.14293/gof.23.06",
+      "venue": "Federated Machine Learning for Systems Medicine"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00013-2",
+      "title": "Adversarial robustness in federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00013-2",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1145/3664476.3664517",
+      "title": "Subjective Logic-based Decentralized Federated Learning for Non-IID Data",
+      "year": 2024,
+      "doi": "10.1145/3664476.3664517",
+      "venue": "Proceedings of the 19th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1109/access.2025.3577489",
+      "title": "FedPark: A Federated Learning Crowdsensing Solution for On-Street Parking Availability",
+      "year": 2025,
+      "doi": "10.1109/access.2025.3577489",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1145/3600160.3605090",
+      "title": "Parameterizing poisoning attacks in federated learning-based intrusion detection",
+      "year": 2023,
+      "doi": "10.1145/3600160.3605090",
+      "venue": "Proceedings of the 18th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1016/b978-0-44-344433-3.00008-3",
+      "title": "Centralized versus decentralized federated learning",
+      "year": 2026,
+      "doi": "10.1016/b978-0-44-344433-3.00008-3",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.4018/979-8-3373-0593-6.ch001",
+      "title": "A Federated Learning Framework for Intermittent Clients in Collaborative Smart Healthcare Systems",
+      "year": 2025,
+      "doi": "10.4018/979-8-3373-0593-6.ch001",
+      "venue": "AI and Blockchain Applications for Privacy and Security in Smart Medical Systems"
+    },
+    {
+      "id": "10.1201/9781003466581-9",
+      "title": "Federated Learning",
+      "year": 2024,
+      "doi": "10.1201/9781003466581-9",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1142/9789811292552_0013",
+      "title": "Federated Reinforcement Learning",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0013",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1142/9789811292552_0006",
+      "title": "Vertically Federated Kernel Learning",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0006",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-44-344433-3.00018-6",
+      "title": "Blockchain-enabled federated learning",
+      "year": 2026,
+      "doi": "10.1016/b978-0-44-344433-3.00018-6",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00012-0",
+      "title": "Assessing vulnerabilities and securing federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00012-0",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/ares.2012.68",
+      "title": "Federated Identity Management Challenges",
+      "year": 2012,
+      "doi": "10.1109/ares.2012.68",
+      "venue": "2012 Seventh International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1201/9781003688570-2",
+      "title": "Federated Learning",
+      "year": 2025,
+      "doi": "10.1201/9781003688570-2",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1142/9789811292552_0011",
+      "title": "Horizontal Federated Learning Algorithms",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0011",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.30546/macosep2025.1118",
+      "title": "FedND: Federated Newton Direction for Federated Learning Environment",
+      "year": 2025,
+      "doi": "10.30546/macosep2025.1118",
+      "venue": "MaCoSEP2025."
+    },
+    {
+      "id": "10.1145/3538969.3538996",
+      "title": "Symbolic analysis meets federated learning to enhance malware identifier",
+      "year": 2022,
+      "doi": "10.1145/3538969.3538996",
+      "venue": "Proceedings of the 17th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1016/b978-0-44-323641-9.00012-1",
+      "title": "Personalized federated learning strategies",
+      "year": 2025,
+      "doi": "10.1016/b978-0-44-323641-9.00012-1",
+      "venue": "Federated Learning for Medical Imaging"
+    },
+    {
+      "id": "10.1142/9789811292552_0002",
+      "title": "Federated Learning Application Scenarios",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0002",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1142/9789811292552_0012",
+      "title": "Mixed Federated Learning Algorithms",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0012",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.3389/frai.2026.1958397",
+      "title": "iFCM-FL: incremental fuzzy c-means clustering-based federated learning under intermittent client participation",
+      "year": 2026,
+      "doi": "10.3389/frai.2026.1958397",
+      "venue": "Frontiers in Artificial Intelligence"
+    },
+    {
+      "id": "10.1145/3664476.3670434",
+      "title": "Systematic Analysis of Label-flipping Attacks against Federated Learning in Collaborative Intrusion Detection Systems",
+      "year": 2024,
+      "doi": "10.1145/3664476.3670434",
+      "venue": "Proceedings of the 19th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1109/icccai69309.2026.11758926",
+      "title": "Federated Learning-Based Collaborative Medical Imaging System with Intermittent Client Support",
+      "year": 2026,
+      "doi": "10.1109/icccai69309.2026.11758926",
+      "venue": "2026 3rd International Conference on Cognitive Computing and Artificial Intelligence (ICCCAI)"
+    },
+    {
+      "id": "10.1142/9789811292552_0001",
+      "title": "Introduction to Federated Learning",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0001",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00018-1",
+      "title": "Graph-aware federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00018-1",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1145/3664476.3664488",
+      "title": "Let Them Drop: Scalable and Efficient Federated Learning Solutions Agnostic to Stragglers",
+      "year": 2024,
+      "doi": "10.1145/3664476.3664488",
+      "venue": "Proceedings of the 19th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1016/b978-0-44-323641-9.00020-0",
+      "title": "Federated noisy client learning",
+      "year": 2025,
+      "doi": "10.1016/b978-0-44-323641-9.00020-0",
+      "venue": "Federated Learning for Medical Imaging"
+    },
+    {
+      "id": "10.1109/icces67310.2025.11336297",
+      "title": "A Blockchain-Enhanced Federated Learning Framework for Secure and Scalable Smart Healthcare Systems with Intermittent Clients",
+      "year": 2025,
+      "doi": "10.1109/icces67310.2025.11336297",
+      "venue": "2025 10th International Conference on Communication and Electronics Systems (ICCES)"
+    },
+    {
+      "id": "10.1145/3600160.3605088",
+      "title": "Exploring Federated Learning for Speech-based Parkinson’s Disease Detection",
+      "year": 2023,
+      "doi": "10.1145/3600160.3605088",
+      "venue": "Proceedings of the 18th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1109/tai.2025.3630110/mm1",
+      "title": "FUBA: Backdoor Federated Learning via Federated Unlearning_supp1-3630110.pdf",
+      "year": null,
+      "doi": "10.1109/tai.2025.3630110/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1142/9789811292552_0017",
+      "title": "Federated Learning Based on Blockchain",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0017",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1007/978-981-95-1009-2_1",
+      "title": "Introduction to Federated Learning",
+      "year": 2026,
+      "doi": "10.1007/978-981-95-1009-2_1",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1201/9781003466581-1",
+      "title": "Introduction to Federated Learning",
+      "year": 2024,
+      "doi": "10.1201/9781003466581-1",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1145/3036290.3036321",
+      "title": "Improving Availability Applying Intelligent Replication in Federated Cloud Storage Based on Log Analysis",
+      "year": 2017,
+      "doi": "10.1145/3036290.3036321",
+      "venue": "Proceedings of the 2017 International Conference on Machine Learning and Soft Computing"
+    },
+    {
+      "id": "10.1142/9789811292552_0009",
+      "title": "Vertical Federated Deep Learning Algorithms",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0009",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.83842/federatedlealea",
+      "title": "Federated Learning: Learning, Policy and Practice",
+      "year": null,
+      "doi": "10.83842/federatedlealea",
+      "venue": ""
+    },
+    {
+      "id": "10.7717/peerj-cs.2414/table-8",
+      "title": "Algorithm 1 : Federated learning.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.2414/table-8",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tnet.2023.3324257",
+      "title": "Federated Learning Under Heterogeneous and Correlated Client Availability",
+      "year": 2024,
+      "doi": "10.1109/tnet.2023.3324257",
+      "venue": "IEEE/ACM Transactions on Networking"
+    },
+    {
+      "id": "10.1201/9781003466581-6",
+      "title": "Federated Learning in Healthcare",
+      "year": 2024,
+      "doi": "10.1201/9781003466581-6",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1142/9789811292552_0007",
+      "title": "Asynchronous Vertical Federated Learning Algorithm",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0007",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00029-6",
+      "title": "Mobile computing framework for federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00029-6",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00021-1",
+      "title": "Hyperparameter tuning for federated learning – systems and practices",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00021-1",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1145/3538969.3543783",
+      "title": "CloudFL: A Zero-Touch Federated Learning Framework for Privacy-aware Sensor Cloud",
+      "year": 2022,
+      "doi": "10.1145/3538969.3543783",
+      "venue": "Proceedings of the 17th International Conference on Availability, Reliability and Security"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00017-x",
+      "title": "Meta-federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00017-x",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1007/s10586-025-05152-z",
+      "title": "Federated deep learning for enhanced prediction of electric vehicle charging station availability",
+      "year": 2025,
+      "doi": "10.1007/s10586-025-05152-z",
+      "venue": "Cluster Computing"
+    },
+    {
+      "id": "10.1016/b978-0-44-344433-3.00006-x",
+      "title": "Federated learning at a glance",
+      "year": 2026,
+      "doi": "10.1016/b978-0-44-344433-3.00006-x",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-44-344433-3.00014-9",
+      "title": "Secure federated learning with Hindmarsh-Rose encryption",
+      "year": 2026,
+      "doi": "10.1016/b978-0-44-344433-3.00014-9",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.2139/ssrn.7328915",
+      "title": "Closed-Form Federated Learning Without Client Labels Through Federated Semi-Supervised Learning",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7328915",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00027-2",
+      "title": "Introduction to quantum federated machine learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00027-2",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/b978-0-44-323641-9.00008-x",
+      "title": "Introduction of federated learning",
+      "year": 2025,
+      "doi": "10.1016/b978-0-44-323641-9.00008-x",
+      "venue": "Federated Learning for Medical Imaging"
+    },
+    {
+      "id": "10.1016/b978-0-44-323641-9.00009-1",
+      "title": "Fundamentals of federated learning",
+      "year": 2025,
+      "doi": "10.1016/b978-0-44-323641-9.00009-1",
+      "venue": "Federated Learning for Medical Imaging"
+    },
+    {
+      "id": "10.1016/b978-0-44-319037-7.00032-6",
+      "title": "Ethical considerations and legal issues relating to federated learning",
+      "year": 2024,
+      "doi": "10.1016/b978-0-44-319037-7.00032-6",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1142/9789811292552_0004",
+      "title": "Tree-Based Models in Vertical Federated Learning",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0004",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1201/9781003466581-7",
+      "title": "Scalability and Efficiency in Federated Learning",
+      "year": 2024,
+      "doi": "10.1201/9781003466581-7",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.5220/0012150700003555",
+      "title": "Δ SFL: (Decoupled Server Federated Learning) to Utilize DLG Attacks in Federated Learning by Decoupling the Server",
+      "year": 2023,
+      "doi": "10.5220/0012150700003555",
+      "venue": "Proceedings of the 20th International Conference on Security and Cryptography"
+    },
+    {
+      "id": "10.1007/978-981-95-1009-2_6",
+      "title": "Key Variants of Federated Learning",
+      "year": 2026,
+      "doi": "10.1007/978-981-95-1009-2_6",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/flta67013.2025.11336434",
+      "title": "Is the Future of AI Really Federated? Federated Learning as an Emerging Market",
+      "year": 2025,
+      "doi": "10.1109/flta67013.2025.11336434",
+      "venue": "2025 3rd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.83842/federatedleatra",
+      "title": "Federated Learning: Transparent Models",
+      "year": null,
+      "doi": "10.83842/federatedleatra",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/dsaa61799.2024.10722781",
+      "title": "Collaborative Intrusion Detection System for Intermittent 10 Vs Using Federated Learning and Deep Swarm Particle Optimization",
+      "year": 2024,
+      "doi": "10.1109/dsaa61799.2024.10722781",
+      "venue": "2024 IEEE 11th International Conference on Data Science and Advanced Analytics (DSAA)"
+    },
+    {
+      "id": "10.1016/b978-0-44-323641-9.00019-4",
+      "title": "Reliable federated learning for disease detection",
+      "year": 2025,
+      "doi": "10.1016/b978-0-44-323641-9.00019-4",
+      "venue": "Federated Learning for Medical Imaging"
+    },
+    {
+      "id": "10.7717/peerj-cs.2870/fig-2",
+      "title": "Figure 2: Federated learning design.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.2870/fig-2",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/b978-0-44-344433-3.00015-0",
+      "title": "Sustainable federated learning ecosystems: incentive mechanisms, robustness, and privacy",
+      "year": 2026,
+      "doi": "10.1016/b978-0-44-344433-3.00015-0",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1007/978-3-031-86592-3_1",
+      "title": "Introduction to Federated Learning",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-86592-3_1",
+      "venue": "SpringerBriefs in Computer Science"
+    },
+    {
+      "id": "10.7717/peerj-cs.758/fig-5",
+      "title": "Figure 5: Federated learning delay.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.758/fig-5",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2025.3592202",
+      "title": "An Incentive Mechanism for Federated Learning With Time-Varying Client Availability",
+      "year": 2026,
+      "doi": "10.1109/tmc.2025.3592202",
+      "venue": "IEEE Transactions on Mobile Computing"
+    },
+    {
+      "id": "10.1201/9781003497196-2",
+      "title": "Types of Federated Learning and Aggregation Techniques",
+      "year": 2024,
+      "doi": "10.1201/9781003497196-2",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/tr.2026.3753241",
+      "title": "MDA: Tier and Availability-Aware Client Selection for Faster Cross-Device Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/tr.2026.3753241",
+      "venue": "IEEE Transactions on Reliability"
+    },
+    {
+      "id": "10.1016/c2022-0-00646-2",
+      "title": "Federated Learning",
+      "year": 2024,
+      "doi": "10.1016/c2022-0-00646-2",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-031-86592-3_2",
+      "title": "Core Concepts of Federated Learning",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-86592-3_2",
+      "venue": "SpringerBriefs in Computer Science"
+    },
+    {
+      "id": "10.1016/b978-0-44-344433-3.00023-x",
+      "title": "Federated learning applications in 6G communications and smart societies",
+      "year": 2026,
+      "doi": "10.1016/b978-0-44-344433-3.00023-x",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.83842/federatedleaalg",
+      "title": "Federated Learning: Algorithmic Accountability",
+      "year": null,
+      "doi": "10.83842/federatedleaalg",
+      "venue": ""
+    },
+    {
+      "id": "10.1142/9789811292552_0014",
+      "title": "Detailed Exploration of the FedLearn Federated Learning System",
+      "year": 2024,
+      "doi": "10.1142/9789811292552_0014",
+      "venue": "Federated Learning"
+    }
+  ]
+}
