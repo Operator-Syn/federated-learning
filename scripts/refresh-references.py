@@ -46,6 +46,7 @@ import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 LOCAL_API = os.environ.get("ZOTERO_LOCAL_API", "http://127.0.0.1:23119/api")
 GROUP_ID = os.environ.get("ZOTERO_GROUP_ID", "6767052")
@@ -115,11 +116,11 @@ def collection_paths() -> dict[str, str]:
     return paths
 
 
-def is_bibliographic(item: dict) -> bool:
+def is_bibliographic(item: dict[str, Any]) -> bool:
     return item["data"].get("itemType") not in ("attachment", "note")
 
 
-def sort_key(item: dict) -> tuple[str, str, str]:
+def sort_key(item: dict[str, Any]) -> tuple[str, str, str]:
     """Author surname, then year, then title — the order a reader scans."""
     creators = item["data"].get("creators") or []
     first = creators[0] if creators else {}
