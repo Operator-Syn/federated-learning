@@ -921,6 +921,71 @@ def literature_empty_log() -> None:
     assert problems, "a log holding only its header was accepted"
 
 
+@register("literature: a stale figure fails the check")
+def literature_stale_figure() -> None:
+    """A figure is a second copy of a number, and it is the copy a reader sees first."""
+    original = check_literature_method.FIGURE
+    with tempfile.TemporaryDirectory() as directory:
+        figure = Path(directory) / "literature-flow.svg"
+        figure.write_text("<svg>n = 1</svg>\n", encoding="utf-8")
+        try:
+            check_literature_method.FIGURE = figure
+            problems: list[str] = []
+            check_literature_method.check_figure(
+                retrieved=11_267,
+                duplicates=1_514,
+                included=31,
+                registry=25,
+                web=6,
+                in_window=25,
+                outside=3,
+                problems=problems,
+            )
+        finally:
+            check_literature_method.FIGURE = original
+    assert problems, "a figure carrying none of the current counts was accepted"
+
+
+@register("literature: a missing figure fails, and a current one passes")
+def literature_figure_present() -> None:
+    """Absent is a rebuild, not a silent skip; present with the right numbers is a pass."""
+    original = check_literature_method.FIGURE
+    with tempfile.TemporaryDirectory() as directory:
+        figure = Path(directory) / "literature-flow.svg"
+        try:
+            check_literature_method.FIGURE = figure
+            problems: list[str] = []
+            check_literature_method.check_figure(
+                retrieved=11_267,
+                duplicates=1_514,
+                included=31,
+                registry=25,
+                web=6,
+                in_window=25,
+                outside=3,
+                problems=problems,
+            )
+            assert problems, "a missing figure was accepted"
+
+            figure.write_text(
+                "<svg>n = 11,267 n = 1,514 n = 31 n = 25 n = 6 n = 3</svg>\n", encoding="utf-8"
+            )
+            problems = []
+            check_literature_method.check_figure(
+                retrieved=11_267,
+                duplicates=1_514,
+                included=31,
+                registry=25,
+                web=6,
+                in_window=25,
+                outside=3,
+                problems=problems,
+            )
+            assert not problems, problems
+        finally:
+            check_literature_method.FIGURE = original
+
+
 def main() -> int:
     """Run every registered test and report the ones that failed."""
     failures = 0
