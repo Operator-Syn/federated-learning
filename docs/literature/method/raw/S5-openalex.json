@@ -1,0 +1,393 @@
+{
+  "search_id": "S5",
+  "source": "openalex",
+  "topic": "healthcare demand forecasting",
+  "exact_string": "\"federated learning\" healthcare demand forecasting",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 54,
+  "retrieved": 54,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.59324/ejsmt.2025.1(1).06",
+      "title": "Privacy-Preserving Federated Demand Forecasting across Healthcare and Pharmacy Networks",
+      "year": 2025,
+      "doi": "10.59324/ejsmt.2025.1(1).06",
+      "venue": "EJSMT"
+    },
+    {
+      "id": "10.1109/ocit59427.2023.10430944",
+      "title": "FortiRx 2.0: Smart Privacy-Preserved Demand Forecasting of Prescription Drugs in Healthcare-CPS",
+      "year": 2023,
+      "doi": "10.1109/ocit59427.2023.10430944",
+      "venue": "OITS International Conference on Information Technology (OCIT)"
+    },
+    {
+      "id": "10.1049/pbpc066e_ch9",
+      "title": "Federated learning for Supply Chain Management 5.0",
+      "year": 2024,
+      "doi": "10.1049/pbpc066e_ch9",
+      "venue": ""
+    },
+    {
+      "id": "10.1111/trf.18077",
+      "title": "Privacy‐preserving federated data access and federated learning: Improved data sharing and AI model development in transfusion medicine",
+      "year": 2024,
+      "doi": "10.1111/trf.18077",
+      "venue": "Transfusion"
+    },
+    {
+      "id": "10.1007/978-3-032-03985-9_34",
+      "title": "Federated Learning in Healthcare Finance: A Systematic Review of Privacy-Preserving Models",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-03985-9_34",
+      "venue": "Studies in computational intelligence"
+    },
+    {
+      "id": "10.70974/mat09225054",
+      "title": ") Quantum-Federated Learning: A review of frameworks and applications for Sustainable Development Goals (SDGs)",
+      "year": 2025,
+      "doi": "10.70974/mat09225054",
+      "venue": "Sciences des Structures et de la Matiere"
+    },
+    {
+      "id": "10.52783/jes.649",
+      "title": "Federated Learning in Real-Time Medical IoT: Optimizing Privacy and Accuracy for Chronic Disease Monitoring",
+      "year": 2024,
+      "doi": "10.52783/jes.649",
+      "venue": "Journal of Electrical Systems"
+    },
+    {
+      "id": "10.1201/9788743815334-11",
+      "title": "Federated Learning and Bio-inspired Optimization Techniques with an Attention Mechanism in Healthcare Systems",
+      "year": 2026,
+      "doi": "10.1201/9788743815334-11",
+      "venue": "River Publishers eBooks"
+    },
+    {
+      "id": "10.1007/s10844-025-00927-7",
+      "title": "Dynamic memory-enhanced federated learning framework with trusted computing for multi-source data analysis",
+      "year": 2025,
+      "doi": "10.1007/s10844-025-00927-7",
+      "venue": "Journal of Intelligent Information Systems"
+    },
+    {
+      "id": "10.67231/a8hswk54",
+      "title": "Public Sector Analytics for Territorial Healthcare Planning: Federated Learning Under the European Health Data Space",
+      "year": 2026,
+      "doi": "10.67231/a8hswk54",
+      "venue": "International Journal of Clinical Research and Medical Sciences"
+    },
+    {
+      "id": "10.53365/nrfhh.174",
+      "title": "A Secure Blockchain-Enabled Federated Learning Framework for Privacy-Preserving Public Health Surveillance and Pandemic Intelligence",
+      "year": 2026,
+      "doi": "10.53365/nrfhh.174",
+      "venue": "Natural Resources for Human Health"
+    },
+    {
+      "id": "10.7753/ijcatr1404.1002",
+      "title": "Explainable AI and Federated Learning in Healthcare Supply Chain Intelligence: Addressing Ethical Constraints, Bias Mitigation, and Regulatory Compliance for Global Pharmaceutical Distribution",
+      "year": 2025,
+      "doi": "10.7753/ijcatr1404.1002",
+      "venue": "International Journal of Computer Applications Technology and Research"
+    },
+    {
+      "id": "title:hybrid-machine-learning-and-federated-learning-framework-for-intelligent-task-scheduling-load-balancing-and-resource-allocation-in-fog-computing:2026",
+      "title": "Hybrid Machine Learning and Federated Learning Framework for Intelligent Task Scheduling, Load Balancing, and Resource Allocation in Fog Computing",
+      "year": 2026,
+      "doi": "",
+      "venue": "International Journal of Data Science and IoT Management System"
+    },
+    {
+      "id": "title:design-of-an-iterative-method-for-secure-and-private-iot-healthcare-data-management-using-encrypted-federated-learning-and-ai-driven-anomaly-detection:2024",
+      "title": "Design of an Iterative Method for Secure and Private IoT Healthcare Data Management Using Encrypted Federated Learning and AI-Driven Anomaly Detection",
+      "year": 2024,
+      "doi": "",
+      "venue": "International Journal of Intelligent Systems and Applications in Engineering"
+    },
+    {
+      "id": "10.5923/j.ajis.20251402.01",
+      "title": "AI-Augmented Demand Sensing and Forecasting for Critical Medical Supply Chains",
+      "year": 2025,
+      "doi": "10.5923/j.ajis.20251402.01",
+      "venue": "American Journal of Intelligent Systems"
+    },
+    {
+      "id": "10.30574/gscbps.2021.17.3.0367",
+      "title": "Resilience by Design: How AI-Powered Predictive Analytics Rewired Global Forecasting Post-COVID",
+      "year": 2021,
+      "doi": "10.30574/gscbps.2021.17.3.0367",
+      "venue": "GSC Biological and Pharmaceutical Sciences"
+    },
+    {
+      "id": "10.4108/eai.28-4-2025.2357768",
+      "title": "AI-Driven, Full-Stack Blood Donation Management System for Self-Sustaining, Efficient, and Scalable Healthcare in India",
+      "year": 2025,
+      "doi": "10.4108/eai.28-4-2025.2357768",
+      "venue": "International Conference on Information Technology, Civil Innovation, Science, and Management (ICITSM)"
+    },
+    {
+      "id": "10.1109/access.2026.3654408",
+      "title": "Transformers for Multivariate Time Series Forecasting: Comprehensive Analysis, Challenges, Research Opportunities, and Future Prospects",
+      "year": 2026,
+      "doi": "10.1109/access.2026.3654408",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.26524/sajet.2025.15.6",
+      "title": "Federated AI Approaches in Pandemic Outbreak Forecasting",
+      "year": 2025,
+      "doi": "10.26524/sajet.2025.15.6",
+      "venue": "South Asian Journal of Engineering and Technology"
+    },
+    {
+      "id": "10.21917/ijdsml.2026.0198",
+      "title": "AASMA: AN ADAPTIVE AGENT-BASED SMART MULTIMODAL ASSISTANT FOR PROACTIVE HEALTHCARE",
+      "year": 2026,
+      "doi": "10.21917/ijdsml.2026.0198",
+      "venue": "ICTACT Journal on Data Science and Machine Learning"
+    },
+    {
+      "id": "10.30574/wjarr.2025.26.2.2033",
+      "title": "AI and distributed manufacturing systems: Strengthening healthcare supply chains for national biosecurity",
+      "year": 2025,
+      "doi": "10.30574/wjarr.2025.26.2.2033",
+      "venue": "World Journal of Advanced Research and Reviews"
+    },
+    {
+      "id": "10.5281/zenodo.8046554",
+      "title": "Computing Continuum and the role of AI as a complementary technology: European market forecast and insights",
+      "year": 2023,
+      "doi": "10.5281/zenodo.8046554",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5281/zenodo.18153069",
+      "title": "AI-Driven Data Integration Models for Real-Time Healthcare Supply Chain Optimization Using SAP Platforms",
+      "year": 2022,
+      "doi": "10.5281/zenodo.18153069",
+      "venue": "International Journal of Science Engineering and Technology"
+    },
+    {
+      "id": "10.61784/jtfe3047",
+      "title": "TIME SERIES FORECASTING IN BUSINESS INTELLIGENCE: A COMPARATIVE STUDY OF CLASSICAL AND MACHINE LEARNING APPROACHES FOR SALES TREND PREDICTION",
+      "year": 2025,
+      "doi": "10.61784/jtfe3047",
+      "venue": "Journal of trends in financial and economics"
+    },
+    {
+      "id": "title:ai-powered-predictive-models-for-accurate-healthcare-cost-forecasting-leveraging-machine-learning-for-financial-risk-mitigation-in-healthcare-systems:2022",
+      "title": "AI-Powered Predictive Models for Accurate Healthcare Cost Forecasting: Leveraging Machine Learning for Financial Risk Mitigation in Healthcare Systems",
+      "year": 2022,
+      "doi": "",
+      "venue": "Journal of Science & Technology"
+    },
+    {
+      "id": "title:ai-driven-supply-chain-optimization-and-zero-touch-workforce-management-in-pediatric-healthcare-a-privacy-preserving-framework-using-natural-language-processing-and-sap:2024",
+      "title": "AI-Driven Supply Chain Optimization and Zero-Touch Workforce Management in Pediatric Healthcare: A Privacy-Preserving Framework Using Natural Language Processing and SAP",
+      "year": 2024,
+      "doi": "",
+      "venue": "International Journal of Humanities and Information Technology"
+    },
+    {
+      "id": "10.32595/jcait/v1i4.2025.25",
+      "title": "AI-Integrated Remote Patient Monitoring Framework for Next-Generation Virtual Care Management Systems",
+      "year": 2025,
+      "doi": "10.32595/jcait/v1i4.2025.25",
+      "venue": "Journal of Computer Applications and Information Technology"
+    },
+    {
+      "id": "10.54660/.ijmrge.2023.4.1.1084-1094",
+      "title": "Predictive Analytics for Chronic Respiratory Diseases Using Big Data: Opportunities and Challenges",
+      "year": 2023,
+      "doi": "10.54660/.ijmrge.2023.4.1.1084-1094",
+      "venue": "International Journal of Multidisciplinary Research and Growth Evaluation"
+    },
+    {
+      "id": "10.54660/ijaiet.2026.7.2.14-24",
+      "title": "Artificial Intelligence in Healthcare: A Comprehensive Systematic Review of Predictive Analytics, Medical Imaging, Cybersecurity, Resource Allocation, and Clinical Decision Support",
+      "year": 2026,
+      "doi": "10.54660/ijaiet.2026.7.2.14-24",
+      "venue": "International Journal of Artificial Intelligence Engineering and Transformation"
+    },
+    {
+      "id": "10.69580/ijppr.16.3.2025.210-231",
+      "title": "The Role of AI and Machine Learning in Pharmaceutical Data Analysis: A Comprehensive Review",
+      "year": 2025,
+      "doi": "10.69580/ijppr.16.3.2025.210-231",
+      "venue": "International Journal of Pharma Professional’s Research (IJPPR)"
+    },
+    {
+      "id": "10.25258/ijddt.16.66s.154",
+      "title": "A Hybrid Model To Integrate Permissioned Blockchain And Machine Learning Framework To Deliver A Secure Drug Delivery Systems",
+      "year": 2026,
+      "doi": "10.25258/ijddt.16.66s.154",
+      "venue": "International Journal of Drug Delivery Technology"
+    },
+    {
+      "id": "10.33545/26648733.2025.v7.i2b.141",
+      "title": "The effect of artificial intelligence adoption on efficiency enhancement",
+      "year": 2025,
+      "doi": "10.33545/26648733.2025.v7.i2b.141",
+      "venue": "International Journal of Research in Medical Science"
+    },
+    {
+      "id": "title:enhancing-healthcare-cost-prediction-using-ai-ml-models-optimizing-resource-allocation-in-healthcare-facilities:2022",
+      "title": "Enhancing Healthcare Cost Prediction Using AI/ML Models: Optimizing Resource Allocation in Healthcare Facilities",
+      "year": 2022,
+      "doi": "",
+      "venue": "Journal of Science & Technology"
+    },
+    {
+      "id": "10.1109/icscsa69367.2026.11708317",
+      "title": "A Comprehensive Survey on Integrating Artificial Intelligence and Blockchain Across Emerging Application Domains",
+      "year": 2026,
+      "doi": "10.1109/icscsa69367.2026.11708317",
+      "venue": "International Conference on Soft Computing for Security Applications (ICSCSA)"
+    },
+    {
+      "id": "10.64753/jcasc.v10i3.3643",
+      "title": "Machine Learning in Hospital Bed Management and Patient Flow: A Comprehensive Review of Evidence Synthesis and Implementation Guidance",
+      "year": 2025,
+      "doi": "10.64753/jcasc.v10i3.3643",
+      "venue": "Journal of Cultural Analysis and Social Change"
+    },
+    {
+      "id": "10.20944/preprints202602.0442.v1",
+      "title": "Digital Twins and Predictive AI Frameworks for Simulating Health Trajectories and Optimizing Medication Adherence in Geriatric Care",
+      "year": 2026,
+      "doi": "10.20944/preprints202602.0442.v1",
+      "venue": "Preprints.org"
+    },
+    {
+      "id": "10.55248/gengpi.06.1225.4234",
+      "title": "AI-Enabled Decarbonisation of the Built Environment: A Technical Article of Predictive Analytics, Digital Twins & Net-Zero Buildings",
+      "year": 2025,
+      "doi": "10.55248/gengpi.06.1225.4234",
+      "venue": "International Journal of Research Publication and Reviews"
+    },
+    {
+      "id": "10.65521/ijacte.v13i1.3782",
+      "title": "A Survey of Methods and Architectures for IoT-Based Smart Pharmacies for Optimizing Stock Management with Siamese Heterogeneous Convolutional Neural Networks",
+      "year": 2024,
+      "doi": "10.65521/ijacte.v13i1.3782",
+      "venue": "International Journal on Advanced Computer Theory and Engineering"
+    },
+    {
+      "id": "title:design-of-an-iterative-method-for-enhanced-routing-in-blockchain-powered-iomt-networks-featuring-patient-condition-aware-and-predictive-time-series-techniques:2024",
+      "title": "Design of an Iterative Method for Enhanced Routing in Blockchain-Powered IoMT Networks Featuring Patient-Condition-Aware and Predictive Time Series Techniques",
+      "year": 2024,
+      "doi": "",
+      "venue": "International Journal of Intelligent Systems and Applications in Engineering"
+    },
+    {
+      "id": "10.30574/wjaets.2025.15.1.0191",
+      "title": "Leveraging Artificial Intelligence for smart cloud migration, reducing cost and enhancing efficiency",
+      "year": 2025,
+      "doi": "10.30574/wjaets.2025.15.1.0191",
+      "venue": "World Journal of Advanced Engineering Technology and Sciences"
+    },
+    {
+      "id": "10.21203/rs.3.rs-9995965/v1",
+      "title": "Adaptive Power Management Techniques for Edge-Cloud Integration",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-9995965/v1",
+      "venue": "Research Square"
+    },
+    {
+      "id": "10.56201/rjpst.vol.8.no5.2025.pg43.76",
+      "title": "Systematic Review of Predictive Intelligence Models in ProductCentric 6G Network Planning and Optimization",
+      "year": 2026,
+      "doi": "10.56201/rjpst.vol.8.no5.2025.pg43.76",
+      "venue": "RESEARCH JOURNAL OF PURE SCIENCE AND TECHNOLOGY"
+    },
+    {
+      "id": "10.3389/fcdhc.2025.1547689",
+      "title": "Machine learning and deep learning in diabetology: revolutionizing diabetes care",
+      "year": 2025,
+      "doi": "10.3389/fcdhc.2025.1547689",
+      "venue": "Frontiers in Clinical Diabetes and Healthcare"
+    },
+    {
+      "id": "10.64137/31078699/ijetet-v2i2p104",
+      "title": "Distributed Edge Intelligence for Large-Scale Smart City Infrastructure",
+      "year": 2026,
+      "doi": "10.64137/31078699/ijetet-v2i2p104",
+      "venue": "International Journal of Emerging Trends in Engineering and Technology"
+    },
+    {
+      "id": "10.58532/nbennurv6b3401",
+      "title": "ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING: INNOVATIONS, APPLICATIONS AND FUTURE DIRECTIONS",
+      "year": 2026,
+      "doi": "10.58532/nbennurv6b3401",
+      "venue": "Iterative International Publishers eBooks"
+    },
+    {
+      "id": "title:future-landscape-of-artificial-intelligence-and-advanced-analytics-opportunities-challenges-and-industry-implications:2020",
+      "title": "Future Landscape of Artificial Intelligence and Advanced Analytics: Opportunities, Challenges, and Industry Implications",
+      "year": 2020,
+      "doi": "",
+      "venue": "Journal of Science & Technology"
+    },
+    {
+      "id": "10.63282/3050-9262.ijaidsml-v6i3p112",
+      "title": "Machine Learning-Driven Pandemic Response- Real-Time Epidemiological Data Integration for National Health Emergency Preparedness",
+      "year": 2025,
+      "doi": "10.63282/3050-9262.ijaidsml-v6i3p112",
+      "venue": "International Journal of Artificial Intelligence Data Science and Machine Learning"
+    },
+    {
+      "id": "10.5281/zenodo.22894164",
+      "title": "Data Intelligence: Mathematical Models, Machine Learning and Analytical Discovery",
+      "year": 2026,
+      "doi": "10.5281/zenodo.22894164",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.3389/fneur.2025.1556510",
+      "title": "Editorial: Exploring the future of neurology: how AI is revolutionizing diagnoses, treatments, and beyond",
+      "year": 2025,
+      "doi": "10.3389/fneur.2025.1556510",
+      "venue": "Frontiers in Neurology"
+    },
+    {
+      "id": "10.3389/fcvm.2025.1588983",
+      "title": "Editorial: The role of artificial intelligence technologies in revolutionizing and aiding cardiovascular medicine",
+      "year": 2025,
+      "doi": "10.3389/fcvm.2025.1588983",
+      "venue": "Frontiers in Cardiovascular Medicine"
+    },
+    {
+      "id": "10.1093/comjnl/bxae097",
+      "title": "Thematic editorial: edge computing, fog computing, and internet of things",
+      "year": 2024,
+      "doi": "10.1093/comjnl/bxae097",
+      "venue": "The Computer Journal"
+    },
+    {
+      "id": "10.3389/frai.2026.1739192",
+      "title": "Bridging the gap: methodological challenges and innovations in systematic reviews of machine learning models in healthcare",
+      "year": 2026,
+      "doi": "10.3389/frai.2026.1739192",
+      "venue": "Frontiers in Artificial Intelligence"
+    },
+    {
+      "id": "10.70593/978-81-984306-5-6_7",
+      "title": "Cost optimization in hybrid cloud environments",
+      "year": 2025,
+      "doi": "10.70593/978-81-984306-5-6_7",
+      "venue": ""
+    },
+    {
+      "id": "10.3389/fcvm.2025.1651324",
+      "title": "Cognitive alignment in cardiovascular AI: designing predictive models that think with, not just for, clinicians",
+      "year": 2025,
+      "doi": "10.3389/fcvm.2025.1651324",
+      "venue": "Frontiers in Cardiovascular Medicine"
+    }
+  ]
+}
