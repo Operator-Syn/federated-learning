@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 OUTPUT_KEY = "dirty"
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -48,7 +49,7 @@ def tracked_notebooks() -> list[Path]:
     return sorted(Path.cwd().rglob("*.ipynb"))
 
 
-def git_stored_form(path: Path) -> dict | None:
+def git_stored_form(path: Path) -> dict[str, Any] | None:
     """Return the notebook exactly as git would store it, or None when git cannot say.
 
     Asking git is the only honest way to answer this question. Running the strip wrapper here
@@ -86,7 +87,7 @@ def git_stored_form(path: Path) -> dict | None:
         return None
 
 
-def stored_form(path: Path) -> dict | None:
+def stored_form(path: Path) -> dict[str, Any] | None:
     """Return the notebook as git would store it, or None when git cannot say.
 
     There is no fallback. If git cannot produce the stored bytes — no git, a failing clean
@@ -114,8 +115,10 @@ def inspect(path: Path, *, as_stored: bool = False) -> list[str]:
                 # Git could not produce the stored bytes: no git, a failing clean filter, an
                 # unreadable blob. Judging the working copy here would answer a question
                 # nobody asked and, worse, would usually answer "clean".
-                return [f"{path}: cannot determine what git would store "
-                        f"(git or its clean filter failed)"]
+                return [
+                    f"{path}: cannot determine what git would store "
+                    f"(git or its clean filter failed)"
+                ]
             notebook = filtered
         else:
             notebook = json.loads(path.read_text(encoding="utf-8"))
@@ -153,7 +156,7 @@ def write_github_output(dirty: bool) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     """Check every requested notebook and return the exit status."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
         "paths",
         nargs="*",
