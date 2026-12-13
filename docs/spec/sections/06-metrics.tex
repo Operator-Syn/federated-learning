@@ -116,6 +116,12 @@ output Q[1..R]
 }
 
 \noindent
+In deployment the same score is obtained without pooling rows: each facility classifies its own
+held-out periods, sends the counts of correct and missed periods per class, and the aggregator sums
+them before taking the mean of the two recalls (OD-8). A finished score per facility cannot be
+substituted, because the mean of three scores is not the score of the three pooled sets.
+
+\noindent
 Each facility holds out the last $h_i$ rows of its own record, where
 
 \begin{equation}
