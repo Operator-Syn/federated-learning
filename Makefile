@@ -11,7 +11,7 @@ UV ?= uv
 SPEC_DIR := docs/spec
 
 .DEFAULT_GOAL := help
-.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks check clean
+.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks literature literature-check literature-match check clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "\nUsage: make <target>\n\n"} \
@@ -46,7 +46,18 @@ format: ## Apply ruff formatting to Python sources
 notebooks: ## Fail if a notebook would be committed with outputs (judges the stored form)
 	$(UV) run python scripts/check_notebook_outputs.py --stored-form
 
-check: lint selftest spec-check spec-audit notebooks ## Everything that must pass before a commit
+literature: ## Run the literature searches and rebuild the method logs (needs network)
+	$(UV) run python scripts/literature_search.py
+	$(UV) run python scripts/literature_search.py --link
+	$(UV) run python scripts/literature_screening.py
+
+literature-check: ## Fail if the literature method logs disagree with the stored searches
+	$(UV) run python scripts/check_literature_method.py
+
+literature-match: ## Check every included work against the DOI registries and OpenAlex (needs network)
+	$(UV) run python scripts/openalex_match.py
+
+check: lint selftest spec-check spec-audit notebooks literature-check ## Everything that must pass before a commit
 	@printf "\nAll checks passed.\n"
 
 clean: ## Remove build artifacts (spec PDF, LaTeX auxiliaries, caches)
