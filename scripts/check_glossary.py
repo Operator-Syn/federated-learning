@@ -26,6 +26,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GLOSSARY = REPO_ROOT / "docs" / "spec" / "glossary.yml"
@@ -37,7 +38,7 @@ REQUIRED_SECTIONS = ("entities", "policies", "metrics", "parameters", "open_deci
 EXPECTED_POLICIES = 4
 
 
-def load(path: Path) -> dict:
+def load(path: Path) -> dict[str, Any]:
     """Parse the glossary.
 
     Args:
@@ -59,7 +60,7 @@ def load(path: Path) -> dict:
         raise SystemExit(f"error: glossary does not parse: {exc}") from exc
 
 
-def check_structure(glossary: dict, problems: list[str]) -> None:
+def check_structure(glossary: dict[str, Any], problems: list[str]) -> None:
     """Verify required sections, identifiers and flags."""
     for section in REQUIRED_SECTIONS:
         if section not in glossary:
@@ -92,7 +93,7 @@ def check_structure(glossary: dict, problems: list[str]) -> None:
             seen.add(identifier)
 
 
-def check_policies(glossary: dict, problems: list[str]) -> None:
+def check_policies(glossary: dict[str, Any], problems: list[str]) -> None:
     """Verify the policy family set, including the deliberate baseline."""
     policies = glossary.get("policies") or []
     if len(policies) != EXPECTED_POLICIES:
@@ -156,7 +157,7 @@ def implemented_policies(path: Path) -> set[str] | None:
     return None
 
 
-def check_drift(glossary: dict, problems: list[str]) -> str:
+def check_drift(glossary: dict[str, Any], problems: list[str]) -> str:
     """Compare the glossary against the implementation when the latter exists."""
     if not POLICY_MODULE.is_file():
         return "skipped: no implementation yet (src/fl_thesis/federation/policies.py absent)"
