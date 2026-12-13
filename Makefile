@@ -11,7 +11,7 @@ UV ?= uv
 SPEC_DIR := docs/spec
 
 .DEFAULT_GOAL := help
-.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks eda literature literature-check literature-figure literature-match check clean
+.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks eda literature literature-check literature-figure literature-provenance literature-match check clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "\nUsage: make <target>\n\n"} \
@@ -59,6 +59,9 @@ literature: ## Run the literature searches and rebuild the method logs (needs ne
 
 literature-check: ## Fail if the literature method logs disagree with the stored searches
 	$(UV) run python scripts/check_literature_method.py
+
+literature-provenance: ## Record where each held PDF came from (reads every PDF)
+	$(UV) run python scripts/library_provenance.py
 
 literature-figure: ## Rebuild the flow figure and the process diagram from the method logs
 	$(UV) run python scripts/build_literature_figure.py
