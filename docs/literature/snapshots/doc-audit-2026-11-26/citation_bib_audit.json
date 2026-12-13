@@ -1,0 +1,1053 @@
+{
+ "generated_at": "2026-11-26T14:46:36.755606+00:00",
+ "read_only": true,
+ "source": {
+  "document_id": "1fTaBWXwEbXUzes3FAXZzh_DEdLiJVnP0Wzy8s5zwduY",
+  "document_title": "198 RRLs hehehe",
+  "revision_id": "AHj4eMTwJJWLsg5Z7uIZUUlcOjp0t3GhDAk43uV9UVrYf6Ngn3eGoTha9CQeCrCBkd1mwPGdd_de_DdT3hmtk9h-DtDYPGBrRiW_1NbuzGs",
+  "tab_id": "t.d0rfswjmdkw",
+  "tab_title": "Chapter 2 Draft",
+  "snapshot": "/home/yashindo/Git/Github/thesis/fl/docs/literature/snapshots/doc-audit-2026-11-26/live_doc_full.json",
+  "fetched_via": "documents.get(includeTabsContent=True), school account"
+ },
+ "prose": {
+  "distinct_works": 21,
+  "citation_instances": 38,
+  "duplicate_mentions": 17,
+  "live_instances": 24,
+  "static_instances": 14,
+  "works": [
+   {
+    "work": "Aryani 2026",
+    "title": "Determinants, Models, Performances, and Strategies of Supply Chain to Address Medicine Stockouts in Primary Health Care: A Scoping Review",
+    "in_bibliography": true,
+    "bibliography_paragraph": 47,
+    "instances": 1,
+    "paragraphs": [
+     6
+    ],
+    "live_instances": 1,
+    "labels": [
+     "Aryani et al. 2026"
+    ]
+   },
+   {
+    "work": "Huang 2022",
+    "title": "Cross-Silo Federated Learning: Challenges and Opportunities",
+    "in_bibliography": true,
+    "bibliography_paragraph": 50,
+    "instances": 1,
+    "paragraphs": [
+     8
+    ],
+    "live_instances": 1,
+    "labels": [
+     "C. Huang et al. 2022"
+    ]
+   },
+   {
+    "work": "Cho 2020",
+    "title": "Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies",
+    "in_bibliography": true,
+    "bibliography_paragraph": 48,
+    "instances": 3,
+    "paragraphs": [
+     33,
+     34,
+     35
+    ],
+    "live_instances": 2,
+    "labels": [
+     "Cho et al. 2020",
+     "Cho et al. (2020)",
+     "Cho et al. 2020"
+    ]
+   },
+   {
+    "work": "Gao 2022",
+    "title": "A Survey on Heterogeneous Federated Learning",
+    "in_bibliography": true,
+    "bibliography_paragraph": 49,
+    "instances": 1,
+    "paragraphs": [
+     20
+    ],
+    "live_instances": 1,
+    "labels": [
+     "Gao et al. 2022"
+    ]
+   },
+   {
+    "work": "Gu 2021",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     28
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Gu et al., 2021",
+     "Gu et al. (2021)"
+    ]
+   },
+   {
+    "work": "Johnson 2026",
+    "title": "Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare",
+    "in_bibliography": true,
+    "bibliography_paragraph": 52,
+    "instances": 1,
+    "paragraphs": [
+     7
+    ],
+    "live_instances": 1,
+    "labels": [
+     "Johnson and Ebakivie 2026"
+    ]
+   },
+   {
+    "work": "Joshi 2022",
+    "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+    "in_bibliography": true,
+    "bibliography_paragraph": 53,
+    "instances": 4,
+    "paragraphs": [
+     8,
+     14,
+     15,
+     16
+    ],
+    "live_instances": 3,
+    "labels": [
+     "Joshi et al. 2022",
+     "Joshi et al. 2022",
+     "Joshi et al. 2022",
+     "Joshi et al. (2022)"
+    ]
+   },
+   {
+    "work": "Liu 2026",
+    "title": "Optimising Hospital Pharmacy Inventory for High-Value, Intermittent-Demand Drugs Using a Machine-Learning Approach with LightGBM-Tweedie Regression: A Single-Centre, Retrospective Study",
+    "in_bibliography": true,
+    "bibliography_paragraph": 56,
+    "instances": 1,
+    "paragraphs": [
+     7
+    ],
+    "live_instances": 1,
+    "labels": [
+     "Liu et al. 2026"
+    ]
+   },
+   {
+    "work": "McMahan 2017",
+    "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+    "in_bibliography": true,
+    "bibliography_paragraph": 57,
+    "instances": 3,
+    "paragraphs": [
+     14,
+     15,
+     16
+    ],
+    "live_instances": 2,
+    "labels": [
+     "McMahan et al. 2017",
+     "McMahan et al. 2017",
+     "McMahan et al. (2017)"
+    ]
+   },
+   {
+    "work": "Mu 2023",
+    "title": "FedProc: Prototypical Contrastive Federated Learning on Non-IID Data",
+    "in_bibliography": true,
+    "bibliography_paragraph": 58,
+    "instances": 1,
+    "paragraphs": [
+     21
+    ],
+    "live_instances": 1,
+    "labels": [
+     "Mu et al. 2023"
+    ]
+   },
+   {
+    "work": "Nguyen 2022",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     28
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Nguyen et al., 2022",
+     "Nguyen et al. (2022)"
+    ]
+   },
+   {
+    "work": "Ogier du Terrail 2023",
+    "title": "FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings",
+    "in_bibliography": true,
+    "bibliography_paragraph": 59,
+    "instances": 1,
+    "paragraphs": [
+     9
+    ],
+    "live_instances": 1,
+    "labels": [
+     "Ogier du Terrail et al. 2023"
+    ]
+   },
+   {
+    "work": "Li 2022",
+    "title": "Federated Learning on Non-IID Data Silos: An Experimental Study",
+    "in_bibliography": true,
+    "bibliography_paragraph": 54,
+    "instances": 3,
+    "paragraphs": [
+     9,
+     16,
+     23
+    ],
+    "live_instances": 2,
+    "labels": [
+     "Q. Li et al. 2022",
+     "Li et al. (2022)",
+     "Q. Li et al. 2022"
+    ]
+   },
+   {
+    "work": "Ribero 2022",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     29
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Ribero et al., 2022",
+     "Ribero et al. (2022)"
+    ]
+   },
+   {
+    "work": "Shi 2023",
+    "title": "Fairness-Aware Client Selection for Federated Learning",
+    "in_bibliography": true,
+    "bibliography_paragraph": 60,
+    "instances": 2,
+    "paragraphs": [
+     33,
+     35
+    ],
+    "live_instances": 2,
+    "labels": [
+     "Shi et al. 2023",
+     "Shi et al. (2023)"
+    ]
+   },
+   {
+    "work": "Shin 2022",
+    "title": "FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients",
+    "in_bibliography": true,
+    "bibliography_paragraph": 61,
+    "instances": 2,
+    "paragraphs": [
+     22,
+     34
+    ],
+    "live_instances": 2,
+    "labels": [
+     "Shin et al. 2022",
+     "Shin et al. 2022"
+    ]
+   },
+   {
+    "work": "Huang 2021",
+    "title": "An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee",
+    "in_bibliography": true,
+    "bibliography_paragraph": 51,
+    "instances": 2,
+    "paragraphs": [
+     33,
+     35
+    ],
+    "live_instances": 2,
+    "labels": [
+     "T. Huang et al. 2021",
+     "Huang et al. (2021)"
+    ]
+   },
+   {
+    "work": "Wei 2023",
+    "title": "Federated Blood Supply Chain Demand Forecasting: A Case Study",
+    "in_bibliography": true,
+    "bibliography_paragraph": 62,
+    "instances": 2,
+    "paragraphs": [
+     10,
+     15
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Wei et al., 2023",
+     "Wei et al. (2023)"
+    ]
+   },
+   {
+    "work": "Li 2021",
+    "title": "FedBN: Federated Learning on Non-IID Features via Local Batch Normalization",
+    "in_bibliography": true,
+    "bibliography_paragraph": 55,
+    "instances": 1,
+    "paragraphs": [
+     21
+    ],
+    "live_instances": 1,
+    "labels": [
+     "X. Li et al. 2021"
+    ]
+   },
+   {
+    "work": "Yang 2024",
+    "title": "FLASH: Heterogeneity-Aware Federated Learning at Scale",
+    "in_bibliography": true,
+    "bibliography_paragraph": 63,
+    "instances": 1,
+    "paragraphs": [
+     22
+    ],
+    "live_instances": 1,
+    "labels": [
+     "Yang et al. 2024"
+    ]
+   },
+   {
+    "work": "Yemini 2022",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     29
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Yemini et al., 2022",
+     "Yemini et al. (2022)"
+    ]
+   }
+  ],
+  "instances": [
+   {
+    "paragraph": 6,
+    "form": "parenthetical",
+    "label": "Aryani et al. 2026",
+    "surname": "Aryani",
+    "year": "2026",
+    "title": "Determinants, Models, Performances, and Strategies of Supply Chain to Address Medicine Stockouts in Primary Health Care: A Scoping Review",
+    "bibliography_paragraph": 47,
+    "zotero_field_id": "QOvQu8"
+   },
+   {
+    "paragraph": 7,
+    "form": "parenthetical",
+    "label": "Liu et al. 2026",
+    "surname": "Liu",
+    "year": "2026",
+    "title": "Optimising Hospital Pharmacy Inventory for High-Value, Intermittent-Demand Drugs Using a Machine-Learning Approach with LightGBM-Tweedie Regression: A Single-Centre, Retrospective Study",
+    "bibliography_paragraph": 56,
+    "zotero_field_id": "UGhKpf"
+   },
+   {
+    "paragraph": 7,
+    "form": "parenthetical",
+    "label": "Johnson and Ebakivie 2026",
+    "surname": "Johnson",
+    "year": "2026",
+    "title": "Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare",
+    "bibliography_paragraph": 52,
+    "zotero_field_id": "nFU5XU"
+   },
+   {
+    "paragraph": 8,
+    "form": "parenthetical",
+    "label": "Joshi et al. 2022",
+    "surname": "Joshi",
+    "year": "2022",
+    "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+    "bibliography_paragraph": 53,
+    "zotero_field_id": "NgrBtf"
+   },
+   {
+    "paragraph": 8,
+    "form": "parenthetical",
+    "label": "C. Huang et al. 2022",
+    "surname": "Huang",
+    "year": "2022",
+    "title": "Cross-Silo Federated Learning: Challenges and Opportunities",
+    "bibliography_paragraph": 50,
+    "zotero_field_id": "dZGz8r"
+   },
+   {
+    "paragraph": 9,
+    "form": "parenthetical",
+    "label": "Ogier du Terrail et al. 2023",
+    "surname": "Ogier du Terrail",
+    "year": "2023",
+    "title": "FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings",
+    "bibliography_paragraph": 59,
+    "zotero_field_id": "Rqlpxv"
+   },
+   {
+    "paragraph": 9,
+    "form": "parenthetical",
+    "label": "Q. Li et al. 2022",
+    "surname": "Li",
+    "year": "2022",
+    "title": "Federated Learning on Non-IID Data Silos: An Experimental Study",
+    "bibliography_paragraph": 54,
+    "zotero_field_id": "i9JQUg"
+   },
+   {
+    "paragraph": 10,
+    "form": "parenthetical",
+    "label": "Wei et al., 2023",
+    "surname": "Wei",
+    "year": "2023",
+    "title": "Federated Blood Supply Chain Demand Forecasting: A Case Study",
+    "bibliography_paragraph": 62,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 14,
+    "form": "parenthetical",
+    "label": "Joshi et al. 2022",
+    "surname": "Joshi",
+    "year": "2022",
+    "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+    "bibliography_paragraph": 53,
+    "zotero_field_id": "06MyHe"
+   },
+   {
+    "paragraph": 14,
+    "form": "parenthetical",
+    "label": "McMahan et al. 2017",
+    "surname": "McMahan",
+    "year": "2017",
+    "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+    "bibliography_paragraph": 57,
+    "zotero_field_id": "06MyHe"
+   },
+   {
+    "paragraph": 15,
+    "form": "parenthetical",
+    "label": "McMahan et al. 2017",
+    "surname": "McMahan",
+    "year": "2017",
+    "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+    "bibliography_paragraph": 57,
+    "zotero_field_id": "sxuGxG"
+   },
+   {
+    "paragraph": 15,
+    "form": "parenthetical",
+    "label": "Joshi et al. 2022",
+    "surname": "Joshi",
+    "year": "2022",
+    "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+    "bibliography_paragraph": 53,
+    "zotero_field_id": "raf9nw"
+   },
+   {
+    "paragraph": 15,
+    "form": "narrative",
+    "label": "Wei et al. (2023)",
+    "surname": "Wei",
+    "year": "2023",
+    "title": "Federated Blood Supply Chain Demand Forecasting: A Case Study",
+    "bibliography_paragraph": 62,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 16,
+    "form": "narrative",
+    "label": "McMahan et al. (2017)",
+    "surname": "McMahan",
+    "year": "2017",
+    "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+    "bibliography_paragraph": 57,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 16,
+    "form": "narrative",
+    "label": "Joshi et al. (2022)",
+    "surname": "Joshi",
+    "year": "2022",
+    "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+    "bibliography_paragraph": 53,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 16,
+    "form": "narrative",
+    "label": "Li et al. (2022)",
+    "surname": "Li",
+    "year": "2022",
+    "title": "Federated Learning on Non-IID Data Silos: An Experimental Study",
+    "bibliography_paragraph": 54,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 20,
+    "form": "parenthetical",
+    "label": "Gao et al. 2022",
+    "surname": "Gao",
+    "year": "2022",
+    "title": "A Survey on Heterogeneous Federated Learning",
+    "bibliography_paragraph": 49,
+    "zotero_field_id": "b5hZud"
+   },
+   {
+    "paragraph": 21,
+    "form": "parenthetical",
+    "label": "X. Li et al. 2021",
+    "surname": "Li",
+    "year": "2021",
+    "title": "FedBN: Federated Learning on Non-IID Features via Local Batch Normalization",
+    "bibliography_paragraph": 55,
+    "zotero_field_id": "hJbAOp"
+   },
+   {
+    "paragraph": 21,
+    "form": "parenthetical",
+    "label": "Mu et al. 2023",
+    "surname": "Mu",
+    "year": "2023",
+    "title": "FedProc: Prototypical Contrastive Federated Learning on Non-IID Data",
+    "bibliography_paragraph": 58,
+    "zotero_field_id": "CLORgR"
+   },
+   {
+    "paragraph": 22,
+    "form": "parenthetical",
+    "label": "Shin et al. 2022",
+    "surname": "Shin",
+    "year": "2022",
+    "title": "FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients",
+    "bibliography_paragraph": 61,
+    "zotero_field_id": "Yx05Wt"
+   },
+   {
+    "paragraph": 22,
+    "form": "parenthetical",
+    "label": "Yang et al. 2024",
+    "surname": "Yang",
+    "year": "2024",
+    "title": "FLASH: Heterogeneity-Aware Federated Learning at Scale",
+    "bibliography_paragraph": 63,
+    "zotero_field_id": "NGJSan"
+   },
+   {
+    "paragraph": 23,
+    "form": "parenthetical",
+    "label": "Q. Li et al. 2022",
+    "surname": "Li",
+    "year": "2022",
+    "title": "Federated Learning on Non-IID Data Silos: An Experimental Study",
+    "bibliography_paragraph": 54,
+    "zotero_field_id": "4iP18V"
+   },
+   {
+    "paragraph": 27,
+    "form": "parenthetical",
+    "label": "Gu et al., 2021",
+    "surname": "Gu",
+    "year": "2021",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 27,
+    "form": "parenthetical",
+    "label": "Nguyen et al., 2022",
+    "surname": "Nguyen",
+    "year": "2022",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 27,
+    "form": "parenthetical",
+    "label": "Ribero et al., 2022",
+    "surname": "Ribero",
+    "year": "2022",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 27,
+    "form": "parenthetical",
+    "label": "Yemini et al., 2022",
+    "surname": "Yemini",
+    "year": "2022",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 28,
+    "form": "narrative",
+    "label": "Gu et al. (2021)",
+    "surname": "Gu",
+    "year": "2021",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 28,
+    "form": "narrative",
+    "label": "Nguyen et al. (2022)",
+    "surname": "Nguyen",
+    "year": "2022",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 29,
+    "form": "narrative",
+    "label": "Ribero et al. (2022)",
+    "surname": "Ribero",
+    "year": "2022",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 29,
+    "form": "narrative",
+    "label": "Yemini et al. (2022)",
+    "surname": "Yemini",
+    "year": "2022",
+    "title": null,
+    "bibliography_paragraph": null,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 33,
+    "form": "parenthetical",
+    "label": "Cho et al. 2020",
+    "surname": "Cho",
+    "year": "2020",
+    "title": "Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies",
+    "bibliography_paragraph": 48,
+    "zotero_field_id": "xTLU4o"
+   },
+   {
+    "paragraph": 33,
+    "form": "parenthetical",
+    "label": "T. Huang et al. 2021",
+    "surname": "Huang",
+    "year": "2021",
+    "title": "An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee",
+    "bibliography_paragraph": 51,
+    "zotero_field_id": "xTLU4o"
+   },
+   {
+    "paragraph": 33,
+    "form": "parenthetical",
+    "label": "Shi et al. 2023",
+    "surname": "Shi",
+    "year": "2023",
+    "title": "Fairness-Aware Client Selection for Federated Learning",
+    "bibliography_paragraph": 60,
+    "zotero_field_id": "xTLU4o"
+   },
+   {
+    "paragraph": 34,
+    "form": "parenthetical",
+    "label": "Shin et al. 2022",
+    "surname": "Shin",
+    "year": "2022",
+    "title": "FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients",
+    "bibliography_paragraph": 61,
+    "zotero_field_id": "Isl6PQ"
+   },
+   {
+    "paragraph": 34,
+    "form": "narrative",
+    "label": "Cho et al. (2020)",
+    "surname": "Cho",
+    "year": "2020",
+    "title": "Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies",
+    "bibliography_paragraph": 48,
+    "zotero_field_id": null
+   },
+   {
+    "paragraph": 35,
+    "form": "parenthetical",
+    "label": "Cho et al. 2020",
+    "surname": "Cho",
+    "year": "2020",
+    "title": "Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies",
+    "bibliography_paragraph": 48,
+    "zotero_field_id": "8TBwaa"
+   },
+   {
+    "paragraph": 35,
+    "form": "narrative",
+    "label": "Huang et al. (2021)",
+    "surname": "Huang",
+    "year": "2021",
+    "title": "An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee",
+    "bibliography_paragraph": 51,
+    "zotero_field_id": "Ewenit"
+   },
+   {
+    "paragraph": 35,
+    "form": "narrative",
+    "label": "Shi et al. (2023)",
+    "surname": "Shi",
+    "year": "2023",
+    "title": "Fairness-Aware Client Selection for Federated Learning",
+    "bibliography_paragraph": 60,
+    "zotero_field_id": "C4vfYv"
+   }
+  ]
+ },
+ "bibliography": {
+  "entries": 17,
+  "live_entries": 17,
+  "static_entries": 0,
+  "distinct_titles": 17,
+  "duplicate_entries": 0,
+  "duplicate_titles": {},
+  "field_ids": [
+   "NEIuOj"
+  ],
+  "entries_detail": [
+   {
+    "authors": "Aryani, Fina, Dika P. Destiani, Satibi Satibi, Budi Harsanto, and Ivan S. Pradipta",
+    "year": "2026",
+    "title": "Determinants, Models, Performances, and Strategies of Supply Chain to Address Medicine Stockouts in Primary Health Care: A Scoping Review",
+    "raw": "Aryani, Fina, Dika P. Destiani, Satibi Satibi, Budi Harsanto, and Ivan S. Pradipta. 2026. “Determinants, Models, Performances, and Strategies of Supply Chain to Address Medicine Stockouts in Primary Health Care: A Scoping Review.” Journal of Pharmaceutical Policy and Practice 19 (1): 2659077. https://doi.org/10.1080/20523211.2026.2659077.",
+    "paragraph": 47,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Aryani"
+   },
+   {
+    "authors": "Cho, Yae Jee, Jianyu Wang, and Gauri Joshi",
+    "year": "2020",
+    "title": "Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies",
+    "raw": "Cho, Yae Jee, Jianyu Wang, and Gauri Joshi. 2020. “Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.” arXiv:2010.01243. Preprint, arXiv, October 3. https://doi.org/10.48550/arXiv.2010.01243.",
+    "paragraph": 48,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Cho"
+   },
+   {
+    "authors": "Gao, Dashan, Xin Yao, and Qiang Yang",
+    "year": "2022",
+    "title": "A Survey on Heterogeneous Federated Learning",
+    "raw": "Gao, Dashan, Xin Yao, and Qiang Yang. 2022. “A Survey on Heterogeneous Federated Learning.” arXiv:2210.04505. Preprint, arXiv, October 10. https://doi.org/10.48550/arXiv.2210.04505.",
+    "paragraph": 49,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Gao"
+   },
+   {
+    "authors": "Huang, Chao, Jianwei Huang, and Xin Liu",
+    "year": "2022",
+    "title": "Cross-Silo Federated Learning: Challenges and Opportunities",
+    "raw": "Huang, Chao, Jianwei Huang, and Xin Liu. 2022. “Cross-Silo Federated Learning: Challenges and Opportunities.” arXiv:2206.12949. Preprint, arXiv, June 26. https://doi.org/10.48550/arXiv.2206.12949.",
+    "paragraph": 50,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Huang"
+   },
+   {
+    "authors": "Huang, Tiansheng, Weiwei Lin, Wentai Wu, Ligang He, Keqin Li, and Albert Y. Zomaya",
+    "year": "2021",
+    "title": "An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee",
+    "raw": "Huang, Tiansheng, Weiwei Lin, Wentai Wu, Ligang He, Keqin Li, and Albert Y. Zomaya. 2021. “An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.” IEEE Transactions on Parallel and Distributed Systems 32 (7): 1552–64. https://doi.org/10.1109/TPDS.2020.3040887.",
+    "paragraph": 51,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Huang"
+   },
+   {
+    "authors": "Johnson, Laquanda Leaven, and Oghenetejiri Ebakivie",
+    "year": "2026",
+    "title": "Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare",
+    "raw": "Johnson, Laquanda Leaven, and Oghenetejiri Ebakivie. 2026. “Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.” Logistics 10 (5): 103. https://doi.org/10.3390/logistics10050103.",
+    "paragraph": 52,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Johnson"
+   },
+   {
+    "authors": "Joshi, Madhura, Ankit Pal, and Malaikannan Sankarasubbu",
+    "year": "2022",
+    "title": "Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",
+    "raw": "Joshi, Madhura, Ankit Pal, and Malaikannan Sankarasubbu. 2022. “Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.” ACM Trans. Comput. Healthcare 3 (4): 40:1-40:36. https://doi.org/10.1145/3533708.",
+    "paragraph": 53,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Joshi"
+   },
+   {
+    "authors": "Li, Qinbin, Yiqun Diao, Quan Chen, and Bingsheng He",
+    "year": "2022",
+    "title": "Federated Learning on Non-IID Data Silos: An Experimental Study",
+    "raw": "Li, Qinbin, Yiqun Diao, Quan Chen, and Bingsheng He. 2022. “Federated Learning on Non-IID Data Silos: An Experimental Study.” 2022 IEEE 38th International Conference on Data Engineering (ICDE), May, 965–78. https://doi.org/10.1109/ICDE53745.2022.00077.",
+    "paragraph": 54,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Li"
+   },
+   {
+    "authors": "Li, Xiaoxiao, Meirui Jiang, Xiaofei Zhang, Michael Kamp, and Qi Dou",
+    "year": "2021",
+    "title": "FedBN: Federated Learning on Non-IID Features via Local Batch Normalization",
+    "raw": "Li, Xiaoxiao, Meirui Jiang, Xiaofei Zhang, Michael Kamp, and Qi Dou. 2021. “FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.” arXiv:2102.07623. Preprint, arXiv, May 11. https://doi.org/10.48550/arXiv.2102.07623.",
+    "paragraph": 55,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Li"
+   },
+   {
+    "authors": "Liu, Yiwei, Muzi Zhou, Jiahui Yu, et al",
+    "year": "2026",
+    "title": "Optimising Hospital Pharmacy Inventory for High-Value, Intermittent-Demand Drugs Using a Machine-Learning Approach with LightGBM-Tweedie Regression: A Single-Centre, Retrospective Study",
+    "raw": "Liu, Yiwei, Muzi Zhou, Jiahui Yu, et al. 2026. “Optimising Hospital Pharmacy Inventory for High-Value, Intermittent-Demand Drugs Using a Machine-Learning Approach with LightGBM-Tweedie Regression: A Single-Centre, Retrospective Study.” BMJ Open 16 (10): e119366. https://doi.org/10.1136/bmjopen-2026-119366.",
+    "paragraph": 56,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Liu"
+   },
+   {
+    "authors": "McMahan, H. Brendan, Eider Moore, Daniel Ramage, Seth Hampson, and Blaise Agüera y Arcas",
+    "year": "2017",
+    "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+    "raw": "McMahan, H. Brendan, Eider Moore, Daniel Ramage, Seth Hampson, and Blaise Agüera y Arcas. 2017. “Communication-Efficient Learning of Deep Networks from Decentralized Data.” Proceedings of the 20th International Conference on Artificial Intelligence and Statistics 54 (April): 1273–82. https://doi.org/10.48550/arXiv.1602.05629.",
+    "paragraph": 57,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "McMahan"
+   },
+   {
+    "authors": "Mu, Xutong, Yulong Shen, Ke Cheng, et al",
+    "year": "2023",
+    "title": "FedProc: Prototypical Contrastive Federated Learning on Non-IID Data",
+    "raw": "Mu, Xutong, Yulong Shen, Ke Cheng, et al. 2023. “FedProc: Prototypical Contrastive Federated Learning on Non-IID Data.” Future Generation Computer Systems 143 (June): 93–104. https://doi.org/10.1016/j.future.2023.01.019.",
+    "paragraph": 58,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Mu"
+   },
+   {
+    "authors": "Ogier du Terrail, Jean, Samy-Safwan Ayed, Edwige Cyffers, et al",
+    "year": "2023",
+    "title": "FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings",
+    "raw": "Ogier du Terrail, Jean, Samy-Safwan Ayed, Edwige Cyffers, et al. 2023. “FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.” arXiv:2210.04620. Preprint, arXiv, May 5. https://doi.org/10.48550/arXiv.2210.04620.",
+    "paragraph": 59,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Ogier du Terrail"
+   },
+   {
+    "authors": "Shi, Yuxin, Zelei Liu, Zhuan Shi, and Han Yu",
+    "year": "2023",
+    "title": "Fairness-Aware Client Selection for Federated Learning",
+    "raw": "Shi, Yuxin, Zelei Liu, Zhuan Shi, and Han Yu. 2023. “Fairness-Aware Client Selection for Federated Learning.” arXiv:2307.10738. Preprint, arXiv, July 20. https://doi.org/10.48550/arXiv.2307.10738.",
+    "paragraph": 60,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Shi"
+   },
+   {
+    "authors": "Shin, Jaemin, Yuanchun Li, Yunxin Liu, and Sung-Ju Lee",
+    "year": "2022",
+    "title": "FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients",
+    "raw": "Shin, Jaemin, Yuanchun Li, Yunxin Liu, and Sung-Ju Lee. 2022. “FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.” Proceedings of the 20th Annual International Conference on Mobile Systems, Applications and Services, June 27, 436–49. https://doi.org/10.1145/3498361.3538917.",
+    "paragraph": 61,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Shin"
+   },
+   {
+    "authors": "Wei, Hanzhe, Na Li, Jiajun Wu, Jiayu Zhou, and Steve Drew",
+    "year": "2023",
+    "title": "Federated Blood Supply Chain Demand Forecasting: A Case Study",
+    "raw": "Wei, Hanzhe, Na Li, Jiajun Wu, Jiayu Zhou, and Steve Drew. 2023. “Federated Blood Supply Chain Demand Forecasting: A Case Study.” Paper presented at KDD Workshop on Federated Learning for Data Mining (FL4Data-Mining). KDD FL4Data-Mining ’23, August 7. https://openreview.net/forum?id=2c0hdQDvf5g.",
+    "paragraph": 62,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Wei"
+   },
+   {
+    "authors": "Yang, Chengxu, Mengwei Xu, Qipeng Wang, et al",
+    "year": "2024",
+    "title": "FLASH: Heterogeneity-Aware Federated Learning at Scale",
+    "raw": "Yang, Chengxu, Mengwei Xu, Qipeng Wang, et al. 2024. “FLASH: Heterogeneity-Aware Federated Learning at Scale.” IEEE Transactions on Mobile Computing 23 (1): 483–500. https://doi.org/10.1109/TMC.2022.3214234.",
+    "paragraph": 63,
+    "live": true,
+    "zotero_field_ids": [
+     "NEIuOj"
+    ],
+    "first_author_surname": "Yang"
+   }
+  ]
+ },
+ "live_field_inventory": {
+  "citation_field_ids": [
+   "06MyHe",
+   "4iP18V",
+   "8TBwaa",
+   "C4vfYv",
+   "CLORgR",
+   "Ewenit",
+   "Isl6PQ",
+   "NGJSan",
+   "NgrBtf",
+   "QOvQu8",
+   "Rqlpxv",
+   "UGhKpf",
+   "Yx05Wt",
+   "b5hZud",
+   "dZGz8r",
+   "hJbAOp",
+   "i9JQUg",
+   "nFU5XU",
+   "raf9nw",
+   "sxuGxG",
+   "xTLU4o"
+  ],
+  "bibliography_field_ids": [
+   "NEIuOj"
+  ],
+  "distinct_citation_fields": 21
+ },
+ "set_differences": {
+  "prose_not_in_bibliography": [
+   {
+    "work": "Gu 2021",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     28
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Gu et al., 2021",
+     "Gu et al. (2021)"
+    ]
+   },
+   {
+    "work": "Nguyen 2022",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     28
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Nguyen et al., 2022",
+     "Nguyen et al. (2022)"
+    ]
+   },
+   {
+    "work": "Ribero 2022",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     29
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Ribero et al., 2022",
+     "Ribero et al. (2022)"
+    ]
+   },
+   {
+    "work": "Yemini 2022",
+    "title": null,
+    "in_bibliography": false,
+    "bibliography_paragraph": null,
+    "instances": 2,
+    "paragraphs": [
+     27,
+     29
+    ],
+    "live_instances": 0,
+    "labels": [
+     "Yemini et al., 2022",
+     "Yemini et al. (2022)"
+    ]
+   }
+  ],
+  "bibliography_not_in_prose": [],
+  "in_both": 17
+ },
+ "static_duplicate_scan": {
+  "known_titles": 17,
+  "tabs": [],
+  "static_duplicate_lists": []
+ }
+}
