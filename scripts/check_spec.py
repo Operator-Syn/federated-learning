@@ -34,12 +34,18 @@ SECTIONS = sorted((SPEC_DIR / "sections").glob("*.tex"))
 
 # Paths and internal jargon that make no sense to a reader holding only the PDF.
 STANDALONE_FORBIDDEN = [
-    "glossary.yml", "docs/spec", "scripts/", "plug-in", "harness", "repository",
-    "the code", "build fails",
+    "glossary.yml",
+    "docs/spec",
+    "scripts/",
+    "plug-in",
+    "harness",
+    "repository",
+    "the code",
+    "build fails",
 ]
 
 
-def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
+def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
     """Run a command and return the completed process without raising on failure."""
     return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
 
@@ -64,8 +70,10 @@ def extract(cmd: list[str]) -> str:
 
 def build() -> bool:
     """Build the PDF with latexmk from the specification directory."""
-    result = run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", MAIN_TEX.name],
-                 cwd=SPEC_DIR)
+    result = run(
+        ["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", MAIN_TEX.name],
+        cwd=SPEC_DIR,
+    )
     if result.returncode != 0:
         print("error: the document does not build", file=sys.stderr)
         print(result.stdout[-2000:], file=sys.stderr)
@@ -150,8 +158,9 @@ def last_line_position(page: int) -> float:
     """
     bbox = extract(["pdftotext", "-f", str(page), "-l", str(page), "-bbox", str(PDF), "-"])
     bottoms = []
-    for match in re.finditer(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"',
-                             bbox):
+    for match in re.finditer(
+        r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"', bbox
+    ):
         x_min, y_min, _x_max, y_max = (float(value) for value in match.groups())
         if 60 < x_min < 760 and y_max < 768:  # inside the text block
             bottoms.append(y_max)
@@ -211,8 +220,9 @@ def defined_symbols() -> list[str]:
         text = path.read_text(encoding="utf-8")
         for body in re.findall(r"\\begin\{equation\}(.*?)\\end\{equation\}", text, re.S):
             stripped = body.split("=", 1)[0].strip()
-            match = re.search(r"([A-Za-z])(?:_\{?([^}$^\\\s=]+)\}?)?(?:\^\{?([^}$\\\s=]+)\}?)?\s*$",
-                              stripped)
+            match = re.search(
+                r"([A-Za-z])(?:_\{?([^}$^\\\s=]+)\}?)?(?:\^\{?([^}$\\\s=]+)\}?)?\s*$", stripped
+            )
             if not match:
                 continue
             # A letter that ends a LaTeX command is not a symbol. `\alpha = 1` would otherwise
@@ -271,8 +281,11 @@ def check_notation() -> list[str]:
 def check_standalone() -> list[str]:
     """Flag text that assumes the reader has the repository."""
     out = extract(["pdftotext", str(PDF), "-"]).lower()
-    return [f"the PDF refers to {phrase!r}, which a reader of the printed document cannot use"
-            for phrase in STANDALONE_FORBIDDEN if phrase in out]
+    return [
+        f"the PDF refers to {phrase!r}, which a reader of the printed document cannot use"
+        for phrase in STANDALONE_FORBIDDEN
+        if phrase in out
+    ]
 
 
 def note_overfull() -> list[str]:
