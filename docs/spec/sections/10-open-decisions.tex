@@ -26,8 +26,10 @@ OD-3 & Is distribution in scope, meaning stock positions and allocation recommen
 \rowcolor{rowshade}OD-4 & How is a surge defined: facility-relative percentile, or
   district-wide outbreak signal? & study (proposed) & The label behind every reported metric.
   Needs partner agreement, since an existing system is likely to already define it. \\ \hline
-OD-5 & Where does the aggregator run: university-hosted or CHO-hosted? & CHO / study &
-  The strength of the privacy claim and the operational burden. \\ \hline
+OD-5 & Where does the aggregator run: university-hosted or CHO-hosted? & study (proposed) &
+  Proposed CHO-hosted: the count exchange of OD-8 then lands where aggregate reporting already lands,
+  and hosting moves from the study's privacy claim to the office's own infrastructure
+  (Section~\ref{sec:deployment}). \\ \hline
 \rowcolor{rowshade}OD-6 & Are national facility codes and PSGC barangay codes obtainable
   for the pilot sites? & CHO & Entity identity; without them, facility identity must be
   redesigned. \\ \hline
@@ -35,9 +37,10 @@ OD-7 & Which quality metric is primary: a scaled error measure on demand
   counts, or balanced accuracy on surge days? And what threshold makes a model usable? &
   resolved & Every reported result, and the meaning of $\tau$ (Section~\ref{sec:metrics}). \\ \hline
 \rowcolor{rowshade}OD-8 & In deployment, how is $Q_r$ computed without moving rows, when only
-  parameters may cross to the aggregator? & CHO / adviser & What $Q_r$ means outside simulation: a
-  per-facility score is neither a row nor a parameter, so the parameters-only promise may need
-  narrowing (Section~\ref{sec:deployment}). \\ \hline
+  parameters may cross to the aggregator? & study (proposed) & Resolved in principle by narrowing the
+  scope promise: four confusion counts per facility cross alongside the parameters, and the aggregator
+  sums them into the pooled score. The partner must accept that disclosure in the data-sharing
+  agreement (Section~\ref{sec:deployment}). \\ \hline
 \end{spectab}
 
 \noindent
@@ -68,7 +71,44 @@ federation catches up to what it could already do alone. A condition whose local
 falls at or below $0.5$ --- what an always-negative classifier scores --- has no usable $\tau$ and
 is reported as unevaluable rather than compared.
 
+\noindent
+\textbf{Where $\tau$ comes from in deployment (raised 2026-11-24).} Freezing the baselines is free in
+simulation, where one process holds every held-out row, and the resolution above does not say what
+happens when it is not. In deployment each facility's local-only baseline is trained on its own rows,
+and the four counts it produces are the same counts OD-8 allows: the facility sends them once, before
+any policy comparison runs, and $\tau$ is frozen from what arrives. A $\tau$ frozen from synthetic
+baselines and then applied to a real $Q_r$ would judge a measurement against a different world, so a
+condition whose baseline counts have not been computed in deployment is reported as unevaluable rather
+than compared. This adds no new exchange to the promise in Section~\ref{sec:scope}; it makes the
+one-time half of it explicit.
+
 \subsection{Proposed --- awaiting partner review}
+
+\textbf{OD-8 --- the promise is narrowed to admit counts (proposed 2026-11-24, not agreed).}
+$Q_r$ cannot be computed anywhere but where the held-out rows are, and a count is neither a row nor a
+parameter. Four answers were available: send the counts per facility and sum them at the aggregator;
+send a finished score per facility; aggregate under secure aggregation, which yields one pooled
+figure and destroys the per-facility report the floor is read beside; or keep $Q_r$ for simulation
+only, which would abandon the primary metric in deployment. The first is adopted and the scope promise
+is narrowed to match. The second was rejected on a computed ground rather than a preference: because
+$Q_r$ is the mean of the two pooled recalls, three per-facility scores average into a different
+quantity, giving each facility equal weight where pooling weights each class by its count, and a
+facility with no surge period in its held-out window has no score to send while its counts remain
+defined. The residual is disclosed rather than solved: four counts per round at a few hundred records
+state how many surge periods a facility had, so the agreement must name the exchange, and it is the
+partner's signature that makes it lawful rather than the study's preference.
+
+\textbf{OD-5 --- the aggregator runs at the City Health Office (proposed 2026-11-24, not agreed).}
+The deployment is the reference case, so the question is where evaluation happens when it is real, not
+where it is convenient while it is simulated. Hosting at the office has two consequences. The count
+exchange of OD-8 arrives at the body that already receives the facility's aggregate reporting, which
+makes it a recipient change rather than a new category of disclosure. And the operational burden falls
+on the office that will run the pilot after the study ends, which is the honest place for it: a
+university-hosted aggregator would make the same disclosure to a party with no continuing duty, and
+would leave the office unable to reproduce a result it is asked to trust. The cost is that the study
+loses direct custody of the aggregator during the pilot, and access, patching and backup become
+arrangements to negotiate rather than defaults. That cost is real and is why this is proposed rather
+than settled.
 
 \textbf{OD-4 --- surge is facility-relative (proposed 2026-11-20, not agreed).}
 A surge is a facility's own demand rising above its own past, because barangays do not surge
