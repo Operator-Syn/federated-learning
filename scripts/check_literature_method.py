@@ -43,6 +43,7 @@ WEB_LOG = METHOD / "06-web-location.csv"
 FIGURE = METHOD / "literature-flow.svg"
 NOTE = METHOD / "01-method.md"
 DIAGRAM = METHOD / "literature-process.mmd"
+PROVENANCE = METHOD / "09-library-provenance.csv"
 
 WINDOW_START = 2022
 SOURCES = {"openalex", "crossref"}
@@ -409,6 +410,35 @@ def check_web(
                 problems.append(f"06-web-location.csv: row {row['n']} is dated in the future")
 
 
+def check_prose(held: int, uncited: int, problems: list[str]) -> None:
+    """The note's own sentences about the library must match the logs.
+
+    The figures are generated and checked, but the paragraph describing them was typed, and a typed
+    count goes stale silently: it read 124 PDFs while 127 were held. Each phrase below carries a
+    library count, and each is compared against the log the number comes from.
+    """
+    if not NOTE.is_file():
+        return
+    body = " ".join(NOTE.read_text(encoding="utf-8").split())
+    expected = [f"{held} PDFs are held", f"the other {uncited} are read"]
+    if not PROVENANCE.is_file():
+        problems.append("09-library-provenance.csv: missing; run make literature-provenance")
+    else:
+        with PROVENANCE.open(newline="", encoding="utf-8") as handle:
+            tally: dict[str, int] = {}
+            for row in csv.DictReader(handle):
+                tally[row["publisher"]] = tally.get(row["publisher"], 0) + 1
+        for name in ("arXiv", "IEEE", "Elsevier", "ACM"):
+            expected.append(f"{tally.get(name, 0)} from {name}")
+        expected.append(
+            f"{tally.get('Monash University working paper', 0)} from a Monash University "
+            "working-paper series"
+        )
+    for phrase in expected:
+        if phrase not in body:
+            problems.append(f"01-method.md: expected {phrase!r}; the note and the logs disagree")
+
+
 def check_diagram(problems: list[str]) -> None:
     """The note's Mermaid block must equal the generated diagram.
 
@@ -545,6 +575,8 @@ def main() -> int:
         registry = sum(1 for row in web_rows if row["trace_kind"] == "registry")
         web = sum(1 for row in web_rows if row["trace_kind"] == "web")
         check_diagram(problems)
+        # `held` is what the review included; the library is every row in the screening log
+        check_prose(held=len(screening_rows), uncited=len(screening_rows) - held, problems=problems)
         check_figure(
             retrieved=retrieved,
             duplicates=retrieved - len(unique),
