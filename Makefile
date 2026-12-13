@@ -11,7 +11,7 @@ UV ?= uv
 SPEC_DIR := docs/spec
 
 .DEFAULT_GOAL := help
-.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks literature literature-check literature-match check clean
+.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks eda literature literature-check literature-figure literature-match check clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "\nUsage: make <target>\n\n"} \
@@ -46,6 +46,9 @@ format: ## Apply ruff formatting to Python sources
 notebooks: ## Fail if a notebook would be committed with outputs (judges the stored form)
 	$(UV) run python scripts/check_notebook_outputs.py --stored-form
 
+eda: ## Run the EDA notebook and keep a timestamped PDF snapshot of that run
+	$(UV) run python scripts/export_eda_snapshot.py
+
 literature: ## Run the literature searches and rebuild the method logs (needs network)
 	$(UV) run python scripts/literature_search.py
 	$(UV) run python scripts/literature_search.py --link
@@ -53,6 +56,9 @@ literature: ## Run the literature searches and rebuild the method logs (needs ne
 
 literature-check: ## Fail if the literature method logs disagree with the stored searches
 	$(UV) run python scripts/check_literature_method.py
+
+literature-figure: ## Rebuild the flow figure from the method logs
+	$(UV) run python scripts/build_literature_figure.py
 
 literature-match: ## Check every included work against the DOI registries and OpenAlex (needs network)
 	$(UV) run python scripts/openalex_match.py
