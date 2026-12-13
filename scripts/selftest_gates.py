@@ -949,14 +949,20 @@ def literature_stale_figure() -> None:
 @register("literature: a typed library count that drifts fails the check")
 def literature_prose_drift() -> None:
     """The paragraphs are typed, so the gate has to hold them to the number in the log."""
-    original = (check_literature_method.NOTE, check_literature_method.PROVENANCE)
+    original = (
+        check_literature_method.NOTE,
+        check_literature_method.PROVENANCE,
+        check_literature_method.TRACE,
+    )
     with tempfile.TemporaryDirectory() as directory:
         note = Path(directory) / "01-method.md"
         prov = Path(directory) / "09-library-provenance.csv"
+        trace = Path(directory) / "10-library-trace.csv"
         try:
             check_literature_method.NOTE = note
             check_literature_method.PROVENANCE = prov
-            rows = [
+            check_literature_method.TRACE = trace
+            prov_rows = [
                 "file,category,publisher,doi,evidence",
                 "a.pdf,x,arXiv,,text",
                 "b.pdf,x,IEEE,,text",
@@ -964,7 +970,15 @@ def literature_prose_drift() -> None:
                 "d.pdf,x,ACM,,text",
                 "e.pdf,x,Monash University working paper,,text",
             ]
-            prov.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            prov.write_text("\n".join(prov_rows) + "\n", encoding="utf-8")
+            trace_rows = [
+                "file,publisher,published,locator_kind",
+                "a.pdf,arXiv,yes,publisher DOI",
+                "b.pdf,IEEE,no,arXiv id",
+                "c.pdf,ACM,no,none",
+            ]
+            trace.write_text("\n".join(trace_rows) + "\n", encoding="utf-8")
+
             note.write_text(
                 "124 PDFs are held. the other 93 are read. 1 from arXiv.", encoding="utf-8"
             )
@@ -980,13 +994,23 @@ def literature_prose_drift() -> None:
                 "1 from Elsevier",
                 "1 from ACM",
                 "1 from a Monash University working-paper series.",
+                "Over 3 files:",
+                "| publisher DOI | 1 |",
+                "| arXiv identifier | 1 |",
+                "| none | 1 |",
+                "1 of the 1 are published",
+                "0 exist only as preprints",
             ]
             note.write_text(" ".join(parts), encoding="utf-8")
             problems = []
             check_literature_method.check_prose(held=127, uncited=92, problems=problems)
             assert not problems, problems
         finally:
-            check_literature_method.NOTE, check_literature_method.PROVENANCE = original
+            (
+                check_literature_method.NOTE,
+                check_literature_method.PROVENANCE,
+                check_literature_method.TRACE,
+            ) = original
 
 
 @register("literature: a hand-edited diagram fails the check")
