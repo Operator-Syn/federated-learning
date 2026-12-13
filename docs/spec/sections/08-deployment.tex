@@ -101,9 +101,17 @@ to this shape, and is labelled synthetic (C5).
 for it and for its backup, is open decision OD-5; the shape of the data request follows OD-2 and
 OD-6 (both Section~\ref{sec:open}). Whether power protection is
 the facility's obligation or the study's is undecided. And how the quality metric of
-Section~\ref{sec:metrics} is computed across facilities in a real deployment is open decision OD-8:
-the specification describes the computation as the study runs it, on held-out rows pooled inside one
-process. A deployment would instead need some exchange --- a score per facility, or a sufficient statistic
---- and neither is a row or a parameter: Section~\ref{sec:scope} promises that only parameters
-cross, so that promise is narrower than deployment evaluation would need. Answer OD-8 before this section's figures are
+Section~\ref{sec:metrics} is computed across facilities in a real deployment was open decision OD-8,
+now answered in principle: each facility scores its own held-out rows and sends four counts ---
+correct and missed, per class --- which the aggregator sums to obtain the pooled score of
+Section~\ref{sec:metrics}. Counts are sent rather than a finished score because averaging
+per-facility scores is a different quantity: it gives three facilities equal weight where pooling
+weights each class's recall by its count, and a facility whose held-out window holds no surge period
+has no score of its own to report at all, while summed counts stay defined. The answer is proposed
+rather than settled, because counts crossing to the aggregator are a disclosure the data-sharing
+agreement has to cover: at a few hundred records a count states how many surge periods a facility
+had. Hosting is what makes the disclosure defensible rather than merely permitted --- with the
+aggregator at the City Health Office (OD-5), those counts arrive where the facility's aggregate
+reporting already arrives, and what the agreement has to cover is a recipient the office already
+names rather than a new holder of its data. Settle it before this section's figures are
 treated as sufficient.
