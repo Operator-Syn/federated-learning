@@ -34,7 +34,7 @@ def diagram(n: dict[str, int]) -> str:
     lines = [
         "flowchart TB",
         '    REF["Chapter 1 and Chapter 2<br/>reference lists"]',
-        f'    LIB["Library: {n["held"]} PDFs<br/>already on disk"]',
+        f'    LIB["Library: {n["held"]} PDFs<br/>searched for, found and downloaded"]',
         '    SS["Nine strings, run 2026-12-13<br/>OpenAlex and Crossref"]',
         f'    REC["{n["retrieved"]:,} records<br/>{n["distinct"]:,} after deduplication"]',
         '    SNOW["Read by topic and by citation<br/>chaining, backward then forward"]',
