@@ -1,0 +1,201 @@
+{
+ "source": "Iligan City health office, via project coordinator Phyll Oanes",
+ "delivered_by_email": {
+  "gmail_message_id": "1a258ab206752358",
+  "from": "Phyll Oanes <projectmanager.phylloanes@gmail.com>",
+  "subject": "Fwd:",
+  "date": "Wed, 9 Dec 2026 10:38:19 +0800"
+ },
+ "retrieved": "2026-12-13T20:25:05",
+ "stored_at": "data/raw/lrd/ (gitignored; not committed)",
+ "file_count": 31,
+ "total_bytes": 2410279,
+ "files": [
+  {
+   "filename": "Amlodipine 10mg Sir Dindo V2.xlsx",
+   "bytes": 78989,
+   "sha256": "5569f1999d7d1ab33fee816acbecaabe4293582c2d25c7ffe8a476ba888c49c4",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Amlodipine 5mg Sir Dindo V2.xlsx",
+   "bytes": 99501,
+   "sha256": "8ce7e109405cd345106c6a8a19374329e99c5f0e57d6f71d72f4404be8c35048",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Aspirin 80mg Sir Dindo V2.xlsx",
+   "bytes": 87318,
+   "sha256": "f2ddb7a648bba08abc3cb91a3cc976c0a94ba36c1cc69f050887aca3c335e494",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Atorvastatin 20mg Sir Dindo V2.xlsx",
+   "bytes": 78638,
+   "sha256": "e3ab92c502c09c117ffae32c416594f3fa6adc771ff2ea018a9b9e654f5672da",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Atorvastatin 40mg Sir Dindo V2.xlsx",
+   "bytes": 78685,
+   "sha256": "2fcf690ca211155b545ecf85771981674f432fcda29033dc6646669e1202d294",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Atorvastatin 80mg Sir Dindo V2.xlsx",
+   "bytes": 74430,
+   "sha256": "d4fa5ec6955cbf7cce2b3b26a930842a180562013e66da5e5eb279c42f808fb0",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Captorpil 25mg Sir Dindo V2.xlsx",
+   "bytes": 74711,
+   "sha256": "a717ae2dc8229bf765a5e1343dd4f1c9849ad12d46a5b32a21180213db1c83e9",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Carvedilol 12.5mg Sir Dindo V2.xlsx",
+   "bytes": 74865,
+   "sha256": "51bb26b2c1f2bdfcfd111df1c76ef4ab8f99069124f3f6ff90fc725e2dedb618",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Carvedilol 6.25mg Sir Dindo V2.xlsx",
+   "bytes": 77719,
+   "sha256": "c90bd39d8097ee01ba28a64e742e8c40e67cfde8cfcf7ad26a0a43bab84ad6dd",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Clonidine 150mg Sir Dindo V2.xlsx",
+   "bytes": 75445,
+   "sha256": "dec63f1f1eac55c19c7a098b73079d23868a0c6b090217dc821b996111a43c4a",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Clonidine 75mcg tab Sir Dindo V2.xlsx",
+   "bytes": 75613,
+   "sha256": "0a2441da365bc5f981e024995fe9571c723c906a68f71f1f0806457f9d7c8bf8",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Clopidogrel 75mg Sir Dindo V2.xlsx",
+   "bytes": 78448,
+   "sha256": "f0f5c26e32e10c4b6354d533f180f06bc9985cc485249ad4f89cf0d8d7b055ff",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Dapagliflozin 10mg Sir Dindo V2.xlsx",
+   "bytes": 75704,
+   "sha256": "7ae23a5d1362fa54dfc450380eaa26eb567fe2b677ee90de12c95fca9e2e568a",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Glibenclamide 5mg Sir Dindo V2.xlsx",
+   "bytes": 76162,
+   "sha256": "a785eb237917388ff7d7a42f167d2ec87d7095f3447a84f301b38bda0be506fd",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Glicla 60mg Sir Dindo V2.xlsx",
+   "bytes": 76529,
+   "sha256": "934583fbb3366e975c0b87ca2fbfa07411e96500a6ad9696cf0dcee5a62887a1",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Gliclazide 30mg Sir Dindo V2.xlsx",
+   "bytes": 75752,
+   "sha256": "005650890ecb696af158d74c5144ba4af4b9c88ed8f711e3e083f84d70d2d09f",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Gliclazide 80mg Sir Dindo V2.xlsx",
+   "bytes": 77767,
+   "sha256": "ae97d37c124f13ae582f27f2119a1abd6c578add6de96ad8ba8da2c7fc83796e",
+   "status": "downloaded"
+  },
+  {
+   "filename": "ISMN 30mg Sir Dindo V2.xlsx",
+   "bytes": 75592,
+   "sha256": "0695b7c7e0be6523e8c68a5a7b164d07e15766e1956e57b27bfc40a73c0c49e2",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Losartan + HCTZ 50 12.5mg V2.xlsx",
+   "bytes": 76080,
+   "sha256": "8068d1add5c41d6600b73ec99432f0ce3efdd380a6b45054509ae712dc8b2b86",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Losartan 100mg Sir Dindo V2.xlsx",
+   "bytes": 78152,
+   "sha256": "02b9aceae12afdb46ddb75e7c9f2e686c4dc73b0102c16c75039c0ef1db4cfdc",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Losartan 50mg + Amlodipine 5mg Sir Dindo V2.xlsx",
+   "bytes": 75716,
+   "sha256": "e123c523039676b7b89deb82834c608680d4f27781e560f1d1e26baa32935558",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Losartan 50mg Sir Dindo V2.xlsx",
+   "bytes": 79942,
+   "sha256": "0b4b94cf11c483ce9eaf0ec266dce9a2e25b28acd96257396ac5aa38e9b74f21",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Metformin 500mg Sir Dindo V2.xlsx",
+   "bytes": 79081,
+   "sha256": "df293125a3be04e4626fbb8888a5c0380baa4c779abcc124065f66a5a6e545e6",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Metoprolol 100mg Sir Dindo V2.xlsx",
+   "bytes": 74624,
+   "sha256": "dffce30c72e5b48af068406440eaf0648c64655a1df5493cb601a557bc891dd9",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Metoprolol 50mg Sir Dindo V2.xlsx",
+   "bytes": 77007,
+   "sha256": "9bfcd44a81be23c71a49bb74fa9d13a1ce0d75e271bb5db0885c2c1efc1c66f9",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Rosuvastatin 10mg Sir Dindo V2.xlsx",
+   "bytes": 75894,
+   "sha256": "4cef7670f80e9cd0cb64475dd06556505d40f8ac3d0ae7d35533feb300ecb026",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Rosuvastatin 20mg Sir Dindo V2.xlsx",
+   "bytes": 75621,
+   "sha256": "c644d345260ef49243cd80295c52440e477a4fbe30367d27615696aaa2abbb54",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Simvastatin 20mg Sir Dindo V2.xlsx",
+   "bytes": 76247,
+   "sha256": "0915feff740a984f57d3a89a2fcb3a058aeb518d1588dd69767a1e3edc2baee6",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Simvastatin 40mg Sir Dindo V2.xlsx",
+   "bytes": 75392,
+   "sha256": "a56cde4b596bac14147ca22119bf6842993b8aa8dff29020c1cce0331bfe0163",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Telmisartan 40mg Sir Dindo V2.xlsx",
+   "bytes": 77109,
+   "sha256": "76182b30805fbab71d0a050fd3bd14bdf33449f3a87c2775c990bf4fc83a14c0",
+   "status": "downloaded"
+  },
+  {
+   "filename": "Trimetazidine 35mg Sir Dindo V2.xlsx",
+   "bytes": 77546,
+   "sha256": "01451e3d093c143ab7c6cf96596c35fb49a2dde72d40322b6e740b90b73dc23b",
+   "status": "downloaded"
+  }
+ ]
+}
