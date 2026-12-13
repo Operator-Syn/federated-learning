@@ -1,0 +1,43 @@
+{
+  "search_id": "S6",
+  "source": "openalex",
+  "topic": "medicine stockouts",
+  "exact_string": "medicine demand forecasting stockout health facility",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 4,
+  "retrieved": 4,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.32628/cseit25113482",
+      "title": "A Data-Enabled Inventory Rationalization Model for Reducing Stockouts in Public Sector Pharmaceutical Operations",
+      "year": 2024,
+      "doi": "10.32628/cseit25113482",
+      "venue": "International Journal of Scientific Research in Computer Science Engineering and Information Technology"
+    },
+    {
+      "id": "title:decentralized-purchasing-of-essential-medicines-and-its-impact-on-availability-prices-and-quality-a-review-of-current-evidence:2022",
+      "title": "Decentralized Purchasing of Essential Medicines and Its Impact on Availability, Prices, and Quality: A Review of Current Evidence",
+      "year": 2022,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "10.21203/rs.3.rs-10899965/v1",
+      "title": "Adoption and Implementation of Framework Contracting for Essential Medicines in Ghana: Qualitative Insights from Stakeholders",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-10899965/v1",
+      "venue": "Research Square"
+    },
+    {
+      "id": "10.5281/zenodo.18598671",
+      "title": "Data-Driven Pharmaceutical Supply Chain Optimisation to Reduce Medication Shortages in Rural U.S. Healthcare Facilities",
+      "year": 2025,
+      "doi": "10.5281/zenodo.18598671",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    }
+  ]
+}
