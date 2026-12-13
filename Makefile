@@ -53,12 +53,16 @@ literature: ## Run the literature searches and rebuild the method logs (needs ne
 	$(UV) run python scripts/literature_search.py
 	$(UV) run python scripts/literature_search.py --link
 	$(UV) run python scripts/literature_screening.py
+	$(UV) run python scripts/openalex_match.py
+	$(UV) run python scripts/build_literature_figure.py
+	$(UV) run python scripts/build_literature_diagram.py
 
 literature-check: ## Fail if the literature method logs disagree with the stored searches
 	$(UV) run python scripts/check_literature_method.py
 
-literature-figure: ## Rebuild the flow figure from the method logs
+literature-figure: ## Rebuild the flow figure and the process diagram from the method logs
 	$(UV) run python scripts/build_literature_figure.py
+	$(UV) run python scripts/build_literature_diagram.py
 
 literature-match: ## Check every included work against the DOI registries and OpenAlex (needs network)
 	$(UV) run python scripts/openalex_match.py
