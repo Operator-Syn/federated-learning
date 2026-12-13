@@ -1,0 +1,1408 @@
+{
+  "search_id": "S9",
+  "source": "openalex",
+  "topic": "medicine forecasting methods",
+  "exact_string": "medicine demand forecasting machine learning",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 199,
+  "retrieved": 199,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "title:machine-learning-techniques-to-accurately-forecast-demand-for-complementary-medicine-within-the-baby-category:2021",
+      "title": "MACHINE LEARNING TECHNIQUES TO ACCURATELY FORECAST DEMAND FOR COMPLEMENTARY MEDICINE WITHIN THE BABY CATEGORY",
+      "year": 2021,
+      "doi": "",
+      "venue": "Nelson Mandela University Research Repository"
+    },
+    {
+      "id": "10.1109/icoiact67584.2025.11345050",
+      "title": "Optimizing Medicine Inventory Management with Machine Learning-Based Demand Forecasting Models",
+      "year": 2025,
+      "doi": "10.1109/icoiact67584.2025.11345050",
+      "venue": "International Conference on Information and Communications Technology (ICOIACT)"
+    },
+    {
+      "id": "10.32628/cseit2612541",
+      "title": "Predictive Intelligence for Pharmacy Inventory: Machine Learning-Based Medicine Demand and Stockout Forecasting",
+      "year": 2026,
+      "doi": "10.32628/cseit2612541",
+      "venue": "International Journal of Scientific Research in Computer Science Engineering and Information Technology"
+    },
+    {
+      "id": "10.33380/2305-2066-2026-15-4-2458",
+      "title": "Application of machine learning and neural network modeling methods for forecasting demand for original medicines in the hepatoprotective drug segment",
+      "year": 2026,
+      "doi": "10.33380/2305-2066-2026-15-4-2458",
+      "venue": "Drug development & registration"
+    },
+    {
+      "id": "10.1007/s44163-026-01956-z",
+      "title": "Hospital trust network features inform machine learning for medicines demand forecasting and resilient supply chain decisions",
+      "year": 2026,
+      "doi": "10.1007/s44163-026-01956-z",
+      "venue": "Discover Artificial Intelligence"
+    },
+    {
+      "id": "10.3390/pr10010026",
+      "title": "The Prediction of Essential Medicines Demand: A Machine Learning Approach Using Consumption Data in Rwanda",
+      "year": 2021,
+      "doi": "10.3390/pr10010026",
+      "venue": "Processes"
+    },
+    {
+      "id": "10.17605/osf.io/jaqv8",
+      "title": "Machine Learning Approaches to Pharmaceutical Demand Forecasting: A Systematic Review",
+      "year": 2026,
+      "doi": "10.17605/osf.io/jaqv8",
+      "venue": ""
+    },
+    {
+      "id": "10.26562/ijiris.2023.v0903.07",
+      "title": "Applications of Machine Learning in Medicine",
+      "year": 2023,
+      "doi": "10.26562/ijiris.2023.v0903.07",
+      "venue": "International Journal of Innovative Research in Information Security"
+    },
+    {
+      "id": "10.1515/jisys-2022-0297",
+      "title": "Predicting medicine demand using deep learning techniques: A review",
+      "year": 2023,
+      "doi": "10.1515/jisys-2022-0297",
+      "venue": "Journal of Intelligent Systems"
+    },
+    {
+      "id": "10.1111/trf.17582",
+      "title": "Machine learning in transfusion medicine: A scoping review",
+      "year": 2023,
+      "doi": "10.1111/trf.17582",
+      "venue": "Transfusion"
+    },
+    {
+      "id": "10.5281/zenodo.23182543",
+      "title": "Machine learning-based pharmaceutical inventory management for demand forecasting and expiry risk reduction",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23182543",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1038/s41598-026-48590-4",
+      "title": "A hybrid grey wolf optimized eXtreme gradient boosting-based machine learning model for hospital pharmaceutical demand forecasting",
+      "year": 2026,
+      "doi": "10.1038/s41598-026-48590-4",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.30574/gscbps.2024.26.2.0071",
+      "title": "Assessing the impact of artificial intelligence and machine learning on forecasting medication demand and supply in public pharmaceutical systems: A systematic review",
+      "year": 2024,
+      "doi": "10.30574/gscbps.2024.26.2.0071",
+      "venue": "GSC Biological and Pharmaceutical Sciences"
+    },
+    {
+      "id": "10.36948/ijfmr.2025.v07i01.34911",
+      "title": "Predictive Analysis on Medicines Availability in Hospitals Using Machine Learning and Deep Learning Technique",
+      "year": 2025,
+      "doi": "10.36948/ijfmr.2025.v07i01.34911",
+      "venue": "International Journal For Multidisciplinary Research"
+    },
+    {
+      "id": "10.1007/978-981-96-2647-2_18",
+      "title": "Medicine Stock Forecasting Using Deep Learning-Based Demand Prediction Model",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-2647-2_18",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.1016/j.rcsop.2026.100801",
+      "title": "The prediction of essential medicine demand using machine learning and traditional methods on EPSS Gondar hub 2018–2022 data",
+      "year": 2026,
+      "doi": "10.1016/j.rcsop.2026.100801",
+      "venue": "Exploratory Research in Clinical and Social Pharmacy"
+    },
+    {
+      "id": "10.71426/jcdt.v1.i1.pp10-18",
+      "title": "An Efficient Medicine Demand Prediction System Using LTH-SES-Based Machine Learning Technique with Pharmacy Supply Chain",
+      "year": 2025,
+      "doi": "10.71426/jcdt.v1.i1.pp10-18",
+      "venue": "Journal of Computing and Data Technology"
+    },
+    {
+      "id": "title:forecasting-unit-sales-in-the-pharmaceutical-industry-a-comparative-study-of-sku-level-pharmaceutical-demand-forecasting-using-classical-machine-learning-and-count-based-models:2026",
+      "title": "Forecasting unit sales in the pharmaceutical industry: A Comparative Study of SKU-Level Pharmaceutical Demand Forecasting Using Classical, Machine Learning and Count-Based Models",
+      "year": 2026,
+      "doi": "",
+      "venue": "Portuguese National Funding Agency for Science, Research and Technology (RCAAP Project by FCT)"
+    },
+    {
+      "id": "10.1007/978-3-030-32388-2_51",
+      "title": "Artificial Intelligence Approaches for Urban Water Demand Forecasting: A Review",
+      "year": 2019,
+      "doi": "10.1007/978-3-030-32388-2_51",
+      "venue": "Lecture notes of the Institute for Computer Sciences, Social Informatics and Telecommunications Engineering"
+    },
+    {
+      "id": "10.3389/fdata.2026.2011769",
+      "title": "Comparative evaluation of five machine learning models for forecasting monthly outpatient visits in a tertiary traditional Chinese medicine rehabilitation hospital",
+      "year": 2026,
+      "doi": "10.3389/fdata.2026.2011769",
+      "venue": "Frontiers in Big Data"
+    },
+    {
+      "id": "10.1016/b978-0-12-824536-1.00019-8",
+      "title": "Statistical machine learning forecasting simulation for discipline prediction and cost estimation of COVID-19 pandemic",
+      "year": 2021,
+      "doi": "10.1016/b978-0-12-824536-1.00019-8",
+      "venue": "Elsevier eBooks"
+    },
+    {
+      "id": "10.64898/2026.08.25.26361170",
+      "title": "Adaptive forecasting of antiretroviral therapy demand using machine learning in India’s national HIV programme",
+      "year": 2026,
+      "doi": "10.64898/2026.08.25.26361170",
+      "venue": "medRxiv"
+    },
+    {
+      "id": "10.5281/zenodo.21922590",
+      "title": "ML Demand Forecasting for Essential Medicines at Joint Medical Stores (Uganda): Data, HARP Pipeline, Models, and Results",
+      "year": 2026,
+      "doi": "10.5281/zenodo.21922590",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.22306/al.v11i2.510",
+      "title": "Health supply chain forecasting: a comparison of ARIMA and LSTM time series models for demand prediction of medicines",
+      "year": 2024,
+      "doi": "10.22306/al.v11i2.510",
+      "venue": "Acta Logistica"
+    },
+    {
+      "id": "10.1063/5.0210445",
+      "title": "Forecasting the market needs for medicines based on artificial intelligence technologies",
+      "year": 2024,
+      "doi": "10.1063/5.0210445",
+      "venue": "AIP conference proceedings"
+    },
+    {
+      "id": "10.31891/csit-2025-1-15",
+      "title": "METHOD AND CYBER-PHYSICAL SYSTEM FOR FORECASTING AND OPTIMIZING ELECTRICITY CONSUMPTION IN RESIDENTIAL DISTRICTS BASED ON MACHINE LEARNING ALGORITHMS",
+      "year": 2025,
+      "doi": "10.31891/csit-2025-1-15",
+      "venue": "Computer Systems and Information Technologies"
+    },
+    {
+      "id": "10.67440/ahj.vi.2625",
+      "title": "Iot and Machine Learning Based Smart Pharmacy Inventory Management For Drug Demand Prediction",
+      "year": 2026,
+      "doi": "10.67440/ahj.vi.2625",
+      "venue": "Adolescencia e Saude"
+    },
+    {
+      "id": "10.23919/indiacom66777.2025.11115775",
+      "title": "Machine Learning Based Inventory Management for Medical Stores: Predicting Seasonal and Regular Drug Demand",
+      "year": 2025,
+      "doi": "10.23919/indiacom66777.2025.11115775",
+      "venue": "International Conference on Computing for Sustainable Global Development"
+    },
+    {
+      "id": "10.66972/ada2120269",
+      "title": "Machine Learning for Analyzing Effects of Various Factors on Business Economic",
+      "year": 2026,
+      "doi": "10.66972/ada2120269",
+      "venue": "Applied Decision Analytics"
+    },
+    {
+      "id": "10.63345/ijrmp.v13.i3.1",
+      "title": "Role of Big Data in Predicting Medicine Demand in Hospitals",
+      "year": 2024,
+      "doi": "10.63345/ijrmp.v13.i3.1",
+      "venue": "International Journal for Research in Management & Pharmacy"
+    },
+    {
+      "id": "10.5281/zenodo.20362824",
+      "title": "Predictive Forecasting of Care Load and Placement Demand",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20362824",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1029/2019jc015172",
+      "title": "Medium‐Term Forecasting of Loop Current Eddy Cameron and Eddy Darwin Formation in the Gulf of Mexico With a Divide‐and‐Conquer Machine Learning Approach",
+      "year": 2019,
+      "doi": "10.1029/2019jc015172",
+      "venue": "Journal of Geophysical Research Oceans"
+    },
+    {
+      "id": "10.68854/zhs2j925",
+      "title": "Artificial Intelligence and the Pharmaceutical Supply Chain: A Theoretical Framework for Demand Forecasting, Quality Assurance and the Detection of Substandard and Falsified Medicines in African Markets",
+      "year": 2026,
+      "doi": "10.68854/zhs2j925",
+      "venue": "IIAR Journal of Pharmaceutical Sciences"
+    },
+    {
+      "id": "10.5281/zenodo.23316236",
+      "title": "An Integrated ABC–VED, Machine-Learning Forecasting, and Optimization Framework for Building a Resilient Pharmaceutical Supply Chain: Evidence from Bangladesh",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23316236",
+      "venue": "Supply Chain Insider"
+    },
+    {
+      "id": "10.1109/smc.2013.544",
+      "title": "Bayesian Model Averaging of Load Demand Forecasts from Neural Network Models",
+      "year": 2013,
+      "doi": "10.1109/smc.2013.544",
+      "venue": "Conference proceedings/Conference proceedings - IEEE International Conference on Systems, Man, and Cybernetics"
+    },
+    {
+      "id": "10.1016/b978-0-443-15274-0.50263-8",
+      "title": "Machine learning-based decomposition for complex supply chains",
+      "year": 2023,
+      "doi": "10.1016/b978-0-443-15274-0.50263-8",
+      "venue": "Computer-aided chemical engineering/Computer aided chemical engineering"
+    },
+    {
+      "id": "10.1186/s12962-026-00875-1",
+      "title": "Emerging models and technologies for pharmaceutical demand forecasting: a comprehensive narrative review",
+      "year": 2026,
+      "doi": "10.1186/s12962-026-00875-1",
+      "venue": "Cost Effectiveness and Resource Allocation"
+    },
+    {
+      "id": "10.70593/978-81-981271-4-3_6",
+      "title": "Applications of machine learning in healthcare, finance, agriculture, retail, manufacturing, energy, and transportation: A review",
+      "year": 2024,
+      "doi": "10.70593/978-81-981271-4-3_6",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.retram.2025.103493",
+      "title": "The impact of artificial intelligence and machine learning in organ retrieval and transplantation: A comprehensive review",
+      "year": 2025,
+      "doi": "10.1016/j.retram.2025.103493",
+      "venue": "Current Research in Translational Medicine"
+    },
+    {
+      "id": "10.1016/j.jbi.2021.103751",
+      "title": "Machine learning research towards combating COVID-19: Virus detection, spread prevention, and medical assistance",
+      "year": 2021,
+      "doi": "10.1016/j.jbi.2021.103751",
+      "venue": "Journal of Biomedical Informatics"
+    },
+    {
+      "id": "10.3389/fcdhc.2025.1547689",
+      "title": "Machine learning and deep learning in diabetology: revolutionizing diabetes care",
+      "year": 2025,
+      "doi": "10.3389/fcdhc.2025.1547689",
+      "venue": "Frontiers in Clinical Diabetes and Healthcare"
+    },
+    {
+      "id": "10.5281/zenodo.19987452",
+      "title": "Sentiment Analysis and Demand Forecasting from Patient Reviews",
+      "year": 2026,
+      "doi": "10.5281/zenodo.19987452",
+      "venue": "Annual Methodological Archive Research Review"
+    },
+    {
+      "id": "10.5281/zenodo.25044895",
+      "title": "Optimization of Pharmacy Supply Chains Using AI and Machine Learning",
+      "year": 2026,
+      "doi": "10.5281/zenodo.25044895",
+      "venue": "International Journal of Medical Research And Innovation in Applied Science (IJMRIAS)"
+    },
+    {
+      "id": "title:machine-learning-for-resource-allocation-in-emergency-department:2025",
+      "title": "MACHINE LEARNING FOR RESOURCE ALLOCATION IN EMERGENCY DEPARTMENT",
+      "year": 2025,
+      "doi": "",
+      "venue": "Minds at UW (University of Wisconsin)"
+    },
+    {
+      "id": "10.1109/icicis65613.2025.11371300",
+      "title": "‘DAANSETU’ a Machine Learning-Based Platform for Enhancing NGO-Donor Interactions",
+      "year": 2025,
+      "doi": "10.1109/icicis65613.2025.11371300",
+      "venue": "International Conference on Integration of Computational Intelligent System (ICICIS)"
+    },
+    {
+      "id": "10.1016/j.dajour.2023.100325",
+      "title": "A machine learning model with linear and quadratic regression for designing pharmaceutical supply chains with soft time windows and perishable products",
+      "year": 2023,
+      "doi": "10.1016/j.dajour.2023.100325",
+      "venue": "Decision Analytics Journal"
+    },
+    {
+      "id": "10.5281/zenodo.24304380",
+      "title": "Demand-Driven Inventory Optimization for Regional Pharmaceutical Distribution: Reducing Stockouts, Waste, and Cost Through Data-Driven Forecasting",
+      "year": 2026,
+      "doi": "10.5281/zenodo.24304380",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.21203/rs.3.rs-5759776/v1",
+      "title": "Leveraging Big Data, Weather Insights, and the XGBoost ML Model to Better Forecast Medication Demand and Manage Shortages",
+      "year": 2025,
+      "doi": "10.21203/rs.3.rs-5759776/v1",
+      "venue": "Research Square"
+    },
+    {
+      "id": "10.25258/ijddt.16.64s.102",
+      "title": "Explainable Machine Learning for Predicting Cardiovascular Drug Effectiveness in Patients",
+      "year": 2026,
+      "doi": "10.25258/ijddt.16.64s.102",
+      "venue": "International Journal of Drug Delivery Technology"
+    },
+    {
+      "id": "10.54254/2754-1169/2026.ld36293",
+      "title": "Artificial Intelligence in Supply Chain Demand Forecasting: A Structured Review of Method Evolution, Context Dependence and Research Gaps",
+      "year": 2026,
+      "doi": "10.54254/2754-1169/2026.ld36293",
+      "venue": "Advances in Economics Management and Political Sciences"
+    },
+    {
+      "id": "10.2139/ssrn.6925658",
+      "title": "The $3 Billion Problem: How AI Can Fix Drug Expiry and Demand Forecasting in U.S. Community Pharmacies",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6925658",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.31838/ijpr/2021.13.01.500",
+      "title": "SARS-CoV-2 TRAUMA HANDLING AND HAZARD RESCUE THROUGH MACHINE LEARNING",
+      "year": 2021,
+      "doi": "10.31838/ijpr/2021.13.01.500",
+      "venue": "International Journal of Pharmaceutical Research"
+    },
+    {
+      "id": "10.69580/ijppr.16.3.2025.210-231",
+      "title": "The Role of AI and Machine Learning in Pharmaceutical Data Analysis: A Comprehensive Review",
+      "year": 2025,
+      "doi": "10.69580/ijppr.16.3.2025.210-231",
+      "venue": "International Journal of Pharma Professional’s Research (IJPPR)"
+    },
+    {
+      "id": "10.1136/bmjopen-2026-119366",
+      "title": "Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study",
+      "year": 2026,
+      "doi": "10.1136/bmjopen-2026-119366",
+      "venue": "BMJ Open"
+    },
+    {
+      "id": "10.1016/j.lddd.2026.100322",
+      "title": "From prediction to design: A machine learning model for de novo bioactive compounds and personalized biotherapeutics",
+      "year": 2025,
+      "doi": "10.1016/j.lddd.2026.100322",
+      "venue": "Letters in Drug Design & Discovery"
+    },
+    {
+      "id": "10.1007/s11102-022-01269-1",
+      "title": "Historical and future trends in emergency pituitary referrals: a machine learning analysis",
+      "year": 2022,
+      "doi": "10.1007/s11102-022-01269-1",
+      "venue": "Pituitary"
+    },
+    {
+      "id": "10.1111/trf.70418",
+      "title": "The transformative power of artificial intelligence and machine learning in blood banking/transfusion medicine: A vein‐to‐vein approach from blood collection to transfusion services: On behalf of the AABB Foundation",
+      "year": 2026,
+      "doi": "10.1111/trf.70418",
+      "venue": "Transfusion"
+    },
+    {
+      "id": "10.21590/jddhs.02.01.05",
+      "title": "Harnessing Artificial Intelligence & Machine Learning in Treatment of Cardiovascular Disorders: A Review",
+      "year": 2025,
+      "doi": "10.21590/jddhs.02.01.05",
+      "venue": "Journal of Drug Discovery and Health Sciences"
+    },
+    {
+      "id": "10.1109/ecbios61468.2024.10885430",
+      "title": "Age-Based Predictive Modeling of Emergency Department Visits Using Machine Learning",
+      "year": 2024,
+      "doi": "10.1109/ecbios61468.2024.10885430",
+      "venue": "IEEE Eurasia Conference on Biomedical Engineering, Healthcare and Sustainability (ECBIOS)"
+    },
+    {
+      "id": "10.1108/aci-04-2026-0321",
+      "title": "Frugal machine learning for pharmaceutical SME supply chain resilience: a real empirical case study",
+      "year": 2026,
+      "doi": "10.1108/aci-04-2026-0321",
+      "venue": "Applied Computing and Informatics"
+    },
+    {
+      "id": "10.25258/ijddt.16.66s.154",
+      "title": "A Hybrid Model To Integrate Permissioned Blockchain And Machine Learning Framework To Deliver A Secure Drug Delivery Systems",
+      "year": 2026,
+      "doi": "10.25258/ijddt.16.66s.154",
+      "venue": "International Journal of Drug Delivery Technology"
+    },
+    {
+      "id": "10.20944/preprints202509.0396.v1",
+      "title": "Artificial Intelligence and Machine Learning Across Domains: From Healthcare and Genomics to Supply Chains and Sustainable Development",
+      "year": 2025,
+      "doi": "10.20944/preprints202509.0396.v1",
+      "venue": "Preprints.org"
+    },
+    {
+      "id": "10.62870/jiss.v10i2.26898",
+      "title": "Cluster-specific Bi-LSTM models for improved pharmaceutical sales forecasting",
+      "year": 2025,
+      "doi": "10.62870/jiss.v10i2.26898",
+      "venue": "Journal Industrial Servicess"
+    },
+    {
+      "id": "10.5281/zenodo.24903358",
+      "title": "PREreview of \"Early predicting of hospital admission using machine learning algorithms: Priority queues approach\"",
+      "year": 2026,
+      "doi": "10.5281/zenodo.24903358",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1016/b978-0-443-36781-6.00061-5",
+      "title": "Role of artificial intelligence and data sciences in transfusion medicine",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-36781-6.00061-5",
+      "venue": "Elsevier eBooks"
+    },
+    {
+      "id": "10.64854/2790-1289-2026-52-2-09",
+      "title": "MODELS AND METHODS FOR HEALTHCARE RESOURCE FORECASTING IN URBAN AGGLOMERATIONS: A LITERARY REVIEW",
+      "year": 2026,
+      "doi": "10.64854/2790-1289-2026-52-2-09",
+      "venue": "Actual Problems of Theoretical and Clinical Medicine"
+    },
+    {
+      "id": "10.4236/ojbm.2025.133096",
+      "title": "AI-Driven Procurement in Ayurveda and Ayurvedic Medicines & Treatments",
+      "year": 2025,
+      "doi": "10.4236/ojbm.2025.133096",
+      "venue": "Open Journal of Business and Management"
+    },
+    {
+      "id": "10.3389/fphar.2025.1583486",
+      "title": "Editorial: Machine learning advancements in pharmacology: transforming drug discovery and healthcare",
+      "year": 2025,
+      "doi": "10.3389/fphar.2025.1583486",
+      "venue": "Frontiers in Pharmacology"
+    },
+    {
+      "id": "10.2139/ssrn.4274385",
+      "title": "A Topsis-Based Analysis of Pharmaceutical Supply Chain Demand Forecasts Using Statistical Classical and Artificial Intelligence Methods",
+      "year": 2022,
+      "doi": "10.2139/ssrn.4274385",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1016/j.hlpt.2026.101323",
+      "title": "Forecasting Approaches to Pharmaceutical Supply Management Across Healthcare Settings: A Scoping Review",
+      "year": 2026,
+      "doi": "10.1016/j.hlpt.2026.101323",
+      "venue": "Health Policy and Technology"
+    },
+    {
+      "id": "10.1007/978-3-032-03072-6_18",
+      "title": "AI-Driven Optimization of Pharmaceutical Supply Chains: Enhancing Forecasting, Inventory, and Transparency",
+      "year": 2025,
+      "doi": "10.1007/978-3-032-03072-6_18",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.15276/mdt.3.2.2019.7",
+      "title": "Determination of Logistic Risks in Seasonal Forecasts of Sales of mechanical engineering enterprises",
+      "year": 2019,
+      "doi": "10.15276/mdt.3.2.2019.7",
+      "venue": "Marketing and Digital Technologies"
+    },
+    {
+      "id": "10.1007/978-3-032-13589-6_28",
+      "title": "Systematic Review of Machine Learning (ML) and Artificial Intelligence (AI) in Pharmaceutical Supply Chain (PSC) Resilience: Identifying Gaps and Future Research Directions",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-13589-6_28",
+      "venue": "Communications in computer and information science"
+    },
+    {
+      "id": "10.7759/cureus.85580",
+      "title": "Harnessing Artificial Intelligence in Lifestyle Medicine: Opportunities, Challenges, and Future Directions",
+      "year": 2025,
+      "doi": "10.7759/cureus.85580",
+      "venue": "Cureus"
+    },
+    {
+      "id": "10.55041/ijsrem40624",
+      "title": "PREDICTIVE ANALYSIS ON MEDICINE AND DOCTORS AVAILABILITY IN GOVERNMENT HOSPITALS",
+      "year": 2025,
+      "doi": "10.55041/ijsrem40624",
+      "venue": "INTERANTIONAL JOURNAL OF SCIENTIFIC RESEARCH IN ENGINEERING AND MANAGEMENT"
+    },
+    {
+      "id": "10.63544/pryncs87",
+      "title": "An Explainable Machine Learning Framework for Early Detection of Brain Tumours with Statistical Analysis of Clinical and Imaging Data",
+      "year": 2026,
+      "doi": "10.63544/pryncs87",
+      "venue": "Journal of Engineering and Computational Intelligence Review"
+    },
+    {
+      "id": "10.2196/preprints.115216",
+      "title": "Artificial Intelligence for Health Care System Resource Forecasting and Allocation in Urban Agglomerations: Systematic Review (Preprint)",
+      "year": 2026,
+      "doi": "10.2196/preprints.115216",
+      "venue": ""
+    },
+    {
+      "id": "10.25972/opus-22025",
+      "title": "Automated Hybrid Time Series Forecasting: Design, Benchmarking, and Use Cases",
+      "year": 2021,
+      "doi": "10.25972/opus-22025",
+      "venue": "Online Publication Service of Würzburg University (Würzburg University)"
+    },
+    {
+      "id": "10.58532/nbennuraers2b1c7",
+      "title": "ARTIFICIAL INTELLIGENCE IN MODERN EPIDEMIOLOGY: FROM DISEASE SURVEILLANCE TO PERSONALIZED MEDICINE.",
+      "year": 2026,
+      "doi": "10.58532/nbennuraers2b1c7",
+      "venue": "Iterative International Publishers eBooks"
+    },
+    {
+      "id": "10.5281/zenodo.18955466",
+      "title": "Methodological Evaluation and Time-Series Forecasting for Risk Reduction in Kenyan Community Health Centres: A Systematic Review",
+      "year": 2006,
+      "doi": "10.5281/zenodo.18955466",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.2139/ssrn.7476442",
+      "title": "Shortage and Surplus in the Same ZIP Code: Unused Medicine, Unmet Need, and the Logistics Gap Between Them",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7476442",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1093/cvr/cvz279",
+      "title": "Forecasting the development of acute kidney injury using a recurrent neural network",
+      "year": 2019,
+      "doi": "10.1093/cvr/cvz279",
+      "venue": "Cardiovascular Research"
+    },
+    {
+      "id": "10.14311/bit.2025.01.04",
+      "title": "Predictive Analytics in Healthcare: A New Era of Proactive Medicine",
+      "year": 2025,
+      "doi": "10.14311/bit.2025.01.04",
+      "venue": "Business & IT"
+    },
+    {
+      "id": "title:spot-driving-innovation-in-digital-forecasting-for-pharmaceutical-industry-an-empirical-study:2026",
+      "title": "Spot Driving Innovation in Digital Forecasting for Pharmaceutical Industry: An Empirical Study",
+      "year": 2026,
+      "doi": "",
+      "venue": "Anusandhanvallari"
+    },
+    {
+      "id": "10.65613/742105",
+      "title": "THE ROLE OF ARTIFICIAL INTELLIGENCE IN SMALL ANIMAL VETERINARY MEDICINE: CURRENT APPLICATIONS AND FUTURE PERSPECTIVES",
+      "year": 2026,
+      "doi": "10.65613/742105",
+      "venue": "Israel Journal of Veterinary Medicine"
+    },
+    {
+      "id": "10.1098/rsfs.2020.0047",
+      "title": "Computational biomedicine. Part 1: molecular medicine",
+      "year": 2020,
+      "doi": "10.1098/rsfs.2020.0047",
+      "venue": "Interface Focus"
+    },
+    {
+      "id": "10.1038/s41598-025-23060-5",
+      "title": "A comprehensive descriptive, predictive, and prescriptive analysis of antibiotic products’ demand pre-, amid, and post-COVID-19 in Iran",
+      "year": 2025,
+      "doi": "10.1038/s41598-025-23060-5",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.2174/0109298673347323241119184648",
+      "title": "Novel Strategies for the Treatment of Lung Cancer: An In-depth Analysis of the Use of Immunotherapy, Precision Medicine, and Artificial Intelligence to Improve Prognoses",
+      "year": 2025,
+      "doi": "10.2174/0109298673347323241119184648",
+      "venue": "Current Medicinal Chemistry"
+    },
+    {
+      "id": "10.1093/clinchem/hvae002",
+      "title": "Clinical Decision Support in Laboratory Medicine",
+      "year": 2024,
+      "doi": "10.1093/clinchem/hvae002",
+      "venue": "Clinical Chemistry"
+    },
+    {
+      "id": "title:transparency-and-algorithmic-governance:2019",
+      "title": "Transparency and Algorithmic Governance",
+      "year": 2019,
+      "doi": "",
+      "venue": "Penn Carey Law Legal Scholarship Repository (University of Pennsylvania)"
+    },
+    {
+      "id": "10.5194/egusphere-egu25-9878",
+      "title": "Theory and implementation of least-squares-based deep learning",
+      "year": 2025,
+      "doi": "10.5194/egusphere-egu25-9878",
+      "venue": "EGU General Assembly Conference Abstracts"
+    },
+    {
+      "id": "10.1093/ajhp/zxac274",
+      "title": "ASHP Foundation Pharmacy Forecast 2023: Strategic Planning Guidance for Pharmacy Departments in Hospitals and Health Systems",
+      "year": 2022,
+      "doi": "10.1093/ajhp/zxac274",
+      "venue": "American Journal of Health-System Pharmacy"
+    },
+    {
+      "id": "10.4103/jme.jme_93_23",
+      "title": "Unlocking the Power of Artificial Intelligence: Revolutionising Clinical Medicine for a Healthier Future",
+      "year": 2023,
+      "doi": "10.4103/jme.jme_93_23",
+      "venue": "Journal of Medical Evidence"
+    },
+    {
+      "id": "10.65521/ijaece.v13i1.2885",
+      "title": "Deep Learning and Optimization Approaches in IoT-Based Smart Pharmacies for Optimizing Stock Management with Siamese Heterogeneous Convolutional Neural Networks: A Review",
+      "year": 2024,
+      "doi": "10.65521/ijaece.v13i1.2885",
+      "venue": "International Journal on Advanced Electrical and Computer Engineering"
+    },
+    {
+      "id": "10.4103/ijar.ijar_338_25",
+      "title": "Need of global collaboration for the future of Artificial Intelligence in Traditional Medicine",
+      "year": 2025,
+      "doi": "10.4103/ijar.ijar_338_25",
+      "venue": "International Journal of Ayurveda Research"
+    },
+    {
+      "id": "10.3390/forecast7040078",
+      "title": "Smarter Chains, Safer Medicines: From Predictive Failures to Algorithmic Fixes in Global Pharmaceutical Logistics",
+      "year": 2025,
+      "doi": "10.3390/forecast7040078",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.3389/fcvm.2025.1588983",
+      "title": "Editorial: The role of artificial intelligence technologies in revolutionizing and aiding cardiovascular medicine",
+      "year": 2025,
+      "doi": "10.3389/fcvm.2025.1588983",
+      "venue": "Frontiers in Cardiovascular Medicine"
+    },
+    {
+      "id": "10.1109/mlbdbi63974.2024.10823750",
+      "title": "Global Market Consumer Behavior Analysis for Traditional Chinese Medicine Products Using Neural Networks",
+      "year": 2024,
+      "doi": "10.1109/mlbdbi63974.2024.10823750",
+      "venue": "International Conference on Machine Learning, Big Data and Business Intelligence (MLBDBI)"
+    },
+    {
+      "id": "10.1007/s40199-024-00548-5",
+      "title": "Advances in artificial intelligence-based technologies for increasing the quality of medical products",
+      "year": 2024,
+      "doi": "10.1007/s40199-024-00548-5",
+      "venue": "DARU Journal of Pharmaceutical Sciences"
+    },
+    {
+      "id": "title:prediksi-kebutuhan-stok-obat-menggunakan-metode-hybrid-long-short-term-memory-lstm-dan-catboost:2026",
+      "title": "PREDIKSI KEBUTUHAN STOK OBAT MENGGUNAKAN METODE HYBRID LONG SHORT-TERM MEMORY (LSTM) DAN CATBOOST",
+      "year": 2026,
+      "doi": "",
+      "venue": "Jurnal Informatika Progres"
+    },
+    {
+      "id": "10.1109/i2itcon65200.2025.11210735",
+      "title": "Drug Inventory and Supply Chain Tracking",
+      "year": 2025,
+      "doi": "10.1109/i2itcon65200.2025.11210735",
+      "venue": "International Conference on Information, Implementation, and Innovation in Technology (I2ITCON)"
+    },
+    {
+      "id": "10.1109/icdsbs69077.2026.11634908",
+      "title": "Multi Model AI Driven Digital Twin with Blockchain for Management and Transparent Predictive Health Analytics",
+      "year": 2026,
+      "doi": "10.1109/icdsbs69077.2026.11634908",
+      "venue": "International Conference on Data Science and Business Systems (ICDSBS)"
+    },
+    {
+      "id": "10.5281/zenodo.21617213",
+      "title": "A Smart Clinic and Pharmacy Management System Integrating AI-Based Prescription Assistance and Inventory Prediction",
+      "year": 2026,
+      "doi": "10.5281/zenodo.21617213",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5281/zenodo.19000625",
+      "title": "AI-Based Pharmaceutical Supply Chain Optimization Using Prophet, LSTM, And Agentic Workflows",
+      "year": 2026,
+      "doi": "10.5281/zenodo.19000625",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1007/978-3-031-69358-8_3",
+      "title": "An Introduction to Artificial Intelligence Applications in Power Systems",
+      "year": 2024,
+      "doi": "10.1007/978-3-031-69358-8_3",
+      "venue": "Power systems"
+    },
+    {
+      "id": "10.1007/s10479-023-05734-3",
+      "title": "A data-driven mathematical model to design a responsive-sustainable pharmaceutical supply chain network: a Benders decomposition approach",
+      "year": 2023,
+      "doi": "10.1007/s10479-023-05734-3",
+      "venue": "Annals of Operations Research"
+    },
+    {
+      "id": "title:predictive-drug-inventory-management-using-xgboost-arima-and-iot-technologies:2026",
+      "title": "Predictive Drug Inventory Management Using XGBoost, ARIMA, and IoT Technologies",
+      "year": 2026,
+      "doi": "",
+      "venue": "Journal of Propulsion Technology"
+    },
+    {
+      "id": "10.1016/j.oor.2024.100704",
+      "title": "AI-driven diagnostics and personalized treatment planning in oral oncology: Innovations and future directions",
+      "year": 2024,
+      "doi": "10.1016/j.oor.2024.100704",
+      "venue": "Oral Oncology Reports"
+    },
+    {
+      "id": "10.1007/978-3-031-84394-5_19",
+      "title": "Prediction on Real Estate House Price Using Regression Models",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-84394-5_19",
+      "venue": "Communications in computer and information science"
+    },
+    {
+      "id": "10.4018/979-8-3373-4392-1.ch002",
+      "title": "AI in Quick Commerce: Technologies, Models, and Market Drivers",
+      "year": 2025,
+      "doi": "10.4018/979-8-3373-4392-1.ch002",
+      "venue": "Advances in computational intelligence and robotics book series"
+    },
+    {
+      "id": "10.1007/978-3-032-35982-7_28",
+      "title": "Efficiency Analysis of European Pharma Supply Chain: Insights from ARIMA and Random Forest Models",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-35982-7_28",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.1051/e3sconf/202346004011",
+      "title": "Unlocking the potential of artificial intelligence for big data analytics",
+      "year": 2023,
+      "doi": "10.1051/e3sconf/202346004011",
+      "venue": "E3S Web of Conferences"
+    },
+    {
+      "id": "10.5603/pmp.103020",
+      "title": "An overview of the role of artificial intelligence in palliative care: a quasi-systematic review",
+      "year": 2025,
+      "doi": "10.5603/pmp.103020",
+      "venue": "Palliative Medicine in Practice"
+    },
+    {
+      "id": "10.5281/zenodo.17710893",
+      "title": "\"ARTIFICIAL INTELLIGENCE IN DRUG DISCOVERY: INNOVATIONS, CHALLENGES, AND FUTURE DIRECTIONS\"",
+      "year": 2025,
+      "doi": "10.5281/zenodo.17710893",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.3390/modelling5040104",
+      "title": "Supply Chains Problem During Crises: A Data-Driven Approach",
+      "year": 2024,
+      "doi": "10.3390/modelling5040104",
+      "venue": "Modelling—International Open Access Journal of Modelling in Engineering Science"
+    },
+    {
+      "id": "10.1109/eiecs59936.2023.10435525",
+      "title": "Requirements Prediction for Medical Products Based on Named Entity Recognition",
+      "year": 2023,
+      "doi": "10.1109/eiecs59936.2023.10435525",
+      "venue": "International Conference on Electronic Information Engineering and Computer Science (EIECS)"
+    },
+    {
+      "id": "10.4018/979-8-3693-6720-9.ch002",
+      "title": "AI in Managing Perishable Goods Inventory",
+      "year": 2024,
+      "doi": "10.4018/979-8-3693-6720-9.ch002",
+      "venue": "Advances in business strategy and competitive advantage book series"
+    },
+    {
+      "id": "title:navigating-the-future-of-healthcare-with-artificial-intelligence-reviewing-case-studies-and-predicting-its-impact:2023",
+      "title": "Navigating the Future of Healthcare with Artificial Intelligence: Reviewing Case Studies and Predicting its Impact",
+      "year": 2023,
+      "doi": "",
+      "venue": "Journal of chemical health risks"
+    },
+    {
+      "id": "10.1007/978-981-97-3405-4_21",
+      "title": "Drug Discovery and Development from Ethnomedicinal Plants in the Artificial Intelligence Era",
+      "year": 2024,
+      "doi": "10.1007/978-981-97-3405-4_21",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "title:optimizing-healthcare-supply-chains-through-ai-and-data-analytics-implications-for-pandemic-preparedness:2025",
+      "title": "OPTIMIZING HEALTHCARE SUPPLY CHAINS THROUGH AI AND DATA ANALYTICS: IMPLICATIONS FOR PANDEMIC PREPAREDNESS",
+      "year": 2025,
+      "doi": "",
+      "venue": "Indo-American Journal of Pharma and Bio Sciences"
+    },
+    {
+      "id": "10.1109/etfi68128.2026.11484627",
+      "title": "Pharmaceutical Inventory Management and Prediction System",
+      "year": 2026,
+      "doi": "10.1109/etfi68128.2026.11484627",
+      "venue": "International Conference on Emerging Technologies and Future Innovations (ETFI)"
+    },
+    {
+      "id": "10.5281/zenodo.17556719",
+      "title": "Artificial Intelligence in Pharmaceutics: Applications and Future Perspectives",
+      "year": 2025,
+      "doi": "10.5281/zenodo.17556719",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5147/jaimlb.vi.252",
+      "title": "Advancing AI, ML, and Bioinformatics for Transforma-tive Research Across Disciplines",
+      "year": 2024,
+      "doi": "10.5147/jaimlb.vi.252",
+      "venue": "Journal of Artificial Intelligence Machine Learning and Bioinformatics"
+    },
+    {
+      "id": "10.1109/icicnis64247.2024.10823221",
+      "title": "Predicting Adverse Interactions: A Comprehensive Review of AI-Driven Drug-Drug Interaction Models for Enhanced Patient Safety",
+      "year": 2024,
+      "doi": "10.1109/icicnis64247.2024.10823221",
+      "venue": "International Conference on IoT Based Control Networks and Intelligent Systems (ICICNIS)"
+    },
+    {
+      "id": "10.67440/ahj.v21i6s.1925",
+      "title": "Artificial Intelligence In Blood Banking: Current Advances, Clinical Applications, Challenges, and Future Directions",
+      "year": 2026,
+      "doi": "10.67440/ahj.v21i6s.1925",
+      "venue": "Adolescencia e Saude"
+    },
+    {
+      "id": "10.3389/frai.2024.1428501",
+      "title": "Survival prediction landscape: an in-depth systematic literature review on activities, methods, tools, diseases, and databases",
+      "year": 2024,
+      "doi": "10.3389/frai.2024.1428501",
+      "venue": "Frontiers in Artificial Intelligence"
+    },
+    {
+      "id": "10.1016/j.cca.2025.120341",
+      "title": "Artificial intelligence (AI) in point-of-care testing",
+      "year": 2025,
+      "doi": "10.1016/j.cca.2025.120341",
+      "venue": "Clinica Chimica Acta"
+    },
+    {
+      "id": "10.1016/j.insi.2025.100118",
+      "title": "Advancing anti-infective drug discovery: The pivotal role of artificial intelligence in overcoming infectious diseases and antimicrobial resistance",
+      "year": 2025,
+      "doi": "10.1016/j.insi.2025.100118",
+      "venue": "In Silico Research in Biomedicine"
+    },
+    {
+      "id": "10.1109/icstsdg61998.2024.11026485",
+      "title": "PlantMed - An Automated App for Monitoring the Tasks of Farmers",
+      "year": 2024,
+      "doi": "10.1109/icstsdg61998.2024.11026485",
+      "venue": "International Conference on Smart Technologies for Sustainable Development Goals (ICSTSDG)"
+    },
+    {
+      "id": "10.5281/zenodo.18598671",
+      "title": "Data-Driven Pharmaceutical Supply Chain Optimisation to Reduce Medication Shortages in Rural U.S. Healthcare Facilities",
+      "year": 2025,
+      "doi": "10.5281/zenodo.18598671",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.17148/ijireeice.2024.121211",
+      "title": "AI-Enhanced Data Engineering for Smart Hospital Management",
+      "year": 2026,
+      "doi": "10.17148/ijireeice.2024.121211",
+      "venue": "IJIREEICE"
+    },
+    {
+      "id": "10.31449/inf.v50i7.8893",
+      "title": "Optimization of Collaborative Model of Cold Chain Logistics Transportation and Inventory Based on ACO-KELM",
+      "year": 2026,
+      "doi": "10.31449/inf.v50i7.8893",
+      "venue": "Informatica"
+    },
+    {
+      "id": "10.63345/ijrmp.v14.i7.2",
+      "title": "AI-Driven Inventory Optimization in Hospital Pharmacies: A Predictive Management Approach",
+      "year": 2025,
+      "doi": "10.63345/ijrmp.v14.i7.2",
+      "venue": "International Journal for Research in Management & Pharmacy"
+    },
+    {
+      "id": "10.32628/cseit25113482",
+      "title": "A Data-Enabled Inventory Rationalization Model for Reducing Stockouts in Public Sector Pharmaceutical Operations",
+      "year": 2024,
+      "doi": "10.32628/cseit25113482",
+      "venue": "International Journal of Scientific Research in Computer Science Engineering and Information Technology"
+    },
+    {
+      "id": "10.1109/mpseciceta64837.2025.11118884",
+      "title": "An Ensemble-Based Approach to Lung Cancer Prediction and Accuracy Improvement",
+      "year": 2025,
+      "doi": "10.1109/mpseciceta64837.2025.11118884",
+      "venue": "IEEE International Conference on Emerging Technologies and Applications (MPSec ICETA)"
+    },
+    {
+      "id": "10.1016/j.abst.2024.08.002",
+      "title": "Role of cognitive computing in enhancing innovative healthcare solutions",
+      "year": 2024,
+      "doi": "10.1016/j.abst.2024.08.002",
+      "venue": "Advances in Biomarker Sciences and Technology"
+    },
+    {
+      "id": "10.1109/icscai68849.2026.11649113",
+      "title": "Harnessing AI for Predictive Analytics in Modern Business Operations",
+      "year": 2026,
+      "doi": "10.1109/icscai68849.2026.11649113",
+      "venue": "International Conference on Sustainable Computing and Integrated Communication in Changing Landscape of AI (ICSCAI)"
+    },
+    {
+      "id": "10.70389/pjs.100092",
+      "title": "AI-Driven Advancements in Biomaterials Science: A Narrative Review",
+      "year": 2025,
+      "doi": "10.70389/pjs.100092",
+      "venue": "Premier Journal of Science"
+    },
+    {
+      "id": "10.67440/ahj.vi.2550",
+      "title": "Iot Enabled Smart Pharmacy Management System For Real-Time Drug Inventory Monitoring",
+      "year": 2026,
+      "doi": "10.67440/ahj.vi.2550",
+      "venue": "Adolescencia e Saude"
+    },
+    {
+      "id": "10.58532/nbennuribcbhg9n1",
+      "title": "DATA-DRIVEN SUSTAINABILITY: APPLYING COGNITIVE DECISION INTELLIGENCE TO REDUCE MEDICAL WASTE IN PHARMACEUTICAL LOGISTICS",
+      "year": 2025,
+      "doi": "10.58532/nbennuribcbhg9n1",
+      "venue": "Iterative International Publishers eBooks"
+    },
+    {
+      "id": "10.5281/zenodo.18154681",
+      "title": "Data-Driven Sustainability: Applying Cognitive Decision Intelligence to Reduce Medical Waste in Pharmaceutical Logistics",
+      "year": 2026,
+      "doi": "10.5281/zenodo.18154681",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5281/zenodo.19495088",
+      "title": "AI-INTEGRATED 3D BIOPRINTING: SMART FABRICATION OF LIVING TISSUES",
+      "year": 2026,
+      "doi": "10.5281/zenodo.19495088",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5281/zenodo.20543574",
+      "title": "Artificial Intelligence in Healthcare",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20543574",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.14218/jtccm.2025.00023",
+      "title": "Artificial Intelligence for Personalized Critical Care",
+      "year": 2026,
+      "doi": "10.14218/jtccm.2025.00023",
+      "venue": "Journal of Translational Critical Care Medicine"
+    },
+    {
+      "id": "10.33545/27076636.2025.v6.i1a.142",
+      "title": "Database models for hepatic enzyme profiling: Integrating computational tools to predict liver function and disease progression",
+      "year": 2025,
+      "doi": "10.33545/27076636.2025.v6.i1a.142",
+      "venue": "International Journal of Computing Programming and Database Management"
+    },
+    {
+      "id": "10.33003/fjs-2026-1016-5564",
+      "title": "Evaluating the Adoption of Expert Systems, Inventory Management Practices and Digital Readiness in Nigerian Pharmaceutical Retail Organizations",
+      "year": 2026,
+      "doi": "10.33003/fjs-2026-1016-5564",
+      "venue": "FUDMA Journal of Sciences"
+    },
+    {
+      "id": "10.5281/zenodo.23496215",
+      "title": "Engineering Controlled Drug Delivery Systems: Design Strategies, Release Kinetics and Emerging Therapeutic Perspective",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23496215",
+      "venue": "International Journal of Pharmaceutical Research and Applications"
+    },
+    {
+      "id": "title:data-mining-applications-in-liver-transplantation-a-review-and-extension:2020",
+      "title": "Data Mining Applications in Liver Transplantation: A Review and Extension",
+      "year": 2020,
+      "doi": "",
+      "venue": "International Journal of Hospital Research"
+    },
+    {
+      "id": "10.18535/cmhrj.v5i1.447",
+      "title": "Optimization of Pharmaceutical Processes Using Artificial Intelligence",
+      "year": 2025,
+      "doi": "10.18535/cmhrj.v5i1.447",
+      "venue": "Clinical Medicine And Health Research Journal"
+    },
+    {
+      "id": "10.31718/2077-1096.26.2.271",
+      "title": "HISTORICAL ASPECTS OF PHARMACOLOGY: FROM EMPIRICISM TO FORESIGHT",
+      "year": 2026,
+      "doi": "10.31718/2077-1096.26.2.271",
+      "venue": "Актуальні проблеми сучасної медицини Вісник Української медичної стоматологічної академії"
+    },
+    {
+      "id": "10.1016/j.jpainsymman.2026.04.092",
+      "title": "AI Guys Version 2.0",
+      "year": 2026,
+      "doi": "10.1016/j.jpainsymman.2026.04.092",
+      "venue": "Journal of Pain and Symptom Management"
+    },
+    {
+      "id": "10.1109/ictbig64922.2024.10911768",
+      "title": "Gaussian Classifier System for Accurate Lung Cancer Prediction and Improved Patient Outcomes",
+      "year": 2024,
+      "doi": "10.1109/ictbig64922.2024.10911768",
+      "venue": "IEEE International Conference on ICT in Business Industry & Government (ICTBIG)"
+    },
+    {
+      "id": "10.22214/ijraset.2026.85354",
+      "title": "MedProcure: An AI-Enabled Hospital Procurement Management System with Multi-Level Approval Workflow",
+      "year": 2026,
+      "doi": "10.22214/ijraset.2026.85354",
+      "venue": "International Journal for Research in Applied Science and Engineering Technology"
+    },
+    {
+      "id": "10.1109/icecmsn68058.2025.11382673",
+      "title": "Nutri-Compass: Artificial Intelligence Zero Waste and Nutritional Resilience Circular Food Economy Solution",
+      "year": 2025,
+      "doi": "10.1109/icecmsn68058.2025.11382673",
+      "venue": "International Conference on Evolutionary Computing and Mobile Sustainable Networks (ICECMSN)"
+    },
+    {
+      "id": "10.33545/26641291.2026.v8.i5a.295",
+      "title": "Artificial intelligence-assisted smart neonatal early warning and continuous physiological monitoring system for prediction, prevention, and nursing management of neonatal sepsis in intensive care units",
+      "year": 2026,
+      "doi": "10.33545/26641291.2026.v8.i5a.295",
+      "venue": "International Journal of Research in Paediatric Nursing"
+    },
+    {
+      "id": "10.1002/9781394336760.ch21",
+      "title": "Pioneering Innovations in Healthcare and Energy",
+      "year": 2026,
+      "doi": "10.1002/9781394336760.ch21",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.5281/zenodo.20142016",
+      "title": "ANTIMICROBIAL RESISTANCE:MECHANISMS, CONSEQUENCES, AND COUNTERMEASURESA CRITICAL APPRAISAL OF RESISTANCE BIOLOGY AND EMERGING THERAPEUTIC FRONTIERS",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20142016",
+      "venue": "International journal of medical sciences"
+    },
+    {
+      "id": "title:future-landscape-of-artificial-intelligence-and-advanced-analytics-opportunities-challenges-and-industry-implications:2020",
+      "title": "Future Landscape of Artificial Intelligence and Advanced Analytics: Opportunities, Challenges, and Industry Implications",
+      "year": 2020,
+      "doi": "",
+      "venue": "Journal of Science & Technology"
+    },
+    {
+      "id": "10.4103/ijp.ijp_185_26",
+      "title": "Career pathways for pharmacologists in India: A clinical pharmacologist’s perspective",
+      "year": 2026,
+      "doi": "10.4103/ijp.ijp_185_26",
+      "venue": "Indian Journal of Pharmacology"
+    },
+    {
+      "id": "10.5937/isae25220p",
+      "title": "Global trends of digital transformation of agriculture and their projection on Russia",
+      "year": 2025,
+      "doi": "10.5937/isae25220p",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/b978-0-443-40441-2.00004-4",
+      "title": "Artificial intelligence and brain–computer interface in cardiology and neurology—Introduction",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-40441-2.00004-4",
+      "venue": "Elsevier eBooks"
+    },
+    {
+      "id": "10.1201/9781003678007-13",
+      "title": "Embodied AI in Healthcare and Assistive Robotics",
+      "year": 2025,
+      "doi": "10.1201/9781003678007-13",
+      "venue": "CRC Press eBooks"
+    },
+    {
+      "id": "10.5281/zenodo.21418407",
+      "title": "Role of AI in Health Economics: Reducing Costs in Global Health Through Innovations",
+      "year": 2026,
+      "doi": "10.5281/zenodo.21418407",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.3389/fneur.2025.1556510",
+      "title": "Editorial: Exploring the future of neurology: how AI is revolutionizing diagnoses, treatments, and beyond",
+      "year": 2025,
+      "doi": "10.3389/fneur.2025.1556510",
+      "venue": "Frontiers in Neurology"
+    },
+    {
+      "id": "10.1097/corr.0000000000001367",
+      "title": "CORR Synthesis: When Should We Be Skeptical of Clinical Prediction Models?",
+      "year": 2020,
+      "doi": "10.1097/corr.0000000000001367",
+      "venue": "Clinical Orthopaedics and Related Research"
+    },
+    {
+      "id": "10.1109/micest54286.2022.9790165",
+      "title": "Communication Networks",
+      "year": 2022,
+      "doi": "10.1109/micest54286.2022.9790165",
+      "venue": "Muthanna International Conference on Engineering Science and Technology (MICEST)"
+    },
+    {
+      "id": "10.1137/1114019",
+      "title": "Non-Parametric Estimation of a Multivariate Probability Density",
+      "year": 1969,
+      "doi": "10.1137/1114019",
+      "venue": "Theory of Probability and Its Applications"
+    },
+    {
+      "id": "title:cloud-based-solutions-for-enhancing-b2b-pharmacy-applications-accelerating-digital-transformation-in-pharmaceutical-supply-chains:2022",
+      "title": "Cloud-Based Solutions for Enhancing B2B Pharmacy Applications: Accelerating Digital Transformation in Pharmaceutical Supply Chains",
+      "year": 2022,
+      "doi": "",
+      "venue": "Journal of Science & Technology"
+    },
+    {
+      "id": "10.70593/978-81-984306-1-8_12",
+      "title": "The future of artificial Intelligence in healthcare IT: Trends, opportunities, and predictions",
+      "year": 2024,
+      "doi": "10.70593/978-81-984306-1-8_12",
+      "venue": ""
+    },
+    {
+      "id": "10.4103/ijcm.ijcm_459_24",
+      "title": "Transforming Disease Surveillance through Artificial Intelligence",
+      "year": 2024,
+      "doi": "10.4103/ijcm.ijcm_459_24",
+      "venue": "Indian Journal of Community Medicine"
+    },
+    {
+      "id": "10.5858/arpa.2017-0540-ed",
+      "title": "The Job Market Outlook for Residency Graduates: Clear Weather Ahead for the Butterflies?",
+      "year": 2018,
+      "doi": "10.5858/arpa.2017-0540-ed",
+      "venue": "Archives of Pathology & Laboratory Medicine"
+    },
+    {
+      "id": "10.1097/tp.0000000000003663",
+      "title": "Trash or Treasure: Rescuing Discard Kidneys",
+      "year": 2021,
+      "doi": "10.1097/tp.0000000000003663",
+      "venue": "Transplantation"
+    },
+    {
+      "id": "10.70593/978-81-984306-1-8_9",
+      "title": "The role of artificial intelligence in population health management and public health strategies",
+      "year": 2024,
+      "doi": "10.70593/978-81-984306-1-8_9",
+      "venue": ""
+    },
+    {
+      "id": "10.35940/ijeat.10.4",
+      "title": "regular",
+      "year": 2021,
+      "doi": "10.35940/ijeat.10.4",
+      "venue": "International Journal of Engineering and Advanced Technology"
+    },
+    {
+      "id": "10.3389/frhs.2026.1979774",
+      "title": "Hospital logistics in Somalia: why health-specific supply chain expertise matters—an opinion",
+      "year": 2026,
+      "doi": "10.3389/frhs.2026.1979774",
+      "venue": "Frontiers in Health Services"
+    },
+    {
+      "id": "10.3389/fpubh.2024.1391432",
+      "title": "Editorial: Evidence-based approaches in aging and public health",
+      "year": 2024,
+      "doi": "10.3389/fpubh.2024.1391432",
+      "venue": "Frontiers in Public Health"
+    },
+    {
+      "id": "10.56536/ijpihs.v7i2.368",
+      "title": "ARTIFICIAL INTELLIGENCE (AI) IN PHARMACEUTICAL SCIENCES: REDEFINING DISCOVERY, DEVELOPMENT, AND PATIENT SAFETY",
+      "year": 2026,
+      "doi": "10.56536/ijpihs.v7i2.368",
+      "venue": "International Journal of Pharmacy & Integrated Health Sciences"
+    },
+    {
+      "id": "10.70593/978-81-984306-1-8_5",
+      "title": "Natural language processing in healthcare: Unlocking insights from clinical data",
+      "year": 2024,
+      "doi": "10.70593/978-81-984306-1-8_5",
+      "venue": ""
+    },
+    {
+      "id": "10.3389/fragi.2025.1673926",
+      "title": "Ethical and logistical imperatives for AI-driven cardiovascular risk prediction among older adults in Tanzania: framing a digital health agenda for low-income settings",
+      "year": 2025,
+      "doi": "10.3389/fragi.2025.1673926",
+      "venue": "Frontiers in Aging"
+    },
+    {
+      "id": "10.1093/sleep/zsab107",
+      "title": "Sleep and Big Data: harnessing data, technology, and analytics for monitoring sleep and improving diagnostics, prediction, and interventions—an era for Sleep-Omics?",
+      "year": 2021,
+      "doi": "10.1093/sleep/zsab107",
+      "venue": "SLEEP"
+    },
+    {
+      "id": "10.70593/978-81-984306-5-6_7",
+      "title": "Cost optimization in hybrid cloud environments",
+      "year": 2025,
+      "doi": "10.70593/978-81-984306-5-6_7",
+      "venue": ""
+    },
+    {
+      "id": "10.3389/fpubh.2026.1847906",
+      "title": "Medical statistics education in the big data era: focusing on critical thinking and ethical competence",
+      "year": 2026,
+      "doi": "10.3389/fpubh.2026.1847906",
+      "venue": "Frontiers in Public Health"
+    },
+    {
+      "id": "10.1093/clinchem/hvac074",
+      "title": "Critical Roles of Clinical Laboratorians in Translational Research and Applied Sciences—Experts’ Insights and Experiences",
+      "year": 2022,
+      "doi": "10.1093/clinchem/hvac074",
+      "venue": "Clinical Chemistry"
+    },
+    {
+      "id": "10.1093/inthealth/ihaf036",
+      "title": "Programmes for pathology: improving health outcomes for low- and middle-income countries in the artificial intelligence paradigm",
+      "year": 2025,
+      "doi": "10.1093/inthealth/ihaf036",
+      "venue": "International Health"
+    },
+    {
+      "id": "10.34624/jshd.v8i1.43365",
+      "title": "8th Statistics on Health Decision Making: Health Data Science",
+      "year": 2026,
+      "doi": "10.34624/jshd.v8i1.43365",
+      "venue": "PROA-UA"
+    },
+    {
+      "id": "10.1093/neuonc/noaa078",
+      "title": "Roadmap for the clinical integration of radiomics in neuro-oncology",
+      "year": 2020,
+      "doi": "10.1093/neuonc/noaa078",
+      "venue": "Neuro-Oncology"
+    },
+    {
+      "id": "10.3389/fcvm.2025.1651324",
+      "title": "Cognitive alignment in cardiovascular AI: designing predictive models that think with, not just for, clinicians",
+      "year": 2025,
+      "doi": "10.3389/fcvm.2025.1651324",
+      "venue": "Frontiers in Cardiovascular Medicine"
+    },
+    {
+      "id": "10.1093/af/vfag010",
+      "title": "From isolated data to integrated ecosystems: the artificial intelligence revolution in precision livestock farming",
+      "year": 2026,
+      "doi": "10.1093/af/vfag010",
+      "venue": "Animal Frontiers"
+    },
+    {
+      "id": "10.70593/978-81-984306-1-8_7",
+      "title": "Artificial intelligence in chronic disease management: Proactive solutions for long-term care",
+      "year": 2024,
+      "doi": "10.70593/978-81-984306-1-8_7",
+      "venue": ""
+    },
+    {
+      "id": "10.3389/fdgth.2023.1225092",
+      "title": "How to reload and upgrade digital health to serve the healthcare needs of Nigerians",
+      "year": 2024,
+      "doi": "10.3389/fdgth.2023.1225092",
+      "venue": "Frontiers in Digital Health"
+    },
+    {
+      "id": "10.1097/ccm.0000000000005001",
+      "title": "Technology and Disasters: The Evolution of the National Emergency Tele-Critical Care Network",
+      "year": 2021,
+      "doi": "10.1097/ccm.0000000000005001",
+      "venue": "Critical Care Medicine"
+    },
+    {
+      "id": "10.3389/fcvm.2026.1977500",
+      "title": "Correction: Dynamic navigation-based precision cardiac rehabilitation via blood metabolomics: from risk stratification to real-time intervention optimization",
+      "year": 2026,
+      "doi": "10.3389/fcvm.2026.1977500",
+      "venue": "Frontiers in Cardiovascular Medicine"
+    },
+    {
+      "id": "10.1093/biosci/biz066",
+      "title": "On the Road to Convergence Research",
+      "year": 2019,
+      "doi": "10.1093/biosci/biz066",
+      "venue": "BioScience"
+    },
+    {
+      "id": "10.34067/kid.0004152021",
+      "title": "Course Corrections for Clinical AI",
+      "year": 2021,
+      "doi": "10.34067/kid.0004152021",
+      "venue": "Kidney360"
+    },
+    {
+      "id": "10.1093/af/vfaf054",
+      "title": "Artificial intelligence for animal science: from applications to integrated knowledge systems",
+      "year": 2025,
+      "doi": "10.1093/af/vfaf054",
+      "venue": "Animal Frontiers"
+    },
+    {
+      "id": "10.5406/19398298.135.3.08",
+      "title": "Twilight of Human Judgment",
+      "year": 2022,
+      "doi": "10.5406/19398298.135.3.08",
+      "venue": "The American Journal of Psychology"
+    },
+    {
+      "id": "10.1002/bult.2008.1720340408",
+      "title": "Let them write English",
+      "year": 2008,
+      "doi": "10.1002/bult.2008.1720340408",
+      "venue": "Bulletin of the American Society for Information Science and Technology"
+    },
+    {
+      "id": "10.70593/978-81-984306-5-6_5",
+      "title": "Integrating public and private clouds: Challenges and solutions",
+      "year": 2025,
+      "doi": "10.70593/978-81-984306-5-6_5",
+      "venue": ""
+    },
+    {
+      "id": "10.2345/0899-8205-46.3.156",
+      "title": "The Roundup: A compilation of items about healthcare technology news, regulations, and AAMI initiatives",
+      "year": 2012,
+      "doi": "10.2345/0899-8205-46.3.156",
+      "venue": "Biomedical Instrumentation & Technology"
+    }
+  ]
+}
