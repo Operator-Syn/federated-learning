@@ -1,0 +1,715 @@
+{
+  "search_id": "S9",
+  "source": "crossref",
+  "topic": "medicine forecasting methods",
+  "exact_string": "medicine demand forecasting machine learning",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 7502411,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.5220/0013206900004568",
+      "title": "Machine Learning Implementation for Demand Forecasting in Supply Chain Management",
+      "year": 2024,
+      "doi": "10.5220/0013206900004568",
+      "venue": "Proceedings of the 1st International Conference on E-commerce and Artificial Intelligence"
+    },
+    {
+      "id": "10.24321/2456.429x.202505",
+      "title": "Machine Learning-Based Sales Forecasting: Optimizing Product Demand Prediction",
+      "year": 2026,
+      "doi": "10.24321/2456.429x.202505",
+      "venue": "Journal of Advanced Research in Production and Industrial Engineering"
+    },
+    {
+      "id": "10.54985/peeref.2602p5257222",
+      "title": "Machine Learning for Reliable Energy Demand Forecasting in U.S. Energy Infrastructure",
+      "year": 2026,
+      "doi": "10.54985/peeref.2602p5257222",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781119809890.ch5",
+      "title": "AI/Machine Learning Is Disrupting Demand Forecasting",
+      "year": 2021,
+      "doi": "10.1002/9781119809890.ch5",
+      "venue": "Consumption‐Based Forecasting and Planning"
+    },
+    {
+      "id": "10.21275/ms2112143019",
+      "title": "Machine Learning Applications in Demand Forecasting and Order Fulfillment for Smart Manufacturing OSS",
+      "year": 2021,
+      "doi": "10.21275/ms2112143019",
+      "venue": "International Journal of Science and Research (IJSR)"
+    },
+    {
+      "id": "10.32734/jsti.v25i1.9290",
+      "title": "The Implementation Of Machine Learning In Demand Forecasting : A Review Of Method Used In Demand Forecasting With Machine Learning",
+      "year": 2023,
+      "doi": "10.32734/jsti.v25i1.9290",
+      "venue": "Jurnal Sistem Teknik Industri"
+    },
+    {
+      "id": "10.12681/eadd/61635",
+      "title": "Machine learning applications for demand response and renewable forecasting",
+      "year": null,
+      "doi": "10.12681/eadd/61635",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4476915",
+      "title": "Forecasting Water Demand for Istanbul by Applying Different Machine Learning Algorithms",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4476915",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/compsac51774.2021.00040/video",
+      "title": "Video for A Novel Dynamic Demand Forecasting Model for Resilient Supply Chains using Machine Learning",
+      "year": null,
+      "doi": "10.1109/compsac51774.2021.00040/video",
+      "venue": ""
+    },
+    {
+      "id": "10.31219/osf.io/9e4p3_v1",
+      "title": "Machine Learning for Demand Forecasting in Supply Chain Optimization",
+      "year": 2025,
+      "doi": "10.31219/osf.io/9e4p3_v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1115/1.0000164v",
+      "title": "Using Machine Learning Tools for Forecasting Natural Gas Market Demand",
+      "year": 2021,
+      "doi": "10.1115/1.0000164v",
+      "venue": ""
+    },
+    {
+      "id": "10.70729/se26208203939",
+      "title": "Forecasting Urban Mobility: A Supervised Machine Learning Approach to Taxi Demand Prediction",
+      "year": 2026,
+      "doi": "10.70729/se26208203939",
+      "venue": "International Journal of Scientific Engineering and Research"
+    },
+    {
+      "id": "10.5220/0013886500004919",
+      "title": "Food Demand Forecasting Using Machine Learning",
+      "year": 2025,
+      "doi": "10.5220/0013886500004919",
+      "venue": "Proceedings of the 1st International Conference on Research and Development in Information, Communication, and Computing Technologies"
+    },
+    {
+      "id": "10.21203/rs.3.rs-2103563/v1",
+      "title": "Forecasting water demand for Istanbul by applying different machine learning algorithms",
+      "year": 2022,
+      "doi": "10.21203/rs.3.rs-2103563/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6086588",
+      "title": "Comparative Performance of Machine Learning Models for Forecasting Hospital Pharmacy Drug Demand",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6086588",
+      "venue": ""
+    },
+    {
+      "id": "10.58837/chula.the.2021.102",
+      "title": "Demand forecasting in production planning for dairy products using machine learning and statistical methods",
+      "year": null,
+      "doi": "10.58837/chula.the.2021.102",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7782763",
+      "title": "Forecasting Emergency Mental Health Service Demand Through Time-Series Machine Learning Models",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7782763",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6763260",
+      "title": "Enhancing Demand Forecasting Accuracy in SME Retail: Evidence from Ensemble Machine Learning Models",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6763260",
+      "venue": ""
+    },
+    {
+      "id": "10.31274/cc-20240624-498",
+      "title": "Demand Forecasting of Manufacturing data using Machine Learning and Time series Analysis",
+      "year": 2022,
+      "doi": "10.31274/cc-20240624-498",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/forecast8030037",
+      "title": "Hybrid Clustering for Retail Demand Forecasting: Combining Rule-Based and Machine Learning Methods",
+      "year": 2026,
+      "doi": "10.3390/forecast8030037",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.46855/energy-proceedings-12177",
+      "title": "Forecasting Building Thermal Demand Using Machine Learning",
+      "year": 2026,
+      "doi": "10.46855/energy-proceedings-12177",
+      "venue": ""
+    },
+    {
+      "id": "10.4018/978-1-60960-818-7.ch609",
+      "title": "Forecasting Supply Chain Demand Using Machine Learning Algorithms",
+      "year": 2012,
+      "doi": "10.4018/978-1-60960-818-7.ch609",
+      "venue": "Machine Learning"
+    },
+    {
+      "id": "10.2139/ssrn.5508605",
+      "title": "Load Forecasting and Economic Demand Response Management using Bi-Machine Learning Models",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5508605",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6810719",
+      "title": "Machine Learning Approaches to Demand Forecasting in Data-scarce Environments: A Systematic Review",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6810719",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013205400004568",
+      "title": "Machine Learning for Smart Cities: LSTM Model-Based Taxi OD Demand Forecasting in New York",
+      "year": 2024,
+      "doi": "10.5220/0013205400004568",
+      "venue": "Proceedings of the 1st International Conference on E-commerce and Artificial Intelligence"
+    },
+    {
+      "id": "10.20944/preprints202507.0065.v1",
+      "title": "Comparative Analysis of Machine Learning and Deep Learning Models for Tourism Demand Forecasting with Economic Indicators",
+      "year": 2025,
+      "doi": "10.20944/preprints202507.0065.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013621300004664",
+      "title": "Dynamic E-Commerce Pricing: Optimizing Routes and Forecasting Demand with Machine Learning",
+      "year": 2025,
+      "doi": "10.5220/0013621300004664",
+      "venue": "Proceedings of the 3rd International Conference on Futuristic Technology"
+    },
+    {
+      "id": "10.55248/gengpi.6.0325.12215",
+      "title": "Demand Forecasting for Construction Materials Using Machine Learning for Efficient Inventory Management",
+      "year": 2025,
+      "doi": "10.55248/gengpi.6.0325.12215",
+      "venue": "International Journal of Research Publication and Reviews"
+    },
+    {
+      "id": "10.36227/techrxiv.15019698",
+      "title": "Machine Learning and Statistical Methods for Time Series Forecasting: a Case Study with Water Demand",
+      "year": 2021,
+      "doi": "10.36227/techrxiv.15019698",
+      "venue": ""
+    },
+    {
+      "id": "10.31235/osf.io/4z9be_v1",
+      "title": "Machine Learning Approaches for Improving Demand Forecasting Accuracy in Retail Supply Chains",
+      "year": 2026,
+      "doi": "10.31235/osf.io/4z9be_v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.mlwa.2025.100769",
+      "title": "On the retraining frequency of global models in retail demand forecasting",
+      "year": 2025,
+      "doi": "10.1016/j.mlwa.2025.100769",
+      "venue": "Machine Learning with Applications"
+    },
+    {
+      "id": "10.36227/techrxiv.15019698.v2",
+      "title": "Machine Learning and Statistical Methods for Time Series Forecasting: a Case Study with Water Demand",
+      "year": 2021,
+      "doi": "10.36227/techrxiv.15019698.v2",
+      "venue": ""
+    },
+    {
+      "id": "10.2166/9781789062380_0051",
+      "title": "Water demand forecasting – machine learning",
+      "year": 2022,
+      "doi": "10.2166/9781789062380_0051",
+      "venue": "Embracing Analytics in the Drinking Water Industry"
+    },
+    {
+      "id": "10.1109/southeastcon42311.2019.9020393",
+      "title": "Demand Forecasting using Machine Learning",
+      "year": 2019,
+      "doi": "10.1109/southeastcon42311.2019.9020393",
+      "venue": "2019 SoutheastCon"
+    },
+    {
+      "id": "10.2139/ssrn.5068753",
+      "title": "Machine Learning Approaches For Demand Forecasting: The Impact Of Customer Satisfaction On Prediction Accuracy",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5068753",
+      "venue": ""
+    },
+    {
+      "id": "10.36227/techrxiv.15019698.v1",
+      "title": "Machine Learning and Statistical Methods for Time Series Forecasting: a Case Study with Water Demand",
+      "year": 2021,
+      "doi": "10.36227/techrxiv.15019698.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6809539",
+      "title": "Predictive Inventory Management for Retail Distribution Networks: Reorder Point Optimization and Machine Learning Demand Forecasting",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6809539",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7333398",
+      "title": "Machine Learning Applications in Demand Forecasting for Supply Chain Management: A Systematic Literature Review",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7333398",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7539459",
+      "title": "Demand Forecasting with Uncertainty Quantification: A Benchmark of Machine Learning Models",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7539459",
+      "venue": ""
+    },
+    {
+      "id": "10.63282/3050-9262.ijaidsml-v6i3p101",
+      "title": "Revolutionizing Forecasting with Unified Demand Forecasting for Supply Chain Retail by SAP Customer Activity Repository (CAR) using Machine Learning, Predictive Analysis, and AI",
+      "year": 2025,
+      "doi": "10.63282/3050-9262.ijaidsml-v6i3p101",
+      "venue": "International Journal of Artificial Intelligence, Data Science, and Machine Learning"
+    },
+    {
+      "id": "10.1109/icmlt69916.2026.11689307",
+      "title": "Tourism Demand Forecasting Using Machine Learning with Cross-Model Feature Ranking",
+      "year": 2026,
+      "doi": "10.1109/icmlt69916.2026.11689307",
+      "venue": "2026 11th International Conference on Machine Learning Technologies (ICMLT)"
+    },
+    {
+      "id": "10.2139/ssrn.5907047",
+      "title": "Enhancing Agri-Product Supply-Demand Forecasting through Hybrid Feature Selection and Interpretable Machine Learning",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5907047",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.3733548",
+      "title": "Machine Learning in Demand Forecasting - A Review",
+      "year": 2020,
+      "doi": "10.2139/ssrn.3733548",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.55124/jaim.v3i1.259",
+      "title": "Evaluating Machine Learning Techniques for Demand Forecasting in Supply Chains Using MOORA Method",
+      "year": 2025,
+      "doi": "10.55124/jaim.v3i1.259",
+      "venue": "Journal of Artificial intelligence and Machine Learning"
+    },
+    {
+      "id": "10.21203/rs.3.rs-11331877/v1",
+      "title": "A Hybrid Machine Learning and Neural Network based Framework for Inventory Demand Forecasting",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-11331877/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6102051",
+      "title": "Electricity Demand Forecasting for Tetouan, Morocco using Darts in Machine-Learning: A Comparative Study of Forecasting Models",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6102051",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5051167",
+      "title": "Tactical and Strategic Sector-Specific Forecasting of Natural Gas Demand Using Machine Learning Approaches",
+      "year": 2024,
+      "doi": "10.2139/ssrn.5051167",
+      "venue": ""
+    },
+    {
+      "id": "10.21203/rs.3.rs-10747280/v1",
+      "title": "Demand Forecasting for Internet Bandwidth using Machine Learning to Enhance Resource Management in Nepal",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-10747280/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013941800004919",
+      "title": "Flavor Forecast: Optimizing Potato Chips Production through Demand Forecasting Using Machine Learning Techniques",
+      "year": 2025,
+      "doi": "10.5220/0013941800004919",
+      "venue": "Proceedings of the 1st International Conference on Research and Development in Information, Communication, and Computing Technologies"
+    },
+    {
+      "id": "10.1109/icoiact67584.2025.11345050",
+      "title": "Optimizing Medicine Inventory Management with Machine Learning-Based Demand Forecasting Models",
+      "year": 2025,
+      "doi": "10.1109/icoiact67584.2025.11345050",
+      "venue": "2025 8th International Conference on Information and Communications Technology (ICOIACT)"
+    },
+    {
+      "id": "10.1117/12.3013253",
+      "title": "Product order data analysis and demand forecasting based on machine learning",
+      "year": 2023,
+      "doi": "10.1117/12.3013253",
+      "venue": "International Conference on Internet of Things and Machine Learning (IoTML 2023)"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2020.02.005",
+      "title": "Daily retail demand forecasting using machine learning with emphasis on calendric special days",
+      "year": 2020,
+      "doi": "10.1016/j.ijforecast.2020.02.005",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1115/pvp2020-21378",
+      "title": "Using Machine Learning Tools for Forecasting Natural Gas Market Demand",
+      "year": 2020,
+      "doi": "10.1115/pvp2020-21378",
+      "venue": "Volume 8: Operations, Applications, and Components"
+    },
+    {
+      "id": "10.3390/fintech4030046",
+      "title": "Comparative Analysis of Machine Learning and Deep Learning Models for Tourism Demand Forecasting with Economic Indicators",
+      "year": 2025,
+      "doi": "10.3390/fintech4030046",
+      "venue": "FinTech"
+    },
+    {
+      "id": "10.1002/9781394389582.ch17",
+      "title": "Transforming Demand Forecasting through Predictive Analytics and Machine Learning",
+      "year": 2026,
+      "doi": "10.1002/9781394389582.ch17",
+      "venue": "Engineering Thermodynamics and Recovery Management"
+    },
+    {
+      "id": "10.3390/forecast3020019",
+      "title": "Building Heat Demand Forecasting by Training a Common Machine Learning Model with Physics-Based Simulator",
+      "year": 2021,
+      "doi": "10.3390/forecast3020019",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.2139/ssrn.4764479",
+      "title": "Advancing Energy Forecasting: Integrating Data Mining and Hybrid Machine Learning Techniques for Enhanced Peak Load and Demand Prediction",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4764479",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/9781003399599-14",
+      "title": "Artificial intelligence and machine learning",
+      "year": 2023,
+      "doi": "10.1201/9781003399599-14",
+      "venue": "Demand Forecasting for Executives and Professionals"
+    },
+    {
+      "id": "10.2139/ssrn.7344554",
+      "title": "Machine Learning-Based Forecasting for Industry 4.0 Skill Demand: Evidence from Ethiopia's Garment Sector",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7344554",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icmlc.2012.6358939",
+      "title": "Forecasting regional talent demand based on support vector machine",
+      "year": 2012,
+      "doi": "10.1109/icmlc.2012.6358939",
+      "venue": "2012 International Conference on Machine Learning and Cybernetics"
+    },
+    {
+      "id": "10.1109/iccst55948.2022.10040407",
+      "title": "A Hybrid Demand Forecasting for Intermittent Demand Patterns using Machine Learning Techniques",
+      "year": 2022,
+      "doi": "10.1109/iccst55948.2022.10040407",
+      "venue": "2022 1st International Conference on Computational Science and Technology (ICCST)"
+    },
+    {
+      "id": "10.1201/9781003399292-14",
+      "title": "Forecasting Demand for Paddy and Cotton in India Empirical Analysis Using Machine Learning Models",
+      "year": 2024,
+      "doi": "10.1201/9781003399292-14",
+      "venue": "Artificial Intelligence in Forecasting"
+    },
+    {
+      "id": "10.2139/ssrn.6416928",
+      "title": "Integrating Probabilistic Demand Forecasting and Inventory Decisions: Evaluating Machine Learning, Deep Learning, and Semiparametric Approaches under Short-Term Fill Rate Service Level Constraints",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6416928",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/forecast7020025",
+      "title": "Parallel Multi-Model Energy Demand Forecasting with Cloud Redundancy: Leveraging Trend Correction, Feature Selection, and Machine Learning",
+      "year": 2025,
+      "doi": "10.3390/forecast7020025",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.3390/en19215214",
+      "title": "Machine Learning for Forecasting Electricity Demand in Emerging Economies Amid COVID-19 Uncertainty",
+      "year": 2026,
+      "doi": "10.3390/en19215214",
+      "venue": "Energies"
+    },
+    {
+      "id": "10.1109/icmlc.2008.4620595",
+      "title": "Forecasting electricity demand using Grey-Markov model",
+      "year": 2008,
+      "doi": "10.1109/icmlc.2008.4620595",
+      "venue": "2008 International Conference on Machine Learning and Cybernetics"
+    },
+    {
+      "id": "10.3390/engproc2026153021",
+      "title": "A Hybrid Machine Learning and Monte Carlo Simulation Model for Educational Demand Forecasting in Ecuador",
+      "year": 2026,
+      "doi": "10.3390/engproc2026153021",
+      "venue": "ICI2ST 2026"
+    },
+    {
+      "id": "10.2139/ssrn.5231788",
+      "title": "Machine learning algorithms in intermittent and lumpy demand forecasting: A review",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5231788",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6517719",
+      "title": "&lt;span&gt;Hybrid demand forecasting: Integrating behavioral economics with econometric and machine learning models&lt;/span&gt;",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6517719",
+      "venue": ""
+    },
+    {
+      "id": "10.71443/9789349552159-04",
+      "title": "Machine Learning Models for Sales Forecasting and Demand Prediction",
+      "year": 2026,
+      "doi": "10.71443/9789349552159-04",
+      "venue": "Artificial Intelligence and Machine Learning Applications in E-Commerce, Digital Marketing, and Intelligent Supply Chain Systems"
+    },
+    {
+      "id": "10.4018/978-1-60960-818-7.ch603",
+      "title": "A Computational Intelligence Approach to Supply Chain Demand Forecasting",
+      "year": 2012,
+      "doi": "10.4018/978-1-60960-818-7.ch603",
+      "venue": "Machine Learning"
+    },
+    {
+      "id": "10.1145/3335656.3335658",
+      "title": "Demand Forecasting Based on Machine Learning for Mass Customization in Smart Manufacturing",
+      "year": 2019,
+      "doi": "10.1145/3335656.3335658",
+      "venue": "Proceedings of the 2019 International Conference on Data Mining and Machine Learning"
+    },
+    {
+      "id": "10.55092/pcs20260010",
+      "title": "Machine learning–driven demand forecasting for e–commerce platforms",
+      "year": 2026,
+      "doi": "10.55092/pcs20260010",
+      "venue": "Proceedings: Computer Science"
+    },
+    {
+      "id": "10.2139/ssrn.5221034",
+      "title": "Demand Forecasting in Micro-Fulfillment Centers Using Association Rule-Based Machine Learning",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5221034",
+      "venue": ""
+    },
+    {
+      "id": "10.17694/bajece.2060791",
+      "title": "Forecasting High Electricity Demand Using Explainable Machine Learning",
+      "year": 2026,
+      "doi": "10.17694/bajece.2060791",
+      "venue": "Balkan Journal of Electrical and Computer Engineering"
+    },
+    {
+      "id": "10.1109/ubmk.2017.8093428",
+      "title": "Machine learning based electricity demand forecasting",
+      "year": 2017,
+      "doi": "10.1109/ubmk.2017.8093428",
+      "venue": "2017 International Conference on Computer Science and Engineering (UBMK)"
+    },
+    {
+      "id": "10.1145/3728199.3728216",
+      "title": "Research on Aircraft Delivery Forecasting and Supply-demand Matching Optimization Based on Machine Learning Algorithm",
+      "year": 2025,
+      "doi": "10.1145/3728199.3728216",
+      "venue": "Proceedings of the 2025 3rd International Conference on Communication Networks and Machine Learning"
+    },
+    {
+      "id": "10.1002/9781394249466.ch6",
+      "title": "Machine Learning Techniques for Demand Forecasting in the Electricity Sector",
+      "year": 2025,
+      "doi": "10.1002/9781394249466.ch6",
+      "venue": "Forecasting Methods for Renewable Power Generation"
+    },
+    {
+      "id": "10.1201/9788743812869-4",
+      "title": "Enhancing Energy Demand Forecasting in Midtjylland, Denmark: A Machine Learning Approach Using LSTM and Weather-based Features",
+      "year": 2026,
+      "doi": "10.1201/9788743812869-4",
+      "venue": "Wind Energy and Weather Forecasting"
+    },
+    {
+      "id": "10.21203/rs.3.rs-7336582/v1",
+      "title": "Machine Learning and Deep Learning for demand forecasting in Logistics: A systematic literature review",
+      "year": 2025,
+      "doi": "10.21203/rs.3.rs-7336582/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.51483/ijaiml.3112",
+      "title": "Machine Learning-Based Approaches for Electricity Demand Forecasting: A Systematic Review",
+      "year": 2026,
+      "doi": "10.51483/ijaiml.3112",
+      "venue": "International Journal of Artificial Intelligence and Machine Learning"
+    },
+    {
+      "id": "10.1117/12.3121319",
+      "title": "Federated learning-enhanced digital twin for intelligent warehouse management and demand forecasting",
+      "year": 2026,
+      "doi": "10.1117/12.3121319",
+      "venue": "International Conference on Machine Vision and Deep Learning (MVDL 2026)"
+    },
+    {
+      "id": "10.1109/icds62420.2024.10751682",
+      "title": "Application of Machine Learning Algorithms in Enterprise Supply Chain Demand Forecasting",
+      "year": 2024,
+      "doi": "10.1109/icds62420.2024.10751682",
+      "venue": "2024 2nd International Conference on Design Science (ICDS)"
+    },
+    {
+      "id": "10.24018/ejai.2023.2.3.19",
+      "title": "Forecasting Elective Surgery Demand Using ARIMA-Machine Learning Hybrid Model",
+      "year": 2023,
+      "doi": "10.24018/ejai.2023.2.3.19",
+      "venue": "European Journal of Artificial Intelligence and Machine Learning"
+    },
+    {
+      "id": "10.2523/iptc-22801-ms",
+      "title": "Forecasting Energy Demand and CO2 Emissions for Crude Extraction and Separation Using Machine Learning",
+      "year": 2023,
+      "doi": "10.2523/iptc-22801-ms",
+      "venue": "International Petroleum Technology Conference"
+    },
+    {
+      "id": "10.3390/su17125612",
+      "title": "A Novel Study for Machine-Learning-Based Ship Energy Demand Forecasting in Container Port",
+      "year": 2025,
+      "doi": "10.3390/su17125612",
+      "venue": "Sustainability"
+    },
+    {
+      "id": "10.1109/icmlc.2016.7872957",
+      "title": "Using the combined model for forecasting the tourism demand",
+      "year": 2016,
+      "doi": "10.1109/icmlc.2016.7872957",
+      "venue": "2016 International Conference on Machine Learning and Cybernetics (ICMLC)"
+    },
+    {
+      "id": "10.14293/pr2199.003803.v1",
+      "title": "Artificial Intelligence–Driven Forecasting of Natural Gas Consumption in the United States: A Hybrid Machine Learning Framework for Energy Demand Optimization",
+      "year": 2026,
+      "doi": "10.14293/pr2199.003803.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.21203/rs.3.rs-2637740/v1",
+      "title": "Methodology for Improving the Performance of Demand Forecasting Through Machine Learning",
+      "year": 2023,
+      "doi": "10.21203/rs.3.rs-2637740/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.egypro.2018.08.169",
+      "title": "Forecasting District Heating Demand using Machine Learning Algorithms",
+      "year": 2018,
+      "doi": "10.1016/j.egypro.2018.08.169",
+      "venue": "Energy Procedia"
+    },
+    {
+      "id": "10.1109/tocs56154.2022.10015992",
+      "title": "Demand Forecasting: From Machine Learning to Ensemble Learning",
+      "year": 2022,
+      "doi": "10.1109/tocs56154.2022.10015992",
+      "venue": "2022 IEEE Conference on Telecommunications, Optics and Computer Science (TOCS)"
+    },
+    {
+      "id": "10.2139/ssrn.5274510",
+      "title": "Enhancing Retail Demand Forecasting with Xgboost: A Comparative Study with Machine Learning and Deep Learning Models",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5274510",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/for.70030",
+      "title": "Medium‐ to Long‐Term Demand Forecasting in Retail and Manufacturing Organizations: Integration of Machine Learning, Human Judgment, and Interval Variable",
+      "year": 2025,
+      "doi": "10.1002/for.70030",
+      "venue": "Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.mlwa.2026.100972",
+      "title": "A task-driven multi-agent collaborative framework for dynamic tourism demand forecasting",
+      "year": 2026,
+      "doi": "10.1016/j.mlwa.2026.100972",
+      "venue": "Machine Learning with Applications"
+    },
+    {
+      "id": "10.55124/jaim.v4i1.306",
+      "title": "Forecasting High-Demand Days in Mobile Crisis Response",
+      "year": 2026,
+      "doi": "10.55124/jaim.v4i1.306",
+      "venue": "Journal of Artificial intelligence and Machine Learning"
+    },
+    {
+      "id": "10.21872/annual2025_4818",
+      "title": "IMPROVEMENT OF DEMAND FORECASTING ACCURACY USING MACHINE LEARNING MODEL: (A CASE OF OROMIA SEED ENTERPRISE)",
+      "year": null,
+      "doi": "10.21872/annual2025_4818",
+      "venue": "IISE Annual Conference &amp; Expo 2025"
+    },
+    {
+      "id": "10.3390/engproc2026163084",
+      "title": "Smart Irrigation Demand Forecasting for Potato Cultivation Using IoT and Machine Learning",
+      "year": 2026,
+      "doi": "10.3390/engproc2026163084",
+      "venue": "ECSA-13"
+    },
+    {
+      "id": "10.1109/southeastcon63549.2026.11476066",
+      "title": "Machine Learning-Based Demand Forecasting Models for Large-Scale Retail Analytics",
+      "year": 2026,
+      "doi": "10.1109/southeastcon63549.2026.11476066",
+      "venue": "SoutheastCon 2026"
+    },
+    {
+      "id": "10.36334/modsim2025.b06.hafeez",
+      "title": "Machine learning approach to irrigation demand forecasting in the Indus Basin using Google Earth Engine",
+      "year": 2026,
+      "doi": "10.36334/modsim2025.b06.hafeez",
+      "venue": "MODSIM2025, 26th International Congress on Modelling and Simulation."
+    },
+    {
+      "id": "10.2139/ssrn.4352106",
+      "title": "New Product Demand Forecasting Using Hybrid Machine Learning: A Combined Model of K-Means, Ann, and Qrnn",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4352106",
+      "venue": ""
+    }
+  ]
+}
