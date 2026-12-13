@@ -1,0 +1,18 @@
+paragraph,authors,year,title,work_id
+47,"Aryani, Fina, Dika P. Destiani, Satibi Satibi, Budi Harsanto, and Ivan S. Pradipta",2026,"Determinants, Models, Performances, and Strategies of Supply Chain to Address Medicine Stockouts in Primary Health Care: A Scoping Review",aryani2026
+48,"Cho, Yae Jee, Jianyu Wang, and Gauri Joshi",2020,Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies,cho2020
+49,"Gao, Dashan, Xin Yao, and Qiang Yang",2022,A Survey on Heterogeneous Federated Learning,gao2022
+50,"Huang, Chao, Jianwei Huang, and Xin Liu",2022,Cross-Silo Federated Learning: Challenges and Opportunities,huang2022
+51,"Huang, Tiansheng, Weiwei Lin, Wentai Wu, Ligang He, Keqin Li, and Albert Y. Zomaya",2021,An Efficiency-Boosting Client Selection Scheme for Federated Learning with Fairness Guarantee,huang2021
+52,"Johnson, Laquanda Leaven, and Oghenetejiri Ebakivie",2026,"Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare",johnson2026
+53,"Joshi, Madhura, Ankit Pal, and Malaikannan Sankarasubbu",2022,"Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",joshi2022
+54,"Li, Qinbin, Yiqun Diao, Quan Chen, and Bingsheng He",2022,Federated Learning on Non-IID Data Silos: An Experimental Study,li2021_niid
+55,"Li, Xiaoxiao, Meirui Jiang, Xiaofei Zhang, Michael Kamp, and Qi Dou",2021,FedBN: Federated Learning on Non-IID Features via Local Batch Normalization,li2021_fedbn
+56,"Liu, Yiwei, Muzi Zhou, Jiahui Yu, et al",2026,"Optimising Hospital Pharmacy Inventory for High-Value, Intermittent-Demand Drugs Using a Machine-Learning Approach with LightGBM-Tweedie Regression: A Single-Centre, Retrospective Study",liu2026
+57,"McMahan, H. Brendan, Eider Moore, Daniel Ramage, Seth Hampson, and Blaise Agüera y Arcas",2017,Communication-Efficient Learning of Deep Networks from Decentralized Data,mcmahan2017
+58,"Mu, Xutong, Yulong Shen, Ke Cheng, et al",2023,FedProc: Prototypical Contrastive Federated Learning on Non-IID Data,mu2021
+59,"Ogier du Terrail, Jean, Samy-Safwan Ayed, Edwige Cyffers, et al",2023,FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings,ogier2023
+60,"Shi, Yuxin, Zelei Liu, Zhuan Shi, and Han Yu",2023,Fairness-Aware Client Selection for Federated Learning,shi2023
+61,"Shin, Jaemin, Yuanchun Li, Yunxin Liu, and Sung-Ju Lee",2022,FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients,shin2022
+62,"Wei, Hanzhe, Na Li, Jiajun Wu, Jiayu Zhou, and Steve Drew",2023,Federated Blood Supply Chain Demand Forecasting: A Case Study,wei2023
+63,"Yang, Chengxu, Mengwei Xu, Qipeng Wang, et al",2024,FLASH: Heterogeneity-Aware Federated Learning at Scale,yang2024
