@@ -72,20 +72,42 @@ def export(notebook: Path, target: Path, *, execute: bool) -> None:
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
         tex_path = work / "run.tex"
-        command = ["jupyter", "nbconvert", "--to", "latex", "--output", str(tex_path)]
+        command = [
+            "jupyter",
+            "nbconvert",
+            "--to",
+            "latex",
+            # The notebook keeps the code; the snapshot's job is to show what the run produced,
+            # so hiding input turns twenty pages of source into a readable record.
+            "--no-input",
+            "--output",
+            str(tex_path),
+        ]
         if execute:
             command += ["--execute", "--ExecutePreprocessor.timeout=900"]
         command.append(str(notebook))
 
-        env = dict(os.environ, MPLBACKEND="Agg")
+        # No MPLBACKEND here: the notebook selects the inline backend itself, and forcing Agg
+        # would silently drop every figure from the rendered record.
+        env = dict(os.environ)
         result = subprocess.run(command, capture_output=True, text=True, check=False, env=env)
         if result.returncode != 0 or not tex_path.exists():
             raise RuntimeError(f"nbconvert failed ({result.returncode}):\n{result.stderr[-2000:]}")
 
         latex = tex_path.read_text(encoding="utf-8")
+
+        # A contents page, inserted once, after the title block when there is one.
+        if "\\tableofcontents" not in latex:
+            anchor = "\\maketitle" if "\\maketitle" in latex else "\\begin{document}"
+            latex = latex.replace(anchor, anchor + "\n\\tableofcontents\n\\newpage", 1)
+
+        # Pandoc 3.14 emits \def\LTcaptype{none} for a table without a caption, and current
+        # TeX Live reads that argument as a counter name, so xelatex aborts. Declaring the
+        # counter costs nothing when the pattern is absent.
         if "\\LTcaptype{none}" in latex and "\\newcounter{none}" not in latex:
             latex = latex.replace("\\begin{document}", "\\newcounter{none}\n\\begin{document}", 1)
-            tex_path.write_text(latex, encoding="utf-8")
+
+        tex_path.write_text(latex, encoding="utf-8")
 
         # Twice, because longtable and the table of contents need a second pass to settle.
         for _ in range(2):
