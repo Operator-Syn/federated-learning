@@ -1,0 +1,652 @@
+{
+  "search_id": "S2",
+  "source": "openalex",
+  "topic": "intermittent availability",
+  "exact_string": "\"federated learning\" intermittent availability",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 91,
+  "retrieved": 91,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.1109/jstsp.2022.3224590",
+      "title": "Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints",
+      "year": 2022,
+      "doi": "10.1109/jstsp.2022.3224590",
+      "venue": "IEEE Journal of Selected Topics in Signal Processing"
+    },
+    {
+      "id": "10.1287/ijoc.2022.0057",
+      "title": "Federated Optimization Under Intermittent Client Availability",
+      "year": 2023,
+      "doi": "10.1287/ijoc.2022.0057",
+      "venue": "INFORMS journal on computing"
+    },
+    {
+      "id": "10.52202/068431-1390",
+      "title": "A Unified Analysis of Federated Learning with Arbitrary Client Participation",
+      "year": 2022,
+      "doi": "10.52202/068431-1390",
+      "venue": "neural information processing systems"
+    },
+    {
+      "id": "10.1109/ieeeconf51394.2020.9443523",
+      "title": "Bandit-based Communication-Efficient Client Selection Strategies for Federated Learning",
+      "year": 2020,
+      "doi": "10.1109/ieeeconf51394.2020.9443523",
+      "venue": "Asilomar Conference on Signals, Systems and Computers (ACSSC)"
+    },
+    {
+      "id": "10.1109/smartcomp.2019.00095",
+      "title": "Demonstration of Federated Learning in a Resource-Constrained Networked Environment",
+      "year": 2019,
+      "doi": "10.1109/smartcomp.2019.00095",
+      "venue": "IEEE International Conference on Smart Computing"
+    },
+    {
+      "id": "10.26092/elib/6639",
+      "title": "Federated Learning for Satellite Constellations",
+      "year": 2026,
+      "doi": "10.26092/elib/6639",
+      "venue": "Staats- und Universitätsbibliothek Bremen"
+    },
+    {
+      "id": "10.1109/cvprw59228.2023.00535",
+      "title": "TimelyFL: Heterogeneity-aware Asynchronous Federated Learning with Adaptive Partial Training",
+      "year": 2023,
+      "doi": "10.1109/cvprw59228.2023.00535",
+      "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)"
+    },
+    {
+      "id": "10.1109/vcip49819.2020.9301815",
+      "title": "Network Update Compression for Federated Learning",
+      "year": 2020,
+      "doi": "10.1109/vcip49819.2020.9301815",
+      "venue": "IEEE International Conference on Visual Communications and Image Processing (VCIP)"
+    },
+    {
+      "id": "10.1109/siu55565.2022.9864979",
+      "title": "Federated Learning with Channel and Energy Aware Scheduling",
+      "year": 2022,
+      "doi": "10.1109/siu55565.2022.9864979",
+      "venue": "Signal Processing and Communications Applications Conference (SIU)"
+    },
+    {
+      "id": "10.1109/gcwkshps58843.2023.10465164",
+      "title": "Scheduling for On-Board Federated Learning with Satellite Clusters",
+      "year": 2023,
+      "doi": "10.1109/gcwkshps58843.2023.10465164",
+      "venue": "IEEE Globecom Workshops (GC Wkshps)"
+    },
+    {
+      "id": "10.52202/079017-3313",
+      "title": "Efficient Federated Learning against Heterogeneous and Non-stationary Client Unavailability",
+      "year": 2024,
+      "doi": "10.52202/079017-3313",
+      "venue": "neural information processing systems"
+    },
+    {
+      "id": "10.1007/978-3-031-99857-7_26",
+      "title": "On-Device Federated Learning for Remote Alpine Livestock Monitoring",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-99857-7_26",
+      "venue": "Lecture notes in computer science"
+    },
+    {
+      "id": "title:bias-mitigation-for-federated-learning-with-spatially-correlated-participation:2025",
+      "title": "Bias Mitigation for Federated Learning with Spatially Correlated Participation",
+      "year": 2025,
+      "doi": "",
+      "venue": "HAL"
+    },
+    {
+      "id": "10.1109/iotm.001.2200178",
+      "title": "Personalized Online Federated Learning for IoT/CPS: Challenges and Future Directions",
+      "year": 2022,
+      "doi": "10.1109/iotm.001.2200178",
+      "venue": "IEEE Internet of Things Magazine"
+    },
+    {
+      "id": "10.1109/jiot.2024.3516812",
+      "title": "Accuracy-Improved Privacy-Preserving Asynchronous Federated Learning in IoT",
+      "year": 2024,
+      "doi": "10.1109/jiot.2024.3516812",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/jstsp.2024.3430118",
+      "title": "Federated Learning at Scale: Addressing Client Intermittency and Resource Constraints",
+      "year": 2024,
+      "doi": "10.1109/jstsp.2024.3430118",
+      "venue": "IEEE Journal of Selected Topics in Signal Processing"
+    },
+    {
+      "id": "10.1145/3748522.3779922",
+      "title": "Federated Learning with Dynamic Data Distribution and Client Participation",
+      "year": 2026,
+      "doi": "10.1145/3748522.3779922",
+      "venue": "ACM Symposium on Applied Computing"
+    },
+    {
+      "id": "10.1109/milcom67113.2026.11820171",
+      "title": "FEDFresh: Contribution Fairness in Federated Learning with Missed Model Updates",
+      "year": 2026,
+      "doi": "10.1109/milcom67113.2026.11820171",
+      "venue": "IEEE Military Communications Conference (MILCOM)"
+    },
+    {
+      "id": "10.1109/bdcat50828.2020.00021",
+      "title": "Simulating Aggregation Algorithms for Empirical Verification of Resilient and Adaptive Federated Learning",
+      "year": 2020,
+      "doi": "10.1109/bdcat50828.2020.00021",
+      "venue": "IEEE/ACM International Conference on Big Data Computing, Applications and Technologies (BDCAT)"
+    },
+    {
+      "id": "10.1109/wcnc57260.2024.10571205",
+      "title": "Energy-efficient Federated Learning for Earth Observation in LEO Satellite Systems",
+      "year": 2024,
+      "doi": "10.1109/wcnc57260.2024.10571205",
+      "venue": "IEEE Wireless Communications and Networking Conference"
+    },
+    {
+      "id": "10.55730/1300-0632.4005",
+      "title": "Unbiased federated learning in energy harvesting error-prone channels",
+      "year": 2023,
+      "doi": "10.55730/1300-0632.4005",
+      "venue": "TURKISH JOURNAL OF ELECTRICAL ENGINEERING & COMPUTER SCIENCES"
+    },
+    {
+      "id": "10.1109/icc52391.2025.11160904",
+      "title": "GNN-Based Clustered Federated Learning for Hierarchical Vehicular Networks",
+      "year": 2025,
+      "doi": "10.1109/icc52391.2025.11160904",
+      "venue": "International Conference on Communications"
+    },
+    {
+      "id": "10.1109/aero63441.2025.11068416",
+      "title": "Distributed Federated Learning in Satellite Constellations: A Framework for in Orbit ML",
+      "year": 2025,
+      "doi": "10.1109/aero63441.2025.11068416",
+      "venue": "IEEE Aerospace Conference (AERO)"
+    },
+    {
+      "id": "10.1016/j.trpro.2026.04.009",
+      "title": "SatelliteEdgeNet: Secure Edge-Aware Federated Learning for Satellite Imagery",
+      "year": 2026,
+      "doi": "10.1016/j.trpro.2026.04.009",
+      "venue": "Transportation research procedia"
+    },
+    {
+      "id": "10.1016/j.infsof.2026.108177",
+      "title": "FedJoint: A software architecture for adaptive orchestration in federated learning systems",
+      "year": 2026,
+      "doi": "10.1016/j.infsof.2026.108177",
+      "venue": "Information and Software Technology"
+    },
+    {
+      "id": "10.36227/techrxiv.174612128.82578829/v1",
+      "title": "Fault-Tolerant Federated Learning Framework for Edge Devices in Unstable Networks",
+      "year": 2025,
+      "doi": "10.36227/techrxiv.174612128.82578829/v1",
+      "venue": "TechRxiv"
+    },
+    {
+      "id": "10.1145/3725536.3725544",
+      "title": "Taming Client Availability in Federated Learning in the Presence of Arbitrary and Unknown Dynamics",
+      "year": 2025,
+      "doi": "10.1145/3725536.3725544",
+      "venue": "ACM SIGMETRICS Performance Evaluation Review"
+    },
+    {
+      "id": "10.1016/j.future.2024.107514",
+      "title": "MobFedLS: A framework to provide federated learning for mobile nodes in V2X environments",
+      "year": 2024,
+      "doi": "10.1016/j.future.2024.107514",
+      "venue": "Future Generation Computer Systems"
+    },
+    {
+      "id": "10.48550/arxiv.2509.16504",
+      "title": "sat-QFL: Secure Quantum Federated Learning for Low Orbit Satellites",
+      "year": 2025,
+      "doi": "10.48550/arxiv.2509.16504",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1109/icrito66076.2025.11241737",
+      "title": "Collaborative Privacy-Preserving Federated Learning for Medical Imaging Across Hospitals",
+      "year": 2025,
+      "doi": "10.1109/icrito66076.2025.11241737",
+      "venue": "International Conference on Reliability, Infocom Technologies and Optimization (Trends and Future Directions) (ICRITO)"
+    },
+    {
+      "id": "10.1186/s13677-026-00993-4",
+      "title": "FedDynamic: trust-aware secure aggregation for federated learning in dynamic IoT",
+      "year": 2026,
+      "doi": "10.1186/s13677-026-00993-4",
+      "venue": "Journal of Cloud Computing Advances Systems and Applications"
+    },
+    {
+      "id": "10.48550/arxiv.2604.23112",
+      "title": "Conditional Imputation for Within-Modality Missingness in Multi-Modal Federated Learning",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2604.23112",
+      "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)"
+    },
+    {
+      "id": "10.1109/noms69089.2026.11668275",
+      "title": "Incentivized Dynamic Agent Scheduling for Federated Learning in Vehicular Edge Computing",
+      "year": 2026,
+      "doi": "10.1109/noms69089.2026.11668275",
+      "venue": "IEEE/IFIP Network Operations and Management Symposium (NOMS)"
+    },
+    {
+      "id": "10.1016/j.rser.2026.117456",
+      "title": "Federated learning for renewable energy systems: Algorithms, applications, and deployment challenges",
+      "year": 2026,
+      "doi": "10.1016/j.rser.2026.117456",
+      "venue": "Renewable and Sustainable Energy Reviews"
+    },
+    {
+      "id": "10.48550/arxiv.2602.13651",
+      "title": "Cumulative Utility Parity for Fair Federated Learning under Intermittent Client Participation",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2602.13651",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1109/syscon64521.2025.11014800",
+      "title": "FCS: A Fault-Tolerance Asynchronous Federated Learning System with Model Checkpoint Storage",
+      "year": 2025,
+      "doi": "10.1109/syscon64521.2025.11014800",
+      "venue": "IEEE International Systems Conference (SysCon)"
+    },
+    {
+      "id": "10.48550/arxiv.2609.04763",
+      "title": "Resilience Beyond Stationary Client Unavailability: Unlocking Efficient and Unbiased Federated Learning",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2609.04763",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1007/978-3-031-70352-2_11",
+      "title": "FedAR: Addressing Client Unavailability in Federated Learning with Local Update Approximation and Rectification",
+      "year": 2024,
+      "doi": "10.1007/978-3-031-70352-2_11",
+      "venue": "Lecture notes in computer science"
+    },
+    {
+      "id": "10.1109/icvadv67766.2026.11470366",
+      "title": "RuralFed: Lightweight Federated Learning for Privacy-Preserving Healthcare AI in Rural Hospitals",
+      "year": 2026,
+      "doi": "10.1109/icvadv67766.2026.11470366",
+      "venue": "International Conference on Visual Analytics and Data Visualization (ICVADV)"
+    },
+    {
+      "id": "10.1109/swc65939.2025.00192",
+      "title": "FlexFed: Mitigating Catastrophic Forgetting in Heterogeneous Federated Learning in Pervasive Computing Environments",
+      "year": 2025,
+      "doi": "10.1109/swc65939.2025.00192",
+      "venue": "IEEE Smart World Congress (SWC)"
+    },
+    {
+      "id": "10.17760/d20869489",
+      "title": "Robust foundations for trustworthy federated learning: from unreliable systems to adversarial threats",
+      "year": 2026,
+      "doi": "10.17760/d20869489",
+      "venue": "Digital Repository Service (Northeastern University)"
+    },
+    {
+      "id": "10.3390/electronics15235602",
+      "title": "FedSign: Adaptive Client Selection Through Training Trace Clustering in Federated Learning",
+      "year": 2026,
+      "doi": "10.3390/electronics15235602",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1109/tmc.2026.3683745",
+      "title": "CSAFL: Communication-Efficient and Staleness-Aware Asynchronous Federated Learning for LEO Satellite Networks",
+      "year": 2026,
+      "doi": "10.1109/tmc.2026.3683745",
+      "venue": "IEEE Transactions on Mobile Computing"
+    },
+    {
+      "id": "10.48550/arxiv.2602.00791",
+      "title": "Sporadic Gradient Tracking over Directed Graphs: A Theoretical Perspective on Decentralized Federated Learning",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2602.00791",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.63278/jicrcr.vi.3651",
+      "title": "Green Federated Learning: Quantifying The Energy-Accuracy Trade-Off In Decentralized Iot Networks",
+      "year": 2026,
+      "doi": "10.63278/jicrcr.vi.3651",
+      "venue": "Journal of International Crisis and Risk Communication Research"
+    },
+    {
+      "id": "10.1109/icpads70961.2026.00124",
+      "title": "A Reliability-Aware Client Selection Framework for Federated Learning on Heterogeneous Resources under Dynamic Availability",
+      "year": 2026,
+      "doi": "10.1109/icpads70961.2026.00124",
+      "venue": "HAL"
+    },
+    {
+      "id": "10.1109/jiot.2026.3738153",
+      "title": "Personalized Federated Learning via Residual Self-Distillation for Heterogeneous Internet of Things Environments",
+      "year": 2026,
+      "doi": "10.1109/jiot.2026.3738153",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/syscon66367.2026.11503495",
+      "title": "Modeling the Impact of Network Link Dropout on Robust Federated Learning in Distributed Compute Environments",
+      "year": 2026,
+      "doi": "10.1109/syscon66367.2026.11503495",
+      "venue": "IEEE International Systems Conference (SysCon)"
+    },
+    {
+      "id": "10.48550/arxiv.2606.18758",
+      "title": "EH-FedSAG: Variance-Reduced Federated Learning with Energy-Aware Participation in Energy-Harvesting IoT",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2606.18758",
+      "venue": "arXiv"
+    },
+    {
+      "id": "title:dalse-drift-aware-latent-state-estimation-for-robust-federated-learning-under-dynamic-participation:2026",
+      "title": "DALSE: Drift-Aware Latent State Estimation for Robust Federated Learning under Dynamic Participation",
+      "year": 2026,
+      "doi": "",
+      "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)"
+    },
+    {
+      "id": "10.1109/jiot.2026.3743155",
+      "title": "RDFL-IDS: A Reliability-Aware Decentralized Federated Learning Framework for In-Vehicle CAN Intrusion Detection",
+      "year": 2026,
+      "doi": "10.1109/jiot.2026.3743155",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/tmc.2026.3762468",
+      "title": "Mixture of Experts for Personalized Federated Learning under Mixture Data Distributions in Edge Computing Networks",
+      "year": 2026,
+      "doi": "10.1109/tmc.2026.3762468",
+      "venue": "IEEE Transactions on Mobile Computing"
+    },
+    {
+      "id": "10.1109/tmc.2025.3624561",
+      "title": "Toward Seamless Hierarchical Federated Learning Under Intermittent Client Participation: A Stagewise Decision-Making Methodology",
+      "year": 2025,
+      "doi": "10.1109/tmc.2025.3624561",
+      "venue": "IEEE Transactions on Mobile Computing"
+    },
+    {
+      "id": "10.5281/zenodo.20664765",
+      "title": "Offline-First TinyML–Federated Learning Framework for Privacy-Preserving and Energy-Efficient Smart Healthcare Systems",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20664765",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1109/bigdata66926.2025.11471022",
+      "title": "Decentralized Trust for Space AI: Blockchain-Based Federated Learning Across Multi-Vendor LEO Satellite Networks",
+      "year": 2025,
+      "doi": "10.1109/bigdata66926.2025.11471022",
+      "venue": "IEEE International Conference on Big Data (BigData)"
+    },
+    {
+      "id": "10.33889/ijmems.2026.11.3.052",
+      "title": "SAB-Select Staleness-Aware Burst-Adaptive Client Selection for Federated Learning under Bursty Connectivity",
+      "year": 2026,
+      "doi": "10.33889/ijmems.2026.11.3.052",
+      "venue": "International Journal of Mathematical Engineering and Management Sciences"
+    },
+    {
+      "id": "10.1016/j.softx.2026.102857",
+      "title": "FedITS-tool: A lockstep co-simulation framework for vehicular federated learning with per-round energy and carbon accounting",
+      "year": 2026,
+      "doi": "10.1016/j.softx.2026.102857",
+      "venue": "SoftwareX"
+    },
+    {
+      "id": "10.64771/ijesat.2025.v25.i01.4189",
+      "title": "Season-Drift-Aware Federated Learning For Crop Disease Detection On Farms With Poor Internet Connectivity: A Simulation Study",
+      "year": 2025,
+      "doi": "10.64771/ijesat.2025.v25.i01.4189",
+      "venue": "International Journal of Engineering Science and Advanced Technology"
+    },
+    {
+      "id": "10.3233/faia250920",
+      "title": "When Secure Aggregation Falls Short: Achieving Long-Term Privacy in Asynchronous Federated Learning for LEO Satellite Networks",
+      "year": 2025,
+      "doi": "10.3233/faia250920",
+      "venue": "Frontiers in artificial intelligence and applications"
+    },
+    {
+      "id": "10.18280/jesa.590206",
+      "title": "Intelligent Energy Virtualization for Sustainability: Meta-Analysis of AI-Based Digital Twins and Federated Learning in Zero-Carbon Grid Optimization",
+      "year": 2026,
+      "doi": "10.18280/jesa.590206",
+      "venue": "Journal Européen des Systèmes Automatisés"
+    },
+    {
+      "id": "10.5281/zenodo.22577160",
+      "title": "Robust Federated Learning for Detecting False Data Injection Attacks in Advanced Metering Infrastructure under Non-IID Data — Source Code",
+      "year": 2026,
+      "doi": "10.5281/zenodo.22577160",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.3390/electronics15153448",
+      "title": "An Energy-Efficient Hierarchical Federated Learning Protocol with Downward Feature Transfer: A Simulation-Based Feasibility Study for Low-Power Edge Nodes",
+      "year": 2026,
+      "doi": "10.3390/electronics15153448",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.48550/arxiv.1712.01887",
+      "title": "Deep Gradient Compression: Reducing the Communication Bandwidth for Distributed Training",
+      "year": 2017,
+      "doi": "10.48550/arxiv.1712.01887",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1109/acsos-c66519.2025.00057",
+      "title": "Sunsift: Solar-Powered Intelligent Sensing Through Informative Sample Selection",
+      "year": 2025,
+      "doi": "10.1109/acsos-c66519.2025.00057",
+      "venue": "IEEE International Conference on Autonomic Computing and Self-Organizing Systems Companion (ACSOS-C)"
+    },
+    {
+      "id": "10.1609/aaai.v37i8.26223",
+      "title": "FedGS: Federated Graph-Based Sampling with Arbitrary Client Availability",
+      "year": 2023,
+      "doi": "10.1609/aaai.v37i8.26223",
+      "venue": "Proceedings of the AAAI Conference on Artificial Intelligence"
+    },
+    {
+      "id": "10.1109/tgcn.2026.3711489",
+      "title": "SAFE-FL: Secure and Adaptive Federated Encryption for Energy-Efficient Learning",
+      "year": 2026,
+      "doi": "10.1109/tgcn.2026.3711489",
+      "venue": "IEEE Transactions on Green Communications and Networking"
+    },
+    {
+      "id": "10.1007/978-3-032-10753-4_22",
+      "title": "Agent Based Optimal Data Dissemination and Processing in Fog Internet of Things",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-10753-4_22",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.1109/camsap66162.2025.11423983",
+      "title": "Convergence Of Agnostic Federated Averaging",
+      "year": 2025,
+      "doi": "10.1109/camsap66162.2025.11423983",
+      "venue": "IEEE International Workshop on Computational Advances in Multi-Sensor Adaptive Processing"
+    },
+    {
+      "id": "10.21256/zhaw-35813",
+      "title": "PrivateBoost : privacy-preserving federated gradient boosting for cross-device medical data",
+      "year": 2026,
+      "doi": "10.21256/zhaw-35813",
+      "venue": "Zürcher Hochschule für Angewandte Wissenschaften digital collection (Zurich University of Applied Sciences)"
+    },
+    {
+      "id": "10.5281/zenodo.20138488",
+      "title": "Comparative Review of Offline First AI Architectures for Smart Systems in Low Connectivity and Disaster Prone Environments",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20138488",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1038/s41598-026-68096-3",
+      "title": "Adaptive federated edge intelligence with semantic communication and trust-aware optimization for heterogeneous IoT networks",
+      "year": 2026,
+      "doi": "10.1038/s41598-026-68096-3",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.1109/jiot.2026.3750844",
+      "title": "FedGSC: Federated Gradient Sign Consistency for Robust IoT Learning under Concept Drift",
+      "year": 2026,
+      "doi": "10.1109/jiot.2026.3750844",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/tce.2026.3706747",
+      "title": "A Novel Incentive Mechanism Based on One-to-Many Bargaining in Coalition Federated Edge Learning for MEC-Enabled Consumer Electronics",
+      "year": 2026,
+      "doi": "10.1109/tce.2026.3706747",
+      "venue": "IEEE Transactions on Consumer Electronics"
+    },
+    {
+      "id": "10.5281/zenodo.19614687",
+      "title": "Federated Optimization Algorithms",
+      "year": 2023,
+      "doi": "10.5281/zenodo.19614687",
+      "venue": "Bio-QI Journal"
+    },
+    {
+      "id": "10.3390/s26144630",
+      "title": "Communication-Efficient Federated Class-Incremental Intrusion Detection for Edge IoT Networks",
+      "year": 2026,
+      "doi": "10.3390/s26144630",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.1109/tsipn.2025.3587440",
+      "title": "Federated Smoothing Proximal Gradient for Quantile Regression With Non-Convex Penalties",
+      "year": 2025,
+      "doi": "10.1109/tsipn.2025.3587440",
+      "venue": "IEEE Transactions on Signal and Information Processing over Networks"
+    },
+    {
+      "id": "10.1007/s42452-026-08777-w",
+      "title": "Multi-objective optimization of federated predictive maintenance under energy, bandwidth, and latency constraints in remote wind farms",
+      "year": 2026,
+      "doi": "10.1007/s42452-026-08777-w",
+      "venue": "Discover Applied Sciences"
+    },
+    {
+      "id": "10.1007/s10489-023-05193-0",
+      "title": "FedSEMA: similarity-aware for representation consistency in federated contrastive learning",
+      "year": 2023,
+      "doi": "10.1007/s10489-023-05193-0",
+      "venue": "Applied Intelligence"
+    },
+    {
+      "id": "10.5281/zenodo.22679781",
+      "title": "AMBIENT-6G D4.2: Intermediate report on energy-aware computing and applications",
+      "year": 2026,
+      "doi": "10.5281/zenodo.22679781",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1109/jiot.2025.3626120",
+      "title": "AoI-Aware Inter-UAV Cooperative Federated Computing in Mobile Edge Computing-Enabled Air-Terrestrial Integrated Networks",
+      "year": 2025,
+      "doi": "10.1109/jiot.2025.3626120",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/wincom65874.2025.11313393",
+      "title": "Review of AI Methods for Intelligent Photovoltaic Systems in Smart Grids: Forecasting, Sizing, MPPT, and Fault Diagnosis",
+      "year": 2025,
+      "doi": "10.1109/wincom65874.2025.11313393",
+      "venue": "International Conference on Wireless Networks and Mobile Communications (WINCOM)"
+    },
+    {
+      "id": "10.12659/msm.952513",
+      "title": "Advances in Remote Monitoring Technology Applications in Anesthesia: A Narrative Review",
+      "year": 2026,
+      "doi": "10.12659/msm.952513",
+      "venue": "Medical Science Monitor"
+    },
+    {
+      "id": "10.1109/vtc2026-fall68024.2026.11758488",
+      "title": "Federated Multi-Agent Learning for Cognitive ITS Communications over Integrated TN–NTN",
+      "year": 2026,
+      "doi": "10.1109/vtc2026-fall68024.2026.11758488",
+      "venue": "IEEE Vehicular Technology Conference"
+    },
+    {
+      "id": "10.1109/flta67013.2025.11336334",
+      "title": "SLiM-V2I: Selective Layer Merging for Communication-Efficient FL in V2I Networks",
+      "year": 2025,
+      "doi": "10.1109/flta67013.2025.11336334",
+      "venue": "International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.2139/ssrn.6389519",
+      "title": "FedzMuGAN: Zero-Shot Class-Level Machine Unlearning in Federated Settings Using Generative Adversarial Networks",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6389519",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.48550/arxiv.2609.23845",
+      "title": "PROSE: A Theory of Optimal Stopping with Perishable Evidence for Peer Selection in Intermittently Connected Decentralised Learning",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2609.23845",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.32657/10356/182525",
+      "title": "Privacy-preserving resource management in LEO satellite internet-of-things",
+      "year": 2025,
+      "doi": "10.32657/10356/182525",
+      "venue": "DR-NTU (Nanyang Technological University)"
+    },
+    {
+      "id": "10.48448/zggm-7p83",
+      "title": "Spectrally Efficient Peer-Peer Networking for Enhanced Distributed Predictive Maintenance",
+      "year": 2026,
+      "doi": "10.48448/zggm-7p83",
+      "venue": "Underline Science Inc."
+    },
+    {
+      "id": "10.1145/3805712.3808355",
+      "title": "Towards Structurally Robust Cross-Device Federated Recommendation",
+      "year": 2026,
+      "doi": "10.1145/3805712.3808355",
+      "venue": "International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)"
+    },
+    {
+      "id": "10.5281/zenodo.20649151",
+      "title": "Assured Autonomy for Siloed Operations: Causal Learning with Per-Edge Certainty on HPC",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20649151",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1093/af/vfaf050",
+      "title": "Navigating AI deployment in precision livestock farming: current trends and future prospects",
+      "year": 2025,
+      "doi": "10.1093/af/vfaf050",
+      "venue": "Animal Frontiers"
+    }
+  ]
+}
