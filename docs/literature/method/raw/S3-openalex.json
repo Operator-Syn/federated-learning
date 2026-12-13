@@ -1,0 +1,260 @@
+{
+  "search_id": "S3",
+  "source": "openalex",
+  "topic": "stragglers and dropped clients",
+  "exact_string": "\"federated learning\" straggler dropout",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-13",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 35,
+  "retrieved": 35,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.52202/075280-3202",
+      "title": "FLuID: Mitigating Stragglers in Federated Learning using Invariant Dropout",
+      "year": 2023,
+      "doi": "10.52202/075280-3202",
+      "venue": "neural information processing systems"
+    },
+    {
+      "id": "10.1109/tcomm.2023.3244243",
+      "title": "CodedPaddedFL and CodedSecAgg: Straggler Mitigation and Secure Aggregation in Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/tcomm.2023.3244243",
+      "venue": "IEEE Transactions on Communications"
+    },
+    {
+      "id": "10.1145/3627703.3650081",
+      "title": "FLOAT: Federated Learning Optimizations with Automated Tuning",
+      "year": 2024,
+      "doi": "10.1145/3627703.3650081",
+      "venue": "European Conference on Computer Systems"
+    },
+    {
+      "id": "10.1007/978-3-030-96896-0_12",
+      "title": "Systems Bias in Federated Learning",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-96896-0_12",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1109/jiot.2023.3312059",
+      "title": "Adaptive Federated Learning With Negative Inner Product Aggregation",
+      "year": 2023,
+      "doi": "10.1109/jiot.2023.3312059",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.23919/nanacps00070.2026.00088",
+      "title": "Effect of Stragglers on Federated Learning: An Experimental Perspective",
+      "year": 2026,
+      "doi": "10.23919/nanacps00070.2026.00088",
+      "venue": "International Conference on Networking and Network Applications (NaNA)"
+    },
+    {
+      "id": "10.23919/eusipco55093.2022.9909849",
+      "title": "Straggler-Resilient Secure Aggregation for Federated Learning",
+      "year": 2022,
+      "doi": "10.23919/eusipco55093.2022.9909849",
+      "venue": "European Signal Processing Conference (EUSIPCO)"
+    },
+    {
+      "id": "10.48550/arxiv.2305.16794",
+      "title": "Secure Vertical Federated Learning Under Unreliable Connectivity",
+      "year": 2023,
+      "doi": "10.48550/arxiv.2305.16794",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1145/3749376",
+      "title": "Efficient Federated Learning with Heterogeneous Data and Adaptive Dropout",
+      "year": 2025,
+      "doi": "10.1145/3749376",
+      "venue": "ACM Transactions on Knowledge Discovery from Data"
+    },
+    {
+      "id": "10.1109/tmc.2023.3311188",
+      "title": "FedDD: Toward Communication-Efficient Federated Learning With Differential Parameter Dropout",
+      "year": 2023,
+      "doi": "10.1109/tmc.2023.3311188",
+      "venue": "IEEE Transactions on Mobile Computing"
+    },
+    {
+      "id": "10.1109/sensys-ml62579.2024.00008",
+      "title": "Resource-Aware Split Federated Learning for Edge Intelligence",
+      "year": 2024,
+      "doi": "10.1109/sensys-ml62579.2024.00008",
+      "venue": "IEEE Workshop on Machine Learning on Edge in Sensor Systems (SenSys-ML)"
+    },
+    {
+      "id": "10.1109/iwcmc69287.2026.11579986",
+      "title": "Semi-Asynchronous DAG-Based Federated Learning for Internet of Things",
+      "year": 2026,
+      "doi": "10.1109/iwcmc69287.2026.11579986",
+      "venue": "International Wireless Communications and Mobile Computing Conference (IWCMC)"
+    },
+    {
+      "id": "10.1109/tvt.2024.3404097",
+      "title": "Large Model-Assisted Federated Learning for Object Detection of Autonomous Vehicles in Edge",
+      "year": 2024,
+      "doi": "10.1109/tvt.2024.3404097",
+      "venue": "IEEE Transactions on Vehicular Technology"
+    },
+    {
+      "id": "10.1109/icpads56603.2022.00021",
+      "title": "FedDGIC: Reliable and Efficient Asynchronous Federated Learning with Gradient Compensation",
+      "year": 2023,
+      "doi": "10.1109/icpads56603.2022.00021",
+      "venue": "IEEE International Conference on Parallel and Distributed Systems (ICPADS)"
+    },
+    {
+      "id": "10.1145/3664476.3664488",
+      "title": "Let Them Drop: Scalable and Efficient Federated Learning Solutions Agnostic to Stragglers",
+      "year": 2024,
+      "doi": "10.1145/3664476.3664488",
+      "venue": "International Conference on Availability, Reliability and Security (ARES)"
+    },
+    {
+      "id": "10.32657/10356/156418",
+      "title": "Resource allocation for federated learning enabled edge intelligence",
+      "year": 2022,
+      "doi": "10.32657/10356/156418",
+      "venue": "DR-NTU (Nanyang Technological University)"
+    },
+    {
+      "id": "10.1109/tifs.2025.3559411",
+      "title": "RaSA: Robust and Adaptive Secure Aggregation for Edge-Assisted Hierarchical Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/tifs.2025.3559411",
+      "venue": "IEEE Transactions on Information Forensics and Security"
+    },
+    {
+      "id": "10.1109/compsac69091.2026.00475",
+      "title": "FedEdge-Adapt: Adaptive Federated Learning for Heterogeneous Edge AI Systems",
+      "year": 2026,
+      "doi": "10.1109/compsac69091.2026.00475",
+      "venue": "IEEE Annual International Computer Software and Applications Conference (COMPSAC)"
+    },
+    {
+      "id": "10.23919/eusipco63174.2024.10715080",
+      "title": "Approximate Gradient Coding for Privacy-Flexible Federated Learning with Non-IID Data",
+      "year": 2024,
+      "doi": "10.23919/eusipco63174.2024.10715080",
+      "venue": "European Signal Processing Conference (EUSIPCO)"
+    },
+    {
+      "id": "10.1145/3539734",
+      "title": "Budget Distributed Support Vector Machine for Non-ID Federated Learning Scenarios",
+      "year": 2022,
+      "doi": "10.1145/3539734",
+      "venue": "ACM Transactions on Intelligent Systems and Technology"
+    },
+    {
+      "id": "10.1016/j.comnet.2026.112379",
+      "title": "HierFedEHN: A hierarchical training framework for hypernetwork-based personalized federated learning",
+      "year": 2026,
+      "doi": "10.1016/j.comnet.2026.112379",
+      "venue": "Computer Networks"
+    },
+    {
+      "id": "title:federated-learning-based-intelligent-resource-management-for-privacy-preserving-6g-networks:2026",
+      "title": "Federated Learning-Based Intelligent Resource Management for Privacy-Preserving 6G Networks",
+      "year": 2026,
+      "doi": "",
+      "venue": "Minimax Theory and its Applications"
+    },
+    {
+      "id": "10.1109/tvt.2025.3564013",
+      "title": "Joint Optimization for Volatile Federated Learning in Vehicular Edge Computing: A Deep Reinforcement Learning Approach",
+      "year": 2025,
+      "doi": "10.1109/tvt.2025.3564013",
+      "venue": "IEEE Transactions on Vehicular Technology"
+    },
+    {
+      "id": "10.5281/zenodo.23513230",
+      "title": "Federated Learning and Differential Privacy in Multi-Hospital Healthcare Cloud Ecosystems",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23513230",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.63282/3117-5481/aijcst-v2i2p101",
+      "title": "Federated Learning and Secure Data Exchange Mechanisms for Scalable Cloud–Edge–IoT Ecosystems in Intelligent Computing Environments",
+      "year": 2020,
+      "doi": "10.63282/3117-5481/aijcst-v2i2p101",
+      "venue": "American International Journal of Computer Science and Technology"
+    },
+    {
+      "id": "10.1109/jsen.2026.3694265",
+      "title": "Task-Specific Federated Learning for Classification and Regression in WiFi Fingerprinting Indoor Localization: Addressing Non-IID Data and Client Dropouts",
+      "year": 2026,
+      "doi": "10.1109/jsen.2026.3694265",
+      "venue": "IEEE Sensors Journal"
+    },
+    {
+      "id": "10.1016/j.future.2025.107772",
+      "title": "Federated workload-aware quantized framework for secure learning in data-sensitive applications",
+      "year": 2025,
+      "doi": "10.1016/j.future.2025.107772",
+      "venue": "Future Generation Computer Systems"
+    },
+    {
+      "id": "10.1109/tnsm.2026.3732465",
+      "title": "Dropout-Tolerant Privacy-Preserving Aggregation for Federated Mobile Crowdsensing",
+      "year": 2026,
+      "doi": "10.1109/tnsm.2026.3732465",
+      "venue": "IEEE Transactions on Network and Service Management"
+    },
+    {
+      "id": "10.3390/electronics12214543",
+      "title": "An End-Process Blockchain-Based Secure Aggregation Mechanism Using Federated Machine Learning",
+      "year": 2023,
+      "doi": "10.3390/electronics12214543",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1016/j.future.2024.107564",
+      "title": "Confidential outsourced support vector machine learning based on well-separated structure",
+      "year": 2024,
+      "doi": "10.1016/j.future.2024.107564",
+      "venue": "Future Generation Computer Systems"
+    },
+    {
+      "id": "10.48550/arxiv.2610.25810",
+      "title": "Communication-Efficient Federated Domain Generalization in Edge Networks via Dynamic Prototype Regulation",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2610.25810",
+      "venue": "arXiv"
+    },
+    {
+      "id": "title:scalable-systems-for-machine-learning:2026",
+      "title": "Scalable Systems for Machine Learning",
+      "year": 2026,
+      "doi": "",
+      "venue": "VTechWorks (Virginia Tech)"
+    },
+    {
+      "id": "10.48550/arxiv.2605.05644",
+      "title": "AoI-Guided Client Selection for Robust and Timely Federated Intrusion Detection in Cloud-Edge Security Analytics",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2605.05644",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1007/s11227-026-08912-9",
+      "title": "Communication substrates for distributed machine learning under network disruption: a controlled comparison of DDS, gRPC, MQTT, and QUIC",
+      "year": 2026,
+      "doi": "10.1007/s11227-026-08912-9",
+      "venue": "The Journal of Supercomputing"
+    },
+    {
+      "id": "10.1186/s40537-026-01505-6",
+      "title": "Explainable edge–cloud federated intrusion detection system for electric vehicles using GRUs, DRL selection, and integrated gradients",
+      "year": 2026,
+      "doi": "10.1186/s40537-026-01505-6",
+      "venue": "Journal Of Big Data"
+    }
+  ]
+}
