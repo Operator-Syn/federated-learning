@@ -946,6 +946,34 @@ def literature_stale_figure() -> None:
     assert problems, "a figure carrying none of the current counts was accepted"
 
 
+@register("literature: a hand-edited diagram fails the check")
+def literature_diagram_drift() -> None:
+    """The diagram is the first thing a reader follows, and nothing renders it during a check."""
+    original = (check_literature_method.DIAGRAM, check_literature_method.NOTE)
+    with tempfile.TemporaryDirectory() as directory:
+        diagram = Path(directory) / "literature-process.mmd"
+        note = Path(directory) / "01-method.md"
+        try:
+            check_literature_method.DIAGRAM = diagram
+            check_literature_method.NOTE = note
+            problems: list[str] = []
+            check_literature_method.check_diagram(problems)
+            assert problems, "a missing diagram was accepted"
+
+            diagram.write_text('flowchart TB\n    A["14"]\n', encoding="utf-8")
+            note.write_text('```mermaid\nflowchart TB\n    A["4"]\n```\n', encoding="utf-8")
+            problems = []
+            check_literature_method.check_diagram(problems)
+            assert problems, "a diagram that disagrees with the note was accepted"
+
+            note.write_text('```mermaid\nflowchart TB\n    A["14"]\n```\n', encoding="utf-8")
+            problems = []
+            check_literature_method.check_diagram(problems)
+            assert not problems, problems
+        finally:
+            check_literature_method.DIAGRAM, check_literature_method.NOTE = original
+
+
 @register("literature: a missing figure fails, and a current one passes")
 def literature_figure_present() -> None:
     """Absent is a rebuild, not a silent skip; present with the right numbers is a pass."""
@@ -968,7 +996,10 @@ def literature_figure_present() -> None:
             assert problems, "a missing figure was accepted"
 
             figure.write_text(
-                "<svg>n = 11,267 n = 1,514 n = 31 n = 25 n = 6 n = 3</svg>\n", encoding="utf-8"
+                "<svg>11,267 records retrieved 1,514 duplicates 31 works 25 resolve by DOI "
+                "6 sit outside every index 25 are inside the four-year window "
+                "3 is outside with no justification yet</svg>\n",
+                encoding="utf-8",
             )
             problems = []
             check_literature_method.check_figure(
