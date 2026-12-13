@@ -24,12 +24,14 @@ import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 SCRIPTS = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPTS.parent
 sys.path.insert(0, str(SCRIPTS))
 
 import check_glossary  # noqa: E402  (must follow the sys.path change)
+import check_literature_method  # noqa: E402
 import check_notebook_outputs  # noqa: E402
 import check_spec  # noqa: E402
 
@@ -232,17 +234,14 @@ def sentinel_source(text: str) -> Callable[..., list[str]]:
     return stub
 
 
-def valid_glossary() -> dict:
+def valid_glossary() -> dict[str, Any]:
     """Return the smallest glossary that passes `check_structure` and `check_policies`.
 
     Built in code rather than read from `docs/spec/glossary.yml`: a test that depends on the real
     document starts failing when the document grows, which trains people to edit the test.
     """
     entry = {"id": "thing", "name": "Thing", "core": True}
-    tiers = {
-        tier: [dict(entry, id=f"{tier}_thing")]
-        for tier in ("domain", "system", "governance")
-    }
+    tiers = {tier: [dict(entry, id=f"{tier}_thing")] for tier in ("domain", "system", "governance")}
     return {
         "entities": tiers,
         "policies": [
@@ -558,16 +557,18 @@ def notebooks_report_outputs() -> None:
     with tempfile.TemporaryDirectory() as directory:
         notebook = Path(directory) / "outputs.ipynb"
         notebook.write_text(
-            json.dumps({
-                "cells": [
-                    {
-                        "cell_type": "code",
-                        "source": "x",
-                        "outputs": [{"output_type": "stream", "name": "stdout", "text": ["y"]}],
-                        "execution_count": None,
-                    }
-                ]
-            }),
+            json.dumps(
+                {
+                    "cells": [
+                        {
+                            "cell_type": "code",
+                            "source": "x",
+                            "outputs": [{"output_type": "stream", "name": "stdout", "text": ["y"]}],
+                            "execution_count": None,
+                        }
+                    ]
+                }
+            ),
             encoding="utf-8",
         )
         problems = check_notebook_outputs.inspect(notebook)
@@ -581,11 +582,13 @@ def notebooks_report_counts() -> None:
     with tempfile.TemporaryDirectory() as directory:
         notebook = Path(directory) / "counts.ipynb"
         notebook.write_text(
-            json.dumps({
-                "cells": [
-                    {"cell_type": "code", "source": "x", "outputs": [], "execution_count": 1}
-                ]
-            }),
+            json.dumps(
+                {
+                    "cells": [
+                        {"cell_type": "code", "source": "x", "outputs": [], "execution_count": 1}
+                    ]
+                }
+            ),
             encoding="utf-8",
         )
         problems = check_notebook_outputs.inspect(notebook)
@@ -632,6 +635,290 @@ def notebooks_unknown_stored_form() -> None:
         check_notebook_outputs.stored_form = original
     assert problems, "an undeterminable stored form was reported as clean"
     assert "cannot determine" in problems[0], f"unexpected message: {problems[0]}"
+
+
+def literature_row(**overrides: str) -> dict[str, str]:
+    """Return one included-work row that passes every rule, before `overrides` bend it."""
+    row = {field: "" for field in check_literature_method.INCLUDED_FIELDS}
+    row.update(
+        {
+            "n": "1",
+            "source_file": "Cho2020 - Client Selection.pdf",
+            "title": "Client Selection in Federated Learning",
+            "first_author": "Cho",
+            "year": "2023",
+            "year_status": "in_window",
+            "doi": "10.1000/abc",
+            "bib_key": "cho2023",
+            "found_by_search": "no",
+            "provenance": "fixture",
+        }
+    )
+    row.update(overrides)
+    return row
+
+
+def literature_stored(
+    string: str = "a string", day: str = "2026-12-13", records: int = 1
+) -> dict[str, dict[str, Any]]:
+    """Return one stored search response with `records` records in it."""
+    return {
+        "S1-openalex": {
+            "search_id": "S1",
+            "source": "openalex",
+            "topic": "topic",
+            "exact_string": string,
+            "date_run": day,
+            "reported_total": records,
+            "records": [
+                {"id": f"10.1000/x{i}", "title": f"t{i}", "year": 2023} for i in range(records)
+            ],
+        }
+    }
+
+
+def literature_search_row(**overrides: str) -> dict[str, str]:
+    """Return one search-log row that passes every rule, before `overrides` bend it."""
+    row = {field: "" for field in check_literature_method.SEARCH_FIELDS}
+    row.update(
+        {
+            "search_id": "S1",
+            "source": "openalex",
+            "topic": "topic",
+            "exact_string": "a string",
+            "filters": "title_and_abstract.search",
+            "date_run": "2026-12-13",
+            "reported_total": "1",
+            "retrieved": "1",
+            "complete": "yes",
+            "authenticated": "no",
+        }
+    )
+    row.update(overrides)
+    return row
+
+
+@register("literature: a clean record passes every check")
+def literature_clean_passes() -> None:
+    """The control: the failure tests below are only meaningful if a good record is accepted."""
+    problems: list[str] = []
+    findings: list[str] = []
+    results = literature_stored()
+    check_literature_method.check_search_log([literature_search_row()], results, problems)
+    check_literature_method.check_included([literature_row()], results, problems, findings)
+    assert not problems, problems
+
+
+@register("literature: a log row that disagrees with the stored response fails")
+def literature_log_disagrees() -> None:
+    """Two ways the log can drift from the response: the count, and the string itself."""
+    problems: list[str] = []
+    check_literature_method.check_search_log(
+        [literature_search_row(retrieved="7")], literature_stored(records=1), problems
+    )
+    assert problems, "a retrieved count of 7 over one stored record was accepted"
+
+    problems = []
+    check_literature_method.check_search_log(
+        [literature_search_row(exact_string="a different string")], literature_stored(), problems
+    )
+    assert problems, "a logged string differing from the stored response was accepted"
+
+
+@register("literature: a future-dated search and a missing string both fail")
+def literature_bad_search_fields() -> None:
+    """A date the search cannot have been run on, and a search with nothing to repeat."""
+    problems: list[str] = []
+    check_literature_method.check_search_log(
+        [literature_search_row(date_run="2999-01-01")], literature_stored(), problems
+    )
+    assert problems, "a search dated in the future was accepted"
+
+    problems = []
+    check_literature_method.check_search_log(
+        [literature_search_row(exact_string="   ")], literature_stored(string="   "), problems
+    )
+    assert problems, "a search with a blank string was accepted"
+
+
+@register("literature: a stored response with no log row fails")
+def literature_orphan_raw() -> None:
+    """A response file the log does not mention is a search nobody can find."""
+    problems: list[str] = []
+    check_literature_method.check_search_log([], literature_stored(), problems)
+    assert problems, "a stored response with no logged row was accepted"
+
+
+@register("literature: a recency band the year does not support fails")
+def literature_year_band() -> None:
+    """Three mismatches: in the window but old, foundational but recent, outside but recent."""
+    cases = [
+        literature_row(year="2021", year_status="in_window"),
+        literature_row(year="2024", year_status="foundational", anchors="defines a thing"),
+        literature_row(year="2024", year_status="outside_window"),
+    ]
+    for row in cases:
+        problems: list[str] = []
+        check_literature_method.check_included([row], literature_stored(), problems, [])
+        assert problems, f"row {row['year']}/{row['year_status']} was accepted"
+
+
+@register("literature: a foundational work must name what it defines")
+def literature_foundational_needs_anchor() -> None:
+    """The exception is the clause, not the label; a bare label gets rubber-stamped."""
+    problems: list[str] = []
+    row = literature_row(year="2017", year_status="foundational", anchors="")
+    check_literature_method.check_included([row], literature_stored(), problems, [])
+    assert problems, "a foundational work with nothing defined was accepted"
+
+
+@register("literature: a work marked found must appear in the stored results")
+def literature_found_claim() -> None:
+    """Claiming the search found a paper it never returned is the lie the log exists to prevent."""
+    problems: list[str] = []
+    row = literature_row(found_by_search="yes", doi="10.1000/not-there", title="Absent work")
+    check_literature_method.check_included([row], literature_stored(), problems, [])
+    assert problems, "an absent work marked found by the search was accepted"
+
+
+@register("literature: a held PDF with no row fails")
+def literature_screening_coverage() -> None:
+    """Every PDF on disk is either in the log or a paper the record forgot."""
+    original = check_literature_method.DOCS
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / "topic" / "pdf").mkdir(parents=True)
+        (root / "topic" / "pdf" / "Held2024 - A Paper.pdf").write_text("x", encoding="utf-8")
+        try:
+            check_literature_method.DOCS = root
+            problems: list[str] = []
+            check_literature_method.check_screening(
+                [{"source_file": "(not held)", "decision": "include", "reason": ""}],
+                [{"source_file": ""}],
+                problems,
+            )
+            assert problems, "a held PDF with no screening row was accepted"
+
+            problems = []
+            check_literature_method.check_screening(
+                [
+                    {
+                        "source_file": "Gone2024 - Missing.pdf",
+                        "decision": "held_not_cited",
+                        "reason": "not_cited_in_review",
+                    }
+                ],
+                [],
+                problems,
+            )
+            assert problems, "a row naming a file that is not on disk was accepted"
+        finally:
+            check_literature_method.DOCS = original
+
+
+@register("literature: a log with the wrong header fails")
+def literature_header_checked() -> None:
+    """A renamed or reordered column invalidates every count downstream."""
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "log.csv"
+        path.write_text("search_id,source\nS1,openalex\n", encoding="utf-8")
+        problems: list[str] = []
+        rows = check_literature_method.read_csv(
+            path, check_literature_method.SEARCH_FIELDS, problems
+        )
+    assert problems, "a log with a truncated header was accepted"
+    assert rows == [], "rows were read from a log with the wrong header"
+
+
+@register("literature: a partial match report fails")
+def literature_match_coverage() -> None:
+    """A report covering some of the included works reads as a clean sweep of all of them."""
+    problems: list[str] = []
+    findings: list[str] = []
+    included = [literature_row(n="1"), literature_row(n="2", title="Second work")]
+    verdict = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    verdict.update({"n": "1", "verdict": "exact"})
+    check_literature_method.check_match([verdict], included, problems, findings)
+    assert problems, "a match report covering one of two included works was accepted"
+
+
+@register("literature: an unknown verdict fails, a known one is reported")
+def literature_match_verdicts() -> None:
+    """The vocabulary is the point: a free-text verdict cannot be counted or acted on."""
+    verdict = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    verdict.update({"n": "1", "verdict": "looks fine"})
+    problems: list[str] = []
+    check_literature_method.check_match([verdict], [literature_row(n="1")], problems, [])
+    assert problems, "a free-text verdict was accepted"
+
+    findings: list[str] = []
+    verdict["verdict"] = "version_mismatch"
+    verdict["first_author"] = "McMahan"
+    verdict["year"] = "2017"
+    verdict["note"] = "the record cites 2017, the registry holds 2016"
+    problems = []
+    check_literature_method.check_match([verdict], [literature_row(n="1")], problems, findings)
+    assert not problems, problems
+    assert findings, "a version mismatch was not reported as a finding"
+
+
+@register("literature: an unindexed work with no traced URL fails")
+def literature_web_coverage() -> None:
+    """'Not indexed' is a finding, not an ending: a reader still has to be able to check it."""
+    match = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    match.update({"n": "1", "verdict": "not_indexed"})
+    problems: list[str] = []
+    check_literature_method.check_web([], [match], problems, [])
+    assert problems, "an unindexed work with no traced URL was accepted"
+
+
+@register("literature: a traced URL needs an engine, a query and evidence")
+def literature_web_fields() -> None:
+    """Recording a URL without saying how it was found is not a trace."""
+    match = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    match.update({"n": "1", "verdict": "not_indexed"})
+    row = {field: "" for field in check_literature_method.WEB_FIELDS}
+    row.update(
+        {
+            "n": "1",
+            "trace_kind": "web",
+            "engine": "Exa",
+            "query": "q",
+            "date_run": "2026-12-13",
+            "url": "https://example.org/page",
+            "evidence": "the page says so",
+            "reproduction": "same URL",
+        }
+    )
+
+    offenders = [
+        dict(row, url="example.org/page"),
+        dict(row, engine=""),
+        dict(row, evidence=""),
+        dict(row, date_run=""),
+        dict(row, trace_kind="doi"),
+        dict(row, reproduction=""),
+    ]
+    for offender in offenders:
+        problems: list[str] = []
+        check_literature_method.check_web([offender], [match], problems, [])
+        assert problems, f"a trace missing a field was accepted: {offender}"
+
+    problems = []
+    findings: list[str] = []
+    check_literature_method.check_web([row], [match], problems, findings)
+    assert not problems, problems
+
+
+@register("literature: a log truncated to its header fails")
+def literature_empty_log() -> None:
+    """An emptied log passes every row check by having no rows: the silent green to stop."""
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "06-web-location.csv"
+        path.write_text("n,trace_kind\n", encoding="utf-8")
+        problems: list[str] = []
+        check_literature_method.require_rows(path, [], problems)
+    assert problems, "a log holding only its header was accepted"
 
 
 def main() -> int:
