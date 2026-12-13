@@ -44,6 +44,7 @@ FIGURE = METHOD / "literature-flow.svg"
 NOTE = METHOD / "01-method.md"
 DIAGRAM = METHOD / "literature-process.mmd"
 PROVENANCE = METHOD / "09-library-provenance.csv"
+TRACE = METHOD / "10-library-trace.csv"
 
 WINDOW_START = 2022
 SOURCES = {"openalex", "crossref"}
@@ -434,6 +435,24 @@ def check_prose(held: int, uncited: int, problems: list[str]) -> None:
             f"{tally.get('Monash University working paper', 0)} from a Monash University "
             "working-paper series"
         )
+    if not TRACE.is_file():
+        problems.append("10-library-trace.csv: missing; run make literature-trace")
+    else:
+        with TRACE.open(newline="", encoding="utf-8") as handle:
+            traced = list(csv.DictReader(handle))
+        kinds: dict[str, int] = {}
+        for row in traced:
+            kinds[row["locator_kind"]] = kinds.get(row["locator_kind"], 0) + 1
+        on_arxiv = [row for row in traced if row["publisher"] == "arXiv"]
+        published = sum(1 for row in on_arxiv if row["published"] == "yes")
+        expected += [
+            f"Over {len(traced)} files:",
+            f"| publisher DOI | {kinds.get('publisher DOI', 0)} |",
+            f"| arXiv identifier | {kinds.get('arXiv id', 0)} |",
+            f"| none | {kinds.get('none', 0)} |",
+            f"{published} of the {len(on_arxiv)} are published",
+            f"{len(on_arxiv) - published} exist only as preprints",
+        ]
     for phrase in expected:
         if phrase not in body:
             problems.append(f"01-method.md: expected {phrase!r}; the note and the logs disagree")
