@@ -76,7 +76,7 @@
 <text x="924" y="572" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#1a6b3c" font-weight="bold" text-anchor="end">complete</text>
 <line x1="56" y1="629" x2="924" y2="629" stroke="#d4d4d4" stroke-width="0.7"/>
 <text x="56" y="639" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">Does a DOI registry hold them?</text>
-<text x="372" y="639" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">28 resolve by DOI, with title, year and first author agreeing. 7</text>
+<text x="372" y="639" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">29 resolve by DOI, with title, year and first author agreeing. 6</text>
 <text x="372" y="654" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">sit outside every index and are traced to a web page instead, with</text>
 <text x="372" y="669" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">the engine, the query and the date recorded.</text>
 <text x="924" y="639" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#1a6b3c" font-weight="bold" text-anchor="end">traced</text>
@@ -91,9 +91,9 @@
 <line x1="56" y1="778" x2="924" y2="778" stroke="#d4d4d4" stroke-width="0.7"/>
 <text x="56" y="788" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">Do the copies agree with the</text>
 <text x="56" y="803" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="bold" text-anchor="start">record?</text>
-<text x="372" y="788" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">24 are exact: the same title, year and DOI. Gu and Nguyen carry no</text>
-<text x="372" y="803" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">DOI in the bibliography, and McMahan and Ogier du Terrail cite a</text>
-<text x="372" y="818" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">different year from the registry.</text>
+<text x="372" y="788" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">27 are exact: the same title, year and DOI.  carry no DOI in the</text>
+<text x="372" y="803" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">bibliography, and McMahan and Nguyen cite a different year from</text>
+<text x="372" y="818" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="start">the registry.</text>
 <text x="924" y="788" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" fill="#1a6b3c" font-weight="bold" text-anchor="end">exact</text>
 <text x="490.0" y="865" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" fill="#111111" font-weight="normal" text-anchor="middle">Figure 1. The searches behind the literature, and what became of the 35 works it cites.</text>
 </svg>
