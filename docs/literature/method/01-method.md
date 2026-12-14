@@ -92,15 +92,35 @@ the figure says so instead of letting the strings take credit for them. Everythi
 node is verification: whether a registry holds each work, whether it can be opened, and whether it
 sits inside the recency rule.
 
+## The library's own search, run on 2026-12-14
+
+The searches that originally found these PDFs were never written down, so nothing can recover the
+strings that were used at the time. What can be done, and was, is to write the search now: ten strings
+aimed at the shelves the library actually holds — federated learning on four axes, intermittent demand,
+forecast reconciliation, medicine demand and stockout, prescriptive analytics, and Philippine primary
+care — run on 2026-12-14 against the same two sources, recorded the same way, and measured against the
+files already on disk.
+
+| | |
+|---|---|
+| strings | 10, one per topic the library spans |
+| responses | 20, two sources per string |
+| records retrieved | 10,349, of which 9,165 distinct |
+| held files the strings return | **35 of 127** |
+
+The recovery rate is the finding, and it should be quoted as it is: the strings do not rebuild the
+library. Two thirds of it came from reading, citation chasing and reading lists, which is what the
+chapters say and what the numbers now confirm. What the search gives is a dated, repeatable starting
+point for anyone extending the review — copy a string, run it, get the same records back — and
+`11-library-search-log.csv` holds every string with its source, filters, date and count beside the
+stored response, exactly as the chapter search does.
+
 ## Where every file came from, and how to find it again
 
-The searches that originally found these PDFs were never logged, and no work now can recover a string
-that was never written down. What can be done is what the cited works already got: a locator that
-resolves to the item itself rather than to a result page that may reorder tomorrow.
-
-`10-library-trace.csv` holds one row per file — the publisher, the DOI, the arXiv identifier, the URL
-that resolves, and, where a query for that work was recorded in `06-web-location.csv`, the engine, the
-exact query and the date. Over 127 files:
+Every file carries a locator that resolves to the item itself rather than to a result page that may
+reorder tomorrow. `10-library-trace.csv` holds one row per file — the publisher, the DOI, the arXiv
+identifier, the URL that resolves, and, where a query for that work was recorded in
+`06-web-location.csv`, the engine, the exact query and the date. Over 127 files:
 
 | locator | files | what it means |
 |---|---|---|
@@ -259,10 +279,6 @@ graph. The 15 with no relation inside the set are the medicine, policy and stati
 reached by reading that cites the federated-learning literature rather than being cited by it, which is
 why they have no edges here.
 
-What this log does **not** claim is the order the papers were read. That is not recoverable, and inventing
-it would be the same fault as inventing a search. It records the relation, which is the part a reader can
-check.
-
 ## Peer review of the nine strings
 
 Item 14 asks for the search strategies to be reviewed before they run. Nobody reviewed these before they
@@ -308,6 +324,8 @@ reporting shape, not the method.
 | `07-snowballing.csv` | which of the 35 works cite each other, from the reference list held for each DOI |
 | `09-library-provenance.csv` | where every held PDF came from, with the DOI prefix or page text that decided it |
 | `10-library-trace.csv` | the locator for every held PDF: DOI, arXiv id, the recorded query where one exists |
+| `11-library-search-log.csv` | the ten strings written for the library's topics, with source, filters, date and count |
+| `11-library-recovery.csv` | whether each held file is returned by those strings, and by which |
 | `raw/` | the stored responses `02-search-log.csv` is generated from |
 
 `scripts/literature_search.py` runs the searches and can rewrite the log from stored responses
