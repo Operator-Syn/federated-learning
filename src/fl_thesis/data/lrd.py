@@ -374,7 +374,7 @@ def load_lrd(directory: Path) -> pd.DataFrame:
     #    Merging is a data decision, so the counts are recorded rather than the rows moved
     #    silently.
     key = ["medicine", "station", "year", "month"]
-    repeated = frame[frame.duplicated(key, keep=False)]
+    repeated = frame.loc[frame.duplicated(key, keep=False)]
     affected = sorted({str(name) for name in repeated["medicine"].tolist()})
     repeated_rows = int(len(repeated))
     value_columns = [c for c in frame.columns if c not in {*key, "block_row"}]
@@ -389,7 +389,7 @@ def load_lrd(directory: Path) -> pd.DataFrame:
         # 16 only in the later). Where both speak the later band wins, since it is the
         # revision; where it is blank the earlier value stands in. Nothing is averaged, so no
         # value is invented, and a recorded "Out of Stock" outranks a blank.
-        bands = repeated.sort_values([*key, "block_row"], kind="stable")
+        bands = repeated.sort_values(by=[*key, "block_row"], kind="stable")
         merged = bands.groupby(key, as_index=False, sort=False).last()
         was_out = (
             bands.assign(_out=bands["distributed_flag"].eq("out_of_stock"))
