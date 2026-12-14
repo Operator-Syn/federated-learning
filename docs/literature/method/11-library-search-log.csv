@@ -1,0 +1,21 @@
+search_id,topic,source,exact_string,filters,date_run,reported_total,retrieved,complete,authenticated
+L1,federated client selection,crossref,"""federated learning"" ""client selection""","query.bibliographic, first page in relevance order",2026-12-14,3295475,100,no,no
+L1,federated client selection,openalex,"""federated learning"" ""client selection""","title_and_abstract.search, language:en, relevance order",2026-12-14,1598,1598,yes,yes
+L10,Philippine health records,crossref,"Philippines ""primary health care"" ""electronic medical record""","query.bibliographic, first page in relevance order",2026-12-14,10438478,100,no,no
+L10,Philippine health records,openalex,"Philippines ""primary health care"" ""electronic medical record""","title_and_abstract.search, language:en, relevance order",2026-12-14,1,1,yes,yes
+L2,federated personalisation,crossref,"""federated learning"" personalization","query.bibliographic, first page in relevance order",2026-12-14,2822129,100,no,no
+L2,federated personalisation,openalex,"""federated learning"" personalization","title_and_abstract.search, language:en, relevance order",2026-12-14,6877,4000,no,yes
+L3,federated aggregation,crossref,"""federated learning"" ""communication efficient"" aggregation","query.bibliographic, first page in relevance order",2026-12-14,4912661,99,no,no
+L3,federated aggregation,openalex,"""federated learning"" ""communication efficient"" aggregation","title_and_abstract.search, language:en, relevance order",2026-12-14,604,604,yes,yes
+L4,federated heterogeneity,crossref,"""federated learning"" ""non-IID"" heterogeneity","query.bibliographic, first page in relevance order",2026-12-14,4682023,100,no,no
+L4,federated heterogeneity,openalex,"""federated learning"" ""non-IID"" heterogeneity","title_and_abstract.search, language:en, relevance order",2026-12-14,2423,2423,yes,yes
+L5,intermittent demand,crossref,"""intermittent demand"" forecasting","query.bibliographic, first page in relevance order",2026-12-14,419848,100,no,no
+L5,intermittent demand,openalex,"""intermittent demand"" forecasting","title_and_abstract.search, language:en, relevance order",2026-12-14,509,508,yes,yes
+L6,forecast reconciliation,crossref,"""forecast reconciliation"" hierarchical","query.bibliographic, first page in relevance order",2026-12-14,229304,90,no,no
+L6,forecast reconciliation,openalex,"""forecast reconciliation"" hierarchical","title_and_abstract.search, language:en, relevance order",2026-12-14,127,127,yes,yes
+L7,medicine demand,crossref,"""medicine demand"" forecasting pharmacy","query.bibliographic, first page in relevance order",2026-12-14,4711319,100,no,no
+L7,medicine demand,openalex,"""medicine demand"" forecasting pharmacy","title_and_abstract.search, language:en, relevance order",2026-12-14,9,9,yes,yes
+L8,drug stockout,crossref,"drug stockout ""supply chain"" forecasting","query.bibliographic, first page in relevance order",2026-12-14,1771711,100,no,no
+L8,drug stockout,openalex,"drug stockout ""supply chain"" forecasting","title_and_abstract.search, language:en, relevance order",2026-12-14,42,41,yes,yes
+L9,prescriptive analytics,crossref,"""prescriptive analytics"" demand prediction","query.bibliographic, first page in relevance order",2026-12-14,1089071,98,no,no
+L9,prescriptive analytics,openalex,"""prescriptive analytics"" demand prediction","title_and_abstract.search, language:en, relevance order",2026-12-14,51,51,yes,yes
