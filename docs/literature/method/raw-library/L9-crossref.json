@@ -1,0 +1,701 @@
+{
+  "search_id": "L9",
+  "source": "crossref",
+  "topic": "prescriptive analytics",
+  "exact_string": "\"prescriptive analytics\" demand prediction",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 1089071,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.4135/9781529729214",
+      "title": "Prescriptive Analytics: What is Prescriptive Analytics?",
+      "year": 2016,
+      "doi": "10.4135/9781529729214",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4516192",
+      "title": "A Prescriptive Analytics Approach for a Multi-Item Inventory Replenishment Problem Considering Demand Correlation",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4516192",
+      "venue": ""
+    },
+    {
+      "id": "10.4135/9781529729207",
+      "title": "Prescriptive Analytics: Introduction",
+      "year": 2016,
+      "doi": "10.4135/9781529729207",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7152829",
+      "title": "Predictive and prescriptive analytics for synchronised demand–capacitybalancing in climate-charged air traffic flow management",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7152829",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/math14132369",
+      "title": "Prescriptive Analytics for Demand Surge on Home Delivery Services",
+      "year": 2026,
+      "doi": "10.3390/math14132369",
+      "venue": "Mathematics"
+    },
+    {
+      "id": "10.4135/9781529729269",
+      "title": "Prescriptive Analytics: Conclusion(s)",
+      "year": 2016,
+      "doi": "10.4135/9781529729269",
+      "venue": ""
+    },
+    {
+      "id": "10.1287/lytx.2024.04.16",
+      "title": "Customer Centricity in Supply Chain Through Optimal Allocation of Supply to Demand and Back Orders – The Power of Prescriptive Analytics",
+      "year": 2024,
+      "doi": "10.1287/lytx.2024.04.16",
+      "venue": "Volume 00, Number 0"
+    },
+    {
+      "id": "10.4135/9781529729245",
+      "title": "Prescriptive Analytics: Market Structure",
+      "year": 2016,
+      "doi": "10.4135/9781529729245",
+      "venue": ""
+    },
+    {
+      "id": "10.1515/9781547400690-005",
+      "title": "Chapter 5. Use Simulation for Descriptive, Predictive and Prescriptive Analytics",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-005",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.4135/9781036235666.n11",
+      "title": "Prescriptive Analytics in Marketing",
+      "year": 2025,
+      "doi": "10.4135/9781036235666.n11",
+      "venue": "Marketing Analytics Using Excel"
+    },
+    {
+      "id": "10.25258/ijddt.16.69s.198",
+      "title": "Deep Dive into Prescriptive Analytics: Moving Beyond Prediction.",
+      "year": 2026,
+      "doi": "10.25258/ijddt.16.69s.198",
+      "venue": "International Journal of Drug Delivery Technology"
+    },
+    {
+      "id": "10.47191/etj/v11i06.09",
+      "title": "Deep Learning-Based Solutions for Business Enterprise Demand Prediction and Analytics",
+      "year": 2026,
+      "doi": "10.47191/etj/v11i06.09",
+      "venue": "Engineering and Technology Journal"
+    },
+    {
+      "id": "10.4135/9781529729238",
+      "title": "Prescriptive Analytics: Parameters of the Model",
+      "year": 2016,
+      "doi": "10.4135/9781529729238",
+      "venue": ""
+    },
+    {
+      "id": "10.4135/9781529729252",
+      "title": "Prescriptive Analytics: Competition and Online Advertising Models",
+      "year": 2016,
+      "doi": "10.4135/9781529729252",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/9781003366218-29",
+      "title": "Additional Techniques for Diagnostic Analytics and Prescriptive Analytics",
+      "year": 2025,
+      "doi": "10.1201/9781003366218-29",
+      "venue": "Business Analytics"
+    },
+    {
+      "id": "10.1007/978-1-4842-3102-9_18",
+      "title": "Prescriptive Analytics",
+      "year": 2017,
+      "doi": "10.1007/978-1-4842-3102-9_18",
+      "venue": "Social Media Analytics Strategy"
+    },
+    {
+      "id": "10.4135/9781529729221",
+      "title": "Prescriptive Analytics: Using the Data to Maximise Revenue",
+      "year": 2016,
+      "doi": "10.4135/9781529729221",
+      "venue": ""
+    },
+    {
+      "id": "10.1287/lytx.2013.02.07",
+      "title": "Five pillars of prescriptive analytics success",
+      "year": 2019,
+      "doi": "10.1287/lytx.2013.02.07",
+      "venue": "May/June 2013"
+    },
+    {
+      "id": "10.70897/whu.dis.0062",
+      "title": "Data analytics in supply chain planning: applications in intermittent demand forecasting, partial defection prediction and price discrimination",
+      "year": null,
+      "doi": "10.70897/whu.dis.0062",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/b15059-12",
+      "title": "Prescriptive Decision Analysis",
+      "year": 2013,
+      "doi": "10.1201/b15059-12",
+      "venue": "Applying Analytics"
+    },
+    {
+      "id": "10.1515/9781547400690-001",
+      "title": "Chapter 1. Analytics and Simulation Basics",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-001",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.32469/10355/91687",
+      "title": "Improving cardiac care delivery using predictive and prescriptive analytics",
+      "year": null,
+      "doi": "10.32469/10355/91687",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/9781003671770-8",
+      "title": "Prescriptive Analytics and Decision Optimization",
+      "year": 2026,
+      "doi": "10.1201/9781003671770-8",
+      "venue": "AI-Powered Business Analytics"
+    },
+    {
+      "id": "10.1201/9781032617237-10",
+      "title": "Prescriptive Analytics for Process Performance Optimization",
+      "year": 2025,
+      "doi": "10.1201/9781032617237-10",
+      "venue": "Business Process Analytics"
+    },
+    {
+      "id": "10.1109/tem.2026.3695109/mm1",
+      "title": "Blood Procurement with Prescriptive Analytics and Deep Learning Method_supp1-3695109.docx",
+      "year": null,
+      "doi": "10.1109/tem.2026.3695109/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1515/9781547400690-fm",
+      "title": "Frontmatter",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-fm",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1515/9781547400690-toc",
+      "title": "Contents",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-toc",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.70675/85aeeaa0z4e90z4075z8ffbz017f0fd4eecb",
+      "title": "Towards the Prescriptive Analytics Paradigm for Energy Forecasting and Power System Optimization",
+      "year": null,
+      "doi": "10.70675/85aeeaa0z4e90z4075z8ffbz017f0fd4eecb",
+      "venue": ""
+    },
+    {
+      "id": "10.1515/9781547400690",
+      "title": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics",
+      "year": 2019,
+      "doi": "10.1515/9781547400690",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.orp.2018.08.004",
+      "title": "Prescriptive analytics in airline operations: Arrival time prediction and cost index optimization for short-haul flights",
+      "year": 2018,
+      "doi": "10.1016/j.orp.2018.08.004",
+      "venue": "Operations Research Perspectives"
+    },
+    {
+      "id": "10.1287/lytx.2014.02.04",
+      "title": "How prescriptive analytics can reshape fracking in oil and gas fields",
+      "year": 2019,
+      "doi": "10.1287/lytx.2014.02.04",
+      "venue": "Mar/Apr 2014"
+    },
+    {
+      "id": "10.3390/analytics5040060",
+      "title": "From Prediction to Prescription in Inventory Analytics with Demand-Aware Forecasting and Policy Backtesting",
+      "year": 2026,
+      "doi": "10.3390/analytics5040060",
+      "venue": "Analytics"
+    },
+    {
+      "id": "10.1016/j.ordal.2025.200497",
+      "title": "Ambulance demand prediction via convolutional neural networks",
+      "year": 2026,
+      "doi": "10.1016/j.ordal.2025.200497",
+      "venue": "Operations Research, Data Analytics and Logistics"
+    },
+    {
+      "id": "10.1515/9781547400690-202",
+      "title": "Acknowledgments",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-202",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1515/9781547400690-201",
+      "title": "Preface",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-201",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1061/jtepbs.teeng-8068",
+      "title": "Prescriptive Analytics for Intelligent Transportation Systems with Uncertain Demand",
+      "year": 2023,
+      "doi": "10.1061/jtepbs.teeng-8068",
+      "venue": "Journal of Transportation Engineering, Part A: Systems"
+    },
+    {
+      "id": "10.1515/9781547400690-021",
+      "title": "Index",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-021",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1515/9781547400690-020",
+      "title": "Appendix A",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-020",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100249",
+      "title": "Predictive and Prescriptive Analytics for Net-Zero Transitions in Supply Chains Editorial",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100249",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1515/9781547400690-022",
+      "title": "Appendix B",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-022",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1007/978-1-4842-8306-6_18",
+      "title": "Prescriptive Analytics",
+      "year": 2022,
+      "doi": "10.1007/978-1-4842-8306-6_18",
+      "venue": "Social Media Analytics Strategy"
+    },
+    {
+      "id": "10.33774/coe-2026-lsmr2",
+      "title": "From Predictive to Prescriptive Analytics: The Evolution of Intelligent Business Decision-Making",
+      "year": 2026,
+      "doi": "10.33774/coe-2026-lsmr2",
+      "venue": ""
+    },
+    {
+      "id": "10.4324/9781003472025-13",
+      "title": "Prescriptive analytics",
+      "year": 2025,
+      "doi": "10.4324/9781003472025-13",
+      "venue": "Stats Means Business"
+    },
+    {
+      "id": "10.2139/ssrn.7218278",
+      "title": "A Model-Agnostic Level-Set Approach for Prescriptive Analytics",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7218278",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4970102",
+      "title": "Conformal Inverse Optimization for Adherence-aware Prescriptive Analytics",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4970102",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7341138",
+      "title": "Prescriptive Analytics for Data-Driven Inventory Control: Introduction and Practical Research Opportunities",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7341138",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5338354",
+      "title": "Conformal Robust Optimization and Satisficing for Prescriptive Analytics",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5338354",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7256259",
+      "title": "A Model-Agnostic Level-Set Approach for Prescriptive Analytics",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7256259",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.dajour.2025.100656",
+      "title": "A predictive and prescriptive analytics approach for sustainable cellphone return management",
+      "year": 2025,
+      "doi": "10.1016/j.dajour.2025.100656",
+      "venue": "Decision Analytics Journal"
+    },
+    {
+      "id": "10.2139/ssrn.4106222",
+      "title": "Robust Actionable Prescriptive Analytics",
+      "year": 2022,
+      "doi": "10.2139/ssrn.4106222",
+      "venue": ""
+    },
+    {
+      "id": "10.34157/9783648164372-187",
+      "title": "8 Prescriptive Analytics – Anwendung und Entwicklung",
+      "year": 2023,
+      "doi": "10.34157/9783648164372-187",
+      "venue": "Agile Analytics"
+    },
+    {
+      "id": "10.5220/0012131700003541",
+      "title": "Optimization of Surgery Scheduling Problems Based on Prescriptive Analytics",
+      "year": 2023,
+      "doi": "10.5220/0012131700003541",
+      "venue": "Proceedings of the 12th International Conference on Data Science, Technology and Applications"
+    },
+    {
+      "id": "10.2139/ssrn.3567665",
+      "title": "Explainable Subgradient Tree Boosting for Prescriptive Analytics in Operations Management",
+      "year": 2020,
+      "doi": "10.2139/ssrn.3567665",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-1-4899-7993-3_80624-1",
+      "title": "Prescriptive Analytics",
+      "year": 2016,
+      "doi": "10.1007/978-1-4899-7993-3_80624-1",
+      "venue": "Encyclopedia of Database Systems"
+    },
+    {
+      "id": "10.2139/ssrn.7263698",
+      "title": "A Model-Agnostic Level-Set Approach for Prescriptive Analytics",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7263698",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-1-4614-8265-9_80624",
+      "title": "Prescriptive Analytics",
+      "year": 2018,
+      "doi": "10.1007/978-1-4614-8265-9_80624",
+      "venue": "Encyclopedia of Database Systems"
+    },
+    {
+      "id": "10.1515/9781547400690-017",
+      "title": "Chapter 17. Case Study: Generating Simulation Analytics with Process Mining",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-017",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1287/orms.2021.04.01",
+      "title": "Predictive and Prescriptive Analytics’ Role in Fighting College Attrition",
+      "year": 2021,
+      "doi": "10.1287/orms.2021.04.01",
+      "venue": "Volume 48, Number 4, August 2021"
+    },
+    {
+      "id": "10.1515/9781547400690-203",
+      "title": "About the Author",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-203",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.4337/9781035301096.00007",
+      "title": "From operational reporting to prescriptive analytics: moving up the value chain",
+      "year": 2024,
+      "doi": "10.4337/9781035301096.00007",
+      "venue": "A Research Agenda For Hr Analytics"
+    },
+    {
+      "id": "10.4324/9781003674962-4",
+      "title": "The Impact of Prescriptive Analytics on Strategic Supply Chain Decision-Making",
+      "year": 2026,
+      "doi": "10.4324/9781003674962-4",
+      "venue": "Strategic Supply Chain Analytics"
+    },
+    {
+      "id": "10.2139/ssrn.3387866",
+      "title": "Prescriptive Analytics for Flexible Capacity Management",
+      "year": 2019,
+      "doi": "10.2139/ssrn.3387866",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.3390/forecast6040045",
+      "title": "Does Google Analytics Improve the Prediction of Tourism Demand Recovery?",
+      "year": 2024,
+      "doi": "10.3390/forecast6040045",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.4324/9781315164113-5",
+      "title": "Prescriptive Analytics in Manufacturing: An Order Acceptance Illustration",
+      "year": 2017,
+      "doi": "10.4324/9781315164113-5",
+      "venue": "Data Analytics Applications in Latin America and Emerging Economies"
+    },
+    {
+      "id": "10.2139/ssrn.3897134",
+      "title": "Study on Facility Location of Air Taxi Skyports using a Prescriptive Analytics Approach",
+      "year": 2021,
+      "doi": "10.2139/ssrn.3897134",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-030-85855-1_3",
+      "title": "Common Demand Prediction Methods",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-85855-1_3",
+      "venue": "Springer Series in Supply Chain Management"
+    },
+    {
+      "id": "10.1515/9781547400690-004",
+      "title": "Chapter 4. Build the Simulation",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-004",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.21275/sr26502165049",
+      "title": "Benchmark-Guided Prescriptive Analytics for Menu and Margin Optimization in Multi-Location Restaurants",
+      "year": 2026,
+      "doi": "10.21275/sr26502165049",
+      "venue": "International Journal of Science and Research (IJSR)"
+    },
+    {
+      "id": "10.1201/9780429172588-8",
+      "title": "Uplift Analytics III: Model-Driven Decision-Making and Treatment Optimization Using Prescriptive Analytics",
+      "year": 2025,
+      "doi": "10.1201/9780429172588-8",
+      "venue": "Cause and Effect Business Analytics and Data Science"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100253",
+      "title": "A predictive-prescriptive analytics framework for resilient blood supply chain network design",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100253",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1016/j.dajour.2026.100759",
+      "title": "A predictive–prescriptive analytics framework for resilient institutional food supply chains under climate disruptions",
+      "year": 2026,
+      "doi": "10.1016/j.dajour.2026.100759",
+      "venue": "Decision Analytics Journal"
+    },
+    {
+      "id": "10.1016/j.dajour.2024.100513",
+      "title": "A prescriptive analytics approach for evaluating two production systems: Simulation optimization algorithm",
+      "year": 2024,
+      "doi": "10.1016/j.dajour.2024.100513",
+      "venue": "Decision Analytics Journal"
+    },
+    {
+      "id": "10.2139/ssrn.5551039",
+      "title": "Prescriptive Analytics for Pandemics Mitigation:&amp;nbsp;Societal Burden and ICU Reliability",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5551039",
+      "venue": ""
+    },
+    {
+      "id": "10.3233/978-1-61499-814-3-428",
+      "title": "Accurate Prediction of Life Style Based Disorders by Smart Healthcare Using Machine Learning and Prescriptive Big Data Analytics",
+      "year": 2018,
+      "doi": "10.3233/978-1-61499-814-3-428",
+      "venue": "Advances in Parallel Computing"
+    },
+    {
+      "id": "10.1016/b978-0-12-411643-6.00019-3",
+      "title": "Predictive and Prescriptive Analytics for Optimal Decisioning",
+      "year": 2015,
+      "doi": "10.1016/b978-0-12-411643-6.00019-3",
+      "venue": "Practical Predictive Analytics and Decisioning Systems for Medicine"
+    },
+    {
+      "id": "10.1515/9781547400690-003",
+      "title": "Chapter 3. Build the Conceptual Model",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-003",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.1515/9781547400690-002",
+      "title": "Chapter 2. Simulation and Business Processes",
+      "year": 2019,
+      "doi": "10.1515/9781547400690-002",
+      "venue": "Simulating Business Processes for Descriptive, Predictive, and Prescriptive Analytics"
+    },
+    {
+      "id": "10.21275/sr25920111103",
+      "title": "Data-Driven Optimization of Customer Acquisition Cost: A Business Model Based on Predictive and Prescriptive Analytics",
+      "year": 2025,
+      "doi": "10.21275/sr25920111103",
+      "venue": "International Journal of Science and Research (IJSR)"
+    },
+    {
+      "id": "10.1016/j.health.2026.100501",
+      "title": "A predictive and prescriptive healthcare analytics framework for operating room planning and scheduling",
+      "year": 2026,
+      "doi": "10.1016/j.health.2026.100501",
+      "venue": "Healthcare Analytics"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100230",
+      "title": "A fuzzy prescriptive analytics framework for supply chain resilience under geopolitical disruptions in the Strait of Hormuz",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100230",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.2139/ssrn.4585006",
+      "title": "Prescriptive Analytics Models for Vessel Inspection Planning in Maritime Transportation",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4585006",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4600245",
+      "title": "Prescriptive Analytics for Dynamic Naval Vessels Risk-Based Maintenance Decision-Making",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4600245",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.health.2026.100496",
+      "title": "A prescriptive analytics framework for product sequencing in pharmaceutical packaging lines",
+      "year": 2026,
+      "doi": "10.1016/j.health.2026.100496",
+      "venue": "Healthcare Analytics"
+    },
+    {
+      "id": "10.1109/icict50816.2021.9358770",
+      "title": "Data Analytics based Prescriptive Analytics for Selection of Lean Manufacturing System",
+      "year": 2021,
+      "doi": "10.1109/icict50816.2021.9358770",
+      "venue": "2021 6th International Conference on Inventive Computation Technologies (ICICT)"
+    },
+    {
+      "id": "10.4043/30643-ms",
+      "title": "Prescriptive Analytics for Real-Time Optimization of Deepwater Casing Exits",
+      "year": 2020,
+      "doi": "10.4043/30643-ms",
+      "venue": "Offshore Technology Conference"
+    },
+    {
+      "id": "10.62441/nano-ntp.v20is5.43",
+      "title": "Prescriptive Decision Making Model for Contextual Intelligence in Human Resource Analytics",
+      "year": 2024,
+      "doi": "10.62441/nano-ntp.v20is5.43",
+      "venue": "Nanotechnology Perceptions"
+    },
+    {
+      "id": "10.20944/preprints202009.0460.v1",
+      "title": "Hybrid Data-Driven and Physics-Based Modelling for Gas-Turbine Prescriptive Analytics",
+      "year": 2020,
+      "doi": "10.20944/preprints202009.0460.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1142/9789811294051_0012",
+      "title": "Regression",
+      "year": 2024,
+      "doi": "10.1142/9789811294051_0012",
+      "venue": "Linear and Nonlinear Optimization using Spreadsheets"
+    },
+    {
+      "id": "10.1142/9789811294051_0001",
+      "title": "Introduction",
+      "year": 2024,
+      "doi": "10.1142/9789811294051_0001",
+      "venue": "Linear and Nonlinear Optimization using Spreadsheets"
+    },
+    {
+      "id": "10.1201/9781003137993-7",
+      "title": "Market Behavior Analysis and Product Demand Prediction Using Hybrid Simulation Modeling",
+      "year": 2021,
+      "doi": "10.1201/9781003137993-7",
+      "venue": "Engineering Analytics"
+    },
+    {
+      "id": "10.2139/ssrn.5050060",
+      "title": "The Impact Of Machine Learning On Prescriptive Analytics For Optimized Business Decision-Making",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5050060",
+      "venue": ""
+    },
+    {
+      "id": "10.1142/9789811294051_0011",
+      "title": "Sports",
+      "year": 2024,
+      "doi": "10.1142/9789811294051_0011",
+      "venue": "Linear and Nonlinear Optimization using Spreadsheets"
+    },
+    {
+      "id": "10.2139/ssrn.3734008",
+      "title": "Predictive and Prescriptive Analytics toward Passenger-centric Ground Delay Programs",
+      "year": 2020,
+      "doi": "10.2139/ssrn.3734008",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1142/9789811294051_0009",
+      "title": "Marketing",
+      "year": 2024,
+      "doi": "10.1142/9789811294051_0009",
+      "venue": "Linear and Nonlinear Optimization using Spreadsheets"
+    },
+    {
+      "id": "10.2139/ssrn.4629964",
+      "title": "Data-Driven Inventory Control For Large Product Portfolios: A Practical Application of Prescriptive Analytics",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4629964",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781118445112.stat08146",
+      "title": "Causal Graph Models for Predictive and Prescriptive Analytics",
+      "year": 2019,
+      "doi": "10.1002/9781118445112.stat08146",
+      "venue": "Wiley StatsRef: Statistics Reference Online"
+    },
+    {
+      "id": "10.1007/978-3-030-93823-9_9",
+      "title": "Prescriptive Analytics: Optimization and Modeling",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-93823-9_9",
+      "venue": "Springer Series in Advanced Manufacturing"
+    },
+    {
+      "id": "10.1142/9789811294051_fmatter",
+      "title": "FRONT MATTER",
+      "year": 2024,
+      "doi": "10.1142/9789811294051_fmatter",
+      "venue": "Linear and Nonlinear Optimization using Spreadsheets"
+    }
+  ]
+}

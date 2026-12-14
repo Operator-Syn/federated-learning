@@ -1,0 +1,715 @@
+{
+  "search_id": "L1",
+  "source": "crossref",
+  "topic": "federated client selection",
+  "exact_string": "\"federated learning\" \"client selection\"",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 3295475,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.14711/thesis-991013246557703412",
+      "title": "Content-Aware Client Selection for Communication-Efficient Federated Learning",
+      "year": null,
+      "doi": "10.14711/thesis-991013246557703412",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/ojcoms.2026.3752562/mm3",
+      "title": "Reinforcement Learning-Based Client Selection in Federated Learning: A Systematic Review_supp2-3752562.pdf",
+      "year": null,
+      "doi": "10.1109/ojcoms.2026.3752562/mm3",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/ojcoms.2026.3752562/mm2",
+      "title": "Reinforcement Learning-Based Client Selection in Federated Learning: A Systematic Review_supp1-3752562.docx",
+      "year": null,
+      "doi": "10.1109/ojcoms.2026.3752562/mm2",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/ojcoms.2026.3752562/mm1",
+      "title": "Reinforcement Learning-Based Client Selection in Federated Learning: A Systematic Review_supp3-3752562.xlsx",
+      "year": null,
+      "doi": "10.1109/ojcoms.2026.3752562/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tnet.2024.3482356/mm1",
+      "title": "Joint Client and Cross-Client Edge Selection for Cost-Efficient Federated Learning of Graph Convolutional Networks_supp1-3482356.pdf",
+      "year": null,
+      "doi": "10.1109/tnet.2024.3482356/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2023.3323645/mm1",
+      "title": "Contextual Client Selection for Efficient Federated Learning over Edge Devices_supp1-3323645.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2023.3323645/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.26756/th.2022.474",
+      "title": "On-Demand Client Deployment And Selection In Federated Learning. (c2022)",
+      "year": null,
+      "doi": "10.26756/th.2022.474",
+      "venue": ""
+    },
+    {
+      "id": "10.36939/ir.202308301626",
+      "title": "Securing Federated Learning Model Aggregation Against Poisoning Attacks via Credit-Based Client Selection",
+      "year": null,
+      "doi": "10.36939/ir.202308301626",
+      "venue": ""
+    },
+    {
+      "id": "10.47749/t/unicamp.2024.1456454",
+      "title": "Client selection for efficient, private, and protected training in federated learning",
+      "year": null,
+      "doi": "10.47749/t/unicamp.2024.1456454",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2024.3450549/mm1",
+      "title": "Age of Information Based Client Selection for Wireless Federated Learning With Diversified Learning Capabilities_supp1-3450549.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2024.3450549/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tgcn.2026.3704044/mm1",
+      "title": "Efficient Client Selection in Federated Learning: Integrating Data, Communication, and Cost Factors_supp1-3704044.pdf",
+      "year": null,
+      "doi": "10.1109/tgcn.2026.3704044/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2023.3309497/mm1",
+      "title": "Federated Learning with Client Selection and Gradient Compression in Heterogeneous Edge Systems_supp1-3309497.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2023.3309497/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.26756/th.2022.451",
+      "title": "Intelligent Bilateral Client Selection in Federated Learning Using Game Theory. (c2022)",
+      "year": null,
+      "doi": "10.26756/th.2022.451",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tifs.2025.3579290/mm1",
+      "title": "Robust Federated Learning Client Selection with Combinatorial Class Representations and Data Augmentation_supp1-3579290.pdf",
+      "year": null,
+      "doi": "10.1109/tifs.2025.3579290/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013397900003967",
+      "title": "Fair Client Selection in Federated Learning: Enhancing Fairness in Collaborative AI Systems",
+      "year": 2025,
+      "doi": "10.5220/0013397900003967",
+      "venue": "Proceedings of the 14th International Conference on Data Science, Technology and Applications"
+    },
+    {
+      "id": "10.1109/tai.2025.3609733/mm1",
+      "title": "Towards Vox Populi in Federated Learning: A Fair and Inclusive Client Selection Framework_supp1-3609733.pdf",
+      "year": null,
+      "doi": "10.1109/tai.2025.3609733/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2026.3735015/mm1",
+      "title": "Reinforcement Learning-Based Client Selection and Trajectory Optimization for Multi-UAV Federated Learning_supp1-3735015.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2026.3735015/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/ojcs.2026.3696080/mm1",
+      "title": "AdRo-FL: Secure and Informed Client Selection for Federated Learning under Adversarial Aggregator_supp1-3696080.pdf",
+      "year": null,
+      "doi": "10.1109/ojcs.2026.3696080/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4860813",
+      "title": "A Comprehensive Survey on Client Selection Strategies in Federated Learning",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4860813",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tdsc.2025.3572527/mm1",
+      "title": "The Power of Bias: Optimizing Client Selection in Federated Learning with Heterogeneous Differential Privacy_supp1-3572527.pdf",
+      "year": null,
+      "doi": "10.1109/tdsc.2025.3572527/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7363818",
+      "title": "Privacy-Preserving Multimodal Federated Learning with Reliability-aware Client Selection for Heterogeneous Edge Devices",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7363818",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/flta67013.2025.11336673",
+      "title": "Optimizing Federated Learning by Entropy-Based Client Selection",
+      "year": 2025,
+      "doi": "10.1109/flta67013.2025.11336673",
+      "venue": "2025 3rd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.11606/d.55.2025.tde-26062026-131849",
+      "title": "A Cluster-based Architecture for Federated Learning in Internet of Things Powered by a Client Selection Mechanism",
+      "year": null,
+      "doi": "10.11606/d.55.2025.tde-26062026-131849",
+      "venue": ""
+    },
+    {
+      "id": "10.21203/rs.3.rs-9957455/v1",
+      "title": "FedDAAW: Dynamic Client Selection and Accuracy- Adaptive Aggregation for Cross-Task Federated Learning under Heterogeneity",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-9957455/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.7710219",
+      "title": "Reinforcement Learning-based Client Selection in Federated Learning: A Systematic Review",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7710219",
+      "venue": ""
+    },
+    {
+      "id": "10.22541/au.177188132.29122732/v1",
+      "title": "Energy-Aware Client Selection in Hierarchical Federated Learning via Supervised and Metaheuristic Algorithms",
+      "year": 2026,
+      "doi": "10.22541/au.177188132.29122732/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.36227/techrxiv.171778925.53259472/v1",
+      "title": "IQ-FL: An Image Quality Based Client Selection Mechanism For Federated Learning",
+      "year": 2024,
+      "doi": "10.36227/techrxiv.171778925.53259472/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/gcwkshps58843.2023.10464466",
+      "title": "Probabilistic Client Selection for Asynchronous Wireless Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/gcwkshps58843.2023.10464466",
+      "venue": "2023 IEEE Globecom Workshops (GC Wkshps)"
+    },
+    {
+      "id": "10.1109/icasi60819.2024.10547943",
+      "title": "Client Selection Strategy Using Predicted Client Computation Time for Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/icasi60819.2024.10547943",
+      "venue": "2024 10th International Conference on Applied System Innovation (ICASI)"
+    },
+    {
+      "id": "10.21203/rs.3.rs-8389432/v1",
+      "title": "PSO-Driven Client Selection for Federated Learning in IDS applications",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-8389432/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/s40747-026-02519-6",
+      "title": "Mitigating client heterogeneity in federated learning: a reinforcement learning approach for efficient client selection",
+      "year": 2026,
+      "doi": "10.1007/s40747-026-02519-6",
+      "venue": "Complex &amp; Intelligent Systems"
+    },
+    {
+      "id": "10.1038/s41598-025-17407-1",
+      "title": "An incentive-aware federated bargaining approach for client selection in decentralized federated learning for IoT smart homes",
+      "year": 2025,
+      "doi": "10.1038/s41598-025-17407-1",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.21203/rs.3.rs-7171186/v1",
+      "title": "FL-FAITH: A Hybrid MCDM-DDPG Framework for Multi-Objective Client Selection in Federated Learning",
+      "year": 2025,
+      "doi": "10.21203/rs.3.rs-7171186/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/s25216534",
+      "title": "TCS-FEEL: Topology-Optimized Federated Edge Learning with Client Selection",
+      "year": 2025,
+      "doi": "10.3390/s25216534",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.2139/ssrn.6412849",
+      "title": "FedEcoAlert: Dynamic Volatility-Triggered Client Selection for Energy-Efficient and Carbon-Aware Federated Learning in Edge IoT",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6412849",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icc59461.2026.11588258",
+      "title": "FedAR: Adaptive Client Selection Strategy for Heterogeneous Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/icc59461.2026.11588258",
+      "venue": "ICC 2026 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.3390/math14050803",
+      "title": "FedDCS: Semi-Asynchronous Federated Learning Optimization Based on Dynamic Client Selection",
+      "year": 2026,
+      "doi": "10.3390/math14050803",
+      "venue": "Mathematics"
+    },
+    {
+      "id": "10.21203/rs.3.rs-8240248/v1",
+      "title": "Fair Client Selection Method for Federated Learning Based on Discretized Firefly Algorithm",
+      "year": 2025,
+      "doi": "10.21203/rs.3.rs-8240248/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/gcwkshps56602.2022.10008503",
+      "title": "Communication-Efficient Federated Bayesian Learning via Client Selection",
+      "year": 2022,
+      "doi": "10.1109/gcwkshps56602.2022.10008503",
+      "venue": "2022 IEEE Globecom Workshops (GC Wkshps)"
+    },
+    {
+      "id": "10.70675/1b5a2028z6e0bz4d02z8cabz881abebbbdab",
+      "title": "Client heterogeneity in federated learning systems",
+      "year": null,
+      "doi": "10.70675/1b5a2028z6e0bz4d02z8cabz881abebbbdab",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/fi17030109",
+      "title": "Mobility Prediction and Resource-Aware Client Selection for Federated Learning in IoT",
+      "year": 2025,
+      "doi": "10.3390/fi17030109",
+      "venue": "Future Internet"
+    },
+    {
+      "id": "10.3390/s24134180",
+      "title": "Multi-Objective Distributed Client Selection in Federated Learning-Assisted Internet of Vehicles",
+      "year": 2024,
+      "doi": "10.3390/s24134180",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.1109/access.2024.3458991",
+      "title": "Client Selection for Federated Learning in Vehicular Edge Computing: A Deep Reinforcement Learning Approach",
+      "year": 2024,
+      "doi": "10.1109/access.2024.3458991",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1109/icait62580.2024.10807969",
+      "title": "Optimal Client Selection for Wireless Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/icait62580.2024.10807969",
+      "venue": "2024 IEEE 16th International Conference on Advanced Infocomm Technology (ICAIT)"
+    },
+    {
+      "id": "10.2139/ssrn.6501975",
+      "title": "Energy-Aware Autonomic Client Selection in IoT Federated Learning",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6501975",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-031-78841-3_3",
+      "title": "Client Selection in Federated Learning: Challenges, Strategies, and Contextual Considerations",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-78841-3_3",
+      "venue": "Studies in Computational Intelligence"
+    },
+    {
+      "id": "10.1145/3721464.3777433",
+      "title": "Terraform: A Heterogeneity-Aware Client Selection Methodology For Efficient Federated Learning",
+      "year": 2025,
+      "doi": "10.1145/3721464.3777433",
+      "venue": "Proceedings of the 26th International Middleware Conference"
+    },
+    {
+      "id": "10.1016/b978-0-44-323641-9.00020-0",
+      "title": "Federated noisy client learning",
+      "year": 2025,
+      "doi": "10.1016/b978-0-44-323641-9.00020-0",
+      "venue": "Federated Learning for Medical Imaging"
+    },
+    {
+      "id": "10.1007/s10586-026-06236-0",
+      "title": "DACS: Deadline-Aware Adaptive Client Selection in federated learning",
+      "year": 2026,
+      "doi": "10.1007/s10586-026-06236-0",
+      "venue": "Cluster Computing"
+    },
+    {
+      "id": "10.3390/ai3010008",
+      "title": "Client Selection in Federated Learning under Imperfections in Environment",
+      "year": 2022,
+      "doi": "10.3390/ai3010008",
+      "venue": "AI"
+    },
+    {
+      "id": "10.1109/tkde.2025.3547423/mm1",
+      "title": ": Client Heterogeneity-Aware Data Selection for Effective Federated Active Learning_supp1-3547423.pdf",
+      "year": null,
+      "doi": "10.1109/tkde.2025.3547423/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4128770",
+      "title": "Feddcs: A Distributed Client Selection Framework for Cross Device Federated Learning",
+      "year": 2022,
+      "doi": "10.2139/ssrn.4128770",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.20944/preprints202605.0653.v1",
+      "title": "Federated Learning over 5G/6G Networks: Dynamic Client Selection and Resource Allocation for Heterogeneous Edge Environments",
+      "year": 2026,
+      "doi": "10.20944/preprints202605.0653.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/globecom46510.2021.9685090",
+      "title": "Client Selection with Bandwidth Allocation in Federated Learning",
+      "year": 2021,
+      "doi": "10.1109/globecom46510.2021.9685090",
+      "venue": "2021 IEEE Global Communications Conference (GLOBECOM)"
+    },
+    {
+      "id": "10.1109/globecom59602.2025.11432810",
+      "title": "Towards Heterogeneity-Free: Client Selection for Federated Learning with Prototype Margin",
+      "year": 2025,
+      "doi": "10.1109/globecom59602.2025.11432810",
+      "venue": "GLOBECOM 2025 - 2025 IEEE Global Communications Conference"
+    },
+    {
+      "id": "10.3390/electronics15235602",
+      "title": "FedSign: Adaptive Client Selection Through Training Trace Clustering in Federated Learning",
+      "year": 2026,
+      "doi": "10.3390/electronics15235602",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.2139/ssrn.5199247",
+      "title": "Fedclusterensemble: Enhancing Clustered Federated Learning Through Confidence-Based Ensembles and Cyclic Intra Cluster Client Selection",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5199247",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icus61736.2024.10840140",
+      "title": "A Federated Learning Client Selection Method via Multi-Task Deep Reinforcement Learning",
+      "year": 2024,
+      "doi": "10.1109/icus61736.2024.10840140",
+      "venue": "2024 IEEE International Conference on Unmanned Systems (ICUS)"
+    },
+    {
+      "id": "10.3390/app14031286",
+      "title": "Towards Client Selection in Satellite Federated Learning",
+      "year": 2024,
+      "doi": "10.3390/app14031286",
+      "venue": "Applied Sciences"
+    },
+    {
+      "id": "10.1109/apcc60132.2023.10460740",
+      "title": "An Efficient Client Selection for Wireless Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/apcc60132.2023.10460740",
+      "venue": "2023 28th Asia Pacific Conference on Communications (APCC)"
+    },
+    {
+      "id": "10.2139/ssrn.7328915",
+      "title": "Closed-Form Federated Learning Without Client Labels Through Federated Semi-Supervised Learning",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7328915",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.comnet.2024.110663",
+      "title": "A comprehensive survey on client selection strategies in federated learning",
+      "year": 2024,
+      "doi": "10.1016/j.comnet.2024.110663",
+      "venue": "Computer Networks"
+    },
+    {
+      "id": "10.1109/icipnp62754.2023.00076",
+      "title": "Deep Reinforcement Learning for Client Selection in Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/icipnp62754.2023.00076",
+      "venue": "2023 International Conference on Information Processing and Network Provisioning (ICIPNP)"
+    },
+    {
+      "id": "10.1007/s10489-026-07462-0",
+      "title": "POCS: phased optimal client selection for federated learning",
+      "year": 2026,
+      "doi": "10.1007/s10489-026-07462-0",
+      "venue": "Applied Intelligence"
+    },
+    {
+      "id": "10.1109/vtc2022-fall57202.2022.10013064",
+      "title": "FedCLS:A federated learning client selection algorithm based on cluster label information",
+      "year": 2022,
+      "doi": "10.1109/vtc2022-fall57202.2022.10013064",
+      "venue": "2022 IEEE 96th Vehicular Technology Conference (VTC2022-Fall)"
+    },
+    {
+      "id": "10.1109/icc59461.2026.11586954",
+      "title": "ReFLect: A Reputation-based Client Selection for Federated Learning in Mobile Networks",
+      "year": 2026,
+      "doi": "10.1109/icc59461.2026.11586954",
+      "venue": "ICC 2026 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/icws67624.2025.00039",
+      "title": "RepuFL: Reputation-Aware Client Selection in Federated Learning for Mobile Networks",
+      "year": 2025,
+      "doi": "10.1109/icws67624.2025.00039",
+      "venue": "2025 IEEE International Conference on Web Services (ICWS)"
+    },
+    {
+      "id": "10.21203/rs.3.rs-5175921/v1",
+      "title": "An Energy-Aware Combinatorial Contextual Neural Bandit Approachfor Joint Performance Optimization in Client Selection for Federated Learning",
+      "year": 2024,
+      "doi": "10.21203/rs.3.rs-5175921/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/math12203229",
+      "title": "Data Quality-Aware Client Selection in Heterogeneous Federated Learning",
+      "year": 2024,
+      "doi": "10.3390/math12203229",
+      "venue": "Mathematics"
+    },
+    {
+      "id": "10.1109/access.2025.3586943",
+      "title": "Federated Learning for All: A Reinforcement Learning-Based Approach for Ensuring Fairness in Client Selection",
+      "year": 2025,
+      "doi": "10.1109/access.2025.3586943",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1145/3655693.3660252",
+      "title": "An Enhanced Combinatorial Contextual Neural Bandit Approach for Client Selection in Federated Learning",
+      "year": 2024,
+      "doi": "10.1145/3655693.3660252",
+      "venue": "European Interdisciplinary Cybersecurity Conference"
+    },
+    {
+      "id": "10.1109/vtc2023-fall60731.2023.10333630",
+      "title": "On Adaptive Client/Miner Selection for Efficient Blockchain-Based Decentralized Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/vtc2023-fall60731.2023.10333630",
+      "venue": "2023 IEEE 98th Vehicular Technology Conference (VTC2023-Fall)"
+    },
+    {
+      "id": "10.1109/icc.2019.8761315",
+      "title": "Client Selection for Federated Learning with Heterogeneous Resources in Mobile Edge",
+      "year": 2019,
+      "doi": "10.1109/icc.2019.8761315",
+      "venue": "ICC 2019 - 2019 IEEE International Conference on Communications (ICC)"
+    },
+    {
+      "id": "10.1109/apcc60132.2023.10460698",
+      "title": "Client Selection Based on Channel Capacity for Federated Learning Under Wireless Channels",
+      "year": 2023,
+      "doi": "10.1109/apcc60132.2023.10460698",
+      "venue": "2023 28th Asia Pacific Conference on Communications (APCC)"
+    },
+    {
+      "id": "10.1109/jiot.2026.3661913/mm1",
+      "title": "Optimal Client Sampling in Federated Learning with Client-level Heterogeneous Differential Privacy_supp1-3661913.pdf",
+      "year": null,
+      "doi": "10.1109/jiot.2026.3661913/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icc51166.2024.10622515",
+      "title": "Client Selection in Fault-Tolerant Federated Reinforcement Learning for IoT Networks",
+      "year": 2024,
+      "doi": "10.1109/icc51166.2024.10622515",
+      "venue": "ICC 2024 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/globecom59602.2025.11431739",
+      "title": "Distributed Client Selection for Over-the-Air Federated Learning with Energy-Harvesting Devices",
+      "year": 2025,
+      "doi": "10.1109/globecom59602.2025.11431739",
+      "venue": "GLOBECOM 2025 - 2025 IEEE Global Communications Conference"
+    },
+    {
+      "id": "10.3390/app15137556",
+      "title": "Client Selection in Federated Learning on Resource-Constrained Devices: A Game Theory Approach",
+      "year": 2025,
+      "doi": "10.3390/app15137556",
+      "venue": "Applied Sciences"
+    },
+    {
+      "id": "10.1109/icme55011.2023.00120",
+      "title": "Multi-Tier Client Selection for Mobile Federated Learning Networks",
+      "year": 2023,
+      "doi": "10.1109/icme55011.2023.00120",
+      "venue": "2023 IEEE International Conference on Multimedia and Expo (ICME)"
+    },
+    {
+      "id": "10.1109/bigcom57025.2022.00018",
+      "title": "Federated Learning With Personalized Differential Privacy Combining Client Selection",
+      "year": 2022,
+      "doi": "10.1109/bigcom57025.2022.00018",
+      "venue": "2022 8th International Conference on Big Data Computing and Communications (BigCom)"
+    },
+    {
+      "id": "10.1109/ccnc54725.2025.10976004",
+      "title": "Efficient Client Selection in Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/ccnc54725.2025.10976004",
+      "venue": "2025 IEEE 22nd Consumer Communications &amp;amp; Networking Conference (CCNC)"
+    },
+    {
+      "id": "10.1109/icme55011.2023.00063",
+      "title": "Fairness-Aware Client Selection for Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/icme55011.2023.00063",
+      "venue": "2023 IEEE International Conference on Multimedia and Expo (ICME)"
+    },
+    {
+      "id": "10.1109/tvt.2026.3691127/mm1",
+      "title": "Contract Theory-Driven Incentive Mechanism and Client Selection for Asynchronous Federated Learning_supp1-3691127.pdf",
+      "year": null,
+      "doi": "10.1109/tvt.2026.3691127/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/iccc62479.2024.10681873",
+      "title": "AMFL: Asynchronous Multi-level Federated Learning with Client Selection",
+      "year": 2024,
+      "doi": "10.1109/iccc62479.2024.10681873",
+      "venue": "2024 IEEE/CIC International Conference on Communications in China (ICCC)"
+    },
+    {
+      "id": "10.1109/flta67013.2025.11336421",
+      "title": "FedDiverse: Tackling Data Heterogeneity in Federated Learning with Diversity-Driven Client Selection",
+      "year": 2025,
+      "doi": "10.1109/flta67013.2025.11336421",
+      "venue": "2025 3rd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.1109/iwcmc65282.2025.11059496",
+      "title": "Multi-Criteria Clustering and Client Selection for Heterogeneous Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/iwcmc65282.2025.11059496",
+      "venue": "2025 International Wireless Communications and Mobile Computing (IWCMC)"
+    },
+    {
+      "id": "10.14264/003e2fe",
+      "title": "Attacks and defenses in federated learning: a client perspective",
+      "year": null,
+      "doi": "10.14264/003e2fe",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icccn65249.2025.11133929",
+      "title": "A Contextual Client Selection Method for Volatile Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/icccn65249.2025.11133929",
+      "venue": "2025 34th International Conference on Computer Communications and Networks (ICCCN)"
+    },
+    {
+      "id": "10.1109/milcom67113.2026.11820136",
+      "title": "PAS-QFL: Personalized Ansatz Selection for Quantum Federated Learning Under Client Data Heterogeneity",
+      "year": 2026,
+      "doi": "10.1109/milcom67113.2026.11820136",
+      "venue": "MILCOM 2026 - 2026 IEEE Military Communications Conference (MILCOM)"
+    },
+    {
+      "id": "10.1109/icc45041.2023.10278869",
+      "title": "FedLE: Federated Learning Client Selection with Lifespan Extension for Edge IoT Networks",
+      "year": 2023,
+      "doi": "10.1109/icc45041.2023.10278869",
+      "venue": "ICC 2023 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/ieeeconf67917.2025.11443817",
+      "title": "Coordinated Online Client Selection for Energy-Harvesting Over-the-Air Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/ieeeconf67917.2025.11443817",
+      "venue": "2025 59th Asilomar Conference on Signals, Systems, and Computers"
+    },
+    {
+      "id": "10.1609/aaaiss.v3i1.31227",
+      "title": "Multi-Criterion Client Selection for Efficient Federated Learning",
+      "year": 2024,
+      "doi": "10.1609/aaaiss.v3i1.31227",
+      "venue": "Proceedings of the AAAI Symposium Series"
+    },
+    {
+      "id": "10.1109/asyu62119.2024.10756968",
+      "title": "A Trustworthy Federated Learning Model: Client Selection for IoT Edge Networks",
+      "year": 2024,
+      "doi": "10.1109/asyu62119.2024.10756968",
+      "venue": "2024 Innovations in Intelligent Systems and Applications Conference (ASYU)"
+    },
+    {
+      "id": "10.2139/ssrn.5278390",
+      "title": "FairEquityFL -A Fair and Equitable Client Selection in Federated Learning for Heterogeneous IoV Networks",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5278390",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5025252",
+      "title": "Accelerating Personalized Federated Learning Via Dynamic Gradient Substitution and Client Selection",
+      "year": 2024,
+      "doi": "10.2139/ssrn.5025252",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/vnc61989.2024.10576001",
+      "title": "Secure Hierarchical Federated Learning in Vehicular Networks Using Dynamic Client Selection and Anomaly Detection",
+      "year": 2024,
+      "doi": "10.1109/vnc61989.2024.10576001",
+      "venue": "2024 IEEE Vehicular Networking Conference (VNC)"
+    },
+    {
+      "id": "10.1109/icc45855.2022.9838873",
+      "title": "Local Loss-Assisted Dynamic Client Selection for Image Classification-Oriented Federated Learning",
+      "year": 2022,
+      "doi": "10.1109/icc45855.2022.9838873",
+      "venue": "ICC 2022 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.1109/ispds62779.2024.10667486",
+      "title": "Cluster-Based Two-Stage Client Selection Strategy for Personalized Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/ispds62779.2024.10667486",
+      "venue": "2024 5th International Conference on Information Science, Parallel and Distributed Systems (ISPDS)"
+    },
+    {
+      "id": "10.1007/978-3-031-91859-9_7",
+      "title": "Client Selection in Hierarchical Federated Learning with Mean Field Game",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-91859-9_7",
+      "venue": "Wireless Networks"
+    },
+    {
+      "id": "10.1109/isqed60706.2024.10528721",
+      "title": "Learning Client Selection Strategy for Federated Learning across Heterogeneous Mobile Devices",
+      "year": 2024,
+      "doi": "10.1109/isqed60706.2024.10528721",
+      "venue": "2024 25th International Symposium on Quality Electronic Design (ISQED)"
+    }
+  ]
+}

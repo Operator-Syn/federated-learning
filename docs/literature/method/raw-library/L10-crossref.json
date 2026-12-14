@@ -1,0 +1,715 @@
+{
+  "search_id": "L10",
+  "source": "crossref",
+  "topic": "Philippine health records",
+  "exact_string": "Philippines \"primary health care\" \"electronic medical record\"",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 10438478,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.1007/978-1-4613-0069-4_2",
+      "title": "Electronic Medical Record (EMR)",
+      "year": 2002,
+      "doi": "10.1007/978-1-4613-0069-4_2",
+      "venue": "Health Informatics"
+    },
+    {
+      "id": "10.7748/phc.20.7.13.s20",
+      "title": "Electronic health record use can increase clinician confidence",
+      "year": 2010,
+      "doi": "10.7748/phc.20.7.13.s20",
+      "venue": "Primary Health Care"
+    },
+    {
+      "id": "10.7748/phc.17.6.5.s6",
+      "title": "Electronic record keeping a waste of time and skills",
+      "year": 2007,
+      "doi": "10.7748/phc.17.6.5.s6",
+      "venue": "Primary Health Care"
+    },
+    {
+      "id": "10.1177/21501319231166921",
+      "title": "Burnout Related to Electronic Health Record Use in Primary Care",
+      "year": 2023,
+      "doi": "10.1177/21501319231166921",
+      "venue": "Journal of Primary Care &amp; Community Health"
+    },
+    {
+      "id": "10.1503/cmaj.181647",
+      "title": "A national electronic health record for primary care",
+      "year": 2019,
+      "doi": "10.1503/cmaj.181647",
+      "venue": "Canadian Medical Association Journal"
+    },
+    {
+      "id": "10.1007/1-84628-115-6_15",
+      "title": "Optimizing Primary-Care Practices",
+      "year": null,
+      "doi": "10.1007/1-84628-115-6_15",
+      "venue": "Health Informatics"
+    },
+    {
+      "id": "10.20935/al1565",
+      "title": "Electronic Medical Record and Electronic Health Record have potential to  improve quality of care",
+      "year": 2021,
+      "doi": "10.20935/al1565",
+      "venue": "Academia Letters"
+    },
+    {
+      "id": "10.31525/ct1-nct04107233",
+      "title": "Using Electronic Medical Record Data to Improve HIV Primary Care",
+      "year": 2019,
+      "doi": "10.31525/ct1-nct04107233",
+      "venue": "Case Medical Research"
+    },
+    {
+      "id": "10.1201/9781315377315-8",
+      "title": "Information for health 1: the electronic health record",
+      "year": 2019,
+      "doi": "10.1201/9781315377315-8",
+      "venue": "Providing Information for Health"
+    },
+    {
+      "id": "10.3233/978-1-61499-203-5-375",
+      "title": "Developing a Multivariate Electronic Medical Record Integration Model for Primary Health Care",
+      "year": 2013,
+      "doi": "10.3233/978-1-61499-203-5-375",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.1017/s1463423625000337",
+      "title": "Capturing factors associated with frailty using routinely collected electronic medical record data in British Columbia, Canada, primary care settings",
+      "year": 2025,
+      "doi": "10.1017/s1463423625000337",
+      "venue": "Primary Health Care Research &amp; Development"
+    },
+    {
+      "id": "10.1520/e1744",
+      "title": "Practice for View of Emergency Medical Care in the Electronic Health Record",
+      "year": null,
+      "doi": "10.1520/e1744",
+      "venue": ""
+    },
+    {
+      "id": "10.1520/e1744-04",
+      "title": "Practice for View of Emergency Medical Care in the Electronic Health Record",
+      "year": null,
+      "doi": "10.1520/e1744-04",
+      "venue": ""
+    },
+    {
+      "id": "10.1520/e1744-04r10",
+      "title": "Practice for View of Emergency Medical Care in the Electronic Health Record",
+      "year": null,
+      "doi": "10.1520/e1744-04r10",
+      "venue": ""
+    },
+    {
+      "id": "10.1520/e1744-98",
+      "title": "Practice for View of Emergency Medical Care in the Electronic Health Record",
+      "year": null,
+      "doi": "10.1520/e1744-98",
+      "venue": ""
+    },
+    {
+      "id": "10.2196/preprints.35726",
+      "title": "Harnessing the electronic health care record to optimise patient safety in primary care: a framework for evaluating “electronic safety netting” tools (Preprint)",
+      "year": 2021,
+      "doi": "10.2196/preprints.35726",
+      "venue": ""
+    },
+    {
+      "id": "10.1136/bmjhci-2019-100086",
+      "title": "Evaluating a post-implementation electronic medical record training intervention for diabetes management in primary care",
+      "year": 2019,
+      "doi": "10.1136/bmjhci-2019-100086",
+      "venue": "BMJ Health &amp; Care Informatics"
+    },
+    {
+      "id": "10.1037/e667672010-010",
+      "title": "Use of certain electronic health record features is associated with improved primary care quality measures",
+      "year": 2010,
+      "doi": "10.1037/e667672010-010",
+      "venue": "PsycEXTRA Dataset"
+    },
+    {
+      "id": "10.7748/phc2012.10.22.8.24.c9323",
+      "title": "The summary care record explained",
+      "year": 2012,
+      "doi": "10.7748/phc2012.10.22.8.24.c9323",
+      "venue": "Primary Health Care"
+    },
+    {
+      "id": "10.5220/0005692900680075",
+      "title": "Comparing Electronic Health Record Usability of Primary Care Physicians by Clinical Year",
+      "year": 2016,
+      "doi": "10.5220/0005692900680075",
+      "venue": "Proceedings of the 9th International Joint Conference on Biomedical Engineering Systems and Technologies"
+    },
+    {
+      "id": "10.2196/preprints.10289",
+      "title": "Variability in Electronic Health Record Use for Medication Management in Primary Care (Preprint)",
+      "year": 2018,
+      "doi": "10.2196/preprints.10289",
+      "venue": ""
+    },
+    {
+      "id": "10.1177/2150131910382251",
+      "title": "Identifying Patients With Ischemic Heart Disease in an Electronic Medical Record",
+      "year": 2011,
+      "doi": "10.1177/2150131910382251",
+      "venue": "Journal of Primary Care &amp; Community Health"
+    },
+    {
+      "id": "10.1097/mlr.0000000000001450",
+      "title": "Measuring Primary Care Exam Length Using Electronic Health Record Data",
+      "year": 2020,
+      "doi": "10.1097/mlr.0000000000001450",
+      "venue": "Medical Care"
+    },
+    {
+      "id": "10.1186/s12875-025-03075-7",
+      "title": "Development and testing of an electronic frailty index using Canadian electronic medical record data in primary care",
+      "year": 2025,
+      "doi": "10.1186/s12875-025-03075-7",
+      "venue": "BMC Primary Care"
+    },
+    {
+      "id": "10.1177/2150131913495243",
+      "title": "Using Electronic Medical Record Data to Characterize the Level of Medication Use by Age-Groups in a Network of Primary Care Clinics",
+      "year": 2013,
+      "doi": "10.1177/2150131913495243",
+      "venue": "Journal of Primary Care &amp; Community Health"
+    },
+    {
+      "id": "10.3109/02813438409018087",
+      "title": "A Computerized Medical Record “The Balsfjord System”",
+      "year": 1984,
+      "doi": "10.3109/02813438409018087",
+      "venue": "Scandinavian Journal of Primary Health Care"
+    },
+    {
+      "id": "10.1201/b17819-13",
+      "title": "Use of an Electronic Problem List by Primary Care Providers and Specialists",
+      "year": 2014,
+      "doi": "10.1201/b17819-13",
+      "venue": "Clinical Problem Lists in the Electronic Health Record"
+    },
+    {
+      "id": "10.3233/978-1-60750-709-3-385",
+      "title": "Development of a Draft Pan-Canadian Primary Health Care Electronic Medical Record Content Standard",
+      "year": 2011,
+      "doi": "10.3233/978-1-60750-709-3-385",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.5546/aap.2020.eng.132",
+      "title": "Recording of overweight and obesity as a health problem by primary care pediatricians in an electronic medical record",
+      "year": 2020,
+      "doi": "10.5546/aap.2020.eng.132",
+      "venue": "Archivos Argentinos de Pediatria"
+    },
+    {
+      "id": "10.4172/2167-1079.1000106",
+      "title": "Using the Electronic Medical Record to Examine Racial and Ethnic Differences in Depression Diagnosis and Treatment in a Primary Care Population",
+      "year": 2011,
+      "doi": "10.4172/2167-1079.1000106",
+      "venue": "Primary Health Care: Open Access"
+    },
+    {
+      "id": "10.1080/02813432.2026.2673131",
+      "title": "Shoulder-to-shoulder: healthcare professionals’ experiences of learning during electronic health record implementation in municipal primary care",
+      "year": 2026,
+      "doi": "10.1080/02813432.2026.2673131",
+      "venue": "Scandinavian Journal of Primary Health Care"
+    },
+    {
+      "id": "10.2196/preprints.34787",
+      "title": "Characterization of Electronic Health Record Use Outside Scheduled Clinic Hours Among Primary Care Pediatricians: Retrospective Descriptive Task Analysis of Electronic Health Record Access Log Data (Preprint)",
+      "year": 2021,
+      "doi": "10.2196/preprints.34787",
+      "venue": ""
+    },
+    {
+      "id": "10.1101/2024.05.13.24306426",
+      "title": "Antidepressant prescribing inequalities in people with comorbid depression and type 2 diabetes: a UK primary care electronic health record study",
+      "year": 2024,
+      "doi": "10.1101/2024.05.13.24306426",
+      "venue": ""
+    },
+    {
+      "id": "10.2196/preprints.9134",
+      "title": "Possible Sources of Bias in Primary Care Electronic Health Record Data Use and Reuse (Preprint)",
+      "year": 2017,
+      "doi": "10.2196/preprints.9134",
+      "venue": ""
+    },
+    {
+      "id": "10.1037/e556562006-013",
+      "title": "Using an electronic medical record for diagnostic and treatment feedback does not lead to better primary care for depression",
+      "year": 2002,
+      "doi": "10.1037/e556562006-013",
+      "venue": "PsycEXTRA Dataset"
+    },
+    {
+      "id": "10.1037/e556742006-009",
+      "title": "Feedback from an electronic medical record can help primary care doctors improve their initial management of depression",
+      "year": 2001,
+      "doi": "10.1037/e556742006-009",
+      "venue": "PsycEXTRA Dataset"
+    },
+    {
+      "id": "10.1101/2025.09.05.25335163",
+      "title": "Retrospective Evaluation of a Generative AI-Enabled Electronic Medical Record System in Primary Health Care Facilities in Kenya",
+      "year": 2025,
+      "doi": "10.1101/2025.09.05.25335163",
+      "venue": ""
+    },
+    {
+      "id": "10.3233/978-1-60750-806-9-285",
+      "title": "Everyday Ethical Dilemmas Arising With Electronic Record Use in Primary Care",
+      "year": 2011,
+      "doi": "10.3233/978-1-60750-806-9-285",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.7748/phc.12.7.16.s14",
+      "title": "Building an electronic disease registerBuilding an electronic disease register Gilles et al 2002Radcliffe Medical Press154£24.95185775 42391857754239",
+      "year": 2002,
+      "doi": "10.7748/phc.12.7.16.s14",
+      "venue": "Primary Health Care"
+    },
+    {
+      "id": "10.1093/jamia/ocz122",
+      "title": "Corrigendum to: An electronic health record–based interoperable eReferral system to enhance smoking Quitline treatment in primary care",
+      "year": 2019,
+      "doi": "10.1093/jamia/ocz122",
+      "venue": "Journal of the American Medical Informatics Association"
+    },
+    {
+      "id": "10.62986/dp1995.20",
+      "title": "A Study on Primary Health Care Services in the Philippines",
+      "year": 1995,
+      "doi": "10.62986/dp1995.20",
+      "venue": ""
+    },
+    {
+      "id": "10.1037/fsh0000872.supp",
+      "title": "Supplemental Material for Can the Electronic Medical Record Provide Reliable Indicators of Primary Care Behavioral Health Fidelity? Comparison of Accessibility and Productivity Indicators Assessed Through Observational Coding",
+      "year": 2023,
+      "doi": "10.1037/fsh0000872.supp",
+      "venue": "Families, Systems, &amp; Health"
+    },
+    {
+      "id": "10.1080/14739879.2008.11493746",
+      "title": "Undergraduate Learning",
+      "year": 2008,
+      "doi": "10.1080/14739879.2008.11493746",
+      "venue": "Education for Primary Care"
+    },
+    {
+      "id": "10.1016/j.jval.2013.08.1598",
+      "title": "Assessment of a Canadian Primary Care Electronic Medical Record Database for Use in Observational Studies",
+      "year": 2013,
+      "doi": "10.1016/j.jval.2013.08.1598",
+      "venue": "Value in Health"
+    },
+    {
+      "id": "10.3109/02813438409018084",
+      "title": "The Medical Record in General Practice Where Art and Science Meet",
+      "year": 1984,
+      "doi": "10.3109/02813438409018084",
+      "venue": "Scandinavian Journal of Primary Health Care"
+    },
+    {
+      "id": "10.1097/00004479-199207000-00003",
+      "title": "Primary Care Health Information System",
+      "year": 1992,
+      "doi": "10.1097/00004479-199207000-00003",
+      "venue": "Journal of Ambulatory Care Management"
+    },
+    {
+      "id": "10.5334/ijic.icic21319",
+      "title": "Timely access to Canadian primary care electronic medical record data for\n                        secondary use",
+      "year": 2022,
+      "doi": "10.5334/ijic.icic21319",
+      "venue": "International Journal of Integrated Care"
+    },
+    {
+      "id": "10.4088/pcc.v05n0304",
+      "title": "Use of an Electronic Medical Record to Facilitate Screening for Depression in Primary Care",
+      "year": 2003,
+      "doi": "10.4088/pcc.v05n0304",
+      "venue": "The Primary Care Companion For CNS Disorders"
+    },
+    {
+      "id": "10.2196/preprints.102083",
+      "title": "Lessons Learned from Electronic Health Record–Based Recruitment of Primary Care Patients with Chronic Pain: Observational Study (Preprint)",
+      "year": 2026,
+      "doi": "10.2196/preprints.102083",
+      "venue": ""
+    },
+    {
+      "id": "10.3233/978-1-60750-949-3-1106",
+      "title": "A New Quality Improvement Study Every Day? Using QTools to Build Quality Improvement Projects Around Primary Care Electronic Medical Record Systems",
+      "year": 2004,
+      "doi": "10.3233/978-1-60750-949-3-1106",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.1001/jama.2023.14525",
+      "title": "An AI-Enhanced Electronic Health Record Could Boost Primary Care Productivity",
+      "year": 2023,
+      "doi": "10.1001/jama.2023.14525",
+      "venue": "JAMA"
+    },
+    {
+      "id": "10.1186/s12913-020-06015-6",
+      "title": "Electronic medical record implementation in tertiary care: factors influencing adoption of an electronic medical record in a cancer centre",
+      "year": 2021,
+      "doi": "10.1186/s12913-020-06015-6",
+      "venue": "BMC Health Services Research"
+    },
+    {
+      "id": "10.3233/978-1-60750-588-4-96",
+      "title": "Experience Implementing a Point-of-Care Electronic Medical Record System for Primary Care in Malawi",
+      "year": 2010,
+      "doi": "10.3233/978-1-60750-588-4-96",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.1097/01.ncn.0000482080.13221.97",
+      "title": "Patient Satisfaction With Electronic Health Record Use by Primary Care Nurse Practitioners",
+      "year": 2016,
+      "doi": "10.1097/01.ncn.0000482080.13221.97",
+      "venue": "CIN: Computers, Informatics, Nursing"
+    },
+    {
+      "id": "10.1891/9780826142269.0006",
+      "title": "The Electronic Health Record, Electronic Medical Record, and Personal Health Record",
+      "year": 2019,
+      "doi": "10.1891/9780826142269.0006",
+      "venue": "Fast Facts in Health Informatics for Nurses"
+    },
+    {
+      "id": "10.3233/978-1-58603-979-0-167",
+      "title": "Development of Electronic Medical Record Content Standards to Collect Pan-Canadian Primary Health Care Indicator Data",
+      "year": 2009,
+      "doi": "10.3233/978-1-58603-979-0-167",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.14236/jhi.v10i3.249",
+      "title": "A primary care physician perspective survey on the limited use of\nhandwriting and pen computing in the electronic medical record",
+      "year": 2002,
+      "doi": "10.14236/jhi.v10i3.249",
+      "venue": "Journal of Innovation in Health Informatics"
+    },
+    {
+      "id": "10.1097/hcm.0000000000000131",
+      "title": "Using Organizational Development for Electronic Medical Record Transformation",
+      "year": 2016,
+      "doi": "10.1097/hcm.0000000000000131",
+      "venue": "The Health Care Manager"
+    },
+    {
+      "id": "10.7748/phc.1.3.5.s2",
+      "title": "Personal health record to be launched this summer",
+      "year": 1991,
+      "doi": "10.7748/phc.1.3.5.s2",
+      "venue": "Primary Health Care"
+    },
+    {
+      "id": "10.24079/cajms.2017.01.001",
+      "title": "Electronic Health Record can Better Support  Primary Care in Mongolia",
+      "year": 2017,
+      "doi": "10.24079/cajms.2017.01.001",
+      "venue": "Central Asian Journal of Medical Sciences"
+    },
+    {
+      "id": "10.2196/preprints.22549",
+      "title": "Patient Portal Use, Perceptions of Electronic Health Record Value, and Self-Rated Primary Care Quality Among Older Adults: Cross-sectional Survey (Preprint)",
+      "year": 2020,
+      "doi": "10.2196/preprints.22549",
+      "venue": ""
+    },
+    {
+      "id": "10.7748/phc.16.7.5.s6",
+      "title": "Nationwide drug ‘record cards’ being considered",
+      "year": 2006,
+      "doi": "10.7748/phc.16.7.5.s6",
+      "venue": "Primary Health Care"
+    },
+    {
+      "id": "10.3233/978-1-60750-900-4-73",
+      "title": "Electronic Health Care Record Systems - New possibilities of processing health care activities and medical information",
+      "year": 1998,
+      "doi": "10.3233/978-1-60750-900-4-73",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.2196/34787",
+      "title": "Characterization of Electronic Health Record Use Outside Scheduled Clinic Hours Among Primary Care Pediatricians: Retrospective Descriptive Task Analysis of Electronic Health Record Access Log Data",
+      "year": 2022,
+      "doi": "10.2196/34787",
+      "venue": "JMIR Medical Informatics"
+    },
+    {
+      "id": "10.1016/j.jadohealth.2024.06.010",
+      "title": "The Effects of an Electronic Medical Record Prompt on Documentation of Firearm Screening in and Adolescent Primary Care Setting",
+      "year": 2024,
+      "doi": "10.1016/j.jadohealth.2024.06.010",
+      "venue": "Journal of Adolescent Health"
+    },
+    {
+      "id": "10.32469/10355/50145",
+      "title": "Determining the impact of usability issues of primary care physicians by expertise when using an electronic health record",
+      "year": null,
+      "doi": "10.32469/10355/50145",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/s1098-3015(10)62851-3",
+      "title": "PRS2 AN ASSESSMENT OF DIAGNOSIS AND TREATMENT OF COPD IN PRIMARY CARE VIA AN ELECTRONIC MEDICAL RECORD DATABASE",
+      "year": 2005,
+      "doi": "10.1016/s1098-3015(10)62851-3",
+      "venue": "Value in Health"
+    },
+    {
+      "id": "10.1111/j.1945-1474.2006.tb00643.x",
+      "title": "Evaluating Quality of Primary Care Using the Electronic Medical Record",
+      "year": 2006,
+      "doi": "10.1111/j.1945-1474.2006.tb00643.x",
+      "venue": "Journal for Healthcare Quality"
+    },
+    {
+      "id": "10.1108/rmj-05-2025-0049",
+      "title": "Exploring the nature, drivers and consequences of electronic medical record workarounds in Tanzanian public primary health care",
+      "year": 2025,
+      "doi": "10.1108/rmj-05-2025-0049",
+      "venue": "Records Management Journal"
+    },
+    {
+      "id": "10.1596/32021",
+      "title": "Supply-Side Readiness of Primary Health Care in the Philippines",
+      "year": 2019,
+      "doi": "10.1596/32021",
+      "venue": ""
+    },
+    {
+      "id": "10.3233/978-1-60750-900-4-81",
+      "title": "The Convincing Case for Electronic Healthcare Record Systems in Primary Care",
+      "year": 1998,
+      "doi": "10.3233/978-1-60750-900-4-81",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.3109/02813438709018098",
+      "title": "Contraception in General Practice Analyzed by a Computerized Medical Record",
+      "year": 1987,
+      "doi": "10.3109/02813438709018098",
+      "venue": "Scandinavian Journal of Primary Health Care"
+    },
+    {
+      "id": "10.7748/phc.11.2.6.s3",
+      "title": "Health records go electronic",
+      "year": 2001,
+      "doi": "10.7748/phc.11.2.6.s3",
+      "venue": "Primary Health Care"
+    },
+    {
+      "id": "10.1177/107755876402100811",
+      "title": "Philippines",
+      "year": 1964,
+      "doi": "10.1177/107755876402100811",
+      "venue": "Public Health Economics and Medical Care Abstracts"
+    },
+    {
+      "id": "10.1177/1460458217704244",
+      "title": "Extended use of electronic health records by primary care physicians: Does the electronic health record artefact matter?",
+      "year": 2017,
+      "doi": "10.1177/1460458217704244",
+      "venue": "Health Informatics Journal"
+    },
+    {
+      "id": "10.33915/etd.5166",
+      "title": "Understanding Falls Risk Screening Practices and Potential for Electronic Health Record Data-Driven Falls Risk Identification in Select West Virginia Primary Care Centers",
+      "year": null,
+      "doi": "10.33915/etd.5166",
+      "venue": ""
+    },
+    {
+      "id": "10.3233/978-1-61499-658-3-815",
+      "title": "Electronic Health Record Messaging and Quality of Care for Type 2 Diabetes Patients in Primary Care",
+      "year": 2016,
+      "doi": "10.3233/978-1-61499-658-3-815",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.2196/preprints.88472",
+      "title": "Regional implementation of an electronic health record integrated ambient scribe in primary and secondary care in England: real-time qualitative evaluation (Preprint)",
+      "year": 2025,
+      "doi": "10.2196/preprints.88472",
+      "venue": ""
+    },
+    {
+      "id": "10.1186/s12875-025-02841-x",
+      "title": "The development of electronic health record—extractable quality indicators for osteoporosis in primary care: A rand-modified Delphi method",
+      "year": 2025,
+      "doi": "10.1186/s12875-025-02841-x",
+      "venue": "BMC Primary Care"
+    },
+    {
+      "id": "10.1186/s12875-026-03318-1",
+      "title": "Prevalence, diagnosis gap, and treatment patterns of hypertension in a primary care electronic health record cohort in Qatar: a retrospective cross-sectional study",
+      "year": 2026,
+      "doi": "10.1186/s12875-026-03318-1",
+      "venue": "BMC Primary Care"
+    },
+    {
+      "id": "10.18043/ncm.77.2.112",
+      "title": "The Impacts of Electronic Health Record Implementation on the Health Care Workforce",
+      "year": 2016,
+      "doi": "10.18043/ncm.77.2.112",
+      "venue": "North Carolina Medical Journal"
+    },
+    {
+      "id": "10.1016/j.pcd.2016.02.002",
+      "title": "The completeness of electronic medical record data for patients with Type 2 Diabetes in primary care and its implications for computer modelling of predicted clinical outcomes",
+      "year": 2016,
+      "doi": "10.1016/j.pcd.2016.02.002",
+      "venue": "Primary Care Diabetes"
+    },
+    {
+      "id": "10.2196/preprints.102352",
+      "title": "Electronic Health Record Interoperability Between Primary And Specialised Care In Spain: A Systematic Narrative Review Of Clinical Integration, Regional Variability, And Future Digital Health Challenges (Preprint)",
+      "year": 2026,
+      "doi": "10.2196/preprints.102352",
+      "venue": ""
+    },
+    {
+      "id": "10.1186/s12889-021-10295-w",
+      "title": "A data quality assessment to inform hypertension surveillance using primary care electronic medical record data from Alberta, Canada",
+      "year": 2021,
+      "doi": "10.1186/s12889-021-10295-w",
+      "venue": "BMC Public Health"
+    },
+    {
+      "id": "10.1377/hlthaff.2024.00398",
+      "title": "Electronic Health Record Documentation Burden Crowds Out Health Information Exchange Use By Primary Care Physicians",
+      "year": 2024,
+      "doi": "10.1377/hlthaff.2024.00398",
+      "venue": "Health Affairs"
+    },
+    {
+      "id": "10.3389/fmed.2025.1502184",
+      "title": "Exploring electronic health record systems implementation in primary health care centres in Saudi Arabia: pre-post implementation",
+      "year": 2025,
+      "doi": "10.3389/fmed.2025.1502184",
+      "venue": "Frontiers in Medicine"
+    },
+    {
+      "id": "10.21608/mjcu.2018.56121",
+      "title": "Medical Dental Practitioners Assessments of Electronic Dental Record in Primary Health Care in Kuwait",
+      "year": 2018,
+      "doi": "10.21608/mjcu.2018.56121",
+      "venue": "The Medical Journal of Cairo University"
+    },
+    {
+      "id": "10.1164/ajrccm-conference.2020.201.1_meetingabstracts.a1397",
+      "title": "High Fidelity Electronic Health Record Simulation as a Method of Improving Electronic Health Record Utilization During Pre-Rounding",
+      "year": 2020,
+      "doi": "10.1164/ajrccm-conference.2020.201.1_meetingabstracts.a1397",
+      "venue": "A35. MEDICAL EDUCATION IN PULMONARY AND CRITICAL CARE MEDICINE"
+    },
+    {
+      "id": "10.1080/17538157.2021.1990933",
+      "title": "The impact of electronic health record functions on patterns of depression treatment in primary care",
+      "year": 2021,
+      "doi": "10.1080/17538157.2021.1990933",
+      "venue": "Informatics for Health and Social Care"
+    },
+    {
+      "id": "10.4102/phcfm.v10i1.1746",
+      "title": "Electronic health record system in the public health care sector of South Africa: A systematic literature review",
+      "year": 2018,
+      "doi": "10.4102/phcfm.v10i1.1746",
+      "venue": "African Journal of Primary Health Care &amp; Family Medicine"
+    },
+    {
+      "id": "10.1093/med/9780190222147.003.0231",
+      "title": "Essay I Electronic Health Records",
+      "year": 2015,
+      "doi": "10.1093/med/9780190222147.003.0231",
+      "venue": "The Practical Playbook"
+    },
+    {
+      "id": "10.2196/medinform.6530",
+      "title": "Weighting Primary Care Patient Panel Size: A Novel Electronic Health Record-Derived Measure Using Machine Learning",
+      "year": 2016,
+      "doi": "10.2196/medinform.6530",
+      "venue": "JMIR Medical Informatics"
+    },
+    {
+      "id": "10.3233/978-1-60750-946-2-459",
+      "title": "Electronic Health Record on Cards",
+      "year": 2004,
+      "doi": "10.3233/978-1-60750-946-2-459",
+      "venue": "Studies in Health Technology and Informatics"
+    },
+    {
+      "id": "10.3109/02813438409017714",
+      "title": "A Medical Record and Information System for Primary Health Care in Iceland: The Egilsstadir Project",
+      "year": 1984,
+      "doi": "10.3109/02813438409017714",
+      "venue": "Scandinavian Journal of Primary Health Care"
+    },
+    {
+      "id": "10.33140/ijwhc/02/02/00006",
+      "title": "The Effect of Electronic Medical Record Adaptation on Reported Medication Errors in Peripartum Care Areas",
+      "year": 2017,
+      "doi": "10.33140/ijwhc/02/02/00006",
+      "venue": "International Journal of Women’s Health Care"
+    },
+    {
+      "id": "10.2196/35726",
+      "title": "Harnessing the Electronic Health Care Record to Optimize Patient Safety in Primary Care: Framework for Evaluating e–Safety-Netting Tools",
+      "year": 2022,
+      "doi": "10.2196/35726",
+      "venue": "JMIR Medical Informatics"
+    },
+    {
+      "id": "10.1177/21501319231210616",
+      "title": "Assessing the Validity of Electronic Medical Records for Identifying High Antibiotic Prescribers in Primary Care",
+      "year": 2023,
+      "doi": "10.1177/21501319231210616",
+      "venue": "Journal of Primary Care &amp; Community Health"
+    },
+    {
+      "id": "10.4088/pcc.21m03069",
+      "title": "Prevalence of Tardive Dyskinesia in an Electronic Medical Record Study at a Large Community Mental Health Treatment Center",
+      "year": 2022,
+      "doi": "10.4088/pcc.21m03069",
+      "venue": "The Primary Care Companion For CNS Disorders"
+    },
+    {
+      "id": "10.1037/fsh0000778",
+      "title": "Leveraging the electronic medical record to measure fidelity to the primary care behavioral health model: Implications for clinical and research pursuits.",
+      "year": 2023,
+      "doi": "10.1037/fsh0000778",
+      "venue": "Families, Systems, &amp; Health"
+    },
+    {
+      "id": "10.3233/978-1-60750-709-3-367",
+      "title": "Data that Makes a Difference in Quality Improvements in Primary Health Care: Approaches through a Pan-Canadian Voluntary Electronic Medical Record Source",
+      "year": 2011,
+      "doi": "10.3233/978-1-60750-709-3-367",
+      "venue": "Studies in Health Technology and Informatics"
+    }
+  ]
+}

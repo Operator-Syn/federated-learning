@@ -1,0 +1,22 @@
+{
+  "search_id": "L10",
+  "source": "openalex",
+  "topic": "Philippine health records",
+  "exact_string": "Philippines \"primary health care\" \"electronic medical record\"",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 1,
+  "retrieved": 1,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.47895/amp.vi0.8911",
+      "title": "Understanding Adoption of Electronic Medical Records (EMRs) during a Health Emergency: An Analysis of EMR Usage Logs from Rural Health Facilities in the Philippines",
+      "year": 2024,
+      "doi": "10.47895/amp.vi0.8911",
+      "venue": "Acta Medica Philippina"
+    }
+  ]
+}

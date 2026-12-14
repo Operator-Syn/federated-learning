@@ -1,0 +1,715 @@
+{
+  "search_id": "L8",
+  "source": "crossref",
+  "topic": "drug stockout",
+  "exact_string": "drug stockout \"supply chain\" forecasting",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 1771711,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.31387/oscm0400254",
+      "title": "Impact of Stockout Compensation in E-Commerce Drop-Shipping Supply Chain",
+      "year": 2020,
+      "doi": "10.31387/oscm0400254",
+      "venue": "Operations and Supply Chain Management: An International Journal"
+    },
+    {
+      "id": "10.1109/logistiqua66323.2025.11122714",
+      "title": "Medication Expiration and Stockout Reduction in Moroccan Healthcare: A DMAIC-Driven Optimization of Pharmaceutical Supply Chain at CHU Oujda",
+      "year": 2025,
+      "doi": "10.1109/logistiqua66323.2025.11122714",
+      "venue": "2025 16th International Conference on Logistics and Supply Chain Management (LOGISTIQUA)"
+    },
+    {
+      "id": "10.1007/978-3-662-11377-6_17",
+      "title": "A New Customer-Oriented Methodology to Evaluate Supply Chain Lost Sales Costs Due to Stockout in Consumer Goods Sectors",
+      "year": 2002,
+      "doi": "10.1007/978-3-662-11377-6_17",
+      "venue": "Cost Management in Supply Chains"
+    },
+    {
+      "id": "10.1109/soli.2008.4682889",
+      "title": "Revenue-Sharing contract of supply chain with waste-averse and stockout-averse preferences",
+      "year": 2008,
+      "doi": "10.1109/soli.2008.4682889",
+      "venue": "2008 IEEE International Conference on Service Operations and Logistics, and Informatics"
+    },
+    {
+      "id": "10.1109/cadiag.2018.8751450",
+      "title": "Stockout Prediction Using Matrices and Linear Supply Chain Model",
+      "year": 2018,
+      "doi": "10.1109/cadiag.2018.8751450",
+      "venue": "2018 International Conference on Control, Automation and Diagnosis (ICCAD)"
+    },
+    {
+      "id": "10.1002/9781119477792.ch1",
+      "title": "Demand‐Driven Forecasting in the Supply Chain",
+      "year": 2018,
+      "doi": "10.1002/9781119477792.ch1",
+      "venue": "The Cloud‐Based Demand‐Driven Supply Chain"
+    },
+    {
+      "id": "10.1504/ijmor.2016.074854",
+      "title": "Stockout aversion in retailing supply chain using newsvendor models",
+      "year": 2016,
+      "doi": "10.1504/ijmor.2016.074854",
+      "venue": "International Journal of Mathematics in Operational Research"
+    },
+    {
+      "id": "10.1016/j.sca.2025.100115",
+      "title": "A system dynamics approach for leveraging blockchain technology to enhance demand forecasting in supply chain management",
+      "year": 2025,
+      "doi": "10.1016/j.sca.2025.100115",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.4324/9781003704546-3",
+      "title": "Forecasting in a Supply Chain",
+      "year": 2025,
+      "doi": "10.4324/9781003704546-3",
+      "venue": "Supply Chain Management in the 21st Century"
+    },
+    {
+      "id": "10.70675/56973b66z282az4367zb257z7ca9faff4c55",
+      "title": "Artificial inteligence in supply chain demand forecasting",
+      "year": null,
+      "doi": "10.70675/56973b66z282az4367zb257z7ca9faff4c55",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013270200004568",
+      "title": "Sales Forecasting in Retail Supply Chain Management",
+      "year": 2024,
+      "doi": "10.5220/0013270200004568",
+      "venue": "Proceedings of the 1st International Conference on E-commerce and Artificial Intelligence"
+    },
+    {
+      "id": "10.46254/in02.20220368",
+      "title": "Stockout Prediction in Multi Echelon Supply Chain using Machine Learning Algorithms",
+      "year": 2022,
+      "doi": "10.46254/in02.20220368",
+      "venue": "Proceedings of the International Conference on Industrial Engineering and Operations Management"
+    },
+    {
+      "id": "10.1201/9781032620701-7",
+      "title": "Supply Chain Forecasting",
+      "year": 2024,
+      "doi": "10.1201/9781032620701-7",
+      "venue": "Flexible Supply Chain"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100240",
+      "title": "Supply chain-informed neural networks: Embedding operational constraints into deep demand forecasting",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100240",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1081/e-escm-120048222",
+      "title": "Forecasting: Weaknesses",
+      "year": 2015,
+      "doi": "10.1081/e-escm-120048222",
+      "venue": "Encyclopedia of Supply Chain Management"
+    },
+    {
+      "id": "10.1515/9783110671124-030",
+      "title": "Bibliography",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-030",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-fm",
+      "title": "Frontmatter",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-fm",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-031",
+      "title": "Glossary",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-031",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-205",
+      "title": "Introduction",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-205",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-201",
+      "title": "Acknowledgments",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-201",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1108/14637150010352408",
+      "title": "Supply chain forecasting – Collaborative forecasting supports supply chain management",
+      "year": 2000,
+      "doi": "10.1108/14637150010352408",
+      "venue": "Business Process Management Journal"
+    },
+    {
+      "id": "10.3233/ica-130432",
+      "title": "Computationally automated questioning strategies for fast cost functions convergence at supply chain stockout evaluation",
+      "year": 2013,
+      "doi": "10.3233/ica-130432",
+      "venue": "Integrated Computer-Aided Engineering"
+    },
+    {
+      "id": "10.1515/9783110671124-toc",
+      "title": "Contents",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-toc",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124",
+      "title": "Data Science for Supply Chain Forecasting",
+      "year": 2021,
+      "doi": "10.1515/9783110671124",
+      "venue": ""
+    },
+    {
+      "id": "10.1515/9783110671124-032",
+      "title": "Index",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-032",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1201/9781315159096-4",
+      "title": "Forecasting in Global Supply Chain Engineering",
+      "year": 2019,
+      "doi": "10.1201/9781315159096-4",
+      "venue": "Supply Chain Engineering and Logistics Handbook"
+    },
+    {
+      "id": "10.1201/9781003509561-1",
+      "title": "Demand forecasting to optimize supply chain management",
+      "year": 2024,
+      "doi": "10.1201/9781003509561-1",
+      "venue": "Supply Chain Management"
+    },
+    {
+      "id": "10.1515/9783110671124-015",
+      "title": "15 Forest",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-015",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.2139/ssrn.3038014",
+      "title": "Quantile Smoothing in Supply Chain and Logistics Forecasting",
+      "year": 2017,
+      "doi": "10.2139/ssrn.3038014",
+      "venue": ""
+    },
+    {
+      "id": "10.1515/9783110671124-008",
+      "title": "8 Overfitting",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-008",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-010",
+      "title": "10 Outliers",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-010",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-013",
+      "title": "13 Tree",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-013",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-004",
+      "title": "4 Underfitting",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-004",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-029",
+      "title": "A Python",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-029",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1016/j.techfore.2022.122026",
+      "title": "Industry 4.0 enables supply chain resilience and supply chain performance",
+      "year": 2022,
+      "doi": "10.1016/j.techfore.2022.122026",
+      "venue": "Technological Forecasting and Social Change"
+    },
+    {
+      "id": "10.1016/s1477-4070(07)00212-7",
+      "title": "Fully synchronized supply chain forecasting",
+      "year": null,
+      "doi": "10.1016/s1477-4070(07)00212-7",
+      "venue": "Advances in Business and Management Forecasting"
+    },
+    {
+      "id": "10.1081/e-escm-120048123",
+      "title": "Forecasting: Customer Linkages",
+      "year": 2015,
+      "doi": "10.1081/e-escm-120048123",
+      "venue": "Encyclopedia of Supply Chain Management"
+    },
+    {
+      "id": "10.4324/9780203804391-9",
+      "title": "Demand Management and Forecasting",
+      "year": 2012,
+      "doi": "10.4324/9780203804391-9",
+      "venue": "Tourism Supply Chain Management"
+    },
+    {
+      "id": "10.1515/9783110671124-023",
+      "title": "23 Clustering",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-023",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1080/16258312.2011.11517275",
+      "title": "Demand Forecasting and Planning in the Supply Chain",
+      "year": 2011,
+      "doi": "10.1080/16258312.2011.11517275",
+      "venue": "Supply Chain Forum: An International Journal"
+    },
+    {
+      "id": "10.1016/j.sca.2023.100026",
+      "title": "A new key performance indicator model for demand forecasting in inventory management considering supply chain reliability and seasonality",
+      "year": 2023,
+      "doi": "10.1016/j.sca.2023.100026",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1111/jscm.12111",
+      "title": "Forecasting and Performance: Conceptualizing Forecasting Management Competence as a Higher‐Order Construct",
+      "year": 2016,
+      "doi": "10.1111/jscm.12111",
+      "venue": "Journal of Supply Chain Management"
+    },
+    {
+      "id": "10.1016/j.clscn.2022.100078",
+      "title": "Multivariate time-series blood donation/demand forecasting for resilient supply chain management during COVID-19 pandemic",
+      "year": 2022,
+      "doi": "10.1016/j.clscn.2022.100078",
+      "venue": "Cleaner Logistics and Supply Chain"
+    },
+    {
+      "id": "10.1515/9783110671124-002",
+      "title": "2 Forecast KPI",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-002",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-003",
+      "title": "3 Exponential Smoothing",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-003",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1201/9781003664246-4",
+      "title": "Forecasting",
+      "year": 2025,
+      "doi": "10.1201/9781003664246-4",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1515/9783110671124-006",
+      "title": "6 Model Optimization",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-006",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-016",
+      "title": "16 Feature Importance",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-016",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-014",
+      "title": "14 Parameter Optimization",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-014",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1016/b978-0-443-33807-6.00007-8",
+      "title": "Demand forecasting and inventory management for supply chain sustainability",
+      "year": 2027,
+      "doi": "10.1016/b978-0-443-33807-6.00007-8",
+      "venue": "Sustainable Supply Chain Management"
+    },
+    {
+      "id": "10.1515/9783110671124-022",
+      "title": "22 Categorical Features",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-022",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-026",
+      "title": "26 Judgmental Forecasts",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-026",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1016/j.techfore.2025.124446",
+      "title": "How generative AI adoption affects supply chain resilience: An operations and supply chain management perspective",
+      "year": 2026,
+      "doi": "10.1016/j.techfore.2025.124446",
+      "venue": "Technological Forecasting and Social Change"
+    },
+    {
+      "id": "10.1515/9783110671124-025",
+      "title": "25 Neural Networks",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-025",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-202",
+      "title": "About the Author",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-202",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-012",
+      "title": "12 Machine Learning",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-012",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-001",
+      "title": "1 Moving Average",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-001",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.5220/0013206900004568",
+      "title": "Machine Learning Implementation for Demand Forecasting in Supply Chain Management",
+      "year": 2024,
+      "doi": "10.5220/0013206900004568",
+      "venue": "Proceedings of the 1st International Conference on E-commerce and Artificial Intelligence"
+    },
+    {
+      "id": "10.1515/9783110671124-019",
+      "title": "19 Adaptive Boosting",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-019",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1201/b18697-4",
+      "title": "Pharmacy Compounding: The Supply Chain World",
+      "year": 2015,
+      "doi": "10.1201/b18697-4",
+      "venue": "Pharmaceutical Supply Chain"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100228",
+      "title": "A hierarchical forecasting approach for pricing decisions in capacity-constrained cold storage supply chains",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100228",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1007/978-3-319-32441-8_3",
+      "title": "Collaborative Forecasting in Retail Supply Chains",
+      "year": 2016,
+      "doi": "10.1007/978-3-319-32441-8_3",
+      "venue": "Springer Series in Supply Chain Management"
+    },
+    {
+      "id": "10.1007/978-1-4899-7578-2_5",
+      "title": "Forecasting in the Supply Chain Environment",
+      "year": 2015,
+      "doi": "10.1007/978-1-4899-7578-2_5",
+      "venue": "Distribution Planning and Control"
+    },
+    {
+      "id": "10.47604/ijscm.3074",
+      "title": "Forecasting Accuracy through Machine Learning in Supply Chain Management",
+      "year": 2024,
+      "doi": "10.47604/ijscm.3074",
+      "venue": "International Journal of Supply Chain Management"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100210",
+      "title": "A Monte Carlo-based approach to demand forecasting and stochastic optimization in supply chains",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100210",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1504/ijbda.2020.108700",
+      "title": "Supply chain inventory stockout prediction using machine learning classifiers",
+      "year": 2020,
+      "doi": "10.1504/ijbda.2020.108700",
+      "venue": "International Journal of Business and Data Analytics"
+    },
+    {
+      "id": "10.1515/9783110671124-009",
+      "title": "9 Triple Exponential Smoothing",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-009",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-028",
+      "title": "Now It’s Your Turn!",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-028",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-021",
+      "title": "21 Extreme Gradient Boosting",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-021",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-018",
+      "title": "18 Feature Optimization #1",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-018",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1108/jhlscm-07-2020-0061",
+      "title": "A collaborative approach to maintaining optimal inventory and mitigating stockout risks during a pandemic: capabilities for enabling health-care supply chain resilience",
+      "year": 2021,
+      "doi": "10.1108/jhlscm-07-2020-0061",
+      "venue": "Journal of Humanitarian Logistics and Supply Chain Management"
+    },
+    {
+      "id": "10.1201/b19327-7",
+      "title": "Demand Forecasting and Demand Management",
+      "year": 2015,
+      "doi": "10.1201/b19327-7",
+      "venue": "Basics of Supply Chain Management"
+    },
+    {
+      "id": "10.1515/9783110671124-024",
+      "title": "24 Feature Optimization #2",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-024",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-027",
+      "title": "27 Forecast Value Added",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-027",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1515/9783110671124-005",
+      "title": "5 Double Exponential Smoothing",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-005",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.21236/ada626751",
+      "title": "Demand Forecasting: DLA'S Aviation Supply Chain High Value Products",
+      "year": 2015,
+      "doi": "10.21236/ada626751",
+      "venue": ""
+    },
+    {
+      "id": "10.1142/9789813108806_0002",
+      "title": "Forecasting and Demand Management",
+      "year": 2017,
+      "doi": "10.1142/9789813108806_0002",
+      "venue": "Managing Supply Chain Operations"
+    },
+    {
+      "id": "10.1515/9783110671124-017",
+      "title": "17 Extremely Randomized Trees",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-017",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.59490/jscms.2024.7758",
+      "title": "Behavioral theories in inventory management and forecasting: Driving supply chain resilience",
+      "year": 2024,
+      "doi": "10.59490/jscms.2024.7758",
+      "venue": "Journal of Supply Chain Management Science"
+    },
+    {
+      "id": "10.33197/jlscc.v4i1.3003",
+      "title": "Optimasi Safety Stock dan Reorder Point untuk Mengurangi Stockout  Produk Jadi di PT XYZ",
+      "year": 2025,
+      "doi": "10.33197/jlscc.v4i1.3003",
+      "venue": "Jurnal Logic: Logistics &amp; Supply Chain Center"
+    },
+    {
+      "id": "10.1016/j.sca.2025.100180",
+      "title": "A hybrid learning framework for forecasting uncertainty and adaptive inventory planning in retail supply chains",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2025.100180",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1016/j.techfore.2016.07.015",
+      "title": "Effects of innovation leadership and supply chain innovation on supply chain efficiency: Focusing on hospital size",
+      "year": 2016,
+      "doi": "10.1016/j.techfore.2016.07.015",
+      "venue": "Technological Forecasting and Social Change"
+    },
+    {
+      "id": "10.1016/j.sca.2023.100032",
+      "title": "A novel multi-phase hierarchical forecasting approach with machine learning in supply chain management",
+      "year": 2023,
+      "doi": "10.1016/j.sca.2023.100032",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1016/j.techfore.2025.124244",
+      "title": "Forging sustainable synergies: Unleashing fintech-driven supply chain collaboration for enhanced green supply chain performance",
+      "year": 2025,
+      "doi": "10.1016/j.techfore.2025.124244",
+      "venue": "Technological Forecasting and Social Change"
+    },
+    {
+      "id": "10.1016/b978-0-443-33807-6.00013-3",
+      "title": "An integrated study of the natural gas supply chain and data-driven demand forecasting for Türkiye",
+      "year": 2027,
+      "doi": "10.1016/b978-0-443-33807-6.00013-3",
+      "venue": "Sustainable Supply Chain Management"
+    },
+    {
+      "id": "10.1515/9783110671124-011",
+      "title": "11 Triple Additive Exponential Smoothing",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-011",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.1080/16258312.2011.11517278",
+      "title": "Traffic Forecasting in Moroccan Ports",
+      "year": 2011,
+      "doi": "10.1080/16258312.2011.11517278",
+      "venue": "Supply Chain Forum: An International Journal"
+    },
+    {
+      "id": "10.31219/osf.io/9e4p3_v1",
+      "title": "Machine Learning for Demand Forecasting in Supply Chain Optimization",
+      "year": 2025,
+      "doi": "10.31219/osf.io/9e4p3_v1",
+      "venue": ""
+    },
+    {
+      "id": "10.70675/046b2a29z376cz4bebzb0bbzac1bc4c90b87",
+      "title": "Basket data-driven forecasting and inventory management for omnichannel supply chain",
+      "year": null,
+      "doi": "10.70675/046b2a29z376cz4bebzb0bbzac1bc4c90b87",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781119584445.ch2",
+      "title": "Forecasting and Demand Modeling",
+      "year": 2019,
+      "doi": "10.1002/9781119584445.ch2",
+      "venue": "Fundamentals of Supply Chain Theory"
+    },
+    {
+      "id": "10.1515/9783110671124-203",
+      "title": "Foreword – Second Edition",
+      "year": 2021,
+      "doi": "10.1515/9783110671124-203",
+      "venue": "Data Science for Supply Chain Forecasting"
+    },
+    {
+      "id": "10.3390/forecast7010010",
+      "title": "Exchange Rates, Supply Chain Activity/Disruption Effects, and Exports",
+      "year": 2025,
+      "doi": "10.3390/forecast7010010",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100194",
+      "title": "An analytics-driven hybrid method for multi-item demand forecasting in supply chains",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100194",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1016/b978-0-443-18464-2.00011-x",
+      "title": "Predictive big data analytics for supply chain demand forecasting",
+      "year": 2024,
+      "doi": "10.1016/b978-0-443-18464-2.00011-x",
+      "venue": "Computational Intelligence Techniques for Sustainable Supply Chain Management"
+    },
+    {
+      "id": "10.20545/isctj.v01.i01.04",
+      "title": "Evaluating the Impacts of Automation on Disrupting the Counterfeit Drug Supply Chain",
+      "year": 2015,
+      "doi": "10.20545/isctj.v01.i01.04",
+      "venue": "International Supply Chain Technology Journal"
+    },
+    {
+      "id": "10.1016/s0169-2070(03)00030-x",
+      "title": "The Effect of Collaborative Forecasting on Supply Chain Performance",
+      "year": 2003,
+      "doi": "10.1016/s0169-2070(03)00030-x",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1080/16258312.2011.11517277",
+      "title": "Improving the Performance of Popular Supply Chain Forecasting Techniques",
+      "year": 2011,
+      "doi": "10.1080/16258312.2011.11517277",
+      "venue": "Supply Chain Forum: An International Journal"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2018.11.003",
+      "title": "Contributing editors and referees for this Special Issue on Supply Chain Forecasting",
+      "year": 2019,
+      "doi": "10.1016/j.ijforecast.2018.11.003",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.5220/0002008503720375",
+      "title": "MODELLING COLLABORATIVE FORECASTING IN DECENTRALIZED SUPPLY CHAIN NETWORKS WITH A MULTIAGENT SYSTEM",
+      "year": 2009,
+      "doi": "10.5220/0002008503720375",
+      "venue": "Proceedings of the 11th International Conference on Enterprise Information"
+    },
+    {
+      "id": "10.2139/ssrn.6565238",
+      "title": "AI-Driven CAPEX Forecasting for Resilient Energy Supply Chains: Integrating Offshore Project Planning with Supply Chain Risk Analytics",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6565238",
+      "venue": ""
+    }
+  ]
+}

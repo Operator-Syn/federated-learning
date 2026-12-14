@@ -1,0 +1,372 @@
+{
+  "search_id": "L9",
+  "source": "openalex",
+  "topic": "prescriptive analytics",
+  "exact_string": "\"prescriptive analytics\" demand prediction",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 51,
+  "retrieved": 51,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.1016/j.ejor.2022.06.011",
+      "title": "Prescriptive analytics for a multi-shift staffing problem",
+      "year": 2022,
+      "doi": "10.1016/j.ejor.2022.06.011",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1007/978-3-031-24907-5_4",
+      "title": "Prescriptive Analytics for Data-Driven Capacity Management",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-24907-5_4",
+      "venue": "Lecture notes in operations research"
+    },
+    {
+      "id": "10.25972/opus-24042",
+      "title": "Prescriptive Analytics for Data-driven Capacity Management",
+      "year": 2021,
+      "doi": "10.25972/opus-24042",
+      "venue": "Online Publication Service of Würzburg University (Würzburg University)"
+    },
+    {
+      "id": "10.1063/5.0234830",
+      "title": "Optimizing employee recruitment: A prescriptive analytics review",
+      "year": 2024,
+      "doi": "10.1063/5.0234830",
+      "venue": "AIP conference proceedings"
+    },
+    {
+      "id": "10.7232/iems.2024.23.2.218",
+      "title": "Prescriptive Analytics in Retail: Joint Price and Transshipment Optimization",
+      "year": 2024,
+      "doi": "10.7232/iems.2024.23.2.218",
+      "venue": "Industrial Engineering & Management Systems"
+    },
+    {
+      "id": "10.1007/s10729-020-09536-y",
+      "title": "A predictive and prescriptive analytical framework for scheduling language medical interpreters",
+      "year": 2021,
+      "doi": "10.1007/s10729-020-09536-y",
+      "venue": "Health Care Management Science"
+    },
+    {
+      "id": "10.32469/10355/91687",
+      "title": "Improving cardiac care delivery using predictive and prescriptive analytics",
+      "year": 2022,
+      "doi": "10.32469/10355/91687",
+      "venue": "MOspace Institutional Repository (University of Missouri)"
+    },
+    {
+      "id": "10.25972/opus-20651",
+      "title": "Data-driven Operations Management: From Predictive to Prescriptive Analytics",
+      "year": 2020,
+      "doi": "10.25972/opus-20651",
+      "venue": "Online Publication Service of Würzburg University (Würzburg University)"
+    },
+    {
+      "id": "10.31436/ijpcc.v12i2.709",
+      "title": "Optimising L-Shaped Courtyard Building Design Using Prescriptive Analytics",
+      "year": 2026,
+      "doi": "10.31436/ijpcc.v12i2.709",
+      "venue": "International Journal on Perceptive and Cognitive Computing"
+    },
+    {
+      "id": "10.5121/ijaia.2026.17304",
+      "title": "A PRESCRIPTIVE ANALYTICS FRAMEWORK FOR RISK-INTEGRATED MATERNAL HEALTHCARE RESOURCE ALLOCATION IN ZIMBABWE",
+      "year": 2026,
+      "doi": "10.5121/ijaia.2026.17304",
+      "venue": "International Journal of Artificial Intelligence & Applications"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100253",
+      "title": "A predictive-prescriptive analytics framework for resilient blood supply chain network design",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100253",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1109/iceca66444.2025.11382816",
+      "title": "Prescriptive Analytics for Dynamic Pricing and Automated Load Balancing in a Decentralized Smart Grid",
+      "year": 2025,
+      "doi": "10.1109/iceca66444.2025.11382816",
+      "venue": "International Conference on Electronics, Communication and Aerospace Technology (ICECA)"
+    },
+    {
+      "id": "10.1287/ijoc.2024.0595",
+      "title": "Data-Driven Capacity Management of Ride-Hailing Service with Prescriptive Analytics and Deep Learning",
+      "year": 2026,
+      "doi": "10.1287/ijoc.2024.0595",
+      "venue": "INFORMS journal on computing"
+    },
+    {
+      "id": "10.6084/m9.figshare.32935622.v1",
+      "title": "A Prescriptive Analytics Framework for Risk-Integrated Maternal Healthcare Resource Allocation in Zimbabwe",
+      "year": 2026,
+      "doi": "10.6084/m9.figshare.32935622.v1",
+      "venue": "Figshare"
+    },
+    {
+      "id": "10.1016/j.tre.2025.103963",
+      "title": "Predictive and prescriptive analytics for robust airport gate assignment planning in airside operations under uncertainty",
+      "year": 2025,
+      "doi": "10.1016/j.tre.2025.103963",
+      "venue": "Transportation Research Part E Logistics and Transportation Review"
+    },
+    {
+      "id": "10.21275/sr26502165049",
+      "title": "Benchmark-Guided Prescriptive Analytics for Menu and Margin Optimization in Multi-Location Restaurants",
+      "year": 2026,
+      "doi": "10.21275/sr26502165049",
+      "venue": "International Journal of Science and Research (IJSR)"
+    },
+    {
+      "id": "10.2139/ssrn.7352463",
+      "title": "An Explainable Predictive-Prescriptive Analytics Framework for Resource-Constrained Service Intervention Decisions",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7352463",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.30574/wjaets.2025.15.3.1009",
+      "title": "Autonomous inventory Intelligence: ML-driven predictive and prescriptive analytics for supply chain optimization",
+      "year": 2025,
+      "doi": "10.30574/wjaets.2025.15.3.1009",
+      "venue": "World Journal of Advanced Engineering Technology and Sciences"
+    },
+    {
+      "id": "10.1111/poms.13648",
+      "title": "Operations (management) warp speed: Rapid deployment of hospital‐focused predictive/prescriptive analytics for the COVID‐19 pandemic",
+      "year": 2023,
+      "doi": "10.1111/poms.13648",
+      "venue": "Production and Operations Management"
+    },
+    {
+      "id": "10.66838/sauc.6555",
+      "title": "Prescriptive Analytics in Supply Chain Management: Optimizing Inventory Allocation and Dynamic Pricing Under Uncertainty",
+      "year": 2025,
+      "doi": "10.66838/sauc.6555",
+      "venue": "Street Art & Urban Creativity"
+    },
+    {
+      "id": "10.20319/icbellp.213214",
+      "title": "DATA-DRIVEN CAPACITY MANAGEMENT AND REVENUE MAXIMIZATION OF RIDE-HAILING SERVICE WITH PRESCRIPTIVE ANALYTICS AND DEEP LEARNING",
+      "year": 2024,
+      "doi": "10.20319/icbellp.213214",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.omega.2026.103557",
+      "title": "Prescriptive analytics for hospital drug inventory: A context-aware multi-channel neural network for integrated forecasting and optimization",
+      "year": 2026,
+      "doi": "10.1016/j.omega.2026.103557",
+      "venue": "Omega"
+    },
+    {
+      "id": "10.3390/analytics5040060",
+      "title": "From Prediction to Prescription in Inventory Analytics with Demand-Aware Forecasting and Policy Backtesting",
+      "year": 2026,
+      "doi": "10.3390/analytics5040060",
+      "venue": "Analytics"
+    },
+    {
+      "id": "10.1016/j.ejtl.2026.100188",
+      "title": "Integrating demand prediction and network optimization in fuel retailing: A case study from Türkiye",
+      "year": 2026,
+      "doi": "10.1016/j.ejtl.2026.100188",
+      "venue": "EURO Journal on Transportation and Logistics"
+    },
+    {
+      "id": "10.1063/5.0204918",
+      "title": "Big data applications in food supply chains",
+      "year": 2024,
+      "doi": "10.1063/5.0204918",
+      "venue": "AIP conference proceedings"
+    },
+    {
+      "id": "10.1007/978-3-030-85855-1_8",
+      "title": "Conclusion and Advanced Topics",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-85855-1_8",
+      "venue": "Springer series in supply chain management"
+    },
+    {
+      "id": "10.55041/ijsrem67897",
+      "title": "Data Analysis for Supply Chain Optimization",
+      "year": 2026,
+      "doi": "10.55041/ijsrem67897",
+      "venue": "INTERANTIONAL JOURNAL OF SCIENTIFIC RESEARCH IN ENGINEERING AND MANAGEMENT"
+    },
+    {
+      "id": "10.5281/zenodo.19213206",
+      "title": "ADVANCED OPERATIONS OPTIMIZATION ANALYSIS USING MACHINE LEARNING AND MANAGEMENT SCIENCE",
+      "year": 2026,
+      "doi": "10.5281/zenodo.19213206",
+      "venue": "Center for Management Science Research"
+    },
+    {
+      "id": "10.1016/j.kjs.2026.100660",
+      "title": "A novel machine learning and simulation framework for predictive and prescriptive sustainable road freight",
+      "year": 2026,
+      "doi": "10.1016/j.kjs.2026.100660",
+      "venue": "Kuwait Journal of Science"
+    },
+    {
+      "id": "10.1016/j.ejor.2026.07.009",
+      "title": "Prescriptive modality selection for classification and regression",
+      "year": 2026,
+      "doi": "10.1016/j.ejor.2026.07.009",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.omega.2025.103415",
+      "title": "Distributionally robust optimisation approach for aircraft sequencing and scheduling with learning-driven arrival and departure time predictions",
+      "year": 2025,
+      "doi": "10.1016/j.omega.2025.103415",
+      "venue": "Omega"
+    },
+    {
+      "id": "10.34028/iajit/21/6/4",
+      "title": "Inventory Optimization Using Data Science Technologies for Supply Chain 4.0",
+      "year": 2024,
+      "doi": "10.34028/iajit/21/6/4",
+      "venue": "The International Arab Journal of Information Technology"
+    },
+    {
+      "id": "10.52783/jisem.v8i4.37",
+      "title": "Unified Predictive Analytics Architecture for Supply Chain Accountability and Financial Decision Optimization in CPG and Manufacturing Networks",
+      "year": 2023,
+      "doi": "10.52783/jisem.v8i4.37",
+      "venue": "Journal of Information Systems Engineering & Management"
+    },
+    {
+      "id": "10.1007/978-981-95-9965-3_3",
+      "title": "Analytics for Multi-period Risk-Averse Newsvendor Under Nonstationary Demands",
+      "year": 2021,
+      "doi": "10.1007/978-981-95-9965-3_3",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1016/b978-0-443-48507-7.00012-2",
+      "title": "Artificial intelligence in water resource management",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-48507-7.00012-2",
+      "venue": "Elsevier eBooks"
+    },
+    {
+      "id": "10.1201/9781032622743-6",
+      "title": "An Empirical Investigation on the Effect of Applying Artificial Intelligence Tools in Human Resource Analytics",
+      "year": 2023,
+      "doi": "10.1201/9781032622743-6",
+      "venue": "River Publishers eBooks"
+    },
+    {
+      "id": "10.32996/fcsai.2026.5.9.23",
+      "title": "AI-Driven Predictive Workload Management in Contact Centres: A Review of Forecasting, Staffing, Real-Time Optimization, and Human-AI Governance",
+      "year": 2026,
+      "doi": "10.32996/fcsai.2026.5.9.23",
+      "venue": "Frontiers in Computer Science and Artificial Intelligence"
+    },
+    {
+      "id": "10.55041/isjem06688",
+      "title": "From Data to Decision: A Data Analytics Approach to Sales Optimization",
+      "year": 2026,
+      "doi": "10.55041/isjem06688",
+      "venue": "International Scientific Journal of Engineering and Management"
+    },
+    {
+      "id": "10.1109/airc69745.2026.11631453",
+      "title": "BigQuery-Native Agentic AI Framework for Retail Engagement: From Clickstream to Gamification, Segmentation, and Predictive Insights",
+      "year": 2026,
+      "doi": "10.1109/airc69745.2026.11631453",
+      "venue": "International Conference on Artificial Intelligence, Robotics and Control (AIRC)"
+    },
+    {
+      "id": "title:boosting-store-sales-through-ensemble-learning-informed-promotional-decisions:2025",
+      "title": "Boosting Store Sales Through Ensemble Learning-Informed Promotional Decisions",
+      "year": 2025,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "10.62225/2583049x.2023.3.1.5338",
+      "title": "A Proposed Supply Chain Analytics Framework for Improving Forecasting Accuracy and Reducing Bottlenecks",
+      "year": 2023,
+      "doi": "10.62225/2583049x.2023.3.1.5338",
+      "venue": "International Journal of Advanced Multidisciplinary Research and Studies"
+    },
+    {
+      "id": "10.48550/arxiv.2602.10848",
+      "title": "Time Series Foundation Models for Energy Load Forecasting on Consumer Hardware: A Multi-Dimensional Zero-Shot Benchmark",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2602.10848",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.37547/ijmsphr/volume06issue10-08",
+      "title": "Business Analytics for Quality Improvement: A Case Study in Healthcare Systems",
+      "year": 2025,
+      "doi": "10.37547/ijmsphr/volume06issue10-08",
+      "venue": "International Journal of Medical Science and Public Health Research"
+    },
+    {
+      "id": "10.1007/978-3-032-37777-7_1",
+      "title": "From Descriptive to Predictive Analytics in Healthcare Service Operations: A Strategic Analysis of AI-Driven Digital Twins for Emergency Department Capacity Management",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-37777-7_1",
+      "venue": "Lecture notes in computer science"
+    },
+    {
+      "id": "10.2196/81510",
+      "title": "Development of a Hospital-at-Home Digital Twin for Patients With Frailty: Scoping Review",
+      "year": 2025,
+      "doi": "10.2196/81510",
+      "venue": "Journal of Medical Internet Research"
+    },
+    {
+      "id": "10.32628/ijsrssh243671",
+      "title": "An Integrated Framework for AI and Predictive Analytics in Supply Chain Management",
+      "year": 2024,
+      "doi": "10.32628/ijsrssh243671",
+      "venue": "International Journal of Scientific Research in Humanities and Social Sciences"
+    },
+    {
+      "id": "10.4037/aacnacc2016285",
+      "title": "Analytics 1.0, 2.0, 3.0",
+      "year": 2016,
+      "doi": "10.4037/aacnacc2016285",
+      "venue": "AACN Advanced Critical Care"
+    },
+    {
+      "id": "10.3389/ffutr.2025.1720356",
+      "title": "Freight and logistics grand challenges",
+      "year": 2025,
+      "doi": "10.3389/ffutr.2025.1720356",
+      "venue": "Frontiers in Future Transportation"
+    },
+    {
+      "id": "10.5281/zenodo.22894164",
+      "title": "Data Intelligence: Mathematical Models, Machine Learning and Analytical Discovery",
+      "year": 2026,
+      "doi": "10.5281/zenodo.22894164",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1016/j.gpb.2020.01.002",
+      "title": "The Birth of Bio-Data Science: Trends, Expectations, and Applications",
+      "year": 2020,
+      "doi": "10.1016/j.gpb.2020.01.002",
+      "venue": "Genomics Proteomics & Bioinformatics"
+    },
+    {
+      "id": "10.5281/zenodo.20606019",
+      "title": "Transforming Traditional Cost Accounting through Generative AI Integration: A Paradigm Shift for Modern Management Accounting",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20606019",
+      "venue": ""
+    }
+  ]
+}

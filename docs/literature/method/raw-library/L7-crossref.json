@@ -1,0 +1,715 @@
+{
+  "search_id": "L7",
+  "source": "crossref",
+  "topic": "medicine demand",
+  "exact_string": "\"medicine demand\" forecasting pharmacy",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 4711319,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.2139/ssrn.6086588",
+      "title": "Comparative Performance of Machine Learning Models for Forecasting Hospital Pharmacy Drug Demand",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6086588",
+      "venue": ""
+    },
+    {
+      "id": "10.59324/ejsmt.2025.1(1).06",
+      "title": "Privacy-Preserving Federated Demand Forecasting across Healthcare and Pharmacy Networks",
+      "year": 2025,
+      "doi": "10.59324/ejsmt.2025.1(1).06",
+      "venue": "EJSMT"
+    },
+    {
+      "id": "10.1201/9781482275605-10",
+      "title": "Peak demand forecasting.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-10",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1007/978-981-16-7893-6_6",
+      "title": "Advanced Demand Forecasting and Inventory Management Methods in Hospital Pharmacy",
+      "year": 2022,
+      "doi": "10.1007/978-981-16-7893-6_6",
+      "venue": "Translational Bioinformatics"
+    },
+    {
+      "id": "10.1201/9781482275605-13",
+      "title": "Short term demand forecasting.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-13",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1201/9781482275605-11",
+      "title": "Forecasting industrial demand for water.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-11",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1201/9781482275605-18",
+      "title": "Demand forecasting and planning policy.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-18",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.3390/pharmacy12030086",
+      "title": "Challenges and the Way Forward in Demand-Forecasting Practices within the Ethiopian Public Pharmaceutical Supply Chain",
+      "year": 2024,
+      "doi": "10.3390/pharmacy12030086",
+      "venue": "Pharmacy"
+    },
+    {
+      "id": "10.1201/9781482275605-7",
+      "title": "Demand forecasting in the water industry.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-7",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.5204/thesis.eprints.260924",
+      "title": "Exploration of Medicine Shortages and Demand Forecasting in Managing Medicine Shortages in State Hospitals, Sri Lanka",
+      "year": null,
+      "doi": "10.5204/thesis.eprints.260924",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781119203612.ch2",
+      "title": "What is Demand‐Driven Forecasting?",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.ch2",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781118691861.ch2",
+      "title": "What is Demand‐Driven Forecasting?",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch2",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1201/9781482275605-8",
+      "title": "Water demand forecasting and the social sciences.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-8",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1201/9781482275605-9",
+      "title": "Short term demand forecasting - some engineering considerations.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-9",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1016/b978-1-85573-241-4.50004-x",
+      "title": "Demand forecasting and inventory control",
+      "year": 1997,
+      "doi": "10.1016/b978-1-85573-241-4.50004-x",
+      "venue": "Demand Forecasting and Inventory Control"
+    },
+    {
+      "id": "10.1201/9781482275605-19",
+      "title": "Domestic demand forecasting in the electricity supply industry.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-19",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1201/9781482275605-6",
+      "title": "The basis and practice of water demand forecasting.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-6",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1201/9781482275605-14",
+      "title": "Water demand forecasting in system development and control.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-14",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.63345/ijrmp.v11.i5.1",
+      "title": "Impact of AI-Based Demand Forecasting on Pharmaceutical Logistics",
+      "year": 2022,
+      "doi": "10.63345/ijrmp.v11.i5.1",
+      "venue": "International Journal for Research in Management &amp; Pharmacy"
+    },
+    {
+      "id": "10.1201/9781482275605-5",
+      "title": "Introduction: Environmental Issues and the Water Demand Forecasting Workshop",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-5",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.1002/9781119135289.ch6",
+      "title": "Forecasting Mean Demand",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch6",
+      "venue": "Intermittent Demand Forecasting"
+    },
+    {
+      "id": "10.1016/b978-1-85573-241-4.50005-1",
+      "title": "Short-term forecasting for stationary demand situations",
+      "year": 1997,
+      "doi": "10.1016/b978-1-85573-241-4.50005-1",
+      "venue": "Demand Forecasting and Inventory Control"
+    },
+    {
+      "id": "10.1515/9781501506024-009",
+      "title": "Chapter 9. World-Class Demand Forecasting",
+      "year": 2018,
+      "doi": "10.1515/9781501506024-009",
+      "venue": "Demand and Supply Integration"
+    },
+    {
+      "id": "10.1201/9781482275605-17",
+      "title": "The Kielder Water scheme - financial and environmental implications of demand forecasting.",
+      "year": 1986,
+      "doi": "10.1201/9781482275605-17",
+      "venue": "Water Demand Forecasting"
+    },
+    {
+      "id": "10.63345/ijrmp.v10.i9.2",
+      "title": "Use of Predictive Analytics in Demand Forecasting for Rare Disease Medications",
+      "year": 2021,
+      "doi": "10.63345/ijrmp.v10.i9.2",
+      "venue": "International Journal for Research in Management &amp; Pharmacy"
+    },
+    {
+      "id": "10.1002/9781119203612.ch9",
+      "title": "Strategic Value Assessment: Assessing the Readiness of Your Demand Forecasting Process",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.ch9",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781118691861.ch11",
+      "title": "Strategic Value Assessment: Assessing the Readiness of Your Demand Forecasting Process",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch11",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1007/978-3-319-11976-2_1",
+      "title": "Demand Forecasting for Inventory Control",
+      "year": 2014,
+      "doi": "10.1007/978-3-319-11976-2_1",
+      "venue": "Demand Forecasting for Inventory Control"
+    },
+    {
+      "id": "10.4324/9780080494968-17",
+      "title": "Qualitative forecasting methods",
+      "year": 2012,
+      "doi": "10.4324/9780080494968-17",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.5530/jppcm.2018.1s.28",
+      "title": "Forecasting the Demand of Clinical Pharmacist Workforce in Future Fifteen Years (2016-2030) at all Healthcare institutions in Saudi Arabia",
+      "year": 2018,
+      "doi": "10.5530/jppcm.2018.1s.28",
+      "venue": "Journal of Pharmacy Practice and Community Medicine"
+    },
+    {
+      "id": "10.83842/demandplafor",
+      "title": "Demand Planning and Forecasting",
+      "year": null,
+      "doi": "10.83842/demandplafor",
+      "venue": ""
+    },
+    {
+      "id": "10.1515/9781501506024-006",
+      "title": "Chapter 6. Qualitative Forecasting",
+      "year": 2018,
+      "doi": "10.1515/9781501506024-006",
+      "venue": "Demand and Supply Integration"
+    },
+    {
+      "id": "10.4324/9780080494968-11",
+      "title": "The tourism forecasting process",
+      "year": 2012,
+      "doi": "10.4324/9780080494968-11",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.1007/978-3-030-36529-5_2",
+      "title": "Modeling for Energy Demand Forecasting",
+      "year": 2020,
+      "doi": "10.1007/978-3-030-36529-5_2",
+      "venue": "Hybrid Intelligent Technologies in Energy Demand Forecasting"
+    },
+    {
+      "id": "10.1002/9781119135289.ch7",
+      "title": "Forecasting the Variance of Demand and Forecast Error",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch7",
+      "venue": "Intermittent Demand Forecasting"
+    },
+    {
+      "id": "10.1201/9781003541875-4",
+      "title": "Generative AI Based Demand Forecasting for Third-Party Logistics",
+      "year": 2026,
+      "doi": "10.1201/9781003541875-4",
+      "venue": "Engineering Applications of AI for Demand Forecasting"
+    },
+    {
+      "id": "10.1515/9781501506024-005",
+      "title": "Chapter 5. Quantitative Forecasting Techniques",
+      "year": 2018,
+      "doi": "10.1515/9781501506024-005",
+      "venue": "Demand and Supply Integration"
+    },
+    {
+      "id": "10.4324/9780080494968-10",
+      "title": "Alternative forecasting methods and evaluation",
+      "year": 2012,
+      "doi": "10.4324/9780080494968-10",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.33545/26647222.2025.v7.i2c.444",
+      "title": "Modeling demand forecasting algorithms for hospital pharmacy inventory optimization at Yokohama Bay area multi-campus medical centers",
+      "year": 2025,
+      "doi": "10.33545/26647222.2025.v7.i2c.444",
+      "venue": "International Journal of Pharmacy and Pharmaceutical Science"
+    },
+    {
+      "id": "10.1016/s0160-3450(16)32248-6",
+      "title": "Forecasting Pharmacy Practice 2000",
+      "year": 1984,
+      "doi": "10.1016/s0160-3450(16)32248-6",
+      "venue": "American Pharmacy"
+    },
+    {
+      "id": "10.1016/b978-0-7506-5170-7.50013-1",
+      "title": "Qualitative forecasting methods",
+      "year": 2001,
+      "doi": "10.1016/b978-0-7506-5170-7.50013-1",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.4324/9780080519418-13",
+      "title": "Evaluation of Forecasting Performance",
+      "year": 2012,
+      "doi": "10.4324/9780080519418-13",
+      "venue": "Tourism Demand Modelling and Forecasting"
+    },
+    {
+      "id": "10.1515/9781501506024-004",
+      "title": "Chapter 4. Forecasting as a Management Process",
+      "year": 2018,
+      "doi": "10.1515/9781501506024-004",
+      "venue": "Demand and Supply Integration"
+    },
+    {
+      "id": "10.1201/9781003541875-5",
+      "title": "Demand Forecasting for Sustainable Supply Chain Management Leveraging AI",
+      "year": 2026,
+      "doi": "10.1201/9781003541875-5",
+      "venue": "Engineering Applications of AI for Demand Forecasting"
+    },
+    {
+      "id": "10.4324/9781351215503-8",
+      "title": "Long-term air travel demand forecasting",
+      "year": 2018,
+      "doi": "10.4324/9781351215503-8",
+      "venue": "Forecasting Air Travel Demand"
+    },
+    {
+      "id": "10.1002/9781119203612.ch7",
+      "title": "Weighted Combined Forecasting Methods",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.ch7",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2026.07.010",
+      "title": "Compositional zero-shot demand forecasting in retail via disentangled demand drivers",
+      "year": 2027,
+      "doi": "10.1016/j.ijforecast.2026.07.010",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1002/9781119203612.ch3",
+      "title": "Overview of Forecasting Methods",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.ch3",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781118691861.ch8",
+      "title": "Weighted Combined Forecasting Methods",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch8",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781118691861.ch3",
+      "title": "Overview of Forecasting Methods",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch3",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.32628/cseit2612541",
+      "title": "Predictive Intelligence for Pharmacy Inventory: Machine Learning-Based Medicine Demand and Stockout Forecasting",
+      "year": 2026,
+      "doi": "10.32628/cseit2612541",
+      "venue": "International Journal of Scientific Research in Computer Science, Engineering and Information Technology"
+    },
+    {
+      "id": "10.1201/b19327-7",
+      "title": "Demand Forecasting and Demand Management",
+      "year": 2015,
+      "doi": "10.1201/b19327-7",
+      "venue": "Basics of Supply Chain Management"
+    },
+    {
+      "id": "10.4324/9780203490617",
+      "title": "Water Demand Forecasting",
+      "year": 2002,
+      "doi": "10.4324/9780203490617",
+      "venue": ""
+    },
+    {
+      "id": "10.4324/9780080519418-5",
+      "title": "Introduction to Tourism Demand Analysis",
+      "year": 2012,
+      "doi": "10.4324/9780080519418-5",
+      "venue": "Tourism Demand Modelling and Forecasting"
+    },
+    {
+      "id": "10.1007/978-3-031-58269-1_6",
+      "title": "Demand Forecasting",
+      "year": 2024,
+      "doi": "10.1007/978-3-031-58269-1_6",
+      "venue": "Hydrometeorology"
+    },
+    {
+      "id": "10.4324/9780080494968",
+      "title": "Forecasting Tourism Demand",
+      "year": 2012,
+      "doi": "10.4324/9780080494968",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/bife.2010.33",
+      "title": "Mechanism for a New Demand Forecasting Paradigm 'Individual Demand Forecasting'",
+      "year": 2010,
+      "doi": "10.1109/bife.2010.33",
+      "venue": "2010 Third International Conference on Business Intelligence and Financial Engineering"
+    },
+    {
+      "id": "10.1016/b978-0-7506-5170-7.50007-6",
+      "title": "The tourism forecasting process",
+      "year": 2001,
+      "doi": "10.1016/b978-0-7506-5170-7.50007-6",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.1007/978-3-319-23546-2_6",
+      "title": "Demand Forecasting",
+      "year": 2016,
+      "doi": "10.1007/978-3-319-23546-2_6",
+      "venue": "Hydrometeorology"
+    },
+    {
+      "id": "10.1002/9781119203612.fmatter",
+      "title": "Front Matter",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.fmatter",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781119203612",
+      "title": "Demand‐Driven Forecasting",
+      "year": 2012,
+      "doi": "10.1002/9781119203612",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781118691861.fmatter",
+      "title": "Front Matter",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.fmatter",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781118691861.ch1",
+      "title": "Demystifying Forecasting: Myths versus Reality",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch1",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781119203612.ch1",
+      "title": "Demystifying Forecasting: Myths versus Reality",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.ch1",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1109/bife.2009.76",
+      "title": "Tools for a New Demand Forecasting Paradigm \"Individual Demand Forecasting'",
+      "year": 2009,
+      "doi": "10.1109/bife.2009.76",
+      "venue": "2009 International Conference on Business Intelligence and Financial Engineering"
+    },
+    {
+      "id": "10.1007/978-1-4471-4968-2_2",
+      "title": "Modeling for Energy Demand Forecasting",
+      "year": 2013,
+      "doi": "10.1007/978-1-4471-4968-2_2",
+      "venue": "Lecture Notes in Energy"
+    },
+    {
+      "id": "10.1007/978-0-85729-039-7_3",
+      "title": "Decision Trees for Forecasting Trended Demand",
+      "year": 2011,
+      "doi": "10.1007/978-0-85729-039-7_3",
+      "venue": "Service Parts Management"
+    },
+    {
+      "id": "10.1002/9781119203612.ch8",
+      "title": "Sensing, Shaping, and Linking Demand to Supply: A Case Study Using MTCA",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.ch8",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781118691861.ch9",
+      "title": "Sensing, Shaping, and Linking Demand to Supply: A Case Study Using MTCA",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch9",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.4324/9781351215503-4",
+      "title": "A scientometric analysis of demand forecasting (1975–2015)",
+      "year": 2018,
+      "doi": "10.4324/9781351215503-4",
+      "venue": "Forecasting Air Travel Demand"
+    },
+    {
+      "id": "10.4324/9781003269366-1",
+      "title": "Overview of econometric tourism demand modelling and forecasting",
+      "year": 2022,
+      "doi": "10.4324/9781003269366-1",
+      "venue": "Econometric Modelling and Forecasting of Tourism Demand"
+    },
+    {
+      "id": "10.1002/9781119135289.ch4",
+      "title": "Demand Distributions",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch4",
+      "venue": "Intermittent Demand Forecasting"
+    },
+    {
+      "id": "10.1007/978-3-658-14062-5_3",
+      "title": "Demand Analysis and Forecasting",
+      "year": 2016,
+      "doi": "10.1007/978-3-658-14062-5_3",
+      "venue": "Managing Intermittent Demand"
+    },
+    {
+      "id": "10.4324/9780080519418-6",
+      "title": "Traditional methodology of tourism demand modelling",
+      "year": 2012,
+      "doi": "10.4324/9780080519418-6",
+      "venue": "Tourism Demand Modelling and Forecasting"
+    },
+    {
+      "id": "10.1016/b978-0-7506-5170-7.50006-4",
+      "title": "Alternative forecasting methods and evaluation",
+      "year": 2001,
+      "doi": "10.1016/b978-0-7506-5170-7.50006-4",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.1002/9781118691861",
+      "title": "Demand‐Driven Forecasting",
+      "year": 2013,
+      "doi": "10.1002/9781118691861",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781119203612.index",
+      "title": "Index",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.index",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.4135/9781452204444.n5",
+      "title": "Qualitative Sales Forecasting",
+      "year": 2005,
+      "doi": "10.4135/9781452204444.n5",
+      "venue": "Sales Forecasting Management: A Demand Management\n                    Approach"
+    },
+    {
+      "id": "10.83842/demand_planning_forecasting",
+      "title": "African Journal of Demand Planning and Forecasting",
+      "year": null,
+      "doi": "10.83842/demand_planning_forecasting",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781118691861.index",
+      "title": "Index",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.index",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.4135/9781452204444.n6",
+      "title": "Sales Forecasting Systems",
+      "year": 2005,
+      "doi": "10.4135/9781452204444.n6",
+      "venue": "Sales Forecasting Management: A Demand Management\n                    Approach"
+    },
+    {
+      "id": "10.70675/fd7e98e0z9ccdz4928zaefez032c4ad504f6",
+      "title": "ARIMA demand forecasting by aggregation",
+      "year": null,
+      "doi": "10.70675/fd7e98e0z9ccdz4928zaefez032c4ad504f6",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/forecast7030042",
+      "title": "Energy Demand Forecasting Using Temporal Variational Residual Network",
+      "year": 2025,
+      "doi": "10.3390/forecast7030042",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.4324/9780080494968-18",
+      "title": "Conclusion",
+      "year": 2012,
+      "doi": "10.4324/9780080494968-18",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.1002/9781118691861.ch10",
+      "title": "New Product Forecasting: Using Structured Judgment",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch10",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1201/9781003541875-1",
+      "title": "AI-Driven Demand Forecasting in Industry 4.0: Techniques, Applications, and Future Trends",
+      "year": 2026,
+      "doi": "10.1201/9781003541875-1",
+      "venue": "Engineering Applications of AI for Demand Forecasting"
+    },
+    {
+      "id": "10.1002/9781119809890.ch5",
+      "title": "AI/Machine Learning Is Disrupting Demand Forecasting",
+      "year": 2021,
+      "doi": "10.1002/9781119809890.ch5",
+      "venue": "Consumption‐Based Forecasting and Planning"
+    },
+    {
+      "id": "10.1002/9781119203612.ch6",
+      "title": "Quantitative Forecasting Methods Using Causal Data",
+      "year": 2012,
+      "doi": "10.1002/9781119203612.ch6",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.4324/9780080494968-9",
+      "title": "Introduction",
+      "year": 2012,
+      "doi": "10.4324/9780080494968-9",
+      "venue": "Forecasting Tourism Demand"
+    },
+    {
+      "id": "10.5530/jppcm.2018.1s.33",
+      "title": "Primary Care Centers Pharmacist Workforce Demand in Eleven Years (2006-2016), and Forecasting in Fifteen Years (2016-2030) at Ministry of Health in Saudi Arabia",
+      "year": 2018,
+      "doi": "10.5530/jppcm.2018.1s.33",
+      "venue": "Journal of Pharmacy Practice and Community Medicine"
+    },
+    {
+      "id": "10.5530/jppcm.2018.1s.31",
+      "title": "The Forecasting Demand of Hospital Pharmacist Workforce in Eleven- Year (2006-2016) and future Fifteen-Years (2016-2030) at Ministry of Health in Saudi Arabia",
+      "year": 2018,
+      "doi": "10.5530/jppcm.2018.1s.31",
+      "venue": "Journal of Pharmacy Practice and Community Medicine"
+    },
+    {
+      "id": "10.5530/jppcm.2018.1s.29",
+      "title": "The Demand of Hospital Pharmacist Workforce in Past Eleven Years (2006-2016) and Forecasting Future Fifteen Years (2016-2030) at all Healthcare Institutions in Saudi Arabia",
+      "year": 2018,
+      "doi": "10.5530/jppcm.2018.1s.29",
+      "venue": "Journal of Pharmacy Practice and Community Medicine"
+    },
+    {
+      "id": "10.1016/j.ptdy.2018.09.024",
+      "title": "Pharmacy technicians are in high demand",
+      "year": 2018,
+      "doi": "10.1016/j.ptdy.2018.09.024",
+      "venue": "Pharmacy Today"
+    },
+    {
+      "id": "10.1007/978-3-319-11976-2_2",
+      "title": "Demand History",
+      "year": 2014,
+      "doi": "10.1007/978-3-319-11976-2_2",
+      "venue": "Demand Forecasting for Inventory Control"
+    },
+    {
+      "id": "10.1002/9781118691861.ch7",
+      "title": "ARIMA Models",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch7",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781119135289.ch5",
+      "title": "Compound Demand Distributions",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch5",
+      "venue": "Intermittent Demand Forecasting"
+    },
+    {
+      "id": "10.4135/9781452204444.n3",
+      "title": "Time Series Forecasting Techniques",
+      "year": 2005,
+      "doi": "10.4135/9781452204444.n3",
+      "venue": "Sales Forecasting Management: A Demand Management\n                    Approach"
+    },
+    {
+      "id": "10.59646/csc25/253",
+      "title": "Predictive Sales Forecasting: Jubilant Bhartia’s Demand Forecasting Model",
+      "year": 2024,
+      "doi": "10.59646/csc25/253",
+      "venue": "Case Studies in Business Management"
+    },
+    {
+      "id": "10.1002/9781118691861.ch5",
+      "title": "Quantitative Forecasting Methods Using Time Series Data",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch5",
+      "venue": "Demand‐Driven Forecasting"
+    },
+    {
+      "id": "10.1002/9781118691861.ch6",
+      "title": "Regression Analysis",
+      "year": 2013,
+      "doi": "10.1002/9781118691861.ch6",
+      "venue": "Demand‐Driven Forecasting"
+    }
+  ]
+}

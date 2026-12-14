@@ -1,0 +1,904 @@
+{
+  "search_id": "L6",
+  "source": "openalex",
+  "topic": "forecast reconciliation",
+  "exact_string": "\"forecast reconciliation\" hierarchical",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 127,
+  "retrieved": 127,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.1016/j.asoc.2021.107756",
+      "title": "Hierarchical forecast reconciliation with machine learning",
+      "year": 2021,
+      "doi": "10.1016/j.asoc.2021.107756",
+      "venue": "Applied Soft Computing"
+    },
+    {
+      "id": "10.1080/01621459.2018.1448825",
+      "title": "Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization",
+      "year": 2018,
+      "doi": "10.1080/01621459.2018.1448825",
+      "venue": "Journal of the American Statistical Association"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2023.10.010",
+      "title": "Forecast reconciliation: A review",
+      "year": 2023,
+      "doi": "10.1016/j.ijforecast.2023.10.010",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "title:forecast-reconciliation-not-only-hierarchies:2024",
+      "title": "Forecast reconciliation: Not only hierarchies",
+      "year": 2024,
+      "doi": "",
+      "venue": "Padua Research Archive (University of Padova)"
+    },
+    {
+      "id": "10.1016/j.ejor.2021.01.017",
+      "title": "Understanding forecast reconciliation",
+      "year": 2021,
+      "doi": "10.1016/j.ejor.2021.01.017",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1017/asb.2019.19",
+      "title": "ANALYZING MORTALITY BOND INDEXES VIA HIERARCHICAL FORECAST RECONCILIATION",
+      "year": 2019,
+      "doi": "10.1017/asb.2019.19",
+      "venue": "Astin Bulletin"
+    },
+    {
+      "id": "10.14357/19922264150209",
+      "title": "FORECASTS RECONCILIATION FOR HIERARCHICAL TIME SERIES FORECASTING PROBLEM",
+      "year": 2015,
+      "doi": "10.14357/19922264150209",
+      "venue": "Informatics and Applications"
+    },
+    {
+      "id": "10.3390/en17133077",
+      "title": "Cross-Temporal Hierarchical Forecast Reconciliation of Natural Gas Demand",
+      "year": 2024,
+      "doi": "10.3390/en17133077",
+      "venue": "Energies"
+    },
+    {
+      "id": "10.1080/01605682.2025.2599394",
+      "title": "Scalable forecast reconciliation through (un)guided Sub-hierarchies",
+      "year": 2025,
+      "doi": "10.1080/01605682.2025.2599394",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "title:learning-optimal-projection-for-forecast-reconciliation-of-hierarchical-time-series:2024",
+      "title": "Learning Optimal Projection for Forecast Reconciliation of Hierarchical Time Series",
+      "year": 2024,
+      "doi": "",
+      "venue": "International Conference on Machine Learning"
+    },
+    {
+      "id": "10.48550/arxiv.2505.03955",
+      "title": "Hierarchical Forecast Reconciliation on Networks: A Network Flow Optimization Formulation",
+      "year": 2025,
+      "doi": "10.48550/arxiv.2505.03955",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1016/j.ijpe.2021.108221",
+      "title": "Stochastic coherency in forecast reconciliation",
+      "year": 2021,
+      "doi": "10.1016/j.ijpe.2021.108221",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.eswa.2023.119566",
+      "title": "Forecast reconciliation in the temporal hierarchy: Special case of intermittent demand with obsolescence",
+      "year": 2023,
+      "doi": "10.1016/j.eswa.2023.119566",
+      "venue": "Expert Systems with Applications"
+    },
+    {
+      "id": "10.32614/cran.package.foreco",
+      "title": "FoReco: Forecast Reconciliation",
+      "year": 2020,
+      "doi": "10.32614/cran.package.foreco",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.ejor.2024.05.024",
+      "title": "Discrete forecast reconciliation",
+      "year": 2024,
+      "doi": "10.1016/j.ejor.2024.05.024",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.ejor.2022.07.040",
+      "title": "Probabilistic forecast reconciliation: Properties, evaluation and score optimisation",
+      "year": 2022,
+      "doi": "10.1016/j.ejor.2022.07.040",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "title:optimal-cross-sectional-forecast-reconciliation-for-hierarchical-and-grouped-time-series:2021",
+      "title": "Optimal cross-sectional forecast reconciliation for hierarchical and grouped time series",
+      "year": 2021,
+      "doi": "",
+      "venue": "Padova Digital University Archive (Ateneo di Padova)"
+    },
+    {
+      "id": "10.1002/for.70113",
+      "title": "Enhancing Volatility Prediction: A Wavelet‐Based Hierarchical Forecast Reconciliation Approach",
+      "year": 2026,
+      "doi": "10.1002/for.70113",
+      "venue": "Journal of Forecasting"
+    },
+    {
+      "id": "10.1109/bigdata62323.2024.10825167",
+      "title": "A Comprehensive Forecasting Framework based on Multi-Stage Hierarchical Forecasting Reconciliation and Adjustment",
+      "year": 2024,
+      "doi": "10.1109/bigdata62323.2024.10825167",
+      "venue": "IEEE International Conference on Big Data (BigData)"
+    },
+    {
+      "id": "10.1016/j.ejor.2019.05.020",
+      "title": "Probabilistic forecast reconciliation with applications to wind power and electric load",
+      "year": 2019,
+      "doi": "10.1016/j.ejor.2019.05.020",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.jairtraman.2026.103091",
+      "title": "Hierarchical forecasting of air traffic demand in Brazil: Evidence from forecast reconciliation",
+      "year": 2026,
+      "doi": "10.1016/j.jairtraman.2026.103091",
+      "venue": "Journal of Air Transport Management"
+    },
+    {
+      "id": "10.1080/07350015.2023.2181176",
+      "title": "Probabilistic Forecast Reconciliation under the Gaussian Framework",
+      "year": 2023,
+      "doi": "10.1080/07350015.2023.2181176",
+      "venue": "Journal of Business and Economic Statistics"
+    },
+    {
+      "id": "10.1016/j.meaene.2026.100094",
+      "title": "Temporal hierarchical forecast reconciliation of photovoltaic power generation from heterogeneous base models",
+      "year": 2026,
+      "doi": "10.1016/j.meaene.2026.100094",
+      "venue": "Measurement Energy"
+    },
+    {
+      "id": "10.48550/arxiv.2409.12856",
+      "title": "Scaleable Dynamic Forecast Reconciliation",
+      "year": 2024,
+      "doi": "10.48550/arxiv.2409.12856",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.48550/arxiv.2602.05030",
+      "title": "Billions-Scale Forecast Reconciliation",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2602.05030",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1016/j.trc.2026.106180",
+      "title": "Hierarchical forecast reconciliation for urban rail transit demand prediction under operational disruptions",
+      "year": 2026,
+      "doi": "10.1016/j.trc.2026.106180",
+      "venue": "Transportation Research Part C Emerging Technologies"
+    },
+    {
+      "id": "10.17771/pucrio.acad.69318",
+      "title": "COMPARATIVE ANALYSIS OF DIFFERENT FORECAST RECONCILIATION METHODS FOR HIERARCHICAL AIR TRAFFIC FORECASTING IN BRAZIL",
+      "year": 2024,
+      "doi": "10.17771/pucrio.acad.69318",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.ijforecast.2022.07.001",
+      "title": "Forecast combination-based forecast reconciliation: Insights and extensions",
+      "year": 2022,
+      "doi": "10.1016/j.ijforecast.2022.07.001",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.ejor.2020.09.046",
+      "title": "Forecasting Swiss exports using Bayesian forecast reconciliation",
+      "year": 2020,
+      "doi": "10.1016/j.ejor.2020.09.046",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.ejor.2024.12.004",
+      "title": "Optimal forecast reconciliation with time series selection",
+      "year": 2024,
+      "doi": "10.1016/j.ejor.2024.12.004",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.21105/joss.08336",
+      "title": "BayesReconPy: A Python package for forecast reconciliation",
+      "year": 2025,
+      "doi": "10.21105/joss.08336",
+      "venue": "The Journal of Open Source Software"
+    },
+    {
+      "id": "10.26180/11869533",
+      "title": "Probabilistic Forecast Reconciliation: Theory and Applications",
+      "year": 2020,
+      "doi": "10.26180/11869533",
+      "venue": "Monash University"
+    },
+    {
+      "id": "10.1080/10618600.2021.1939038",
+      "title": "Fast Forecast Reconciliation Using Linear Models",
+      "year": 2021,
+      "doi": "10.1080/10618600.2021.1939038",
+      "venue": "Journal of Computational and Graphical Statistics"
+    },
+    {
+      "id": "10.48550/arxiv.2402.06480",
+      "title": "Optimal Forecast Reconciliation with Uncertainty Quantification",
+      "year": 2024,
+      "doi": "10.48550/arxiv.2402.06480",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.2139/ssrn.7629076",
+      "title": "A Cost-oriented Hierarchical Wind Power Forecast Reconciliation Method from a System Operator's Perspective",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7629076",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1016/j.solener.2020.03.095",
+      "title": "Reconciling solar forecasts: Probabilistic forecast reconciliation in a nonparametric framework",
+      "year": 2020,
+      "doi": "10.1016/j.solener.2020.03.095",
+      "venue": "Solar Energy"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2021.08.004",
+      "title": "Cross-temporal forecast reconciliation: Optimal combination method and heuristic alternatives",
+      "year": 2021,
+      "doi": "10.1016/j.ijforecast.2021.08.004",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.48550/arxiv.2411.01528",
+      "title": "Enhancing Forecasts Using Real-Time Data Flow and Hierarchical Forecast Reconciliation, with Applications to the Energy Sector",
+      "year": 2024,
+      "doi": "10.48550/arxiv.2411.01528",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1038/s41598-026-61641-0",
+      "title": "Shape-preserving minimum trace (SP-MinT): a regularized forecast reconciliation method for hierarchical time series",
+      "year": 2026,
+      "doi": "10.1038/s41598-026-61641-0",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.1007/978-3-031-74650-5_6",
+      "title": "Forecast Reconciliation for Vaccine Supply Chain Optimization",
+      "year": 2024,
+      "doi": "10.1007/978-3-031-74650-5_6",
+      "venue": "Communications in computer and information science"
+    },
+    {
+      "id": "10.48550/arxiv.2606.23326",
+      "title": "Online forecast reconciliation using linear models",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2606.23326",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.21203/rs.3.rs-11530753/v1",
+      "title": "Variance reduction and interval efficiency in forecast reconciliation",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-11530753/v1",
+      "venue": "Research Square"
+    },
+    {
+      "id": "10.1109/pvsc.2018.8547846",
+      "title": "Solar Forecast Reconciliation and Effects of Improved Base Forecasts",
+      "year": 2018,
+      "doi": "10.1109/pvsc.2018.8547846",
+      "venue": "World Conference on Photovoltaic Energy Conversion"
+    },
+    {
+      "id": "10.1016/j.ejor.2025.12.011",
+      "title": "Value-oriented forecast reconciliation for renewables in electricity markets",
+      "year": 2025,
+      "doi": "10.1016/j.ejor.2025.12.011",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.48550/arxiv.2605.17920",
+      "title": "When does multivariate forecast reconciliation help?",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2605.17920",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2024.05.008",
+      "title": "Cross-temporal forecast reconciliation at digital platforms with machine learning",
+      "year": 2024,
+      "doi": "10.1016/j.ijforecast.2024.05.008",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1109/icdmw60847.2023.00084",
+      "title": "Probabilistic Forecast Reconciliation with Kullback-Leibler Divergence Regularization",
+      "year": 2023,
+      "doi": "10.1109/icdmw60847.2023.00084",
+      "venue": "IEEE ... International Conference on Data Mining workshops"
+    },
+    {
+      "id": "10.82465/20",
+      "title": "Forecast reconciliation for lattice-structured sets of time series",
+      "year": 2026,
+      "doi": "10.82465/20",
+      "venue": "oURspace (University of Regina)"
+    },
+    {
+      "id": "10.26180/30672887",
+      "title": "Enhancing Forecast Reconciliation: A Study of Alternative Covariance Estimators",
+      "year": 2025,
+      "doi": "10.26180/30672887",
+      "venue": "Monash University"
+    },
+    {
+      "id": "10.1109/icacsis71522.2026.11817015",
+      "title": "Indonesian Automotive Sales Forecasting Using Hierarchical Forecast Reconciliation with Hybrid Exponential Smoothing-Neural Network Autoregression Models",
+      "year": 2026,
+      "doi": "10.1109/icacsis71522.2026.11817015",
+      "venue": "International Conference on Advanced Computer Science and Information Systems"
+    },
+    {
+      "id": "10.48550/arxiv.2604.27696",
+      "title": "FoReco and FoRecoML: A Unified Toolbox for Forecast Reconciliation in R",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2604.27696",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1007/s10260-023-00738-6",
+      "title": "Point and probabilistic forecast reconciliation for general linearly constrained multiple time series",
+      "year": 2023,
+      "doi": "10.1007/s10260-023-00738-6",
+      "venue": "Statistical Methods & Applications"
+    },
+    {
+      "id": "10.1016/j.apenergy.2025.126053",
+      "title": "Improving cross-temporal forecasts reconciliation accuracy and utility in energy market",
+      "year": 2025,
+      "doi": "10.1016/j.apenergy.2025.126053",
+      "venue": "Applied Energy"
+    },
+    {
+      "id": "10.1007/s10479-026-07363-y",
+      "title": "Forecast reconciliation of agricultural GHG emissions in Europe with fuzzy clustering",
+      "year": 2026,
+      "doi": "10.1007/s10479-026-07363-y",
+      "venue": "Annals of Operations Research"
+    },
+    {
+      "id": "10.1093/jjfinec/nbae014",
+      "title": "Exploiting Intraday Decompositions in Realized Volatility Forecasting: A Forecast Reconciliation Approach",
+      "year": 2024,
+      "doi": "10.1093/jjfinec/nbae014",
+      "venue": "Journal of Financial Econometrics"
+    },
+    {
+      "id": "10.48550/arxiv.2209.07146",
+      "title": "Enhancements in cross-temporal forecast reconciliation, with an application to solar irradiance forecasts",
+      "year": 2022,
+      "doi": "10.48550/arxiv.2209.07146",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1080/14697688.2024.2412687",
+      "title": "Improving out-of-sample forecasts of stock price indexes with forecast reconciliation and clustering",
+      "year": 2024,
+      "doi": "10.1080/14697688.2024.2412687",
+      "venue": "Quantitative Finance"
+    },
+    {
+      "id": "10.6084/m9.figshare.34807908",
+      "title": "Data and code for Scale and shape limits of interval efficiency in forecast reconciliation",
+      "year": 2026,
+      "doi": "10.6084/m9.figshare.34807908",
+      "venue": "Figshare"
+    },
+    {
+      "id": "10.1504/ijbfmi.2023.134476",
+      "title": "AN EXPECTED VALUE APPROACH TO FORECAST RECONCILIATION WITH FORECAST TARGETS AND UNDER ASYMMETRIC COSTS",
+      "year": 2022,
+      "doi": "10.1504/ijbfmi.2023.134476",
+      "venue": "International Journal of Business Forecasting and Marketing Intelligence"
+    },
+    {
+      "id": "10.1007/978-3-030-31150-6_21",
+      "title": "Hierarchical Forecasting",
+      "year": 2019,
+      "doi": "10.1007/978-3-030-31150-6_21",
+      "venue": "Advanced studies in theoretical and applied econometrics"
+    },
+    {
+      "id": "10.1093/jrsssc/qlag045",
+      "title": "Forecast reconciliation meets compositional data analysis: a study of Italian cause-specific age-at-death",
+      "year": 2026,
+      "doi": "10.1093/jrsssc/qlag045",
+      "venue": "Journal of the Royal Statistical Society Series C (Applied Statistics)"
+    },
+    {
+      "id": "10.5281/zenodo.25114663",
+      "title": "Computational-Machine-Intelligence/Uncertainty-Aware-Point-Forecast-Reconciliation: KDD 2027 camera-ready release v1.0.1",
+      "year": 2026,
+      "doi": "10.5281/zenodo.25114663",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1109/access.2025.3581839",
+      "title": "Analyzing Taiwanese Traffic Patterns on Consecutive Holidays Through Forecast Reconciliation and Prediction-Based Anomaly Detection Techniques",
+      "year": 2025,
+      "doi": "10.1109/access.2025.3581839",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1007/978-3-031-96303-2_30",
+      "title": "Linear vs. Machine Learning Approaches for Cross-Temporal Forecast Reconciliation with an Application to Italian Energy Load Data",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-96303-2_30",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1016/j.solener.2017.02.010",
+      "title": "Reconciling solar forecasts: Geographical hierarchy",
+      "year": 2017,
+      "doi": "10.1016/j.solener.2017.02.010",
+      "venue": "Solar Energy"
+    },
+    {
+      "id": "10.1016/j.csda.2015.11.007",
+      "title": "Fast computation of reconciled forecasts for hierarchical and grouped time series",
+      "year": 2015,
+      "doi": "10.1016/j.csda.2015.11.007",
+      "venue": "Computational Statistics & Data Analysis"
+    },
+    {
+      "id": "10.1016/j.solener.2017.09.055",
+      "title": "Reconciling solar forecasts: Temporal hierarchy",
+      "year": 2017,
+      "doi": "10.1016/j.solener.2017.09.055",
+      "venue": "Solar Energy"
+    },
+    {
+      "id": "10.1016/j.eswa.2021.115102",
+      "title": "A machine learning approach for forecasting hierarchical time series",
+      "year": 2021,
+      "doi": "10.1016/j.eswa.2021.115102",
+      "venue": "Expert Systems with Applications"
+    },
+    {
+      "id": "10.48550/arxiv.2411.13479",
+      "title": "Conformal Prediction for Hierarchical Data",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2411.13479",
+      "venue": "Transactions on machine learning research"
+    },
+    {
+      "id": "10.26180/21522531",
+      "title": "Probabilisitic forecasts in hierarchical time series",
+      "year": 2022,
+      "doi": "10.26180/21522531",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2022.12.008",
+      "title": "Optimal hierarchical EWMA forecasting",
+      "year": 2023,
+      "doi": "10.1016/j.ijforecast.2022.12.008",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1007/s10994-021-06126-z",
+      "title": "Model selection in reconciling hierarchical time series",
+      "year": 2022,
+      "doi": "10.1007/s10994-021-06126-z",
+      "venue": "Machine Learning"
+    },
+    {
+      "id": "10.48550/arxiv.2605.29611",
+      "title": "Hierarchical forecasting: The role of information",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2605.29611",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.26180/32527095",
+      "title": "Hierarchical Forecasting: The Role of Information",
+      "year": 2025,
+      "doi": "10.26180/32527095",
+      "venue": "Monash University"
+    },
+    {
+      "id": "10.1177/10946705241232169",
+      "title": "Hierarchical Time Series Forecasting in Emergency Medical Services",
+      "year": 2024,
+      "doi": "10.1177/10946705241232169",
+      "venue": "Journal of Service Research"
+    },
+    {
+      "id": "10.48550/arxiv.2612.01166",
+      "title": "Privacy-Preserving Hierarchical Forecasting",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2612.01166",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.48550/arxiv.2407.02367",
+      "title": "Rediscovering Bottom-Up: Effective Forecasting in Temporal Hierarchies",
+      "year": 2024,
+      "doi": "10.48550/arxiv.2407.02367",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2024.10.002",
+      "title": "Constructing hierarchical time series through clustering: Is there an optimal way for forecasting?",
+      "year": 2024,
+      "doi": "10.1016/j.ijforecast.2024.10.002",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.seps.2022.101298",
+      "title": "Forecasting unemployment in Brazil: A robust reconciliation approach using hierarchical data",
+      "year": 2022,
+      "doi": "10.1016/j.seps.2022.101298",
+      "venue": "Socio-Economic Planning Sciences"
+    },
+    {
+      "id": "10.18374/ejm-13-1.13",
+      "title": "OPTIMAL FORECASTING WITH LINEX COST FUNCTIONS IN A HIERARCHICAL ORGANIZATION",
+      "year": 2013,
+      "doi": "10.18374/ejm-13-1.13",
+      "venue": "European Journal of Management"
+    },
+    {
+      "id": "10.48550/arxiv.2308.14719",
+      "title": "Hierarchical Time Series Forecasting with Bayesian Modeling",
+      "year": 2023,
+      "doi": "10.48550/arxiv.2308.14719",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.2139/ssrn.4793559",
+      "title": "Forecasting Hierarchical Time Series Using Non-Linear Mappings",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4793559",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1016/j.epsr.2024.110771",
+      "title": "Asset bundling for hierarchical forecasting of wind power generation",
+      "year": 2024,
+      "doi": "10.1016/j.epsr.2024.110771",
+      "venue": "Electric Power Systems Research"
+    },
+    {
+      "id": "10.1016/j.cie.2022.108651",
+      "title": "Hierarchical container throughput forecasting: The value of coherent forecasts in the management of ports operations",
+      "year": 2022,
+      "doi": "10.1016/j.cie.2022.108651",
+      "venue": "Computers & Industrial Engineering"
+    },
+    {
+      "id": "10.1007/978-3-031-96736-8_24",
+      "title": "A Novel Shrinkage Estimator of the Covariance Matrix for Hierarchical Time Series",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-96736-8_24",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1007/978-3-031-95995-0_68",
+      "title": "Hierarchical Forecasting of Italian Mortality Data with Gender and Cause of Death Reconciliation",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-95995-0_68",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.32614/cran.package.icomb",
+      "title": "icomb: Forecasting Hierarchical Time Series Using Information Combination",
+      "year": 2026,
+      "doi": "10.32614/cran.package.icomb",
+      "venue": ""
+    },
+    {
+      "id": "10.48550/arxiv.2609.17918",
+      "title": "Coherent Hierarchical Forecasting for Proportion and Discrete Time Series",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2609.17918",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1016/j.enconman.2023.118053",
+      "title": "Optimal reconciliation of hierarchical wind energy forecasts utilizing temporal correlation",
+      "year": 2024,
+      "doi": "10.1016/j.enconman.2023.118053",
+      "venue": "Energy Conversion and Management"
+    },
+    {
+      "id": "10.48550/arxiv.2608.13886",
+      "title": "A Forecast Combination Framework for Hierarchical and Grouped Time Series Reconciliation",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2608.13886",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.2139/ssrn.5030756",
+      "title": "Hierarchical Demand Forecasting in Retail: A View from the Trenches",
+      "year": 2024,
+      "doi": "10.2139/ssrn.5030756",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2022.08.007",
+      "title": "Hierarchical mortality forecasting with EVT tails: An application to solvency capital requirement",
+      "year": 2022,
+      "doi": "10.1016/j.ijforecast.2022.08.007",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.energy.2023.126794",
+      "title": "A novel reconciliation approach for hierarchical electricity consumption forecasting based on resistant regression",
+      "year": 2023,
+      "doi": "10.1016/j.energy.2023.126794",
+      "venue": "Energy"
+    },
+    {
+      "id": "10.4419/96973409",
+      "title": "Does it add up? Reconciling forecasts and impulse responses for hierarchical macroeconomic data",
+      "year": 2026,
+      "doi": "10.4419/96973409",
+      "venue": ""
+    },
+    {
+      "id": "title:predicting-student-loan-debt-a-hierarchical-time-series-analysis:2021",
+      "title": "Predicting Student Loan Debt: A Hierarchical Time Series Analysis",
+      "year": 2021,
+      "doi": "",
+      "venue": "Rice Research Repository (Rice University)"
+    },
+    {
+      "id": "10.5935/jetia.v12i57.3015",
+      "title": "An Evaluation of Direct and Indirect Strategies for Hierarchical Net-Load Forecasting",
+      "year": 2026,
+      "doi": "10.5935/jetia.v12i57.3015",
+      "venue": "ITEGAM- Journal of Engineering and Technology for Industrial Applications (ITEGAM-JETIA)"
+    },
+    {
+      "id": "10.34726/hss.2025.116861",
+      "title": "Improvements for time series forecasting by using aggregation, hierarchical information, and reconciliation",
+      "year": 2025,
+      "doi": "10.34726/hss.2025.116861",
+      "venue": "reposiTUm (TU Wien)"
+    },
+    {
+      "id": "10.1016/j.segan.2023.101091",
+      "title": "Optimal reconciliation of hierarchical wind power forecasts of correlated wind farms",
+      "year": 2023,
+      "doi": "10.1016/j.segan.2023.101091",
+      "venue": "Sustainable Energy Grids and Networks"
+    },
+    {
+      "id": "10.1007/978-3-031-16609-9_14",
+      "title": "Forecasting Combination of Hierarchical Time Series: A Novel Method with an Application to CoVid-19",
+      "year": 2022,
+      "doi": "10.1007/978-3-031-16609-9_14",
+      "venue": "Springer proceedings in mathematics & statistics"
+    },
+    {
+      "id": "10.1109/tste.2025.3627677",
+      "title": "A Predictability-Guided Dynamic Reconciliation Architecture for Hierarchical Wind Power Forecasting",
+      "year": 2025,
+      "doi": "10.1109/tste.2025.3627677",
+      "venue": "IEEE Transactions on Sustainable Energy"
+    },
+    {
+      "id": "10.2139/ssrn.6875774",
+      "title": "From decomposition-ensemble to hierarchical reconciliation: A multi-scale forecasting framework",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6875774",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1109/indiscon66021.2025.11252070",
+      "title": "Optimizing Hierarchical Time Series Forecasting using Machine Learning Algorithms",
+      "year": 2025,
+      "doi": "10.1109/indiscon66021.2025.11252070",
+      "venue": "IEEE India Council International Subsections Conference (INDISCON)"
+    },
+    {
+      "id": "10.1016/j.sca.2026.100228",
+      "title": "A hierarchical forecasting approach for pricing decisions in capacity-constrained cold storage supply chains",
+      "year": 2026,
+      "doi": "10.1016/j.sca.2026.100228",
+      "venue": "Supply Chain Analytics"
+    },
+    {
+      "id": "10.1017/s1748499526100372",
+      "title": "Quantifying and pricing crop yield risk under climate change: a hierarchical model forecasting perspective",
+      "year": 2026,
+      "doi": "10.1017/s1748499526100372",
+      "venue": "Annals of Actuarial Science"
+    },
+    {
+      "id": "10.2139/ssrn.5612710",
+      "title": "Reconciling Hierarchical Net-Load Forecasts: A Comparative Analysis of Direct and Indirect Strategies for Statistical and Machine Learning Models",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5612710",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.2139/ssrn.7307179",
+      "title": "Channel-Aware Hierarchical Demand Forecasting for Omnichannel Supply Chains: Regime-Conditional Reconciliation of E-Commerce and Store Demand Signals",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7307179",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1016/j.ejor.2022.11.035",
+      "title": "Optimal reconciliation with immutable forecasts",
+      "year": 2022,
+      "doi": "10.1016/j.ejor.2022.11.035",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2018.05.001",
+      "title": "Objectivity, reproducibility and replicability in forecasting research",
+      "year": 2018,
+      "doi": "10.1016/j.ijforecast.2018.05.001",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.solener.2018.12.075",
+      "title": "Reconciling solar forecasts: Sequential reconciliation",
+      "year": 2019,
+      "doi": "10.1016/j.solener.2018.12.075",
+      "venue": "Solar Energy"
+    },
+    {
+      "id": "10.6084/m9.figshare.31696972",
+      "title": "Australian domestic tourism dataset",
+      "year": 2026,
+      "doi": "10.6084/m9.figshare.31696972",
+      "venue": "Figshare"
+    },
+    {
+      "id": "10.1016/j.solener.2023.01.003",
+      "title": "Spatio-temporal reconciliation of solar forecasts",
+      "year": 2023,
+      "doi": "10.1016/j.solener.2023.01.003",
+      "venue": "Solar Energy"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2022.08.011",
+      "title": "Counterfactual reconciliation: Incorporating aggregation constraints for more accurate causal effect estimates",
+      "year": 2022,
+      "doi": "10.1016/j.ijforecast.2022.08.011",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.5089/9798400211683.001",
+      "title": "Systematizing Macroframework Forecasting: High-Dimensional Conditional Forecasting with Accounting Identities",
+      "year": 2022,
+      "doi": "10.5089/9798400211683.001",
+      "venue": "IMF Working Paper"
+    },
+    {
+      "id": "10.1214/23-ba1379",
+      "title": "Perspectives on Constrained Forecasting",
+      "year": 2023,
+      "doi": "10.1214/23-ba1379",
+      "venue": "Bayesian Analysis"
+    },
+    {
+      "id": "10.1016/j.insmatheco.2026.103263",
+      "title": "Forecast mortality rates with copula-based approaches: Novel evidence from integrated reconciliation",
+      "year": 2026,
+      "doi": "10.1016/j.insmatheco.2026.103263",
+      "venue": "Insurance Mathematics and Economics"
+    },
+    {
+      "id": "10.4038/ss.v51i1.4727",
+      "title": "Cross–Temporal Coherent Forecasts for Gross Domestic Product",
+      "year": 2021,
+      "doi": "10.4038/ss.v51i1.4727",
+      "venue": "Staff Studies"
+    },
+    {
+      "id": "10.26180/3793020",
+      "title": "Forecasting large collections of related time series",
+      "year": 2016,
+      "doi": "10.26180/3793020",
+      "venue": "Monash University"
+    },
+    {
+      "id": "10.1177/18747655261484249",
+      "title": "A reproducible reconciliation pipeline for probabilistic official tourism statistics: Evidence from Eurostat",
+      "year": 2026,
+      "doi": "10.1177/18747655261484249",
+      "venue": "Statistical Journal of the IAOS"
+    },
+    {
+      "id": "10.1002/sam.70119",
+      "title": "REGAIN: REconciliation GAIN ‐Driven Auxiliary Direction Learning",
+      "year": 2026,
+      "doi": "10.1002/sam.70119",
+      "venue": "Statistical Analysis and Data Mining The ASA Data Science Journal"
+    },
+    {
+      "id": "10.48550/arxiv.2609.15167",
+      "title": "Coherence is not enough: Aggregation constraints across predictive distributions, forecasts and decisions",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2609.15167",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.25911/5d651603b9022",
+      "title": "Essays on Non-Gaussian Time Series Analysis",
+      "year": 2017,
+      "doi": "10.25911/5d651603b9022",
+      "venue": "ANU Open Research (Australian National University)"
+    },
+    {
+      "id": "10.48550/arxiv.2605.08285",
+      "title": "Exactness Matters for Physical Rule Enforcement",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2605.08285",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.3390/risks14070161",
+      "title": "Mortality Heterogeneity and Pension Redistribution Across Spatial Scales: Evidence from Japan",
+      "year": 2026,
+      "doi": "10.3390/risks14070161",
+      "venue": "Risks"
+    },
+    {
+      "id": "10.3390/computers15070425",
+      "title": "Heuristic Cross-Temporal Reconciliation Approaches Applied to Heterogeneous Models in Photovoltaic Forecasting",
+      "year": 2026,
+      "doi": "10.3390/computers15070425",
+      "venue": "Computers"
+    },
+    {
+      "id": "10.1186/s40249-025-01355-z",
+      "title": "Global, regional, and national burdens of pertussis among adults: a systematic analysis of age-specific trends using Global Burden of Diseases 2021 data",
+      "year": 2025,
+      "doi": "10.1186/s40249-025-01355-z",
+      "venue": "Infectious Diseases of Poverty"
+    },
+    {
+      "id": "10.11575/prism/51979",
+      "title": "Long-Term Probabilistic Load Forecasting Across Temporal Resolutions and Extreme Weather Conditions",
+      "year": 2026,
+      "doi": "10.11575/prism/51979",
+      "venue": "Libraries and Cultural Resources (University of Calgary)"
+    },
+    {
+      "id": "10.56201/wjimt.v9.no11.2025.pg15.55",
+      "title": "An AI-Enabled Predictive Procurement Model for Forecasting and Inventory Optimization",
+      "year": 2026,
+      "doi": "10.56201/wjimt.v9.no11.2025.pg15.55",
+      "venue": "WORLD JOURNAL OF INNOVATION AND MODERN TECHNOLOGY"
+    }
+  ]
+}

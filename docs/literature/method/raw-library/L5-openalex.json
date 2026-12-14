@@ -1,0 +1,3571 @@
+{
+  "search_id": "L5",
+  "source": "openalex",
+  "topic": "intermittent demand",
+  "exact_string": "\"intermittent demand\" forecasting",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 509,
+  "retrieved": 509,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.1057/jors.1972.50",
+      "title": "Forecasting and Stock Control for Intermittent Demands",
+      "year": 1972,
+      "doi": "10.1057/jors.1972.50",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1057/jors.1996.10",
+      "title": "Forecasting for Items with Intermittent Demand",
+      "year": 1996,
+      "doi": "10.1057/jors.1996.10",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1057/jors.2014.62",
+      "title": "Forecast combinations for intermittent demand",
+      "year": 2015,
+      "doi": "10.1057/jors.2014.62",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1016/j.ijpe.2013.01.009",
+      "title": "Intermittent demand forecasts with neural networks",
+      "year": 2013,
+      "doi": "10.1016/j.ijpe.2013.01.009",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "title:forecasting-of-intermittent-demand:2001",
+      "title": "FORECASTING OF INTERMITTENT DEMAND",
+      "year": 2001,
+      "doi": "",
+      "venue": "Bucks New University Repository (Bucks New University)"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2602569",
+      "title": "Forecasting intermittent demand: a comparative study",
+      "year": 2009,
+      "doi": "10.1057/palgrave.jors.2602569",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1016/j.ejor.2011.05.018",
+      "title": "Intermittent demand: Linking forecasting to inventory obsolescence",
+      "year": 2011,
+      "doi": "10.1016/j.ejor.2011.05.018",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2015.12.003",
+      "title": "A new metric of absolute percentage error for intermittent demand forecasts",
+      "year": 2016,
+      "doi": "10.1016/j.ijforecast.2015.12.003",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "title:another-look-at-forecast-accuracy-metrics-for-intermittent-demand:2006",
+      "title": "Another Look at Forecast Accuracy Metrics for Intermittent Demand",
+      "year": 2006,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "title:bayesian-intermittent-demand-forecasting-for-large-inventories:2016",
+      "title": "Bayesian intermittent demand forecasting for large inventories",
+      "year": 2016,
+      "doi": "",
+      "venue": "neural information processing systems"
+    },
+    {
+      "id": "10.1016/s0169-2070(03)00013-x",
+      "title": "A new approach to forecasting intermittent demand for service parts inventories",
+      "year": 2003,
+      "doi": "10.1016/s0169-2070(03)00013-x",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1002/9781119135289",
+      "title": "Intermittent Demand Forecasting: Context, methods and applications",
+      "year": 2021,
+      "doi": "10.1002/9781119135289",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1016/j.ejor.2024.01.032",
+      "title": "Combining probabilistic forecasts of intermittent demand",
+      "year": 2024,
+      "doi": "10.1016/j.ejor.2024.01.032",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/0169-2070(94)90021-3",
+      "title": "Forecasting intermittent demand in manufacturing: a comparative evaluation of Croston's method",
+      "year": 1994,
+      "doi": "10.1016/0169-2070(94)90021-3",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.ijpe.2010.07.013",
+      "title": "Evaluation of forecasting error measurements and techniques for intermittent demand",
+      "year": 2010,
+      "doi": "10.1016/j.ijpe.2010.07.013",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1057/jors.1973.120",
+      "title": "A Comment on: Forecasting and Stock Control for Intermittent Demands",
+      "year": 1973,
+      "doi": "10.1057/jors.1973.120",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2602031",
+      "title": "Forecasting for intermittent demand: the estimation of an unbiased average",
+      "year": 2006,
+      "doi": "10.1057/palgrave.jors.2602031",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1016/j.omega.2021.102513",
+      "title": "Intermittent demand forecasting for spare parts: A Critical review",
+      "year": 2021,
+      "doi": "10.1016/j.omega.2021.102513",
+      "venue": "Omega"
+    },
+    {
+      "id": "10.1016/j.ijpe.2008.08.011",
+      "title": "The effects of integrating management judgement into intermittent demand forecasts",
+      "year": 2008,
+      "doi": "10.1016/j.ijpe.2008.08.011",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.ejor.2019.12.046",
+      "title": "We need to talk about intermittent demand forecasting",
+      "year": 2020,
+      "doi": "10.1016/j.ejor.2019.12.046",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.ijpe.2016.10.021",
+      "title": "Single-hidden layer neural networks for forecasting intermittent demand",
+      "year": 2016,
+      "doi": "10.1016/j.ijpe.2016.10.021",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2011.03.009",
+      "title": "Forecasting the intermittent demand for slow-moving inventories: A modelling approach",
+      "year": 2011,
+      "doi": "10.1016/j.ijforecast.2011.03.009",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "title:forecasting-intermittent-demand:2006",
+      "title": "Forecasting intermittent demand",
+      "year": 2006,
+      "doi": "",
+      "venue": "Lancaster EPrints (Lancaster University)"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2014.01.006",
+      "title": "Forecasting intermittent demand by hyperbolic-exponential smoothing",
+      "year": 2014,
+      "doi": "10.1016/j.ijforecast.2014.01.006",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1002/for.963",
+      "title": "Stochastic models underlying Croston's method for intermittent demand forecasting",
+      "year": 2005,
+      "doi": "10.1002/for.963",
+      "venue": "Journal of Forecasting"
+    },
+    {
+      "id": "title:intermittent-demand-forecasting:2013",
+      "title": "Intermittent demand forecasting",
+      "year": 2013,
+      "doi": "",
+      "venue": "DR-NTU (Nanyang Technological University)"
+    },
+    {
+      "id": "10.1108/02635571311324142",
+      "title": "Empirical heuristics for improving intermittent demand forecasting",
+      "year": 2013,
+      "doi": "10.1108/02635571311324142",
+      "venue": "Industrial Management & Data Systems"
+    },
+    {
+      "id": "10.1007/s10479-023-05447-7",
+      "title": "Intermittent demand forecasting with transformer neural networks",
+      "year": 2023,
+      "doi": "10.1007/s10479-023-05447-7",
+      "venue": "Annals of Operations Research"
+    },
+    {
+      "id": "10.1016/j.ijpe.2014.08.019",
+      "title": "Intermittent demand forecasting: An empirical study on accuracy and the risk of obsolescence",
+      "year": 2014,
+      "doi": "10.1016/j.ijpe.2014.08.019",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.ijpe.2018.03.001",
+      "title": "An investigation on bootstrapping forecasting methods for intermittent demands",
+      "year": 2018,
+      "doi": "10.1016/j.ijpe.2018.03.001",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.procs.2024.09.250",
+      "title": "Outliers in intermittent demand forecasting",
+      "year": 2024,
+      "doi": "10.1016/j.procs.2024.09.250",
+      "venue": "Procedia Computer Science"
+    },
+    {
+      "id": "10.1080/00207543.2014.917771",
+      "title": "Mean-based error measures for intermittent demand forecasting",
+      "year": 2014,
+      "doi": "10.1080/00207543.2014.917771",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "10.1007/s12046-020-1285-8",
+      "title": "Intermittent demand forecasting: a guideline for method selection",
+      "year": 2020,
+      "doi": "10.1007/s12046-020-1285-8",
+      "venue": "Sadhana"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2004.10.001",
+      "title": "The accuracy of intermittent demand estimates",
+      "year": 2004,
+      "doi": "10.1016/j.ijforecast.2004.10.001",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.ijpe.2018.01.026",
+      "title": "A new method to forecast intermittent demand in the presence of inventory obsolescence",
+      "year": 2018,
+      "doi": "10.1016/j.ijpe.2018.01.026",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1007/978-0-85729-039-7_2",
+      "title": "Distributional Assumptions for Parametric Forecasting of Intermittent Demand",
+      "year": 2011,
+      "doi": "10.1007/978-0-85729-039-7_2",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1016/s0925-5273(00)00143-2",
+      "title": "On the bias of intermittent demand estimates",
+      "year": 2001,
+      "doi": "10.1016/s0925-5273(00)00143-2",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1109/icsmc.2004.1398341",
+      "title": "Forecasting intermittent demand by SVMs regression",
+      "year": 2005,
+      "doi": "10.1109/icsmc.2004.1398341",
+      "venue": "Conference proceedings/Conference proceedings - IEEE International Conference on Systems, Man, and Cybernetics"
+    },
+    {
+      "id": "10.1109/fskd.2012.6234258",
+      "title": "Review of Croston's method for intermittent demand forecasting",
+      "year": 2012,
+      "doi": "10.1109/fskd.2012.6234258",
+      "venue": "International Conference on Fuzzy Systems and Knowledge Discovery (FSKD)"
+    },
+    {
+      "id": "10.1080/00207543.2025.2578701",
+      "title": "Machine learning algorithms in intermittent demand forecasting: a review",
+      "year": 2025,
+      "doi": "10.1080/00207543.2025.2578701",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "10.1007/978-3-031-64431-3_34",
+      "title": "Advances in Intermittent Demand Forecasting",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-64431-3_34",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1016/j.ijpe.2019.04.005",
+      "title": "On the performance of adjusted bootstrapping methods for intermittent demand forecasting",
+      "year": 2019,
+      "doi": "10.1016/j.ijpe.2019.04.005",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.jretconser.2021.102662",
+      "title": "Forecasting intermittent demand for inventory management by retailers: A new approach",
+      "year": 2021,
+      "doi": "10.1016/j.jretconser.2021.102662",
+      "venue": "Journal of Retailing and Consumer Services"
+    },
+    {
+      "id": "10.1057/jors.2010.32",
+      "title": "An aggregate–disaggregate intermittent demand approach (ADIDA) to forecasting: an empirical proposition and analysis",
+      "year": 2011,
+      "doi": "10.1057/jors.2010.32",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.48550/arxiv.2010.01550",
+      "title": "Intermittent Demand Forecasting with Renewal Processes",
+      "year": 2020,
+      "doi": "10.48550/arxiv.2010.01550",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.48550/arxiv.1911.10416",
+      "title": "Intermittent Demand Forecasting with Deep Renewal Processes",
+      "year": 2019,
+      "doi": "10.48550/arxiv.1911.10416",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1002/for.2575",
+      "title": "Intermittent demand forecasting in the Enterprise: Empirical verification",
+      "year": 2019,
+      "doi": "10.1002/for.2575",
+      "venue": "Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.ijpe.2007.01.009",
+      "title": "Adapting Wright's modification of Holt's method to forecasting intermittent demand",
+      "year": 2007,
+      "doi": "10.1016/j.ijpe.2007.01.009",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.ijpe.2023.109013",
+      "title": "iETS: State space model for intermittent demand forecasting",
+      "year": 2023,
+      "doi": "10.1016/j.ijpe.2023.109013",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1109/confluence51648.2021.9376880",
+      "title": "Forecasting with Recurrent Neural Network in Intermittent Demand Data",
+      "year": 2021,
+      "doi": "10.1109/confluence51648.2021.9376880",
+      "venue": "International Conference on Cloud Computing, Data Science & Engineering (Confluence)"
+    },
+    {
+      "id": "10.5120/13154-0805",
+      "title": "Forecasting Intermittent Demand for Spare Parts",
+      "year": 2013,
+      "doi": "10.5120/13154-0805",
+      "venue": "International Journal of Computer Applications"
+    },
+    {
+      "id": "10.1016/j.ijpe.2011.08.002",
+      "title": "Effects of correlation on intermittent demand forecasting and stock control",
+      "year": 2011,
+      "doi": "10.1016/j.ijpe.2011.08.002",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "title:evaluation-of-forecasting-techniques-and-forecast-errors-with-focus-on-intermittent-demand:2009",
+      "title": "Evaluation of forecasting techniques and forecast errors : with focus on intermittent demand",
+      "year": 2009,
+      "doi": "",
+      "venue": "DiVA (Luleå University of Technology)"
+    },
+    {
+      "id": "10.1016/j.procs.2021.09.133",
+      "title": "Expert Systems in Intermittent Demand Forecasting",
+      "year": 2021,
+      "doi": "10.1016/j.procs.2021.09.133",
+      "venue": "Procedia Computer Science"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2602119",
+      "title": "A new approach of forecasting intermittent demand for spare parts inventories in the process industries",
+      "year": 2007,
+      "doi": "10.1057/palgrave.jors.2602119",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2005.04.021",
+      "title": "Comments on a patented bootstrapping method for forecasting intermittent demand",
+      "year": 2005,
+      "doi": "10.1016/j.ijforecast.2005.04.021",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "title:combining-probabilistic-forecasts-of-intermittent-demand:2023",
+      "title": "Combining probabilistic forecasts of intermittent demand",
+      "year": 2023,
+      "doi": "",
+      "venue": "Padova Digital University Archive (Ateneo di Padova)"
+    },
+    {
+      "id": "title:probabilistic-explainable-forecast-of-intermittent-demand:2024",
+      "title": "Probabilistic Explainable Forecast of Intermittent Demand",
+      "year": 2024,
+      "doi": "",
+      "venue": "Portuguese National Funding Agency for Science, Research and Technology (RCAAP Project by FCT)"
+    },
+    {
+      "id": "title:evaluation-of-forecasting-techniques-for-intermittent-demand:2007",
+      "title": "Evaluation of forecasting techniques for intermittent demand",
+      "year": 2007,
+      "doi": "",
+      "venue": "DiVA (Luleå University of Technology)"
+    },
+    {
+      "id": "10.1080/00207543.2023.2199435",
+      "title": "Intermittent demand, inventory obsolescence, and temporal aggregation forecasts",
+      "year": 2023,
+      "doi": "10.1080/00207543.2023.2199435",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "10.14569/ijacsa.2014.050521",
+      "title": "Improving Forecasting Accuracy in the Case of Intermittent Demand Forecasting",
+      "year": 2014,
+      "doi": "10.14569/ijacsa.2014.050521",
+      "venue": "International Journal of Advanced Computer Science and Applications"
+    },
+    {
+      "id": "10.3390/su14159295",
+      "title": "Reframing Demand Forecasting: A Two-Fold Approach for Lumpy and Intermittent Demand",
+      "year": 2022,
+      "doi": "10.3390/su14159295",
+      "venue": "Sustainability"
+    },
+    {
+      "id": "10.1016/j.ejor.2018.02.029",
+      "title": "A greedy aggregation–decomposition method for intermittent demand forecasting in fashion retailing",
+      "year": 2018,
+      "doi": "10.1016/j.ejor.2018.02.029",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.dsm.2022.04.001",
+      "title": "A combined forecasting method for intermittent demand using the automotive aftermarket data",
+      "year": 2022,
+      "doi": "10.1016/j.dsm.2022.04.001",
+      "venue": "Data Science and Management"
+    },
+    {
+      "id": "10.1016/j.procs.2022.09.119",
+      "title": "Biasedness of forecast errors: an intermittent demand perspective",
+      "year": 2022,
+      "doi": "10.1016/j.procs.2022.09.119",
+      "venue": "Procedia Computer Science"
+    },
+    {
+      "id": "10.35808/ersj/1723",
+      "title": "Accuracy of Intermittent Demand Forecasting Systems in the Enterprise",
+      "year": 2020,
+      "doi": "10.35808/ersj/1723",
+      "venue": "EUROPEAN RESEARCH STUDIES JOURNAL"
+    },
+    {
+      "id": "10.35784/acs-2018-11",
+      "title": "INTERMITTENT DEMAND FORECASTING USING DATA MINING TECHNIQUES",
+      "year": 2018,
+      "doi": "10.35784/acs-2018-11",
+      "venue": "Applied Computer Science"
+    },
+    {
+      "id": "10.1109/icdmai.2017.8073537",
+      "title": "Intermittent demand forecasting for long tail SKUs",
+      "year": 2017,
+      "doi": "10.1109/icdmai.2017.8073537",
+      "venue": "International Conference on Data Management, Analytics and Innovation (ICDMAI)"
+    },
+    {
+      "id": "10.1109/icicta.2009.249",
+      "title": "Forecasting Intermittent Demand Based on Grey Theory",
+      "year": 2009,
+      "doi": "10.1109/icicta.2009.249",
+      "venue": "International Conference on Intelligent Computation Technology and Automation"
+    },
+    {
+      "id": "10.1002/for.2761",
+      "title": "Forecasting of intermittent demands under the risk of inventory obsolescence",
+      "year": 2021,
+      "doi": "10.1002/for.2761",
+      "venue": "Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/0169-2070(95)00642-7",
+      "title": "Forecasting intermittent demand: A comparative evaluation of croston's method. Comment",
+      "year": 1996,
+      "doi": "10.1016/0169-2070(95)00642-7",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1109/ieem.2013.6962563",
+      "title": "Remanufacturing intermittent demand forecast: A critical assessment",
+      "year": 2013,
+      "doi": "10.1109/ieem.2013.6962563",
+      "venue": "IEEE International Conference on Industrial Engineering and Engineering Management (IEEM)"
+    },
+    {
+      "id": "10.1080/00207543.2022.2153941",
+      "title": "Feature-based intermittent demand forecast combinations: accuracy and inventory implications",
+      "year": 2022,
+      "doi": "10.1080/00207543.2022.2153941",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "title:forecasting-intermittent-demand-using-the-cox-process:2018",
+      "title": "Forecasting Intermittent Demand Using the Cox Process.",
+      "year": 2018,
+      "doi": "",
+      "venue": "Ibn Haldun University Institutional Repository (Yes)"
+    },
+    {
+      "id": "10.35808/ersj/1874",
+      "title": "Biasedness of Forecasts Errors for Intermittent Demand Data",
+      "year": 2020,
+      "doi": "10.35808/ersj/1874",
+      "venue": "EUROPEAN RESEARCH STUDIES JOURNAL"
+    },
+    {
+      "id": "title:forecasting-intermittent-demand-by-markov-chain-model:2013",
+      "title": "Forecasting intermittent demand by Markov chain model",
+      "year": 2013,
+      "doi": "",
+      "venue": "Dokuz Eylül University - AVESIS"
+    },
+    {
+      "id": "title:a-classification-approach-for-selecting-forecasting-techniques-for-intermittent-demand:2008",
+      "title": "A Classification Approach for Selecting Forecasting Techniques for Intermittent Demand",
+      "year": 2008,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.iswa.2026.200755",
+      "title": "Evaluating timing-aware intermittent demand forecasts",
+      "year": 2026,
+      "doi": "10.1016/j.iswa.2026.200755",
+      "venue": "Intelligent Systems with Applications"
+    },
+    {
+      "id": "title:forecasting-intermittent-demand-for-mro-spare-parts:2020",
+      "title": "Forecasting Intermittent Demand For MRO Spare Parts",
+      "year": 2020,
+      "doi": "",
+      "venue": "Proceeding Mercu Buana Conference on Industrial Engineering"
+    },
+    {
+      "id": "title:forecasting-intermittent-demand-by-markov-chain-model:2012",
+      "title": "Forecasting Intermittent Demand by Markov Chain Model",
+      "year": 2012,
+      "doi": "",
+      "venue": "Dokuz Eylül University - AVESIS"
+    },
+    {
+      "id": "10.36909/jer.v9i1.8667",
+      "title": "Improving intermittent demand forecasting based on data structure",
+      "year": 2021,
+      "doi": "10.36909/jer.v9i1.8667",
+      "venue": "Journal of Engineering Research"
+    },
+    {
+      "id": "10.1080/01605682.2024.2349734",
+      "title": "Intermittent demand forecasting for spare parts with little historical information",
+      "year": 2024,
+      "doi": "10.1080/01605682.2024.2349734",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1016/j.procs.2026.03.035",
+      "title": "Two-Step Framework for Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1016/j.procs.2026.03.035",
+      "venue": "Procedia Computer Science"
+    },
+    {
+      "id": "title:comparative-analysis-of-forecasting-techniques-with-intermittent-demand:2008",
+      "title": "Comparative analysis of forecasting techniques with intermittent demand",
+      "year": 2008,
+      "doi": "",
+      "venue": "Journal of the Arkansas Academy of Science"
+    },
+    {
+      "id": "10.1108/k-03-2015-0062",
+      "title": "Parameter optimization of intermittent demand forecasting by using spreadsheet",
+      "year": 2015,
+      "doi": "10.1108/k-03-2015-0062",
+      "venue": "Kybernetes"
+    },
+    {
+      "id": "10.1007/s10916-016-0571-9",
+      "title": "Intermittent Demand Forecasting in a Tertiary Pediatric Intensive Care Unit",
+      "year": 2016,
+      "doi": "10.1007/s10916-016-0571-9",
+      "venue": "Journal of Medical Systems"
+    },
+    {
+      "id": "10.1093/imaman/dpaa003",
+      "title": "On the empirical performance of some new neural network methods for forecasting intermittent demand",
+      "year": 2020,
+      "doi": "10.1093/imaman/dpaa003",
+      "venue": "IMA Journal of Management Mathematics"
+    },
+    {
+      "id": "10.1016/j.jmse.2021.02.008",
+      "title": "A modified Teunter-Syntetos-Babai method for intermittent demand forecasting",
+      "year": 2021,
+      "doi": "10.1016/j.jmse.2021.02.008",
+      "venue": "Journal of Management Science and Engineering"
+    },
+    {
+      "id": "10.3233/atde200113",
+      "title": "Neural Network with Specialized Knowledge for Forecasting Intermittent Demand",
+      "year": 2020,
+      "doi": "10.3233/atde200113",
+      "venue": "Advances in transdisciplinary engineering"
+    },
+    {
+      "id": "10.7166/21-2-54",
+      "title": "DEMAND CATEGORISATION, FORECASTING, AND INVENTORY CONTROL FOR INTERMITTENT DEMAND ITEMS",
+      "year": 2012,
+      "doi": "10.7166/21-2-54",
+      "venue": "The South African Journal of Industrial Engineering"
+    },
+    {
+      "id": "10.1504/ijram.2008.019741",
+      "title": "Forecasting risk analysis for supply chains with intermittent demand",
+      "year": 2008,
+      "doi": "10.1504/ijram.2008.019741",
+      "venue": "International Journal of Risk Assessment and Management"
+    },
+    {
+      "id": "10.1016/j.amc.2006.01.064",
+      "title": "A hybrid support vector machines and logistic regression approach for forecasting intermittent demand of spare parts",
+      "year": 2006,
+      "doi": "10.1016/j.amc.2006.01.064",
+      "venue": "Applied Mathematics and Computation"
+    },
+    {
+      "id": "10.17485/ijst/2015/v8i25/53374",
+      "title": "Enhancement of Intermittent Demands in Forecasting for Spare Parts Industry",
+      "year": 2015,
+      "doi": "10.17485/ijst/2015/v8i25/53374",
+      "venue": "Indian Journal of Science and Technology"
+    },
+    {
+      "id": "10.11128/sne.20.tn.09987",
+      "title": "Stochastic Models for Intermittent Demands Forecasting and Stock control",
+      "year": 2010,
+      "doi": "10.11128/sne.20.tn.09987",
+      "venue": "SNE Simulation Notes Europe"
+    },
+    {
+      "id": "10.1504/ijise.2012.046660",
+      "title": "A Bayesian approach to forecast intermittent demand for seasonal products",
+      "year": 2012,
+      "doi": "10.1504/ijise.2012.046660",
+      "venue": "International Journal of Industrial and Systems Engineering"
+    },
+    {
+      "id": "10.1016/j.ijpe.2014.06.007",
+      "title": "On intermittent demand model optimisation and selection",
+      "year": 2014,
+      "doi": "10.1016/j.ijpe.2014.06.007",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.ijpe.2005.04.004",
+      "title": "On the stock control performance of intermittent demand estimators",
+      "year": 2005,
+      "doi": "10.1016/j.ijpe.2005.04.004",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1007/978-3-031-70935-7_12",
+      "title": "Comparative Analysis of Probabilistic Models for Intermittent Demand Forecasting",
+      "year": 2024,
+      "doi": "10.1007/978-3-031-70935-7_12",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.1007/11779568_115",
+      "title": "Forecasting Intermittent Demand by Fuzzy Support Vector Machines",
+      "year": 2006,
+      "doi": "10.1007/11779568_115",
+      "venue": "Lecture notes in computer science"
+    },
+    {
+      "id": "title:intermittent-demand-forecasting-and-stock-control-an-empirical-study:2013",
+      "title": "Intermittent demand forecasting and stock control: An empirical study",
+      "year": 2013,
+      "doi": "",
+      "venue": "DigitalCommons@UTEP (The University of Texas at El Paso)"
+    },
+    {
+      "id": "10.1109/acait63902.2024.11022316",
+      "title": "A Study of LSTM-Based Intermittent Demand Forecasting for Enterprises",
+      "year": 2024,
+      "doi": "10.1109/acait63902.2024.11022316",
+      "venue": "Asian Conference on Artificial Intelligence Technology (ACAIT)"
+    },
+    {
+      "id": "title:adida-an-aggregate-disaggregate-approach-for-intermittent-demand-forecasting:2008",
+      "title": "ADIDA: an aggregate/disaggregate approach for intermittent demand forecasting.",
+      "year": 2008,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.48550/arxiv.2609.14718",
+      "title": "Are Gradient Boosting Models Suitable for Intermittent Demand Forecasting?",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2609.14718",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.3233/jifs-211454",
+      "title": "Establishing inventory measurements using intermittent demand forecasting",
+      "year": 2022,
+      "doi": "10.3233/jifs-211454",
+      "venue": "Journal of Intelligent & Fuzzy Systems"
+    },
+    {
+      "id": "10.17771/pucrio.acad.55086",
+      "title": "INTERMITTENT DEMAND FORECASTING IN RETAIL: APPLICATIONS OF THE GAS FRAMEWORK",
+      "year": 2021,
+      "doi": "10.17771/pucrio.acad.55086",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-031-96033-8_42",
+      "title": "Rethinking Intermittent Demand Forecasting: Is Machine Learning the Future?",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-96033-8_42",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1109/icmsci67830.2026.11469346",
+      "title": "Machine Learning and Hybrid Approaches for Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1109/icmsci67830.2026.11469346",
+      "venue": "International Conference on Multi-Agent Systems for Collaborative Intelligence (ICMSCI)"
+    },
+    {
+      "id": "title:on-the-performance-of-adjusted-bootstrapping-methods-for-intermittent-demand-forecasting:2018",
+      "title": "On the performance of adjusted bootstrapping methods for intermittent demand forecasting",
+      "year": 2018,
+      "doi": "",
+      "venue": "HAL"
+    },
+    {
+      "id": "10.1109/esmarta70636.2026.11652231",
+      "title": "SemTFT: When Semantics Meet Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1109/esmarta70636.2026.11652231",
+      "venue": "International Conference on Emerging Smart Technologies and Applications (eSmarTA)"
+    },
+    {
+      "id": "10.1007/978-3-319-28697-6_82",
+      "title": "Forecasting Intermittent Demand with Generalized State-Space Model",
+      "year": 2016,
+      "doi": "10.1007/978-3-319-28697-6_82",
+      "venue": "Operations research proceedings"
+    },
+    {
+      "id": "10.1108/s1477-407020160000011004",
+      "title": "A Comparative Evaluation of Intermittent Demand Forecasting with Updated Smoothing Constants",
+      "year": 2016,
+      "doi": "10.1108/s1477-407020160000011004",
+      "venue": "Emerald Group Publishing Limited eBooks"
+    },
+    {
+      "id": "10.29207/resti.v6i5.4435",
+      "title": "Intermittent Demand Forecasting Using LSTM With Single and Multiple Aggregation",
+      "year": 2022,
+      "doi": "10.29207/resti.v6i5.4435",
+      "venue": "Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi)"
+    },
+    {
+      "id": "10.1016/j.ijpe.2016.04.017",
+      "title": "Another look at estimators for intermittent demand",
+      "year": 2016,
+      "doi": "10.1016/j.ijpe.2016.04.017",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "title:intermittent-demand-forecasting-with-integer-autoregressive-moving-average-models:2013",
+      "title": "Intermittent demand forecasting with integer autoregressive moving average models",
+      "year": 2013,
+      "doi": "",
+      "venue": "Bucks New University Repository (Bucks New University)"
+    },
+    {
+      "id": "10.1016/j.ijpe.2010.07.005",
+      "title": "On the variance of intermittent demand estimates",
+      "year": 2010,
+      "doi": "10.1016/j.ijpe.2010.07.005",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1007/s10614-018-9805-x",
+      "title": "An Integrated Approach to Forecasting Intermittent Demand for Electric Power Materials",
+      "year": 2018,
+      "doi": "10.1007/s10614-018-9805-x",
+      "venue": "Computational Economics"
+    },
+    {
+      "id": "10.2514/1.851",
+      "title": "Forecasting Intermittent Demand for Aircraft Spare Parts: A Comparative Evaluation of Methods.",
+      "year": 2004,
+      "doi": "10.2514/1.851",
+      "venue": "Journal of Aircraft"
+    },
+    {
+      "id": "10.1016/j.ejor.2020.05.046",
+      "title": "Elucidate structure in intermittent demand series",
+      "year": 2020,
+      "doi": "10.1016/j.ejor.2020.05.046",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.aei.2024.103069",
+      "title": "An aggregate–disaggregate framework for forecasting intermittent demand in fast fashion retailing",
+      "year": 2024,
+      "doi": "10.1016/j.aei.2024.103069",
+      "venue": "Advanced Engineering Informatics"
+    },
+    {
+      "id": "title:a-modified-bootstrap-method-for-intermittent-demand-forecasting-for-spare-parts:2017",
+      "title": "A MODIFIED BOOTSTRAP METHOD FOR INTERMITTENT DEMAND FORECASTING FOR SPARE PARTS",
+      "year": 2017,
+      "doi": "",
+      "venue": "International journal of industrial engineering"
+    },
+    {
+      "id": "10.1109/indin.2008.4618313",
+      "title": "Short term forecasting for lumpy and non-lumpy intermittent demands",
+      "year": 2008,
+      "doi": "10.1109/indin.2008.4618313",
+      "venue": "IEEE International Conference on Industrial Informatics (INDIN)"
+    },
+    {
+      "id": "10.1007/978-3-658-14062-5",
+      "title": "Managing Intermittent Demand",
+      "year": 2016,
+      "doi": "10.1007/978-3-658-14062-5",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.48550/arxiv.2609.13840",
+      "title": "Accuracy Is Not Service: A Decision-Aware Benchmark for Intermittent-Demand Forecasting",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2609.13840",
+      "venue": "arXiv"
+    },
+    {
+      "id": "title:forecast-accuracy-metrics-for-intermittent-demands-look-at-the-entire-distribution-of-demands:2006",
+      "title": "Forecast Accuracy Metrics for Intermittent Demands: Look at the Entire Distribution of Demands",
+      "year": 2006,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "10.22440/wjae.9.1.1",
+      "title": "Combined Forecasts of Intermittent Demand for Stock-keeping Units (SKUs)",
+      "year": 2023,
+      "doi": "10.22440/wjae.9.1.1",
+      "venue": "World Journal of Applied Economics"
+    },
+    {
+      "id": "10.1109/iccst55948.2022.10040407",
+      "title": "A Hybrid Demand Forecasting for Intermittent Demand Patterns using Machine Learning Techniques",
+      "year": 2022,
+      "doi": "10.1109/iccst55948.2022.10040407",
+      "venue": "2022 1st International Conference on Computational Science and Technology (ICCST)"
+    },
+    {
+      "id": "10.22531/muglajsci.572444",
+      "title": "COMPARISON OF ATA METHOD AND CROSTON BASED METHODS ON FORECASTING OF INTERMITTENT DEMAND",
+      "year": 2019,
+      "doi": "10.22531/muglajsci.572444",
+      "venue": "Mugla Journal of Science and Technology"
+    },
+    {
+      "id": "10.4018/978-1-4666-4785-5.ch010",
+      "title": "Fuzzy Nonlinear Optimization Model to Improve Intermittent Demand Forecasting",
+      "year": 2013,
+      "doi": "10.4018/978-1-4666-4785-5.ch010",
+      "venue": "Advances in computational intelligence and robotics book series"
+    },
+    {
+      "id": "title:a-comparative-study-on-the-influence-of-cross-correlation-on-intermittent-demand-forecasting:2016",
+      "title": "A comparative study on the influence of cross correlation on intermittent demand forecasting",
+      "year": 2016,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.5281/zenodo.24234257",
+      "title": "Preregistration: evaluating intermittent demand forecasts on five public datasets",
+      "year": 2026,
+      "doi": "10.5281/zenodo.24234257",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1007/978-981-95-5429-4_1",
+      "title": "Sales Forecasting for Products with Low Historical Data and Intermittent Demand",
+      "year": 2026,
+      "doi": "10.1007/978-981-95-5429-4_1",
+      "venue": "Learning and analytics in intelligent systems"
+    },
+    {
+      "id": "10.26180/21500013",
+      "title": "Intermittent demand forecasting for inventory control: A multi-series approach",
+      "year": 2022,
+      "doi": "10.26180/21500013",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "10.1007/978-981-99-1019-9_25",
+      "title": "Intermittent Demand Forecasting for Handtools in Forging Industries: A Svm Model",
+      "year": 2023,
+      "doi": "10.1007/978-981-99-1019-9_25",
+      "venue": "Asset analytics"
+    },
+    {
+      "id": "title:optimal-policies-for-demand-forecasting-and-inventory-management-of-goods-with-intermittent-demand:2014",
+      "title": "Optimal policies for demand forecasting and inventory management of goods with intermittent demand",
+      "year": 2014,
+      "doi": "",
+      "venue": "Document Server@UHasselt (UHasselt)"
+    },
+    {
+      "id": "10.17531/ein/218545",
+      "title": "Intermittent Demand Forecasting of Aircraft Components through Installed Base Forecasting: A Case Study",
+      "year": 2026,
+      "doi": "10.17531/ein/218545",
+      "venue": "Eksploatacja i Niezawodnosc - Maintenance and Reliability"
+    },
+    {
+      "id": "title:forecasting-intermittent-demand-by-incorporating-several-indicators-into-one-system:2004",
+      "title": "Forecasting intermittent demand by incorporating several indicators into one system",
+      "year": 2004,
+      "doi": "",
+      "venue": "DiVA (Luleå University of Technology)"
+    },
+    {
+      "id": "title:combined-forecasts-for-stock-keeping-units-with-intermittent-demand-pattern:2019",
+      "title": "Combined Forecasts For Stock Keeping Units With Intermittent Demand Pattern",
+      "year": 2019,
+      "doi": "",
+      "venue": "Dokuz Eylül University - AVESIS"
+    },
+    {
+      "id": "title:sales-forecasting-by-using-intermittent-demand-models-in-e-retailing:2017",
+      "title": "Sales Forecasting By Using Intermittent Demand Models in E-Retailing",
+      "year": 2017,
+      "doi": "",
+      "venue": "Istanbul University-Cerrahpaşa - AVESIS"
+    },
+    {
+      "id": "10.1080/00207543.2020.1842936",
+      "title": "Intermittent demand forecasting for spare parts in the heavy-duty vehicle industry: a support vector machine model",
+      "year": 2020,
+      "doi": "10.1080/00207543.2020.1842936",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "10.1016/j.cie.2019.07.002",
+      "title": "UNISON data-driven intermittent demand forecast framework to empower supply chain resilience and an empirical study in electronics distribution",
+      "year": 2019,
+      "doi": "10.1016/j.cie.2019.07.002",
+      "venue": "Computers & Industrial Engineering"
+    },
+    {
+      "id": "10.1016/j.eswa.2023.119566",
+      "title": "Forecast reconciliation in the temporal hierarchy: Special case of intermittent demand with obsolescence",
+      "year": 2023,
+      "doi": "10.1016/j.eswa.2023.119566",
+      "venue": "Expert Systems with Applications"
+    },
+    {
+      "id": "10.1007/11548706_64",
+      "title": "SVR-Based Method Forecasting Intermittent Demand for Service Parts Inventories",
+      "year": 2005,
+      "doi": "10.1007/11548706_64",
+      "venue": "Lecture notes in computer science"
+    },
+    {
+      "id": "10.1038/s41598-026-35197-y",
+      "title": "Primacy of feature engineering over architectural complexity for intermittent demand forecasting",
+      "year": 2026,
+      "doi": "10.1038/s41598-026-35197-y",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "title:application-of-tramo-seats-automatic-procedure-for-forecasting-intermittent-demand-patterns:2014",
+      "title": "APPLICATION OF TRAMO-SEATS AUTOMATIC PROCEDURE FOR FORECASTING INTERMITTENT DEMAND PATTERNS",
+      "year": 2014,
+      "doi": "",
+      "venue": "Archivio istituzionale della ricerca (Alma Mater Studiorum Università di Bologna)"
+    },
+    {
+      "id": "10.1016/s0169-2070(03)00034-7",
+      "title": "Commentary on: A new approach to forecasting intermittent demand for service parts inventories",
+      "year": 2003,
+      "doi": "10.1016/s0169-2070(03)00034-7",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.48550/arxiv.1709.07638",
+      "title": "Approximate Bayesian Inference in Linear State Space Models for Intermittent Demand Forecasting at Scale",
+      "year": 2017,
+      "doi": "10.48550/arxiv.1709.07638",
+      "venue": "arXiv"
+    },
+    {
+      "id": "title:intermittent-demand-forecasting-size-interval-methods-based-on-averaging-and-smoothing:2003",
+      "title": "Intermittent demand forecasting:size-interval methods based on averaging and smoothing",
+      "year": 2003,
+      "doi": "",
+      "venue": "Lancaster EPrints (Lancaster University)"
+    },
+    {
+      "id": "10.1016/j.ifacol.2025.09.025",
+      "title": "Evaluating intermittent demand forecasting techniques for spare part supply chains",
+      "year": 2025,
+      "doi": "10.1016/j.ifacol.2025.09.025",
+      "venue": "IFAC-PapersOnLine"
+    },
+    {
+      "id": "title:a-meta-forecasting-methodology-for-large-scale-inventory-systems-with-intermittent-demand:2009",
+      "title": "A Meta Forecasting Methodology for Large Scale Inventory Systems with Intermittent Demand",
+      "year": 2009,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-981-10-6502-6_49",
+      "title": "A New Simulation Framework for Intermittent Demand Forecasting Applying Classification Models",
+      "year": 2017,
+      "doi": "10.1007/978-981-10-6502-6_49",
+      "venue": "Communications in computer and information science"
+    },
+    {
+      "id": "10.32710/tekstilvekonfeksiyon.809867",
+      "title": "Machine Learning Algorithms with Intermittent Demand Forecasting: An Application in Retail Apparel with Plenty of Predictors",
+      "year": 2021,
+      "doi": "10.32710/tekstilvekonfeksiyon.809867",
+      "venue": "TEKSTİL VE KONFEKSİYON"
+    },
+    {
+      "id": "10.3233/jifs-169174",
+      "title": "Intermittent demand forecasting with fuzzy markov chain and multi aggregation prediction algorithm",
+      "year": 2016,
+      "doi": "10.3233/jifs-169174",
+      "venue": "Journal of Intelligent & Fuzzy Systems"
+    },
+    {
+      "id": "title:the-interaction-between-forecasting-methods-and-inventory-management-policies-for-intermittent-demand:2004",
+      "title": "The interaction between forecasting methods and inventory management policies for intermittent demand",
+      "year": 2004,
+      "doi": "",
+      "venue": "Document Server@UHasselt (UHasselt)"
+    },
+    {
+      "id": "10.5281/zenodo.24248567",
+      "title": "Evaluating intermittent demand forecasts: a preregistered study on four public datasets",
+      "year": 2026,
+      "doi": "10.5281/zenodo.24248567",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "title:intermittent-demand-forecast-robustness-assessment-for-group-method-of-data-handling:2014",
+      "title": "Intermittent demand forecast: Robustness assessment for group method of data handling",
+      "year": 2014,
+      "doi": "",
+      "venue": "RMIT Research Repository (RMIT University Library)"
+    },
+    {
+      "id": "10.1017/aer.2026.10175",
+      "title": "Intermittent demand forecast in the aeronautical context: a comparative analysis of combination approaches",
+      "year": 2026,
+      "doi": "10.1017/aer.2026.10175",
+      "venue": "The Aeronautical Journal"
+    },
+    {
+      "id": "title:forecasting-intermittent-demand-for-aircraft-spare-parts-using-machine-learning:2025",
+      "title": "FORECASTING INTERMITTENT DEMAND FOR AIRCRAFT SPARE PARTS USING MACHINE LEARNING",
+      "year": 2025,
+      "doi": "",
+      "venue": "Calhoun: The Naval Postgraduate School Institutional Archive (Naval Postgraduate School)"
+    },
+    {
+      "id": "10.4271/2026-99-0616",
+      "title": "Multi-Step Time Series Forecasting for Intermittent Demand Based on Transformer",
+      "year": 2026,
+      "doi": "10.4271/2026-99-0616",
+      "venue": "SAE technical papers on CD-ROM/SAE technical paper series"
+    },
+    {
+      "id": "10.1038/s41598-026-57129-6",
+      "title": "Event-preserving feature engineering for intermittent demand forecasting using SHOS",
+      "year": 2026,
+      "doi": "10.1038/s41598-026-57129-6",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "title:strategies-for-intermittent-demand-forecasting-challenges-and-solutions-in-the-economic-financial-context:2023",
+      "title": "Strategies for intermittent demand forecasting: challenges and solutions in the economic-financial context",
+      "year": 2023,
+      "doi": "",
+      "venue": "Padova Digital University Archive (Ateneo di Padova)"
+    },
+    {
+      "id": "10.17632/gk22gdxyf8",
+      "title": "Reproducibility Package for Regime-Adaptive Two-Path Forecasting of Intermittent Demand",
+      "year": 2026,
+      "doi": "10.17632/gk22gdxyf8",
+      "venue": "Mendeley Data"
+    },
+    {
+      "id": "10.1109/access.2026.3730371",
+      "title": "A Novel Tokenization-Free GPT-2 Mechanism for Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1109/access.2026.3730371",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.5281/zenodo.20525971",
+      "title": "Event Preserving Feature Engineering for Intermittent Demand Forecasting using SHOS",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20525971",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.3390/forecast8060112",
+      "title": "Pooling Temporal and Cross-Sectional Information for Seasonal Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.3390/forecast8060112",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.5281/zenodo.22847653",
+      "title": "adjailsondomingos/intermittent-demand-forecasting-ecommerce: v1.0.0 – Experimental Reproducibility Package",
+      "year": 2026,
+      "doi": "10.5281/zenodo.22847653",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.59254/sbpo-2025-212628",
+      "title": "Forecasting intermittent demand with dynamic Poisson mixtures: a score-driven approach",
+      "year": 2025,
+      "doi": "10.59254/sbpo-2025-212628",
+      "venue": "Anais do Simpósio Brasileiro de Pesquisa Operacional"
+    },
+    {
+      "id": "10.14257/ijca.2018.11.3.14",
+      "title": "Intermittent Demand Forecasting with a Recurrent Neural Network Model Using IoT Data",
+      "year": 2018,
+      "doi": "10.14257/ijca.2018.11.3.14",
+      "venue": "International Journal of Control and Automation"
+    },
+    {
+      "id": "10.1002/9781119135289.ch15",
+      "title": "Software for Intermittent Demand",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch15",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1016/j.trpro.2025.03.077",
+      "title": "Machine Learning Approaches for Disaggregated and Intermittent Demand Forecasting for Last-mile Logistics",
+      "year": 2025,
+      "doi": "10.1016/j.trpro.2025.03.077",
+      "venue": "Transportation research procedia"
+    },
+    {
+      "id": "10.1016/s1477-4070(07)00207-3",
+      "title": "A comparison of methods for forecasting intermittent demand with increasing or decreasing probability of demand occurrences",
+      "year": 2010,
+      "doi": "10.1016/s1477-4070(07)00207-3",
+      "venue": "Advances in business and management forecasting"
+    },
+    {
+      "id": "10.1016/j.cie.2026.111917",
+      "title": "Intermittent demand forecasting of aerospace rotable parts. A framework for unpredictable flight patterns",
+      "year": 2026,
+      "doi": "10.1016/j.cie.2026.111917",
+      "venue": "Computers & Industrial Engineering"
+    },
+    {
+      "id": "10.1002/for.2614",
+      "title": "A new approach to forecasting intermittent demand based on the mixed zero‐truncated Poisson model",
+      "year": 2019,
+      "doi": "10.1002/for.2614",
+      "venue": "Journal of Forecasting"
+    },
+    {
+      "id": "title:measuring-the-quality-of-intermittent-demand-forecasts-it-s-worse-than-we-ve-thought:2015",
+      "title": "Measuring the Quality of Intermittent-Demand Forecasts: ItÕs Worse than WeÕve Thought!",
+      "year": 2015,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "10.24251/hicss.2020.121",
+      "title": "A New Metric for Lumpy and Intermittent Demand Forecasts: Stock-keeping-oriented Prediction Error Costs",
+      "year": 2020,
+      "doi": "10.24251/hicss.2020.121",
+      "venue": "Hawaii International Conference on System Sciences (HICSS)"
+    },
+    {
+      "id": "title:time-series-forecasting-of-intermittent-demand-by-using-ata-method-and-computational-intelligence:2018",
+      "title": "Time series forecasting of intermittent demand by using ATA method and computational intelligence",
+      "year": 2018,
+      "doi": "",
+      "venue": "Dokuz Eylül University - AVESIS"
+    },
+    {
+      "id": "10.48550/arxiv.2602.22685",
+      "title": "Switch-Hurdle: A MoE Encoder with AR Hurdle Decoder for Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2602.22685",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1109/iisa71656.2026.11705602",
+      "title": "Evaluating cross-series pooling protocols in intermittent demand forecasting: A factorial study",
+      "year": 2026,
+      "doi": "10.1109/iisa71656.2026.11705602",
+      "venue": "International Conference on Information, Intelligence, Systems & Applications (IISA)"
+    },
+    {
+      "id": "title:combined-evaluation-of-forecasting-methods-and-inventory-models-for-intermittent-demand-a-case-study:2012",
+      "title": "Combined evaluation of forecasting methods and inventory models for intermittent demand: A case study",
+      "year": 2012,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "title:intermittent-demand-forecasting-for-inventory-control-the-impact-of-temporal-and-cross-sectional-aggregation:2020",
+      "title": "Intermittent demand forecasting for inventory control : the impact of temporal and cross-sectional aggregation",
+      "year": 2020,
+      "doi": "",
+      "venue": "DSpace@MIT (Massachusetts Institute of Technology)"
+    },
+    {
+      "id": "10.1007/978-3-032-39708-9_11",
+      "title": "A New Improved Monte Carlo Metropolis-Hastings Framework for Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-39708-9_11",
+      "venue": "Communications in computer and information science"
+    },
+    {
+      "id": "10.2139/ssrn.4608877",
+      "title": "Intermittent Demand Forecasting with Adaptive Bias Correction Based on the Modified Corston Method",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4608877",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1007/978-3-319-99707-0_9",
+      "title": "A Hybrid Forecasting Framework with Neural Network and Time-Series Method for Intermittent Demand in Semiconductor Supply Chain",
+      "year": 2018,
+      "doi": "10.1007/978-3-319-99707-0_9",
+      "venue": "IFIP advances in information and communication technology"
+    },
+    {
+      "id": "10.22158/ibes.v8n2p251",
+      "title": "Forecasting Intermittent Demand for Luxury Goods Considering Zero-Inflated and Exogenous Shocks",
+      "year": 2026,
+      "doi": "10.22158/ibes.v8n2p251",
+      "venue": "International Business & Economics Studies"
+    },
+    {
+      "id": "10.1504/ijlsm.2025.10074845",
+      "title": "A Hybrid Forecasting Model for Intermittent Demand considering Baseline and Promotion-Related Uplift",
+      "year": 2025,
+      "doi": "10.1504/ijlsm.2025.10074845",
+      "venue": "International Journal of Logistics Systems and Management"
+    },
+    {
+      "id": "title:accuracy-and-accuracy-implication-metrics-for-intermittent-demand:2006",
+      "title": "Accuracy and Accuracy Implication Metrics for Intermittent Demand",
+      "year": 2006,
+      "doi": "",
+      "venue": "Lancaster EPrints (Lancaster University)"
+    },
+    {
+      "id": "10.1016/s0969-6997(01)00054-0",
+      "title": "Sources of intermittent demand for aircraft spare parts within airline operations",
+      "year": 2002,
+      "doi": "10.1016/s0969-6997(01)00054-0",
+      "venue": "Journal of Air Transport Management"
+    },
+    {
+      "id": "10.17559/tv-20240305001374",
+      "title": "A Sporadic Classification and Regression-Based Approach to Intermittent Demand Forecasting in Smart Supply Chain",
+      "year": 2024,
+      "doi": "10.17559/tv-20240305001374",
+      "venue": "Tehnicki vjesnik - Technical Gazette"
+    },
+    {
+      "id": "10.18778/0208-6018.338.03",
+      "title": "New Forecasting Technique for Intermittent Demand, Based on Stochastic Simulation. An Alternative to Croston’s Method",
+      "year": 2018,
+      "doi": "10.18778/0208-6018.338.03",
+      "venue": "Acta Universitatis Lodziensis Folia oeconomica"
+    },
+    {
+      "id": "10.52435/jaiit.v7i2.704",
+      "title": "Hybrid Neural Network-Time Series Regression Model for Intermittent Demand Forecasting Data",
+      "year": 2025,
+      "doi": "10.52435/jaiit.v7i2.704",
+      "venue": "Journal of Advances in Information and Industrial Technology"
+    },
+    {
+      "id": "10.1007/s10845-026-02964-7",
+      "title": "Feature engineering for intermittent demand forecasting: zero-detection and forecast performance across GRU, LSTM, and TCN architectures",
+      "year": 2026,
+      "doi": "10.1007/s10845-026-02964-7",
+      "venue": "Journal of Intelligent Manufacturing"
+    },
+    {
+      "id": "title:small-improvements-causing-substantial-savings-forecasting-intermittent-demand-data-using-sas-forecast-server:2008",
+      "title": "Small Improvements Causing Substantial Savings: Forecasting Intermittent Demand Data Using SAS® Forecast Server",
+      "year": 2008,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.1080/01605682.2023.2277865",
+      "title": "An adaptive multi-objective optimal forecast combination and its application for predicting intermittent demand",
+      "year": 2023,
+      "doi": "10.1080/01605682.2023.2277865",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1080/17509653.2026.2616017",
+      "title": "A multi-period forecasting method for intermittent demand based on non-overlapping temporal aggregation",
+      "year": 2026,
+      "doi": "10.1080/17509653.2026.2616017",
+      "venue": "International Journal of Management Science and Engineering Management"
+    },
+    {
+      "id": "10.1201/9781003399599-12",
+      "title": "Count data and intermittent demand",
+      "year": 2023,
+      "doi": "10.1201/9781003399599-12",
+      "venue": "Chapman & Hall/CRC eBooks"
+    },
+    {
+      "id": "10.1007/978-0-85729-039-7_1",
+      "title": "Intermittent Demand: Estimation and Statistical Properties",
+      "year": 2011,
+      "doi": "10.1007/978-0-85729-039-7_1",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.48550/arxiv.2511.12749",
+      "title": "When Does Pooling Pay? Credibility and Resolution under Forgetting in Intermittent-Demand Forecasting",
+      "year": 2025,
+      "doi": "10.48550/arxiv.2511.12749",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1016/j.ijpe.2008.08.012",
+      "title": "Calculating order-up-to levels for products with intermittent demand",
+      "year": 2008,
+      "doi": "10.1016/j.ijpe.2008.08.012",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1109/tetci.2026.3722230",
+      "title": "Multi-Objective Optimization Framework for Reliable Safety Stock Decisions With Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1109/tetci.2026.3722230",
+      "venue": "IEEE Transactions on Emerging Topics in Computational Intelligence"
+    },
+    {
+      "id": "10.5281/zenodo.20405840",
+      "title": "Synthetic Intermittent Demand Benchmark",
+      "year": 2026,
+      "doi": "10.5281/zenodo.20405840",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5281/zenodo.21780633",
+      "title": "Evaluation design decides the winner: horizon, leakage and metric effects in intermittent demand forecasting",
+      "year": 2026,
+      "doi": "10.5281/zenodo.21780633",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "title:combining-forecasts-for-stock-keeping-units-with-intermittent-demand-pattern-an-application-on-spare-parts:2019",
+      "title": "Combining Forecasts for Stock Keeping Units with Intermittent Demand Pattern: An Application on Spare Parts",
+      "year": 2019,
+      "doi": "",
+      "venue": "Dokuz Eylül University - AVESIS"
+    },
+    {
+      "id": "10.22441/sinergi.2026.3.026",
+      "title": "Forecasting continuous and intermittent demand: A segmented empirical benchmarking framework for mixed-demand portfolios",
+      "year": 2026,
+      "doi": "10.22441/sinergi.2026.3.026",
+      "venue": "SINERGI"
+    },
+    {
+      "id": "10.3844/ajebasp.2010.90.102",
+      "title": "On Replenishing Items with Seasonal Intermittent Demand",
+      "year": 2010,
+      "doi": "10.3844/ajebasp.2010.90.102",
+      "venue": "American Journal of Economics and Business Administration"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2602593",
+      "title": "Periodic control of intermittent demand items: theory and empirical analysis",
+      "year": 2009,
+      "doi": "10.1057/palgrave.jors.2602593",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.3390/wevj17030127",
+      "title": "Tree-Based Machine Learning Intermittent Demand Forecasting for Spare Parts in Electric Vehicle Manufacturing",
+      "year": 2026,
+      "doi": "10.3390/wevj17030127",
+      "venue": "World Electric Vehicle Journal"
+    },
+    {
+      "id": "title:a-software-tool-for-intermittent-demand-analysis:2009",
+      "title": "A Software Tool for Intermittent Demand Analysis",
+      "year": 2009,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/fskd.2017.8393070",
+      "title": "Intermittent demand forecasting and inventory control with multiple temporal and cross-sectional aggregation and disaggregation methods",
+      "year": 2017,
+      "doi": "10.1109/fskd.2017.8393070",
+      "venue": "International Conference on Natural Computation, Fuzzy Systems and Knowledge Discovery (ICNC-FSKD)"
+    },
+    {
+      "id": "10.1016/j.ejor.2026.06.009",
+      "title": "Non-negative autoregressive moving average models for intermittent demand: Forecast accuracy and inventory implications",
+      "year": 2026,
+      "doi": "10.1016/j.ejor.2026.06.009",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1002/for.3095",
+      "title": "Improving demand forecasting for customers with missing downstream data in intermittent demand supply chains with supervised multivariate clustering",
+      "year": 2024,
+      "doi": "10.1002/for.3095",
+      "venue": "Journal of Forecasting"
+    },
+    {
+      "id": "title:on-the-liaison-between-forecasting-and-periodic-inventory-control-application-of-sarima-models-to-intermittent-demand-profiles:2014",
+      "title": "ON THE LIAISON BETWEEN FORECASTING AND PERIODIC INVENTORY CONTROL: APPLICATION OF SARIMA MODELS TO INTERMITTENT DEMAND PROFILES",
+      "year": 2014,
+      "doi": "",
+      "venue": "Archivio istituzionale della ricerca (Alma Mater Studiorum Università di Bologna)"
+    },
+    {
+      "id": "10.1007/978-3-031-53991-6_59",
+      "title": "Inventory Management Optimization for Intermittent Demand",
+      "year": 2024,
+      "doi": "10.1007/978-3-031-53991-6_59",
+      "venue": "Lecture notes in mechanical engineering"
+    },
+    {
+      "id": "10.3390/app152212030",
+      "title": "A New Approach to Forecast Intermittent Demand and Stock-Keeping-Unit Level Optimization for Spare Parts Management",
+      "year": 2025,
+      "doi": "10.3390/app152212030",
+      "venue": "Applied Sciences"
+    },
+    {
+      "id": "10.38121/kpea.2021.03.37.1.71",
+      "title": "A Comparative Model Study on the Intermittent Demand Forecast of Air Cargo - Focusing on Croston and Holts models -",
+      "year": 2021,
+      "doi": "10.38121/kpea.2021.03.37.1.71",
+      "venue": "한국항만경제학회지"
+    },
+    {
+      "id": "10.14864/fss.30.0_111",
+      "title": "Intermittent Demand Forecasting Under the Estimation of Smoothing Constant of Minimum Variance With Optimal Parameters of Weight",
+      "year": 2014,
+      "doi": "10.14864/fss.30.0_111",
+      "venue": ""
+    },
+    {
+      "id": "10.1504/ijict.2026.10082682",
+      "title": "Intermittent demand forecasting in building material supply chains using selective state space models",
+      "year": 2026,
+      "doi": "10.1504/ijict.2026.10082682",
+      "venue": "International Journal of Information and Communication Technology"
+    },
+    {
+      "id": "title:beyond-one-size-fits-all-a-demand-classification-and-decomposition-approach-for-intermittent-demand-forecasting:2026",
+      "title": "Beyond One-Size-Fits-All: A Demand Classification and Decomposition Approach for Intermittent Demand Forecasting",
+      "year": 2026,
+      "doi": "",
+      "venue": "Proceedings of International Conference on Economics Business and Government Challenges"
+    },
+    {
+      "id": "10.33612/diss.1494031809",
+      "title": "Industrial demand forecasting with scalable and adaptive approaches: from intermittent demand to real-time applications",
+      "year": 2026,
+      "doi": "10.33612/diss.1494031809",
+      "venue": "University of Groningen research database (University of Groningen / Centre for Information Technology)"
+    },
+    {
+      "id": "10.4108/eetiot.5381",
+      "title": "Prediction of Intermittent Demand Occurrence using Machine Learning",
+      "year": 2024,
+      "doi": "10.4108/eetiot.5381",
+      "venue": "EAI Endorsed Transactions on Internet of Things"
+    },
+    {
+      "id": "10.1016/j.ejor.2016.09.017",
+      "title": "Exploiting elapsed time for managing intermittent demand for spare parts",
+      "year": 2016,
+      "doi": "10.1016/j.ejor.2016.09.017",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.21608/jesaun.2025.386170.1518",
+      "title": "Intermittent Demand Forecasting for Spare Parts Using Artificial Neural Networks and Deep Learning: Literature Review",
+      "year": 2025,
+      "doi": "10.21608/jesaun.2025.386170.1518",
+      "venue": "JES. Journal of Engineering Sciences/JES. Journal of engineering sciences"
+    },
+    {
+      "id": "10.1109/ictmod66732.2025.11371783",
+      "title": "Forecasting intermittent demand using Large Language Models: Evidence from a real world industrial dataset",
+      "year": 2025,
+      "doi": "10.1109/ictmod66732.2025.11371783",
+      "venue": "IEEE International Conference on Technology Management, Operations and Decisions (ICTMOD)"
+    },
+    {
+      "id": "10.1016/j.asej.2026.104445",
+      "title": "Intermittent demand forecasting for spare parts using classification/regression models of machine learning and deep learning",
+      "year": 2026,
+      "doi": "10.1016/j.asej.2026.104445",
+      "venue": "Ain Shams Engineering Journal"
+    },
+    {
+      "id": "10.5281/zenodo.23668281",
+      "title": "Code, simulated benchmark and per-run records for \"Quantile-gated attention for probabilistic forecasting of intermittent demand\"",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23668281",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1504/ijise.2024.10067202",
+      "title": "Navigating Uncertainty: Intermittent Demand Forecasting in the Furniture Manufacturing Industry through Clustering and Predictive - Case Study",
+      "year": 2024,
+      "doi": "10.1504/ijise.2024.10067202",
+      "venue": "International Journal of Industrial and Systems Engineering"
+    },
+    {
+      "id": "10.63125/kncce104",
+      "title": "AI-Driven Predictive Analytics for Intermittent Demand Forecasting in Wholesale Distribution: A Cost-Based Benchmarking Study",
+      "year": 2025,
+      "doi": "10.63125/kncce104",
+      "venue": ""
+    },
+    {
+      "id": "10.14327/iscm.19.51",
+      "title": "A Study on SKU-Level Intermittent Demand Forecasting Methods in the Apparel Retail Industry Using Wavelet Analysis",
+      "year": 2025,
+      "doi": "10.14327/iscm.19.51",
+      "venue": "Innovation and supply chain management"
+    },
+    {
+      "id": "10.1504/ijise.2026.155612",
+      "title": "Navigating uncertainty: intermittent demand forecasting in the furniture manufacturing industry through clustering and predictive - case study",
+      "year": 2026,
+      "doi": "10.1504/ijise.2026.155612",
+      "venue": "International Journal of Industrial and Systems Engineering"
+    },
+    {
+      "id": "title:stochastic-reorder-optimization-for-production-consumables-integrating-intermittent-demand-forecasting-with-continuous-review-inventory-control:2026",
+      "title": "Stochastic Reorder Optimization for Production Consumables: Integrating Intermittent Demand Forecasting with Continuous Review Inventory Control",
+      "year": 2026,
+      "doi": "",
+      "venue": "DiVA (Stockholm University)"
+    },
+    {
+      "id": "10.1007/s00500-023-07871-0",
+      "title": "Inventory control model for intermittent demand: a comparison of metaheuristics",
+      "year": 2023,
+      "doi": "10.1007/s00500-023-07871-0",
+      "venue": "Soft Computing"
+    },
+    {
+      "id": "10.1016/j.omega.2011.09.004",
+      "title": "Impact of temporal aggregation on stock control performance of intermittent demand estimators: Empirical analysis",
+      "year": 2011,
+      "doi": "10.1016/j.omega.2011.09.004",
+      "venue": "Omega"
+    },
+    {
+      "id": "10.1177/1460458220954730",
+      "title": "Intermittent demand forecasting for medical consumables with short life cycle using a dynamic neural network during the COVID-19 epidemic",
+      "year": 2020,
+      "doi": "10.1177/1460458220954730",
+      "venue": "Health Informatics Journal"
+    },
+    {
+      "id": "10.1080/23302674.2026.2764692",
+      "title": "Selecting intermittent demand forecasting models in manufacturing: a multi-criteria framework balancing accuracy, cost, and computational resources",
+      "year": 2026,
+      "doi": "10.1080/23302674.2026.2764692",
+      "venue": "International Journal of Systems Science Operations & Logistics"
+    },
+    {
+      "id": "10.7737/kmsr.2024.41.3.099",
+      "title": "Intermittent Demand Forecasting Using GRU Models: Focusing on the Volatility and Irregularity of Imported Car Demand in South Korea",
+      "year": 2024,
+      "doi": "10.7737/kmsr.2024.41.3.099",
+      "venue": "Korean Management Science Review"
+    },
+    {
+      "id": "10.70897/whu.dis.0062",
+      "title": "Data analytics in supply chain planning: applications in intermittent demand forecasting, partial defection prediction and price discrimination",
+      "year": 2020,
+      "doi": "10.70897/whu.dis.0062",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/wsc.2017.8248089",
+      "title": "Using simulation to determine the safety stock level for intermittent demand",
+      "year": 2017,
+      "doi": "10.1109/wsc.2017.8248089",
+      "venue": "Winter Simulation Conference"
+    },
+    {
+      "id": "10.1145/3501409.3501429",
+      "title": "Intermittent Demand of Spare parts based on Modem Technology",
+      "year": 2021,
+      "doi": "10.1145/3501409.3501429",
+      "venue": "International Conference on Electronic Information Technology and Computer Engineering (EITCE)"
+    },
+    {
+      "id": "10.1080/01605682.2025.2589912",
+      "title": "Score-driven models for inventory control of intermittent demand",
+      "year": 2025,
+      "doi": "10.1080/01605682.2025.2589912",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "title:a-decision-support-system-for-inventory-management-of-intermittent-demand:2009",
+      "title": "A decision support system for inventory management of intermittent demand",
+      "year": 2009,
+      "doi": "",
+      "venue": "Document Server@UHasselt (UHasselt)"
+    },
+    {
+      "id": "10.1016/j.knosys.2026.116334",
+      "title": "An LLM-empowered collaborative multi-agent framework for intermittent demand forecasting of large-scale spare parts in smart manufacturing",
+      "year": 2026,
+      "doi": "10.1016/j.knosys.2026.116334",
+      "venue": "Knowledge-Based Systems"
+    },
+    {
+      "id": "10.3182/20050703-6-cz-1902.01479",
+      "title": "BAYESIAN APPROACH TO MODELLING OF QUASI-PERIODIC INTERMITTENT DEMAND",
+      "year": 2005,
+      "doi": "10.3182/20050703-6-cz-1902.01479",
+      "venue": "IFAC Proceedings Volumes"
+    },
+    {
+      "id": "10.26207/cq20-zq20",
+      "title": "Graph-Based Discovery of Behavioral Communities in Intermittent Demand",
+      "year": 2026,
+      "doi": "10.26207/cq20-zq20",
+      "venue": "ScholarSphere (Penn State Libraries)"
+    },
+    {
+      "id": "10.6084/m9.figshare.30724302",
+      "title": "Score-driven models for inventory control of intermittent demand",
+      "year": 2025,
+      "doi": "10.6084/m9.figshare.30724302",
+      "venue": "Figshare"
+    },
+    {
+      "id": "10.2139/ssrn.6334092",
+      "title": "Forecast-First, Cluster-Second and Route-Third (FCR): A Planning Methodology for Last Mile Delivery under Intermittent Demand",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6334092",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "title:sales-forecasting-in-premium-fashion-retail-a-comparative-analysis-of-arima-random-forest-and-xgboost-under-intermittent-demand-conditions:2026",
+      "title": "Sales Forecasting in Premium Fashion Retail: A Comparative Analysis of ARIMA, Random Forest, and XGBoost Under Intermittent Demand Conditions",
+      "year": 2026,
+      "doi": "",
+      "venue": "Portuguese National Funding Agency for Science, Research and Technology (RCAAP Project by FCT)"
+    },
+    {
+      "id": "10.5281/zenodo.23281412",
+      "title": "Forecast accuracy and replenishment performance under intermittent demand: a multi-site study of automated community pharmacies Data and Code",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23281412",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1088/1742-6596/1756/1/012009",
+      "title": "A Novel Approach of Intermittent Demand Prediction in Industrial Domain",
+      "year": 2021,
+      "doi": "10.1088/1742-6596/1756/1/012009",
+      "venue": "Journal of Physics Conference Series"
+    },
+    {
+      "id": "10.1016/j.ejor.2022.03.019",
+      "title": "Timing intermittent demand with time-varying order-up-to levels",
+      "year": 2022,
+      "doi": "10.1016/j.ejor.2022.03.019",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1108/gs-06-2026-0181",
+      "title": "A cost-aware intermittent demand forecasting method combining temporally attenuated discrete gray model with reward-guided adjustment",
+      "year": 2026,
+      "doi": "10.1108/gs-06-2026-0181",
+      "venue": "Grey Systems Theory and Application"
+    },
+    {
+      "id": "10.1504/ijlsm.2025.146062",
+      "title": "An integrated approach based on classification and forecasting intermittent demand model for urban pick-up: A case study of Moroccan carrier",
+      "year": 2022,
+      "doi": "10.1504/ijlsm.2025.146062",
+      "venue": "International Journal of Logistics Systems and Management"
+    },
+    {
+      "id": "10.1007/978-3-031-97913-2_15",
+      "title": "Intermittent Demand Planning with Tree Random Forest and Extrapolation",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-97913-2_15",
+      "venue": "Communications in computer and information science"
+    },
+    {
+      "id": "10.1007/978-3-032-14706-6_8",
+      "title": "Systematic Evaluation of Statistical, Machine Learning, and Deep Learning Models for Lumpy and Intermittent Demand Forecasting Using Cost-Sensitive Metrics",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-14706-6_8",
+      "venue": "Communications in computer and information science"
+    },
+    {
+      "id": "10.31590/ejosat.1039251",
+      "title": "A Genetic Algorithm-Based Model for Inventory Control in Intermittent Demands",
+      "year": 2022,
+      "doi": "10.31590/ejosat.1039251",
+      "venue": "European Journal of Science and Technology"
+    },
+    {
+      "id": "10.1109/ictiia70925.2026.11716780",
+      "title": "Improving Intermittent Demand Forecasting Accuracy: A Comparative Study of the Syntetos-Boylan Approximation and Teunter-Syntetos-Babai Methods in a Manufacturing Environment",
+      "year": 2026,
+      "doi": "10.1109/ictiia70925.2026.11716780",
+      "venue": "International Conference on Technology Innovation and Its Applications (ICTIIA)"
+    },
+    {
+      "id": "title:a-data-driven-machine-learning-framework-for-intermittent-demand-classification-and-forecasting-of-electrical-spare-parts-in-dubai-s-water-pumping-stations:2026",
+      "title": "A Data-Driven Machine-learning Framework for Intermittent Demand Classification and Forecasting of Electrical Spare Parts in Dubai’s Water Pumping Stations",
+      "year": 2026,
+      "doi": "",
+      "venue": "RIT Scholar Works (Rochester Institute of Technology)"
+    },
+    {
+      "id": "10.5281/zenodo.23222104",
+      "title": "Evaluation pitfalls in intermittent-demand forecasting and inventory policy: a fleet-scale study of how far accuracy, calibration, and cost disagree",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23222104",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.3233/atde230038",
+      "title": "EOQ Inventory Model in a Metalworking MSE with Intermittent Demand: A Case Study",
+      "year": 2023,
+      "doi": "10.3233/atde230038",
+      "venue": "Advances in transdisciplinary engineering"
+    },
+    {
+      "id": "10.1080/01605682.2019.1610206",
+      "title": "Advancing stock policy on repairable, intermittently-demanded service parts",
+      "year": 2019,
+      "doi": "10.1080/01605682.2019.1610206",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "title:eoq-inventory-model-in-a-metalworking-mse-with-intermittent-demand-a-case-study:2023",
+      "title": "EOQ Inventory Model in a Metalworking MSE with Intermittent Demand: A Case Study.",
+      "year": 2023,
+      "doi": "",
+      "venue": "Universidad de Lima"
+    },
+    {
+      "id": "10.3390/s23167182",
+      "title": "Robust Interval Prediction of Intermittent Demand for Spare Parts Based on Tensor Optimization",
+      "year": 2023,
+      "doi": "10.3390/s23167182",
+      "venue": "Sensors"
+    },
+    {
+      "id": "title:a-direct-approach-for-managing-inventory-with-lost-sales-intermittent-demand-and-resource-constraints:1997",
+      "title": "A Direct Approach for Managing Inventory with Lost Sales, Intermittent Demand and Resource Constraints",
+      "year": 1997,
+      "doi": "",
+      "venue": "SMU Scholar (Southern Methodist University)"
+    },
+    {
+      "id": "10.58344/locus.v5i11.6328",
+      "title": "Intermittent Demand Forecasting and Inventory Service Level Evaluation Using The TSB Method and Machine Learning: A Case Study on PT X in The Document Solutions Industry",
+      "year": 2026,
+      "doi": "10.58344/locus.v5i11.6328",
+      "venue": "Jurnal Locus Penelitian dan Pengabdian"
+    },
+    {
+      "id": "10.1007/978-3-032-03534-9_22",
+      "title": "Inventory Control Using a Lévy Process for Evaluating Total Costs Under Intermittent Demand",
+      "year": 2025,
+      "doi": "10.1007/978-3-032-03534-9_22",
+      "venue": "IFIP advances in information and communication technology"
+    },
+    {
+      "id": "10.1007/978-3-642-02199-2_15",
+      "title": "Modelling the Complexity of Inventory Management Systems for Intermittent Demand using a Simulation-optimisation Approach",
+      "year": 2009,
+      "doi": "10.1007/978-3-642-02199-2_15",
+      "venue": "Understanding complex systems"
+    },
+    {
+      "id": "10.30529/amsok.2018.16.4.008",
+      "title": "A Data Mining Approach for Intermittent Demand Forecasting of Aircraft Spare Parts － Focusing on the E-737(AEW&C: Airborne Early Warning & Control) Spare Parts －",
+      "year": 2018,
+      "doi": "10.30529/amsok.2018.16.4.008",
+      "venue": "Journal of the Aviation Management Society of Korea"
+    },
+    {
+      "id": "10.1109/iwcia68353.2025.11479772",
+      "title": "Inventory Control Using a Drifted Poisson Process: Applicability to Actual Intermittent Demand Data",
+      "year": 2025,
+      "doi": "10.1109/iwcia68353.2025.11479772",
+      "venue": "IEEE International Workshop on Computational Intelligence and Applications (IWCIA)"
+    },
+    {
+      "id": "10.1108/jdal-08-2020-0016",
+      "title": "Performance tradeoffs for spare parts supply chains with additive manufacturing capability servicing intermittent demand",
+      "year": 2021,
+      "doi": "10.1108/jdal-08-2020-0016",
+      "venue": "Journal of Defense Analytics and Logistics"
+    },
+    {
+      "id": "title:intermittent-demand-forecasting-and-stock-control-an-empirical-study-proceedings-of-the-11th-international-conference-on-modeling-applied-simulation-vienna-austria-september-2012-367-374:2013",
+      "title": "“Intermittent Demand Forecasting and Stock Control: An Empirical Study,” Proceedings of the 11th International Conference on Modeling & Applied Simulation, Vienna, Austria, September 2012, 367-374.",
+      "year": 2013,
+      "doi": "",
+      "venue": "DigitalCommons@UTEP (The University of Texas at El Paso)"
+    },
+    {
+      "id": "10.1016/j.ejor.2007.12.001",
+      "title": "On the bias of Croston’s forecasting method",
+      "year": 2008,
+      "doi": "10.1016/j.ejor.2007.12.001",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "title:predictive-age-based-model-for-spare-parts-inventory-management-with-intermittent-demand-patterns-considered-repair-or-replace-decision:2025",
+      "title": "Predictive Age-Based Model for Spare Parts Inventory Management with Intermittent Demand Patterns Considered Repair or Replace Decision",
+      "year": 2025,
+      "doi": "",
+      "venue": "ITB Graduate School Conference"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2601697",
+      "title": "Forecasting for the ordering and stock-holding of spare parts",
+      "year": 2004,
+      "doi": "10.1057/palgrave.jors.2601697",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1177/0954410014531742",
+      "title": "A novel prediction model for aircraft spare part intermittent demand in aviation transportation logistics using multi-components accumulation and high resolution analysis",
+      "year": 2014,
+      "doi": "10.1177/0954410014531742",
+      "venue": "Proceedings of the Institution of Mechanical Engineers Part G Journal of Aerospace Engineering"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2021.08.006",
+      "title": "Commentary on the M5 forecasting competition",
+      "year": 2021,
+      "doi": "10.1016/j.ijforecast.2021.08.006",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/j.ijpe.2011.11.020",
+      "title": "Forecasting-based SKU classification",
+      "year": 2011,
+      "doi": "10.1016/j.ijpe.2011.11.020",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/s0305-0548(02)00125-9",
+      "title": "Evaluation of forecasting methods for intermittent parts demand in the field of aviation: a predictive model",
+      "year": 2003,
+      "doi": "10.1016/s0305-0548(02)00125-9",
+      "venue": "Computers & Operations Research"
+    },
+    {
+      "id": "10.1002/9781119135289.ch2",
+      "title": "Inventory Management and Forecasting",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch2",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1002/9781119135289.ch6",
+      "title": "Forecasting Mean Demand",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch6",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1016/j.jbusres.2015.03.034",
+      "title": "Forecasting intermittent inventory demands: simple parametric methods vs. bootstrapping",
+      "year": 2015,
+      "doi": "10.1016/j.jbusres.2015.03.034",
+      "venue": "Journal of Business Research"
+    },
+    {
+      "id": "10.1057/jors.2015.27",
+      "title": "Forecasting of compound Erlang demand",
+      "year": 2015,
+      "doi": "10.1057/jors.2015.27",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.2307/253931",
+      "title": "A Combined Forecast-Inventory Control Procedure for Spare Parts",
+      "year": 2000,
+      "doi": "10.2307/253931",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.3390/forecast4040048",
+      "title": "Precision and Reliability of Forecasts Performance Metrics",
+      "year": 2022,
+      "doi": "10.3390/forecast4040048",
+      "venue": "Forecasting"
+    },
+    {
+      "id": "10.1136/bmjopen-2026-119366",
+      "title": "Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study",
+      "year": 2026,
+      "doi": "10.1136/bmjopen-2026-119366",
+      "venue": "BMJ Open"
+    },
+    {
+      "id": "title:demand-forecasting-for-managers:2020",
+      "title": "Demand Forecasting for Managers",
+      "year": 2020,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.ijforecast.2018.09.002",
+      "title": "Forecasting spare part demand with installed base information: A review",
+      "year": 2018,
+      "doi": "10.1016/j.ijforecast.2018.09.002",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2600418",
+      "title": "Selecting the Best Periodic Inventory Control and Demand Forecasting Methods for Low Demand Items",
+      "year": 1997,
+      "doi": "10.1057/palgrave.jors.2600418",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "title:demand-forecasting-using-machine-learning-developing-a-forecasting-model-based-on-order-data:2026",
+      "title": "Demand forecasting using machine learning: Developing a forecasting model based on order data",
+      "year": 2026,
+      "doi": "",
+      "venue": "Jyväskylä University Digital Archive (University of Jyväskylä)"
+    },
+    {
+      "id": "10.1108/09574091111127589",
+      "title": "Forecasting in airforce supply chains",
+      "year": 2011,
+      "doi": "10.1108/09574091111127589",
+      "venue": "The International Journal of Logistics Management"
+    },
+    {
+      "id": "10.1287/inte.2023.1164",
+      "title": "Bombardier Aftermarket Demand Forecast with Machine Learning",
+      "year": 2023,
+      "doi": "10.1287/inte.2023.1164",
+      "venue": "INFORMS Journal on Applied Analytics"
+    },
+    {
+      "id": "10.32614/cran.package.tsintermittent",
+      "title": "tsintermittent: Intermittent Time Series Forecasting",
+      "year": 2014,
+      "doi": "10.32614/cran.package.tsintermittent",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.ijpe.2019.03.015",
+      "title": "Forecasting spare part demand using service maintenance information",
+      "year": 2019,
+      "doi": "10.1016/j.ijpe.2019.03.015",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1201/9781003452652",
+      "title": "Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)",
+      "year": 2023,
+      "doi": "10.1201/9781003452652",
+      "venue": "Chapman & Hall/CRC eBooks"
+    },
+    {
+      "id": "title:a-bayesian-approach-to-demand-forecasting:2014",
+      "title": "A Bayesian approach to demand forecasting",
+      "year": 2014,
+      "doi": "",
+      "venue": "MOspace Institutional Repository (University of Missouri)"
+    },
+    {
+      "id": "10.1016/j.dajour.2023.100318",
+      "title": "A hierarchical agglomerative clustering for product sales forecasting",
+      "year": 2023,
+      "doi": "10.1016/j.dajour.2023.100318",
+      "venue": "Decision Analytics Journal"
+    },
+    {
+      "id": "10.1504/ijlsm.2016.076472",
+      "title": "Development of new methods for measuring forecast error",
+      "year": 2016,
+      "doi": "10.1504/ijlsm.2016.076472",
+      "venue": "International Journal of Logistics Systems and Management"
+    },
+    {
+      "id": "10.22214/ijraset.2026.86026",
+      "title": "Production Demand Forecasting and Inventory Optimization",
+      "year": 2026,
+      "doi": "10.22214/ijraset.2026.86026",
+      "venue": "International Journal for Research in Applied Science and Engineering Technology"
+    },
+    {
+      "id": "10.31387/oscm0540400",
+      "title": "A Study of Different Croston-Like Forecasting Methods",
+      "year": 2023,
+      "doi": "10.31387/oscm0540400",
+      "venue": "Operations and Supply Chain Management An International Journal"
+    },
+    {
+      "id": "10.4236/ajor.2016.62014",
+      "title": "Forecasting Spare Parts Demand Using Statistical Analysis",
+      "year": 2016,
+      "doi": "10.4236/ajor.2016.62014",
+      "venue": "American Journal of Operations Research"
+    },
+    {
+      "id": "10.1080/16258312.2011.11517277",
+      "title": "Improving the Performance of Popular Supply Chain Forecasting Techniques",
+      "year": 2011,
+      "doi": "10.1080/16258312.2011.11517277",
+      "venue": "Supply Chain Forum an International Journal"
+    },
+    {
+      "id": "10.1016/j.ejor.2022.10.006",
+      "title": "Lumpy and intermittent retail demand forecasts with score-driven models",
+      "year": 2022,
+      "doi": "10.1016/j.ejor.2022.10.006",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.1016/j.rcim.2016.12.010",
+      "title": "A Bayesian approach to demand forecasting for new equipment programs",
+      "year": 2017,
+      "doi": "10.1016/j.rcim.2016.12.010",
+      "venue": "Robotics and Computer-Integrated Manufacturing"
+    },
+    {
+      "id": "10.1007/s41870-022-00875-3",
+      "title": "Demand forecasting based machine learning algorithms on customer information: an applied approach",
+      "year": 2022,
+      "doi": "10.1007/s41870-022-00875-3",
+      "venue": "International Journal of Information Technology"
+    },
+    {
+      "id": "10.1016/s1477-4070(2008)5",
+      "title": "Advances in Business and Management Forecasting",
+      "year": 2008,
+      "doi": "10.1016/s1477-4070(2008)5",
+      "venue": "Advances in business and management forecasting"
+    },
+    {
+      "id": "10.1016/j.ijpe.2021.108044",
+      "title": "Forecasting a customer's Next Time Under Safety Stock",
+      "year": 2021,
+      "doi": "10.1016/j.ijpe.2021.108044",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1016/j.ijpe.2020.107954",
+      "title": "A compound-Poisson Bayesian approach for spare parts inventory forecasting",
+      "year": 2020,
+      "doi": "10.1016/j.ijpe.2020.107954",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "title:a-better-way-to-assess-the-quality-of-demand-forecasts:2015",
+      "title": "A Better Way to Assess the Quality of Demand Forecasts",
+      "year": 2015,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "title:forecasting-and-supply-planning-for-spare-parts:2014",
+      "title": "Forecasting and Supply Planning for Spare Parts",
+      "year": 2014,
+      "doi": "",
+      "venue": "The Journal of Business Forecasting Methods & Systems"
+    },
+    {
+      "id": "title:when-forecasting-in-the-supply-chain-gets-tough:2015",
+      "title": "When Forecasting in the Supply Chain Gets Tough",
+      "year": 2015,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "title:demand-forecast-of-a-product-family-on-different-hierarchies:2010",
+      "title": "Demand forecast of a product family on different hierarchies",
+      "year": 2010,
+      "doi": "",
+      "venue": "DR-NTU (Nanyang Technological University)"
+    },
+    {
+      "id": "title:iot-based-dynamic-demand-forecasting-measures:2017",
+      "title": "IoT-Based Dynamic Demand Forecasting Measures",
+      "year": 2017,
+      "doi": "",
+      "venue": "The Internet of Things"
+    },
+    {
+      "id": "10.1142/9789814417747_0136",
+      "title": "SPARE PART DEMAND FORECASTING WITH BAYESIAN MODEL",
+      "year": 2012,
+      "doi": "10.1142/9789814417747_0136",
+      "venue": "World Scientific proceedings series on computer engineering and information science"
+    },
+    {
+      "id": "title:forecasting-foresight-and-strategic-planning-for-black-swans:2015",
+      "title": "Forecasting, Foresight and Strategic Planning for Black Swans",
+      "year": 2015,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "title:disaggregating-forecasts-fairchild-semiconductor-s-experience:2008",
+      "title": "Disaggregating Forecasts: Fairchild Semiconductor's Experience",
+      "year": 2008,
+      "doi": "",
+      "venue": "The Journal of Business Forecasting Methods & Systems"
+    },
+    {
+      "id": "10.5281/zenodo.23595536",
+      "title": "Store Sales – Time Series Forecasting",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23595536",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1080/00207543.2024.2306904",
+      "title": "A hybrid LSTM method for forecasting demands of medical items in humanitarian operations",
+      "year": 2024,
+      "doi": "10.1080/00207543.2024.2306904",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "10.1016/j.ifacol.2017.08.2371",
+      "title": "Demand Forecasting for Irregular Demands in Business Aircraft Spare Parts Supply Chains by using Artificial Intelligence (AI)",
+      "year": 2017,
+      "doi": "10.1016/j.ifacol.2017.08.2371",
+      "venue": "IFAC-PapersOnLine"
+    },
+    {
+      "id": "title:improving-grocery-demand-forecasting-a-design-science-approach:2019",
+      "title": "Improving grocery demand forecasting- a design science approach",
+      "year": 2019,
+      "doi": "",
+      "venue": "Aaltodoc (Aalto University)"
+    },
+    {
+      "id": "10.21008/j.2083-4950.2016.6.4.1",
+      "title": "The application of ontology in forecasting the demand for spare parts",
+      "year": 2016,
+      "doi": "10.21008/j.2083-4950.2016.6.4.1",
+      "venue": "Research in Logistics & Production"
+    },
+    {
+      "id": "10.1080/00207543.2018.1431413",
+      "title": "Forecasting replenishment orders in retail: value of modelling low and intermittent consumer demand with distributions",
+      "year": 2018,
+      "doi": "10.1080/00207543.2018.1431413",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "title:essays-on-capacity-forecasting-and-lot-scheduling:2003",
+      "title": "Essays on capacity, forecasting and lot scheduling",
+      "year": 2003,
+      "doi": "",
+      "venue": "DiVA (Luleå University of Technology)"
+    },
+    {
+      "id": "10.1016/j.engappai.2023.107633",
+      "title": "Improving sporadic demand forecasting using a modified k-nearest neighbor framework",
+      "year": 2023,
+      "doi": "10.1016/j.engappai.2023.107633",
+      "venue": "Engineering Applications of Artificial Intelligence"
+    },
+    {
+      "id": "10.1109/comp-sif69752.2026.11481906",
+      "title": "Rfqv-Based Demand Forecasting for Retail Stores",
+      "year": 2026,
+      "doi": "10.1109/comp-sif69752.2026.11481906",
+      "venue": "International Conference on Computing for Sustainability and Intelligent Future (COMP-SIF)"
+    },
+    {
+      "id": "10.2991/978-94-6463-445-7_13",
+      "title": "Graph Neural Networks in Intermittent Time-Series Forecasting",
+      "year": 2024,
+      "doi": "10.2991/978-94-6463-445-7_13",
+      "venue": "Advances in intelligent systems research/Advances in Intelligent Systems Research"
+    },
+    {
+      "id": "title:forecasting-model-for-sporadic-distributor-based-market:2019",
+      "title": "Forecasting Model for Sporadic Distributor-Based Market",
+      "year": 2019,
+      "doi": "",
+      "venue": "DSpace@MIT (Massachusetts Institute of Technology)"
+    },
+    {
+      "id": "10.1371/journal.pone.0259764",
+      "title": "Forecasting intermittent and sparse time series: A unified probabilistic framework via deep renewal processes",
+      "year": 2021,
+      "doi": "10.1371/journal.pone.0259764",
+      "venue": "PLoS ONE"
+    },
+    {
+      "id": "10.17535/crorr.2026.0021",
+      "title": "Comparative analysis of modern machine learning models for retail sales forecasting",
+      "year": 2026,
+      "doi": "10.17535/crorr.2026.0021",
+      "venue": "Croatian Operational Research Review"
+    },
+    {
+      "id": "10.1504/ijbfmi.2019.099009",
+      "title": "A comparative study of forecasting methods for sporadic demand in an Auto Service Station",
+      "year": 2018,
+      "doi": "10.1504/ijbfmi.2019.099009",
+      "venue": "International Journal of Business Forecasting and Marketing Intelligence"
+    },
+    {
+      "id": "10.1007/978-3-658-08809-5_4",
+      "title": "Forecasting Lumpy Demand: Statistical Accuracy and Inventory Control Performance",
+      "year": 2015,
+      "doi": "10.1007/978-3-658-08809-5_4",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "title:digitalizing-demand-forecasting-in-industrial-services:2024",
+      "title": "Digitalizing Demand Forecasting in Industrial Services",
+      "year": 2024,
+      "doi": "",
+      "venue": "Tampere University Institutional Repository (Tampere University)"
+    },
+    {
+      "id": "title:a-demand-forecasting-framework-for-intermittent-spare-parts-demand:2025",
+      "title": "A Demand Forecasting Framework for Intermittent Spare Parts Demand",
+      "year": 2025,
+      "doi": "",
+      "venue": "Tampere University Institutional Repository (Tampere University)"
+    },
+    {
+      "id": "10.19044/esj.2016.v12n22p107",
+      "title": "The Effects of the Correlation of Electric Materials on Forecasting and Stock Control",
+      "year": 2016,
+      "doi": "10.19044/esj.2016.v12n22p107",
+      "venue": "European Scientific Journal ESJ"
+    },
+    {
+      "id": "10.2139/ssrn.5209158",
+      "title": "An Analytics-Driven Approach to Sporadic Demand Forecasting Using Reservoir Computing",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5209158",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.37200/ijpr/v23i1/pr190249",
+      "title": "An Investigation on Machine Learning Approaches in Supply Chain Forecasting: A Survey",
+      "year": 2019,
+      "doi": "10.37200/ijpr/v23i1/pr190249",
+      "venue": "International Journal of Psychosocial Rehabilitation"
+    },
+    {
+      "id": "10.63282/3050-922x.ijeret-v6i2p119",
+      "title": "Evaluating Point and Probabilistic Forecasts for Intermittent Retail Demand",
+      "year": 2025,
+      "doi": "10.63282/3050-922x.ijeret-v6i2p119",
+      "venue": "International Journal of Emerging Research in Engineering and Technology"
+    },
+    {
+      "id": "title:demand-forecasting-of-spare-parts-case-study-from-automotive-industry:2019",
+      "title": "Demand forecasting of spare parts – case study from automotive industry",
+      "year": 2019,
+      "doi": "",
+      "venue": "LUTPub (LUT University)"
+    },
+    {
+      "id": "10.48550/arxiv.2506.14810",
+      "title": "Intelligent Routing for Sparse Demand Forecasting: A Comparative Evaluation of Selection Strategies",
+      "year": 2025,
+      "doi": "10.48550/arxiv.2506.14810",
+      "venue": "arXiv"
+    },
+    {
+      "id": "title:how-many-skus-a-forecaster-can-manage:2008",
+      "title": "How Many Skus a Forecaster Can Manage",
+      "year": 2008,
+      "doi": "",
+      "venue": "The Journal of Business Forecasting Methods & Systems"
+    },
+    {
+      "id": "10.1080/00207543.2022.2137596",
+      "title": "Integrated demand forecasting and planning model for repairable spare part: an empirical investigation",
+      "year": 2022,
+      "doi": "10.1080/00207543.2022.2137596",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "title:forecasting-spare-part-demand-with-installed-base-information:2017",
+      "title": "Forecasting spare part demand with installed base information",
+      "year": 2017,
+      "doi": "",
+      "venue": "Lirias"
+    },
+    {
+      "id": "10.1109/rams50514.2026.11424429",
+      "title": "Poisson Based Sparing Analysis with Forecastability and Performance Evaluation",
+      "year": 2026,
+      "doi": "10.1109/rams50514.2026.11424429",
+      "venue": "Annual Reliability and Maintainability Symposium (RAMS)"
+    },
+    {
+      "id": "10.1016/b978-0-443-33883-0.00011-5",
+      "title": "Development of a novel mathematical model to forecast the spare parts demand",
+      "year": 2026,
+      "doi": "10.1016/b978-0-443-33883-0.00011-5",
+      "venue": "Elsevier eBooks"
+    },
+    {
+      "id": "title:an-evaluation-of-statistical-methods-for-workload-forecasting-at-the-ddnv-material-processing-center:2023",
+      "title": "AN EVALUATION OF STATISTICAL METHODS FOR WORKLOAD FORECASTING AT THE DDNV MATERIAL PROCESSING CENTER",
+      "year": 2023,
+      "doi": "",
+      "venue": "Calhoun: The Naval Postgraduate School Institutional Archive (Naval Postgraduate School)"
+    },
+    {
+      "id": "title:forecast-accuracy-improvement-with-a-process-redesign-a-case-study:2009",
+      "title": "Forecast Accuracy Improvement with a Process Redesign: A Case Study",
+      "year": 2009,
+      "doi": "",
+      "venue": "The Journal of Business Forecasting Methods & Systems"
+    },
+    {
+      "id": "10.1504/ijbfmi.2018.090907",
+      "title": "Forecasting with limited intermittent data: a methodological framework applicable to newly established firms",
+      "year": 2018,
+      "doi": "10.1504/ijbfmi.2018.090907",
+      "venue": "International Journal of Business Forecasting and Marketing Intelligence"
+    },
+    {
+      "id": "title:decision-support-system-for-optimizing-spare-parts-forecasting-for-training-aircrafts:2009",
+      "title": "Decision support system for optimizing spare parts forecasting for training aircrafts",
+      "year": 2009,
+      "doi": "",
+      "venue": "International Conference on Applied Mathematics"
+    },
+    {
+      "id": "10.1007/978-3-031-92575-7_16",
+      "title": "Extended SPEC: Analysing Loss Functions for Forecasting Sparse Time Series",
+      "year": 2025,
+      "doi": "10.1007/978-3-031-92575-7_16",
+      "venue": "Lecture notes in operations research"
+    },
+    {
+      "id": "10.1016/j.neucom.2026.134783",
+      "title": "A comprehensive review on intermittent time series forecasting from the perspective of machine learning",
+      "year": 2026,
+      "doi": "10.1016/j.neucom.2026.134783",
+      "venue": "Neurocomputing"
+    },
+    {
+      "id": "10.1016/j.ifacol.2022.10.132",
+      "title": "On the inventory performance of demand forecasting methods of medical items in humanitarian operations",
+      "year": 2022,
+      "doi": "10.1016/j.ifacol.2022.10.132",
+      "venue": "IFAC-PapersOnLine"
+    },
+    {
+      "id": "10.58344/locus.v4i6.4076",
+      "title": "Forecasting Consumable Part for Aircraft Maintenance using Time Series Method",
+      "year": 2025,
+      "doi": "10.58344/locus.v4i6.4076",
+      "venue": "Jurnal Locus Penelitian dan Pengabdian"
+    },
+    {
+      "id": "10.58837/chula.the.2020.165",
+      "title": "A comparison of forecasting methods for rotable spare parts in a Thai low-cost airline",
+      "year": 2020,
+      "doi": "10.58837/chula.the.2020.165",
+      "venue": "Chula Digiverse"
+    },
+    {
+      "id": "10.5281/zenodo.18926078",
+      "title": "Feature Engineering to enhance Deep Learning forecasting of intermittent and lumpy demands: a comparative study",
+      "year": 2026,
+      "doi": "10.5281/zenodo.18926078",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5281/zenodo.23173439",
+      "title": "Demand Sensing and Forecast Value for Intermittent, Readiness Critical Items in Complex Supply Networks",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23173439",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1145/3829216.3829327",
+      "title": "Neuro-Symbolic refinement for intermittent time series forecasting: a gating approach",
+      "year": 2026,
+      "doi": "10.1145/3829216.3829327",
+      "venue": "Pan-Hellenic Conference on Progress in Computing and Informatics (PCI)"
+    },
+    {
+      "id": "10.11591/ijece.v16i5.pp2847-2857",
+      "title": "AI-based benchmarking framework for heterogeneous hospital pharmaceutical demand forecasting",
+      "year": 2026,
+      "doi": "10.11591/ijece.v16i5.pp2847-2857",
+      "venue": "International Journal of Power Electronics and Drive Systems/International Journal of Electrical and Computer Engineering"
+    },
+    {
+      "id": "10.56201/wjimt.v9.no11.2025.pg15.55",
+      "title": "An AI-Enabled Predictive Procurement Model for Forecasting and Inventory Optimization",
+      "year": 2026,
+      "doi": "10.56201/wjimt.v9.no11.2025.pg15.55",
+      "venue": "WORLD JOURNAL OF INNOVATION AND MODERN TECHNOLOGY"
+    },
+    {
+      "id": "10.46254/eu09.20260252",
+      "title": "Coverage Adequacy as an Alternative to Demand Forecasting for Aftermarket Spare Parts: The DNEIF Framework",
+      "year": 2026,
+      "doi": "10.46254/eu09.20260252",
+      "venue": "International Conference on Industrial Engineering and Operations Management (IEOM)"
+    },
+    {
+      "id": "10.1007/978-3-032-38602-1_22",
+      "title": "Demand Forecasting for Intermittent Footwear Sales Using a Calibrated TFT-Hurdle Architecture",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-38602-1_22",
+      "venue": "IFIP advances in information and communication technology"
+    },
+    {
+      "id": "10.7232/jkiie.2022.48.3.320",
+      "title": "A Case Study on the Demand Forecasting of the Navy Repair Parts using Machine Learning",
+      "year": 2022,
+      "doi": "10.7232/jkiie.2022.48.3.320",
+      "venue": "Journal of Korean Institute of Industrial Engineers"
+    },
+    {
+      "id": "10.2139/ssrn.5519193",
+      "title": "An Integrated Classification and Forecasting Approach for Spare Parts Demand in Public Transportation Systems",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5519193",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "title:the-quest-for-a-better-forecast-error-metric-measuring-more-than-the-average-error:2017",
+      "title": "The Quest for a Better Forecast Error Metric: Measuring More than the Average Error",
+      "year": 2017,
+      "doi": "",
+      "venue": "Foresight"
+    },
+    {
+      "id": "10.1007/978-3-031-14763-0_18",
+      "title": "MRO Inventory Demand Forecast Using Support Vector Machine – A Case Study",
+      "year": 2022,
+      "doi": "10.1007/978-3-031-14763-0_18",
+      "venue": "Springer proceedings in mathematics & statistics"
+    },
+    {
+      "id": "10.1007/978-3-032-29680-1_7",
+      "title": "Proposition of a Hybrid Machine Learning Framework for Aircraft Spare Parts Forecasting and Inventory Optimization",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-29680-1_7",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.1007/978-3-032-35078-7_7",
+      "title": "Optimizing Reverse Logistics: A Spatio-Temporal ML Framework for Industrial Waste Forecasting",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-35078-7_7",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.3390/su141811745",
+      "title": "Tab2vox: CNN-Based Multivariate Multilevel Demand Forecasting Framework by Tabular-To-Voxel Image Conversion",
+      "year": 2022,
+      "doi": "10.3390/su141811745",
+      "venue": "Sustainability"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2014.10.008",
+      "title": "Forecasting zero-inflated price changes with a Markov switching mixture model for autoregressive and heteroscedastic time series",
+      "year": 2015,
+      "doi": "10.1016/j.ijforecast.2014.10.008",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1007/978-3-030-68476-1_21",
+      "title": "Defining the Best Model to Forecast Aviation Spare Parts with Little Transaction History",
+      "year": 2021,
+      "doi": "10.1007/978-3-030-68476-1_21",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.31803/tg-20250522101813",
+      "title": "DISPO 4.0 | Simulation-based optimization of stochastic demand forecast of intermittent material in the capital goods industry",
+      "year": 2026,
+      "doi": "10.31803/tg-20250522101813",
+      "venue": "Tehnički glasnik"
+    },
+    {
+      "id": "10.1016/j.orp.2026.100419",
+      "title": "Learning from forecast revisions for inventory replenishment under non-stationary demand",
+      "year": 2026,
+      "doi": "10.1016/j.orp.2026.100419",
+      "venue": "Operations Research Perspectives"
+    },
+    {
+      "id": "10.1109/smartindustrycon68821.2026.11492883",
+      "title": "Stockout-Aware Segmentation and Model Routing for Daily Store-SKU Demand Forecasting",
+      "year": 2026,
+      "doi": "10.1109/smartindustrycon68821.2026.11492883",
+      "venue": "International Russian Smart Industry Conference (SmartIndustryCon)"
+    },
+    {
+      "id": "10.1109/icdmw60847.2023.00013",
+      "title": "INFRANET: Forecasting intermittent time series using DeepNet with parameterized conditional demand and size distribution",
+      "year": 2023,
+      "doi": "10.1109/icdmw60847.2023.00013",
+      "venue": "IEEE ... International Conference on Data Mining workshops"
+    },
+    {
+      "id": "10.70897/whu.dis.0225",
+      "title": "The value of customer behavior in supply chain management: predictive analytics applications in demand forecasting",
+      "year": 2021,
+      "doi": "10.70897/whu.dis.0225",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0010906700003117",
+      "title": "Forecasting Extractions in a Closed Loop Supply Chain of Spare Parts: An Industrial Case Study",
+      "year": 2022,
+      "doi": "10.5220/0010906700003117",
+      "venue": "International Conference on Operations Research and Enterprise Systems"
+    },
+    {
+      "id": "10.1109/icirdc65564.2024.00145",
+      "title": "Research on E-Commerce Product Demand Forecasting Method Based on ARIMA-SVR-PSO",
+      "year": 2024,
+      "doi": "10.1109/icirdc65564.2024.00145",
+      "venue": "International Conference on Internet of Things, Robotics and Distributed Computing (ICIRDC)"
+    },
+    {
+      "id": "title:database-driven-forecasting-of-spare-parts-demand-at-the-royal-netherlands-airforce:2015",
+      "title": "Database driven forecasting of spare parts demand at the Royal Netherlands Airforce",
+      "year": 2015,
+      "doi": "",
+      "venue": "Research Repository (Delft University of Technology)"
+    },
+    {
+      "id": "title:dynamic-selection-of-machinelearning-models-for-productdemand-forecasting-reinforcement-learning-for-model-selection:2026",
+      "title": "Dynamic Selection of MachineLearning Models for ProductDemand Forecasting : Reinforcement Learning for Model Selection",
+      "year": 2026,
+      "doi": "",
+      "venue": "Uppsala University Publications (Uppsala University)"
+    },
+    {
+      "id": "10.48550/arxiv.2609.27867",
+      "title": "Evaluation Choices Decide the Forecasting Leaderboard: Evidence from a Production Marketplace Panel",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2609.27867",
+      "venue": "arXiv"
+    },
+    {
+      "id": "title:measuring-the-demand-forecast-accuracy-for-spare-parts-case-w-rtsil-global-logistics-services:2016",
+      "title": "MEASURING THE DEMAND FORECAST ACCURACY FOR SPARE PARTS Case: Wärtsilä Global Logistics Services",
+      "year": 2016,
+      "doi": "",
+      "venue": "Osuva (University of Vaasa)"
+    },
+    {
+      "id": "10.1007/s00170-026-17483-1",
+      "title": "Combining demand classification and forecasting models in spare parts inventory management for the energy sector",
+      "year": 2026,
+      "doi": "10.1007/s00170-026-17483-1",
+      "venue": "The International Journal of Advanced Manufacturing Technology"
+    },
+    {
+      "id": "title:approximate-and-exact-corrections-of-the-bias-in-croston-s-method-when-forecasting-lumpy-demand-empirical-evaluation:2014",
+      "title": "Approximate and exact corrections of the bias in Croston’s method when forecasting lumpy demand: empirical evaluation",
+      "year": 2014,
+      "doi": "",
+      "venue": "Archive of Doctoral Theses and Digital Collections (University of Calabria)"
+    },
+    {
+      "id": "10.65112/tcmis.10103",
+      "title": "From forecast accuracy to inventory performance: Assessing machine-learning models for intermittent export demand",
+      "year": 2026,
+      "doi": "10.65112/tcmis.10103",
+      "venue": "Transactions on Computational Modeling and Intelligent Systems"
+    },
+    {
+      "id": "10.48550/arxiv.2607.16354",
+      "title": "A Predict-then-Correct Loop Based on Few-Shot Continuous Contextual Bandit for Demand Forecasting",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2607.16354",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.4018/978-1-5225-7152-0.ch013",
+      "title": "Innovation in Scientific Knowledge Based on Forecasting Assessment: A Case Study on Automotive Spare Parts Demand",
+      "year": 2018,
+      "doi": "10.4018/978-1-5225-7152-0.ch013",
+      "venue": "Advances in human and social aspects of technology book series"
+    },
+    {
+      "id": "10.1371/journal.pone.0350729",
+      "title": "A two stage statistical framework for cold start spare part demand forecasting",
+      "year": 2026,
+      "doi": "10.1371/journal.pone.0350729",
+      "venue": "PLoS ONE"
+    },
+    {
+      "id": "10.1007/978-981-96-1747-0_39",
+      "title": "K-means Clustering and Machine Learning-Based Forecasting Model for the Automotive Spare Parts Industry",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-1747-0_39",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.2139/ssrn.2178996",
+      "title": "A Zeroinflated ARI(1,1)-IGARCH(1,1) Mixture Model to Forecast Milk-Based Commodity Prices",
+      "year": 2012,
+      "doi": "10.2139/ssrn.2178996",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.59261/bustechno.v7i4.755",
+      "title": "Online Reviews in SKU-level Demand Forecasting Using Global Cross-Learning LSTM",
+      "year": 2026,
+      "doi": "10.59261/bustechno.v7i4.755",
+      "venue": "Journal of Business Social and Technology"
+    },
+    {
+      "id": "10.1145/3789297.3789408",
+      "title": "Supply Chain Demand Forecasting via Graph Attention Networks Integrated with Temporal Convolutional Networks",
+      "year": 2025,
+      "doi": "10.1145/3789297.3789408",
+      "venue": "International Conference on Economic Data Analytics and Artificial Intelligence (EDAAI)"
+    },
+    {
+      "id": "title:a-proposed-demand-forecasting-method-for-aircraft-maintenance-spare-parts-in-aircraft-maintenance-operations-a-case-study:2025",
+      "title": "A Proposed Demand Forecasting Method for Aircraft Maintenance Spare Parts in Aircraft Maintenance Operations: A Case Study",
+      "year": 2025,
+      "doi": "",
+      "venue": "Journal of Logistics and Digital Supply Chain"
+    },
+    {
+      "id": "10.5281/zenodo.17784816",
+      "title": "Data Synthetic: Using Generative AI to Augment Sales and Inventory Datasets for Enhanced Forecasting Models",
+      "year": 2025,
+      "doi": "10.5281/zenodo.17784816",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.3390/engproc2026143030",
+      "title": "Forecasting Critical Spare Parts Demand in Combined Cycle Power Plant Using Ensemble Learning",
+      "year": 2026,
+      "doi": "10.3390/engproc2026143030",
+      "venue": "International Conference on Educational Technology, Language and Technical Communication (ETLTC)"
+    },
+    {
+      "id": "10.1504/ijspm.2017.089637",
+      "title": "An empirical investigation of comparative performance of approximate and exact corrections of the bias in Croston's method in forecasting lumpy demand",
+      "year": 2017,
+      "doi": "10.1504/ijspm.2017.089637",
+      "venue": "International Journal of Simulation and Process Modelling"
+    },
+    {
+      "id": "title:applying-modeling-and-simulation-to-evaluate-statistical-accuracy-and-inventory-control-perfomance-of-lumpy-demand-forecasting-methods:2013",
+      "title": "Applying modeling and simulation to evaluate statistical accuracy and inventory control perfomance of lumpy demand forecasting methods",
+      "year": 2013,
+      "doi": "",
+      "venue": "Archive of Doctoral Theses and Digital Collections (University of Calabria)"
+    },
+    {
+      "id": "10.64388/irev2i2-1714659",
+      "title": "IoT-Powered Real-Time Demand Forecasting to Optimize Fuel and Material Supply Chains for Power Plants",
+      "year": 2018,
+      "doi": "10.64388/irev2i2-1714659",
+      "venue": "Iconic Research and Engineering Journals"
+    },
+    {
+      "id": "title:forecasting-of-spare-parts-based-on-vehicle-condition-monitoring-data-a-case-study-at-volvo-group:2018",
+      "title": "Forecasting of Spare Parts Based on Vehicle Condition Monitoring Data A Case Study at Volvo Group",
+      "year": 2018,
+      "doi": "",
+      "venue": "Chalmers Publication Library (Chalmers University of Technology)"
+    },
+    {
+      "id": "10.1080/00207543.2026.2747126",
+      "title": "On the benefits of temporal aggregation on forecasting and stock control: empirical evidence from statistical and machine learning methods",
+      "year": 2026,
+      "doi": "10.1080/00207543.2026.2747126",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "10.1016/j.cie.2025.111479",
+      "title": "Agent-based collaborative model for forecasting large-scale intermittent spare parts in smart manufacturing industry",
+      "year": 2025,
+      "doi": "10.1016/j.cie.2025.111479",
+      "venue": "Computers & Industrial Engineering"
+    },
+    {
+      "id": "10.1080/00207543.2025.2508335",
+      "title": "Investigating demand forecasting practices and challenges in Ghana's Manufacturing Pharmaceutical (MPharma) small and medium enterprises (SMEs): insights and recommendations",
+      "year": 2025,
+      "doi": "10.1080/00207543.2025.2508335",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "10.63125/a3047d06",
+      "title": "Simulation-Based Forecasting and Inventory Control Models For Consumer Goods Networks: A Quantitative Study Using Monte Carlo Simulation and Time-Series Methods",
+      "year": 2024,
+      "doi": "10.63125/a3047d06",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/s10845-024-02442-y",
+      "title": "Change is safer: a dynamic safety stock model for inventory management of large manufacturing enterprise based on intermittent time series forecasting",
+      "year": 2024,
+      "doi": "10.1007/s10845-024-02442-y",
+      "venue": "Journal of Intelligent Manufacturing"
+    },
+    {
+      "id": "10.1080/08839514.2026.2712893",
+      "title": "A hybrid neural framework for short, sparse, and zero-dominated demand forecasting: Automotive spare parts application",
+      "year": 2026,
+      "doi": "10.1080/08839514.2026.2712893",
+      "venue": "Applied Artificial Intelligence"
+    },
+    {
+      "id": "title:data-quality-barriers-for-ai-driven-demand-forecasting-in-supply-chain-management-a-framework-synthesis:2026",
+      "title": "Data Quality Barriers for AI-Driven Demand Forecasting in Supply Chain Management: A Framework Synthesis",
+      "year": 2026,
+      "doi": "",
+      "venue": "Osuva (University of Vaasa)"
+    },
+    {
+      "id": "title:from-demand-forecasting-to-replenishment-simulation-a-data-driven-machine-learning-approach-for-fashion-retail:2026",
+      "title": "From Demand Forecasting to Replenishment Simulation: A Data-Driven Machine Learning Approach for Fashion Retail",
+      "year": 2026,
+      "doi": "",
+      "venue": "Portuguese National Funding Agency for Science, Research and Technology (RCAAP Project by FCT)"
+    },
+    {
+      "id": "10.17657/jcr.2026.4.30.2",
+      "title": "Feature Selection Strategies for Machine Learning-Based Demand Forecasting in Joint Distribution Centers for SMEs*",
+      "year": 2026,
+      "doi": "10.17657/jcr.2026.4.30.2",
+      "venue": "Journal of Channel and Retailing"
+    },
+    {
+      "id": "10.17605/osf.io/7pkfm",
+      "title": "Recurrent neural networks and time series foundation models for demand forecasting of fast-moving consumer goods: a systematic review",
+      "year": 2026,
+      "doi": "10.17605/osf.io/7pkfm",
+      "venue": "Open Science Framework"
+    },
+    {
+      "id": "title:demand-forecasting-using-artificial-neural-network-and-demand-pattern-recognition-at-sony-mobile-communication:2019",
+      "title": "Demand forecasting using Artificial Neural Network and demand pattern recognition at Sony Mobile Communication",
+      "year": 2019,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "title:operationalising-advanced-demand-forecasting-in-resource-constrained-smes-evidence-from-a-large-scale-deployment-in-a-packaging-supply-chain:2026",
+      "title": "Operationalising advanced demand forecasting in resource-constrained SMEs: evidence from a large-scale deployment in a packaging supply chain",
+      "year": 2026,
+      "doi": "",
+      "venue": "Kent Academic Repository (University of Kent)"
+    },
+    {
+      "id": "10.24076/intechnojournal.2026v8i1.2879",
+      "title": "Comparing ARIMA and Single Exponential Smoothing for Spare-Part Demand Forecasting: A Case Study at PT XYZ",
+      "year": 2026,
+      "doi": "10.24076/intechnojournal.2026v8i1.2879",
+      "venue": "Intechno Journal"
+    },
+    {
+      "id": "10.11159/mvml26.112",
+      "title": "ML-Driven Warehouse Slotting Optimization: Integrating XGBoost Demand Forecasting with Genetic Algorithms for Dynamic Product Placement",
+      "year": 2026,
+      "doi": "10.11159/mvml26.112",
+      "venue": "Proceedings of the World Congress on Electrical Engineering and Computer Systems and Science"
+    },
+    {
+      "id": "10.24251/hicss.2022.205",
+      "title": "Artificial Intelligence in Supply Chain Management: Investigation of Transfer Learning to Improve Demand Forecasting of Intermittent Time Series with Deep Learning",
+      "year": 2022,
+      "doi": "10.24251/hicss.2022.205",
+      "venue": "Hawaii International Conference on System Sciences (HICSS)"
+    },
+    {
+      "id": "10.5281/zenodo.21217628",
+      "title": "A Hybrid Inventory Planning Framework Using Croston Forecasting and Safety Stock Optimization for Intermittent Automotive Spare Parts Demand",
+      "year": 2026,
+      "doi": "10.5281/zenodo.21217628",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.54254/2754-1169/2026.ld36293",
+      "title": "Artificial Intelligence in Supply Chain Demand Forecasting: A Structured Review of Method Evolution, Context Dependence and Research Gaps",
+      "year": 2026,
+      "doi": "10.54254/2754-1169/2026.ld36293",
+      "venue": "Advances in Economics Management and Political Sciences"
+    },
+    {
+      "id": "10.3390/app16125804",
+      "title": "Derived Feature Engineering and ABC–XYZ Segmentation for Machine Learning-Based Forecasting of Intermittent Spare Parts Demand",
+      "year": 2026,
+      "doi": "10.3390/app16125804",
+      "venue": "Applied Sciences"
+    },
+    {
+      "id": "10.33555/cmei.v8i1.210",
+      "title": "Optimizing Inventory Forecasting and Surplus Reduction through Data-Driven Methods: An Evaluation Research in Heavy-Equipment Distribution",
+      "year": 2026,
+      "doi": "10.33555/cmei.v8i1.210",
+      "venue": "Proceedings of The Conference on Management and Engineering in Industry"
+    },
+    {
+      "id": "10.64388/ire1725717",
+      "title": "Advanced Decision Support Systems for Optimising Automotive Spare Parts Demand Forecasting and Inventory Management in Saudi Arabia",
+      "year": 2026,
+      "doi": "10.64388/ire1725717",
+      "venue": "Iconic Research and Engineering Journals"
+    },
+    {
+      "id": "10.1016/j.cie.2026.112165",
+      "title": "Multi-type consigned spare parts replenishment decisions of manufacturers considering on-site storage location constraint and demand forecast accuracy",
+      "year": 2026,
+      "doi": "10.1016/j.cie.2026.112165",
+      "venue": "Computers & Industrial Engineering"
+    },
+    {
+      "id": "10.55041/ijsrem.ibfe041",
+      "title": "Forecasting Demand for Automotive Spare Parts Using Sales Trend Analysis: Evidence from the Indian Two- and Four-Wheeler Aftermarket",
+      "year": 2026,
+      "doi": "10.55041/ijsrem.ibfe041",
+      "venue": "INTERANTIONAL JOURNAL OF SCIENTIFIC RESEARCH IN ENGINEERING AND MANAGEMENT"
+    },
+    {
+      "id": "10.2139/ssrn.7051299",
+      "title": "Forecasting for Inventory Decisions: A Decision-regret Benchmark for Perishability-aware Multi-Echelon Retail Replenishment using the M5/Walmart Data",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7051299",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.5281/zenodo.21898895",
+      "title": "censored-demand-tsfm: reproduction package for \"Forecasting for perishable replenishment under demand censoring: an evaluation of time series foundation models\"",
+      "year": 2026,
+      "doi": "10.5281/zenodo.21898895",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.28932/jis.v9i1.15125",
+      "title": "Comparison of Random Forest and Gradient Boosting Methods for Multi-Product Demand Forecasting at CV Healfit Pangan Sehat (DietGo Kitchen) with Different Demand Characteristics",
+      "year": 2026,
+      "doi": "10.28932/jis.v9i1.15125",
+      "venue": "Journal of Integrated System"
+    },
+    {
+      "id": "10.2139/ssrn.5320222",
+      "title": "Enhancing Demand Forecast Precision for Long Lead-Time Finished Goods Using Bayesian Deep Learning: Driving Competitive Advantage Through Data-Driven Inventory Decisions",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5320222",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.55324/iss.v5i4.1168",
+      "title": "Forecasting Intermittent Disbursements for Non-Routine Investment Budget Expenditures Using the TSB–Croston–ADIDA Model with Hierarchical Reconciliation: A Case Study of Disbursements at PLN UIP Sulawesi",
+      "year": 2026,
+      "doi": "10.55324/iss.v5i4.1168",
+      "venue": "Interdisciplinary Social Studies"
+    },
+    {
+      "id": "10.1002/9781119135289.ch1",
+      "title": "Economic and Environmental Context",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch1",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1016/j.ijpe.2006.10.005",
+      "title": "The accuracy of a Modified Croston procedure",
+      "year": 2006,
+      "doi": "10.1016/j.ijpe.2006.10.005",
+      "venue": "International Journal of Production Economics"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2601841",
+      "title": "On the categorization of demand patterns",
+      "year": 2005,
+      "doi": "10.1057/palgrave.jors.2601841",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1002/9781119135289.ch9",
+      "title": "Accuracy and Its Implications",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch9",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1016/j.ejor.2013.12.043",
+      "title": "Spare parts management: Linking distributional assumptions to demand classification",
+      "year": 2014,
+      "doi": "10.1016/j.ejor.2013.12.043",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "title:inventory-management-for-spare-parts:2004",
+      "title": "Inventory management for spare parts",
+      "year": 2004,
+      "doi": "",
+      "venue": "Lancaster EPrints (Lancaster University)"
+    },
+    {
+      "id": "10.1108/s1477-4070(2013)0000009015",
+      "title": "Assessing a Modification to Croston's Method to Incorporate a Seasonal Component",
+      "year": 2013,
+      "doi": "10.1108/s1477-4070(2013)0000009015",
+      "venue": "Advances in business and management forecasting"
+    },
+    {
+      "id": "10.1109/smc.2019.8914609",
+      "title": "A BP-SVM combined model for intermittent spare parts demand prediction",
+      "year": 2019,
+      "doi": "10.1109/smc.2019.8914609",
+      "venue": "Conference proceedings/Conference proceedings - IEEE International Conference on Systems, Man, and Cybernetics"
+    },
+    {
+      "id": "10.5281/zenodo.22642001",
+      "title": "jonatan-flyckt/intermittent-alignment-error: v1.0.0 – Paper release",
+      "year": 2026,
+      "doi": "10.5281/zenodo.22642001",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2005.05.001",
+      "title": "Author's response to Koehler and Gardner",
+      "year": 2005,
+      "doi": "10.1016/j.ijforecast.2005.05.001",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1016/s1350-4789(04)00222-3",
+      "title": "Automotive aftermarket optimizes inventories with SmartForecasts",
+      "year": 2004,
+      "doi": "10.1016/s1350-4789(04)00222-3",
+      "venue": "Sealing Technology"
+    },
+    {
+      "id": "title:advantages-of-the-mad-mean-ratio-over-the-mape:2007",
+      "title": "Advantages of the MAD/Mean Ratio over the MAPE",
+      "year": 2007,
+      "doi": "",
+      "venue": "Lancaster EPrints (Lancaster University)"
+    },
+    {
+      "id": "10.1002/9781119135289.ch12",
+      "title": "Maintenance and Obsolescence",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch12",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1007/978-0-85729-039-7_10",
+      "title": "Configuring Single-Echelon Systems Using Demand Categorization",
+      "year": 2011,
+      "doi": "10.1007/978-0-85729-039-7_10",
+      "venue": "Springer eBooks"
+    },
+    {
+      "id": "10.1016/j.ijforecast.2020.08.010",
+      "title": "Intermittency and obsolescence: A Croston method with linear decay",
+      "year": 2020,
+      "doi": "10.1016/j.ijforecast.2020.08.010",
+      "venue": "International Journal of Forecasting"
+    },
+    {
+      "id": "10.1057/palgrave.jors.2602182",
+      "title": "Reply to Kostenko and Hyndman",
+      "year": 2006,
+      "doi": "10.1057/palgrave.jors.2602182",
+      "venue": "Journal of the Operational Research Society"
+    },
+    {
+      "id": "10.1007/s10288-008-0068-6",
+      "title": "A simulation optimisation approach for inventory management decision support based on incomplete information",
+      "year": 2008,
+      "doi": "10.1007/s10288-008-0068-6",
+      "venue": "4OR"
+    },
+    {
+      "id": "title:modelling-spare-parts-demand-an-empirical-investigation:2010",
+      "title": "MODELLING SPARE PARTS' DEMAND: AN EMPIRICAL INVESTIGATION",
+      "year": 2010,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.1002/9781119135289.ch4",
+      "title": "Demand Distributions",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch4",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1002/9781119135289.ch3",
+      "title": "Service Level Measures",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch3",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.3390/app16031381",
+      "title": "A Hybrid Temporal–Spatial Framework Incorporating Prior Knowledge for Predicting Sparse and Intermittent Item Demand",
+      "year": 2026,
+      "doi": "10.3390/app16031381",
+      "venue": "Applied Sciences"
+    },
+    {
+      "id": "10.19044/esj.2016.v12n15p81",
+      "title": "Intermittent Prediction Method Based On Marcov Method And Grey Prediction Method",
+      "year": 2016,
+      "doi": "10.19044/esj.2016.v12n15p81",
+      "venue": "European Scientific Journal ESJ"
+    },
+    {
+      "id": "10.1016/j.heliyon.2022.e08774",
+      "title": "Modeling digital camera monitoring count data with intermittent zeros for short-term prediction",
+      "year": 2022,
+      "doi": "10.1016/j.heliyon.2022.e08774",
+      "venue": "Heliyon"
+    },
+    {
+      "id": "10.1002/9781119135289.ch10",
+      "title": "Judgement, Bias, and Mean Square Error",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch10",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1201/9781003452652-13",
+      "title": "Intermittent State Space Model",
+      "year": 2023,
+      "doi": "10.1201/9781003452652-13",
+      "venue": "Chapman & Hall/CRC eBooks"
+    },
+    {
+      "id": "10.1007/978-3-642-30749-2_3",
+      "title": "Potentials of Nonlinear Dynamics Methods to Predict Customer Demands in Production Networks",
+      "year": 2012,
+      "doi": "10.1007/978-3-642-30749-2_3",
+      "venue": "Lecture notes in production engineering"
+    },
+    {
+      "id": "10.5281/zenodo.23344020",
+      "title": "PROSPECTS FOR THE APPLICATION OF HYBRID ARTIFICIAL INTELLIGENCE ALGORITHMS IN INVENTORY OPTIMIZATION",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23344020",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.70413/yo-v04-i77-s60709",
+      "title": "PROSPECTS FOR THE APPLICATION OF HYBRID ARTIFICIAL INTELLIGENCE ALGORITHMS IN INVENTORY OPTIMIZATION",
+      "year": 2026,
+      "doi": "10.70413/yo-v04-i77-s60709",
+      "venue": "Young Scientists"
+    },
+    {
+      "id": "10.7717/peerj-cs.298",
+      "title": "Managing slow-moving item: a zero-inflated truncated normal approach for modeling demand",
+      "year": 2020,
+      "doi": "10.7717/peerj-cs.298",
+      "venue": "PeerJ Computer Science"
+    },
+    {
+      "id": "10.1007/978-981-97-4149-6_9",
+      "title": "Design and Development of Sporadic Demands in Prediction for Automobile Industry",
+      "year": 2024,
+      "doi": "10.1007/978-981-97-4149-6_9",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.31004/jutin.v9i2.56390",
+      "title": "Optimasi Persediaan Produk Pipa dengan Karakter Permintaan Lumpy Intermiten di Industri Manufaktur",
+      "year": 2026,
+      "doi": "10.31004/jutin.v9i2.56390",
+      "venue": "Jurnal Teknik Industri Terintegrasi"
+    },
+    {
+      "id": "10.1007/s11036-021-01830-5",
+      "title": "Deep Learning Based Customer Preferences Analysis in Industry 4.0 Environment",
+      "year": 2021,
+      "doi": "10.1007/s11036-021-01830-5",
+      "venue": "Mobile Networks and Applications"
+    },
+    {
+      "id": "10.1093/imaman/dps031",
+      "title": "A systemic view of the ADIDA framework",
+      "year": 2012,
+      "doi": "10.1093/imaman/dps031",
+      "venue": "IMA Journal of Management Mathematics"
+    },
+    {
+      "id": "10.5281/zenodo.1071129",
+      "title": "Framework For Spare Inventory Management",
+      "year": 2012,
+      "doi": "10.5281/zenodo.1071129",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "title:multiplicative-state-space-models-for-intermittent-time-series:2017",
+      "title": "Multiplicative state-space models for intermittent time series",
+      "year": 2017,
+      "doi": "",
+      "venue": "RePEc: Research Papers in Economics"
+    },
+    {
+      "id": "10.1109/indin.2014.6945574",
+      "title": "Simulation model concept for evaluating spare parts supply chain planning methods",
+      "year": 2014,
+      "doi": "10.1109/indin.2014.6945574",
+      "venue": "IEEE International Conference on Industrial Informatics (INDIN)"
+    },
+    {
+      "id": "10.1007/978-981-16-2377-6_1",
+      "title": "Techniques of Time Series Modeling in Complex Systems",
+      "year": 2021,
+      "doi": "10.1007/978-981-16-2377-6_1",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.1016/j.epsr.2014.06.001",
+      "title": "A multi-agent system providing demand response services from residential consumers",
+      "year": 2014,
+      "doi": "10.1016/j.epsr.2014.06.001",
+      "venue": "Electric Power Systems Research"
+    },
+    {
+      "id": "10.17632/htn863826t",
+      "title": "Synthetic Aviation Spare Parts Demand Inventory and Stockout Dataset for Supply Chain Analytics and Digital Twin Research",
+      "year": 2026,
+      "doi": "10.17632/htn863826t",
+      "venue": "Mendeley Data"
+    },
+    {
+      "id": "10.32877/bt.v8i2.3326",
+      "title": "An Optimized Demand Response-ARMA Model for Inventory Management Under Intermittent Product Demand",
+      "year": 2025,
+      "doi": "10.32877/bt.v8i2.3326",
+      "venue": "bit-Tech"
+    },
+    {
+      "id": "10.1177/1938965511434323",
+      "title": "A Revenue Management Model for Casino Table Games",
+      "year": 2012,
+      "doi": "10.1177/1938965511434323",
+      "venue": "Cornell Hospitality Quarterly"
+    },
+    {
+      "id": "10.1002/9781119135289.ch14",
+      "title": "Model‐based Methods",
+      "year": 2021,
+      "doi": "10.1002/9781119135289.ch14",
+      "venue": "Wiley eBooks"
+    },
+    {
+      "id": "10.1109/wsc.2014.7020103",
+      "title": "Inventory survival analysis for semiconductor memory manufacturing",
+      "year": 2014,
+      "doi": "10.1109/wsc.2014.7020103",
+      "venue": "Winter Simulation Conference"
+    },
+    {
+      "id": "10.1016/j.compeleceng.2026.111422",
+      "title": "Intelligent peer-to-peer energy trading for renewable smart grids using blockchain and optimized bidirectional recurrent neural networks",
+      "year": 2026,
+      "doi": "10.1016/j.compeleceng.2026.111422",
+      "venue": "Computers & Electrical Engineering"
+    },
+    {
+      "id": "10.2139/ssrn.6756313",
+      "title": "A Three-Cohort Demand Decomposition Spatio-Temporal Framework for Binary Demand Prediction in On-Demand Transit",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6756313",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "title:extrapolating-the-empirical-distribution:2013",
+      "title": "Extrapolating the Empirical Distribution",
+      "year": 2013,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/cac.2015.7382824",
+      "title": "Inventory management for spare parts on engineering machinery",
+      "year": 2015,
+      "doi": "10.1109/cac.2015.7382824",
+      "venue": "Chinese Automation Congress"
+    },
+    {
+      "id": "10.1016/j.jmsy.2019.01.003",
+      "title": "Spare parts’ criticality assessment and prioritization for enhancing manufacturing systems’ availability and reliability",
+      "year": 2019,
+      "doi": "10.1016/j.jmsy.2019.01.003",
+      "venue": "Journal of Manufacturing Systems"
+    },
+    {
+      "id": "10.1371/journal.pone.0264928",
+      "title": "Rush order containment of critical drugs in ICUs",
+      "year": 2022,
+      "doi": "10.1371/journal.pone.0264928",
+      "venue": "PLoS ONE"
+    },
+    {
+      "id": "10.1108/s1477-407020160000011024",
+      "title": "Editorial Advisory Board",
+      "year": 2016,
+      "doi": "10.1108/s1477-407020160000011024",
+      "venue": "Emerald Group Publishing Limited eBooks"
+    },
+    {
+      "id": "title:improved-spare-parts-inventory-management-a-case-study:1998",
+      "title": "Improved Spare Parts Inventory Management : A Case Study",
+      "year": 1998,
+      "doi": "",
+      "venue": "Research portal (Tilburg University)"
+    },
+    {
+      "id": "title:improving-the-on-time-delivery-performance-by-the-implementation-of-a-sales-inventory-operations-planning-process-taking-into-account-the-optimization-of-inventory-parameter-settings-of-components-with-different-demand-patterns:2015",
+      "title": "Improving the On Time Delivery performance by the implementation of a Sales Inventory & Operations Planning process / Taking into account the optimization of inventory parameter settings of components with different demand patterns",
+      "year": 2015,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013185900003905",
+      "title": "ASTELCO: An Augmented Sparse Time Series Dataset with Generative Models",
+      "year": 2025,
+      "doi": "10.5220/0013185900003905",
+      "venue": "International Conference on Pattern Recognition Applications and Methods"
+    },
+    {
+      "id": "10.5281/zenodo.22681072",
+      "title": "Foundation or Formula? TimesFM-3 versus classical time-series models — pre-registered protocol, simulation engine, per-series results and manuscript source",
+      "year": 2026,
+      "doi": "10.5281/zenodo.22681072",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "title:modelling-of-stock-control-and-supply-chain-for-a-multi-national-company-hydrasun-in-the-oil-gas-sector:2011",
+      "title": "Modelling of stock control and supply chain for a multi-national company (Hydrasun) in the oil & gas sector",
+      "year": 2011,
+      "doi": "",
+      "venue": "UPCommons institutional repository (Universitat Politècnica de Catalunya)"
+    },
+    {
+      "id": "title:data-analytics-for-inventory-management-demand-and-lead-time-estimation-for-spare-parts-planning:2025",
+      "title": "Data Analytics for Inventory Management Demand and Lead Time Estimation for Spare Parts Planning",
+      "year": 2025,
+      "doi": "",
+      "venue": "Kölner Universitäts PublikationsServer (Universität zu Köln)"
+    },
+    {
+      "id": "10.1016/j.ejor.2023.10.038",
+      "title": "When is the next order? Nowcasting channel inventories with Point-of-Sales data to predict the timing of retail orders",
+      "year": 2023,
+      "doi": "10.1016/j.ejor.2023.10.038",
+      "venue": "European Journal of Operational Research"
+    },
+    {
+      "id": "10.54660/.ijmrge.2026.7.4.656-669",
+      "title": "Predictive Analytics for Spare Parts Planning in Semiconductor Manufacturing: A Data Engineering Approach to Supply Chain Reliability",
+      "year": 2026,
+      "doi": "10.54660/.ijmrge.2026.7.4.656-669",
+      "venue": "International Journal of Multidisciplinary Research and Growth Evaluation"
+    },
+    {
+      "id": "10.1016/j.jss.2025.112559",
+      "title": "Identifying key AI challenges in make-to-order manufacturing organisations: A multiple case study",
+      "year": 2025,
+      "doi": "10.1016/j.jss.2025.112559",
+      "venue": "Journal of Systems and Software"
+    },
+    {
+      "id": "10.2139/ssrn.7542478",
+      "title": "Predictive Analytics for Spare Parts Inventory Optimisation in Industrial Maintenance Operations",
+      "year": 2026,
+      "doi": "10.2139/ssrn.7542478",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "10.1109/fes65767.2025.11341828",
+      "title": "AI in Smart Grids for Enhanced Renewable Energy Management: Part 1. Techniques and Applications",
+      "year": 2025,
+      "doi": "10.1109/fes65767.2025.11341828",
+      "venue": "International Conference on Future Energy Solutions (FES)"
+    },
+    {
+      "id": "10.1016/j.cie.2023.109558",
+      "title": "Digital transformation for cost estimation system via meta-learning and an empirical study in aerospace industry",
+      "year": 2023,
+      "doi": "10.1016/j.cie.2023.109558",
+      "venue": "Computers & Industrial Engineering"
+    },
+    {
+      "id": "10.1109/fes65767.2025.11341788",
+      "title": "AI in Smart Grids for Enhanced Renewable Energy Management: Part 2. Challenges and Future Directions",
+      "year": 2025,
+      "doi": "10.1109/fes65767.2025.11341788",
+      "venue": "International Conference on Future Energy Solutions (FES)"
+    },
+    {
+      "id": "10.1109/coniiti68560.2025.11366195",
+      "title": "Improving On-Time Delivery in a Metalworking SME Using Demand-Driven MRP and Simulation-Based Validation",
+      "year": 2025,
+      "doi": "10.1109/coniiti68560.2025.11366195",
+      "venue": "Congreso Internacional de Innovación y Tendencias en Ingeniería (CONIITI)"
+    },
+    {
+      "id": "10.1109/aiita69518.2026.11567171",
+      "title": "Multi-Scale Hierarchical Calibration-Based Model for Public Healthcare Demand Prediction",
+      "year": 2026,
+      "doi": "10.1109/aiita69518.2026.11567171",
+      "venue": "International Conference on Artificial Intelligence and Industrial Technology Applications (AIITA)"
+    },
+    {
+      "id": "title:applications-of-bayesian-mixture-models-and-self-exciting-processes-to-retail-analytics:2018",
+      "title": "Applications of Bayesian mixture models and self-exciting processes to retail analytics",
+      "year": 2018,
+      "doi": "",
+      "venue": "UCL Discovery (University College London)"
+    },
+    {
+      "id": "10.21275/sr241101122450",
+      "title": "Performance Analysis and Optimization of Amazon Web Service Lambda Functions in Serverless Systems",
+      "year": 2024,
+      "doi": "10.21275/sr241101122450",
+      "venue": "International Journal of Science and Research (IJSR)"
+    },
+    {
+      "id": "10.1007/s11071-026-12707-1",
+      "title": "Variational quantum reservoir networks for multivariate time-series prediction",
+      "year": 2026,
+      "doi": "10.1007/s11071-026-12707-1",
+      "venue": "Nonlinear Dynamics"
+    },
+    {
+      "id": "10.1155/er/7310134",
+      "title": "AI Tools for Energy Management: Revolutionising Smart Grids, Microgrids, Homes and Renewables",
+      "year": 2026,
+      "doi": "10.1155/er/7310134",
+      "venue": "International Journal of Energy Research"
+    },
+    {
+      "id": "10.32971/als.2025.020",
+      "title": "Inventory management in gold mining industry: opportunities and challenges",
+      "year": 2025,
+      "doi": "10.32971/als.2025.020",
+      "venue": "Advanced Logistic Systems - Theory and Practice"
+    },
+    {
+      "id": "10.3390/logistics10110262",
+      "title": "Design, Formal Analysis, and Historical-Sales-Based Evaluation of Combined Hybrid Inventory Control Under Uncertainty",
+      "year": 2026,
+      "doi": "10.3390/logistics10110262",
+      "venue": "Logistics"
+    },
+    {
+      "id": "title:sku-rationalization-pruning-your-way-to-better-performance:2011",
+      "title": "SKU Rationalization: Pruning Your Way to Better Performance",
+      "year": 2011,
+      "doi": "",
+      "venue": "The Journal of Business Forecasting Methods & Systems"
+    },
+    {
+      "id": "title:enhancing-aftermarket-demand-planning-with-product-in-use-data:2019",
+      "title": "Enhancing aftermarket demand planning with product-in-use data",
+      "year": 2019,
+      "doi": "",
+      "venue": "Chalmers Research (Chalmers University of Technology)"
+    },
+    {
+      "id": "10.1155/2023/7152010",
+      "title": "PGDRT: Prediction Demand Based on Graph Convolutional Network for Regional Demand‐Responsive Transport",
+      "year": 2023,
+      "doi": "10.1155/2023/7152010",
+      "venue": "Journal of Advanced Transportation"
+    },
+    {
+      "id": "10.14457/cu.the.2016.135",
+      "title": "Inventory Policy Improvement for a Kitchenware Trader",
+      "year": 2016,
+      "doi": "10.14457/cu.the.2016.135",
+      "venue": "NRCT Data Center"
+    },
+    {
+      "id": "10.48550/arxiv.2606.24715",
+      "title": "Model selection with proper scoring rules on data sets of time series: prefer the mean scaled score",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2606.24715",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.58837/chula.the.2016.1532",
+      "title": "Inventory Policy Improvement for a Kitchenware Trader",
+      "year": 2016,
+      "doi": "10.58837/chula.the.2016.1532",
+      "venue": "Chula Digiverse"
+    },
+    {
+      "id": "10.14529/ctcr260401",
+      "title": "ARCHITECTURE AND EXPERIMENTAL VALIDATION OF A PYTHON LIBRARY FOR INVENTORY CONTROL UNDER PARTIALLY OBSERVED DEMAND",
+      "year": 2026,
+      "doi": "10.14529/ctcr260401",
+      "venue": "Bulletin of the South Ural State University Ser Computer Technologies Automatic Control & Radioelectronics"
+    },
+    {
+      "id": "10.5281/zenodo.23001333",
+      "title": "Asymmetric Smooth-Bounded Kanse Predictive Efficacy: Theoretical Characterization, Asymptotic Inference, and Empirical Validation",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23001333",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.48550/arxiv.2610.00589",
+      "title": "Foundation or Formula? A Simulation-Based Comparison of Google's TimesFM-3 and Classical Time-Series Models",
+      "year": 2026,
+      "doi": "10.48550/arxiv.2610.00589",
+      "venue": "arXiv"
+    },
+    {
+      "id": "10.1080/00207543.2026.2669636",
+      "title": "A two-stage stochastic programming model for perishable goods allocation under LIFO customer preferences and diverse demand patterns",
+      "year": 2026,
+      "doi": "10.1080/00207543.2026.2669636",
+      "venue": "International Journal of Production Research"
+    },
+    {
+      "id": "title:reinforcement-learning-based-ordering:2026",
+      "title": "Reinforcement Learning-Based Ordering",
+      "year": 2026,
+      "doi": "",
+      "venue": "Lund University Publications Student Papers (Lund University)"
+    },
+    {
+      "id": "10.2139/ssrn.5398041",
+      "title": "Rl-Based Inventory Control for Non-Stationary Demand and Dynamic Lead Times",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5398041",
+      "venue": "SSRN Electronic Journal"
+    },
+    {
+      "id": "title:stock-control-in-the-aftermarket:2016",
+      "title": "Stock control in the aftermarket",
+      "year": 2016,
+      "doi": "",
+      "venue": ""
+    },
+    {
+      "id": "title:essays-on-consumer-preferences-and-demand-for-aquaculture-and-wild-fish:2026",
+      "title": "Essays on Consumer Preferences and Demand for Aquaculture and Wild Fish",
+      "year": 2026,
+      "doi": "",
+      "venue": "ResearchWorks at the University of Washington (University of Washington)"
+    },
+    {
+      "id": "title:lagerstyrning-vid-projektbaserad-produktion-i-l-g-volym-dimensionering-av-s-kerhetslager-f-r-produktion-och-efter-marknad-genom-flerkriteriebaserad-artikelklassificering:2026",
+      "title": "Lagerstyrning vid projektbaserad produktion i låg volym : Dimensionering av säkerhetslager för produktion och efter- marknad genom flerkriteriebaserad artikelklassificering",
+      "year": 2026,
+      "doi": "",
+      "venue": "DiVA (Linkoping University)"
+    },
+    {
+      "id": "10.5281/zenodo.23462157",
+      "title": "Comparative Efficacy of Holt-Winters, ETS and Croston Methods in Multi-Industry Rolling-Origin Backtesting",
+      "year": 2026,
+      "doi": "10.5281/zenodo.23462157",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "title:inventory-control-for-slow-moving-items-with-application-to-real-data:2010",
+      "title": "Inventory control for slow-moving items with application to real data",
+      "year": 2010,
+      "doi": "",
+      "venue": "Dokuz Eylül University - AVESIS"
+    },
+    {
+      "id": "title:association-rule-discovery-in-spare-part-inventory-management-turning-data-to-insight-for-competitive-advantage:2017",
+      "title": "Association rule discovery in spare part inventory management : Turning data to insight for competitive advantage",
+      "year": 2017,
+      "doi": "",
+      "venue": "UTUPub (University of Turku)"
+    }
+  ]
+}

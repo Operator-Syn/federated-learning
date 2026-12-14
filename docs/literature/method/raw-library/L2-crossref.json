@@ -1,0 +1,715 @@
+{
+  "search_id": "L2",
+  "source": "crossref",
+  "topic": "federated personalisation",
+  "exact_string": "\"federated learning\" personalization",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 2822129,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.70675/4f5ec75dz5aaaz4e21z8a07z5f155adcdfe1",
+      "title": "Towards decentralization, asynchrony, privacy and personalization in federated learning",
+      "year": null,
+      "doi": "10.70675/4f5ec75dz5aaaz4e21z8a07z5f155adcdfe1",
+      "venue": ""
+    },
+    {
+      "id": "10.7717/peerj-cs.3750/fig-1",
+      "title": "Figure 1: Workflow of ERP software design personalization using federated learning.",
+      "year": null,
+      "doi": "10.7717/peerj-cs.3750/fig-1",
+      "venue": ""
+    },
+    {
+      "id": "10.31274/td-20260223-50",
+      "title": "Communication-efficient personalization in federated learning for edge devices",
+      "year": null,
+      "doi": "10.31274/td-20260223-50",
+      "venue": ""
+    },
+    {
+      "id": "10.21203/rs.3.rs-6272058/v1",
+      "title": "Federated Learning with Model Personalization: A Survey",
+      "year": 2025,
+      "doi": "10.21203/rs.3.rs-6272058/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0013527900004619",
+      "title": "Federated Learning in Customer-Centric Applications: Balancing Privacy, Personalization and Performance",
+      "year": 2024,
+      "doi": "10.5220/0013527900004619",
+      "venue": "Proceedings of the 2nd International Conference on Data Analysis and Machine Learning"
+    },
+    {
+      "id": "10.1007/978-3-030-96896-0_4",
+      "title": "Personalization in Federated Learning",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-96896-0_4",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1109/tpami.2026.3699626/mm1",
+      "title": "Federated Learning via Variational Bayesian Inference: Personalization, Sparsity and Clustering_supp1-3699626.pdf",
+      "year": null,
+      "doi": "10.1109/tpami.2026.3699626/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.5220/0014936600005024",
+      "title": "Adaptive Federated Learning Enhanced by Generative AI for Cross-Domain Personalization",
+      "year": 2025,
+      "doi": "10.5220/0014936600005024",
+      "venue": "Proceedings of the 1st International Conference on Computational and Cognitive Systems Science"
+    },
+    {
+      "id": "10.1145/3803630.3809173",
+      "title": "Byzantine-Robust Federated Learning under Heterogeneity: Personalization and Transfer as a Way Forward?",
+      "year": 2026,
+      "doi": "10.1145/3803630.3809173",
+      "venue": "Proceedings of the International Workshop on Secure and Efficient Federated Learning"
+    },
+    {
+      "id": "10.36227/techrxiv.176240289.90603538/v1",
+      "title": "Bridging Privacy and Personalization: How Federated Learning and Blockchain Are Transforming Smart Healthcare Devices",
+      "year": 2025,
+      "doi": "10.36227/techrxiv.176240289.90603538/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icip61757.2026.11630303",
+      "title": "FedKPer: Tackling Generalization and Personalization in Medical Federated Learning via Knowledge Personalization",
+      "year": 2026,
+      "doi": "10.1109/icip61757.2026.11630303",
+      "venue": "2026 IEEE International Conference on Image Processing (ICIP)"
+    },
+    {
+      "id": "10.1109/tnnls.2026.3703424/mm1",
+      "title": "TTP-SSFL: Test-Time Personalization Self-Supervised Federated Learning for Accelerating MR Image Reconstruction_supp1-3703424.docx",
+      "year": null,
+      "doi": "10.1109/tnnls.2026.3703424/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/ai7110448",
+      "title": "Federated Learning Beyond Training: Optimization, Personalization, Security, and Unlearning",
+      "year": 2026,
+      "doi": "10.3390/ai7110448",
+      "venue": "AI"
+    },
+    {
+      "id": "10.1109/tce.2026.3692584/mm1",
+      "title": "Federated Adapter Learning Under Energy Constraints for Generative Personalization in Consumer Electronics Networks for IoV Deployments_supp1-3692584.pdf",
+      "year": null,
+      "doi": "10.1109/tce.2026.3692584/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4572245",
+      "title": "Federated Representation Learning with Pseudo-Labeling Personalization for Human Activity Recognition",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4572245",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5007936",
+      "title": "Fedecp: Enhancing Global Collaboration and Local Personalization for Personalized Federated Learning",
+      "year": 2024,
+      "doi": "10.2139/ssrn.5007936",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icme55011.2023.00062",
+      "title": "Personalization Disentanglement for Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/icme55011.2023.00062",
+      "venue": "2023 IEEE International Conference on Multimedia and Expo (ICME)"
+    },
+    {
+      "id": "10.1109/flta63145.2024.10840035",
+      "title": "A Layer-Wise Personalization Approach for Transformer-Based Federated Anomaly Detection",
+      "year": 2024,
+      "doi": "10.1109/flta63145.2024.10840035",
+      "venue": "2024 2nd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.1007/978-981-96-3212-1_4",
+      "title": "Federated Issues in Cross-Device Federated Recommendation",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-3212-1_4",
+      "venue": "Machine Learning: Foundations, Methodologies, and Applications"
+    },
+    {
+      "id": "10.1007/978-981-96-3212-1_2",
+      "title": "Learning Paradigms in Cross-Device Federated Recommendation",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-3212-1_2",
+      "venue": "Machine Learning: Foundations, Methodologies, and Applications"
+    },
+    {
+      "id": "10.2139/ssrn.5988658",
+      "title": "FedLDP: Model-Heterogeneous Federated Graph Learning via Logits Decoupling and Personalization",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5988658",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/isit54713.2023.10206945",
+      "title": "Differentially Private Online Federated Learning With Personalization and Fairness",
+      "year": 2023,
+      "doi": "10.1109/isit54713.2023.10206945",
+      "venue": "2023 IEEE International Symposium on Information Theory (ISIT)"
+    },
+    {
+      "id": "10.20944/preprints202507.1037.v1",
+      "title": "Optimization, Communication, and Personalization in Federated Learning for Massive Networks",
+      "year": 2025,
+      "doi": "10.20944/preprints202507.1037.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icbdml68582.2026.11597924",
+      "title": "Heterogeneity-Aware Federated Learning: From FedAvg to Multi-Task Personalization",
+      "year": 2026,
+      "doi": "10.1109/icbdml68582.2026.11597924",
+      "venue": "2026 2nd International Conference on Big Data &amp; Machine Learning (ICBDML)"
+    },
+    {
+      "id": "10.24963/ijcai.2022/301",
+      "title": "Adapt to Adaptation: Learning Personalization for Cross-Silo Federated Learning",
+      "year": 2022,
+      "doi": "10.24963/ijcai.2022/301",
+      "venue": "Proceedings of the Thirty-First International Joint Conference on Artificial Intelligence"
+    },
+    {
+      "id": "10.3390/electronics14112256",
+      "title": "Dual-Layer Bidirectional Contrastive Federated Learning: Enhancing Feature Extraction and Personalization Simultaneously",
+      "year": 2025,
+      "doi": "10.3390/electronics14112256",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.21203/rs.3.rs-9888411/v1",
+      "title": "On the Interaction Between Personalization and Optimization in Federated Learning for Medical Image Classification",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-9888411/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.4018/979-8-2600-1363-2.ch008",
+      "title": "AI-Driven Personalization and Adaptive Learning in Decentralized Environments",
+      "year": 2026,
+      "doi": "10.4018/979-8-2600-1363-2.ch008",
+      "venue": "Integrating Blockchain, Federated Learning, and Metaverse Ecosystems Into Decentralized Classrooms"
+    },
+    {
+      "id": "10.1109/ijcnn64981.2025.11227874",
+      "title": "Contribution-Driven Personalization for Model Heterogeneous Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/ijcnn64981.2025.11227874",
+      "venue": "2025 International Joint Conference on Neural Networks (IJCNN)"
+    },
+    {
+      "id": "10.36676/dira.v13.i4.182",
+      "title": "Federated Curriculum Learning for Privacy-Preserving Personalization in Edge Environments",
+      "year": 2025,
+      "doi": "10.36676/dira.v13.i4.182",
+      "venue": "Darpan International Research Analysis"
+    },
+    {
+      "id": "10.1051/itmconf/20257003029",
+      "title": "Hierarchical Learning: A Hybrid of Federated Learning and Personalization Fine-Tuning",
+      "year": 2025,
+      "doi": "10.1051/itmconf/20257003029",
+      "venue": "ITM Web of Conferences"
+    },
+    {
+      "id": "10.52202/075280-3403",
+      "title": "Adaptive Test-Time Personalization for Federated Learning",
+      "year": 2023,
+      "doi": "10.52202/075280-3403",
+      "venue": "Advances in Neural Information Processing Systems 36"
+    },
+    {
+      "id": "10.1109/ijcnn64981.2025.11361390",
+      "title": "Federated Meta Learning for Cross-Domain Personalization with Partial Model Initialization",
+      "year": 2025,
+      "doi": "10.1109/ijcnn64981.2025.11361390",
+      "venue": "2025 International Joint Conference on Neural Networks (IJCNN)"
+    },
+    {
+      "id": "10.2139/ssrn.5544338",
+      "title": "Federated Personalization for Scalable Personality Simulation",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5544338",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/icme57554.2024.10688225",
+      "title": "Client-Supervised Federated Learning: Towards One-Model-for-All Personalization",
+      "year": 2024,
+      "doi": "10.1109/icme57554.2024.10688225",
+      "venue": "2024 IEEE International Conference on Multimedia and Expo (ICME)"
+    },
+    {
+      "id": "10.1016/j.ins.2026.124234",
+      "title": "SecCFL: Secure clustered federated learning for model personalization",
+      "year": 2027,
+      "doi": "10.1016/j.ins.2026.124234",
+      "venue": "Information Sciences"
+    },
+    {
+      "id": "10.1007/978-981-96-3212-1_3",
+      "title": "Privacy Computing in Cross-Device Federated Recommendation",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-3212-1_3",
+      "venue": "Machine Learning: Foundations, Methodologies, and Applications"
+    },
+    {
+      "id": "10.1016/j.ins.2025.122710",
+      "title": "FedGraph-Fair: Federated learning with personalization and fairness via dynamic graphs and distributionally robust optimization",
+      "year": 2026,
+      "doi": "10.1016/j.ins.2025.122710",
+      "venue": "Information Sciences"
+    },
+    {
+      "id": "10.1109/icdsca67083.2025.11350131",
+      "title": "A Dual-Component Personalization Strategy for UShaped Split Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/icdsca67083.2025.11350131",
+      "venue": "2025 IEEE 5th International Conference on Data Science and Computer Application (ICDSCA)"
+    },
+    {
+      "id": "10.52202/068431-0429",
+      "title": "On Privacy and Personalization in Cross-Silo Federated Learning",
+      "year": 2022,
+      "doi": "10.52202/068431-0429",
+      "venue": "Advances in Neural Information Processing Systems 35"
+    },
+    {
+      "id": "10.1016/j.eswa.2026.134790",
+      "title": "Federated ensemble learning with progressive model personalization",
+      "year": 2027,
+      "doi": "10.1016/j.eswa.2026.134790",
+      "venue": "Expert Systems with Applications"
+    },
+    {
+      "id": "10.1109/vtc2026-spring68026.2026.11756661",
+      "title": "Cross-attention Empowered Personalization Federated Learning with Diagnosis Knowledge Distillation",
+      "year": 2026,
+      "doi": "10.1109/vtc2026-spring68026.2026.11756661",
+      "venue": "2026 IEEE 103rd Vehicular Technology Conference (VTC2026-Spring)"
+    },
+    {
+      "id": "10.1007/s10994-025-06861-7",
+      "title": "FediOS: decoupling orthogonal subspaces for personalization in feature-skew federated learning",
+      "year": 2025,
+      "doi": "10.1007/s10994-025-06861-7",
+      "venue": "Machine Learning"
+    },
+    {
+      "id": "10.1109/aike.2019.00031",
+      "title": "Federated Reinforcement Learning for Fast Personalization",
+      "year": 2019,
+      "doi": "10.1109/aike.2019.00031",
+      "venue": "2019 IEEE Second International Conference on Artificial Intelligence and Knowledge Engineering (AIKE)"
+    },
+    {
+      "id": "10.1109/access.2025.3556587",
+      "title": "Resource-Efficient Personalization in Federated Learning With Closed-Form Classifiers",
+      "year": 2025,
+      "doi": "10.1109/access.2025.3556587",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1109/aibthings66987.2025.11296263",
+      "title": "Federated Learning For Privacy-Preserving Personalization In Mobile Banking Applications",
+      "year": 2025,
+      "doi": "10.1109/aibthings66987.2025.11296263",
+      "venue": "2025 3rd International Conference on Artificial Intelligence, Blockchain, and Internet of Things (AIBThings)"
+    },
+    {
+      "id": "10.1109/access.2026.3664853",
+      "title": "PAG-FL: Personalization via Adaptive Gradient Filtering in Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/access.2026.3664853",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1109/tpami.2024.3355289/mm1",
+      "title": "Federated Gaussian Process: Convergence, Automatic Personalization and Multi-fidelity Modeling_supp1-3355289.pdf",
+      "year": null,
+      "doi": "10.1109/tpami.2024.3355289/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1145/3536221.3556614",
+      "title": "Privacy Preserving Personalization for Video Facial Expression Recognition Using Federated Learning",
+      "year": 2022,
+      "doi": "10.1145/3536221.3556614",
+      "venue": "Proceedings of the 2022 International Conference on Multimodal Interaction"
+    },
+    {
+      "id": "10.1109/icaihc64101.2025.10957093",
+      "title": "FedProx-Based Federated Transfer Learning for Efficient Model Personalization in Healthcare",
+      "year": 2025,
+      "doi": "10.1109/icaihc64101.2025.10957093",
+      "venue": "2025 International Conference on Ambient Intelligence in Health Care (ICAIHC)"
+    },
+    {
+      "id": "10.2139/ssrn.4654118",
+      "title": "Adaptive Client Selection with Personalization for Communication Efficient Federated Learning",
+      "year": 2023,
+      "doi": "10.2139/ssrn.4654118",
+      "venue": ""
+    },
+    {
+      "id": "10.63282/3050-9416.ijaibdcms-v4i4p119",
+      "title": "Privacy-Preserving Personalization Using Federated Learning in AEM",
+      "year": 2023,
+      "doi": "10.63282/3050-9416.ijaibdcms-v4i4p119",
+      "venue": "International Journal of AI, BigData, Computational and Management Studies"
+    },
+    {
+      "id": "10.1007/s10489-025-06566-3",
+      "title": "Prototypes guided model transformations between personalization and generalization in federated learning",
+      "year": 2025,
+      "doi": "10.1007/s10489-025-06566-3",
+      "venue": "Applied Intelligence"
+    },
+    {
+      "id": "10.1038/s41598-026-74398-3",
+      "title": "A federated learning framework for Non-IID data : data feature optimization and personalization strategy",
+      "year": 2026,
+      "doi": "10.1038/s41598-026-74398-3",
+      "venue": "Scientific Reports"
+    },
+    {
+      "id": "10.1109/comsnets67989.2026.11418173",
+      "title": "Leveraging Conditional Distribution Similarity for Task-Aware Personalization in Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/comsnets67989.2026.11418173",
+      "venue": "2026 18th International Conference on COMmunication Systems and NETworks (COMSNETS)"
+    },
+    {
+      "id": "10.1109/icsp65755.2025.11086610",
+      "title": "DPEFed: A Decentralized Personalization and Ensemble-based Federated Learning Framework for Healthcare",
+      "year": 2025,
+      "doi": "10.1109/icsp65755.2025.11086610",
+      "venue": "2025 10th International Conference on Intelligent Computing and Signal Processing (ICSP)"
+    },
+    {
+      "id": "10.7717/peerj-cs.3750",
+      "title": "Customer requirements-based enterprise resource planning personalization using a federated learning technique",
+      "year": 2026,
+      "doi": "10.7717/peerj-cs.3750",
+      "venue": "PeerJ Computer Science"
+    },
+    {
+      "id": "10.1109/worlds450073.2020.9210355",
+      "title": "Survey of Personalization Techniques for Federated Learning",
+      "year": 2020,
+      "doi": "10.1109/worlds450073.2020.9210355",
+      "venue": "2020 Fourth World Conference on Smart Trends in Systems, Security and Sustainability (WorldS4)"
+    },
+    {
+      "id": "10.1109/access.2026.3761853/mm1",
+      "title": "Simulated Federated Learning on Provenance-Derived Partitions of Public COVID-19 Chest Radiographs: A Leakage-Controlled Evaluation of Normalization, Personalization, Compression, and Outcome Transfer_supp1-3761853.pdf",
+      "year": null,
+      "doi": "10.1109/access.2026.3761853/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.54097/t268s726",
+      "title": "Federated Learning for E-Commerce Recommendation Systems: A Survey on Privacy-Preserving Personalization",
+      "year": 2026,
+      "doi": "10.54097/t268s726",
+      "venue": "Mathematical Modeling and Algorithm Application"
+    },
+    {
+      "id": "10.1109/icde65448.2025.00166",
+      "title": "pFSSL-D: Generalization Meets Personalization in Dual-Phase Federated Semi-Supervised Learning",
+      "year": 2025,
+      "doi": "10.1109/icde65448.2025.00166",
+      "venue": "2025 IEEE 41st International Conference on Data Engineering (ICDE)"
+    },
+    {
+      "id": "10.1111/exsy.13318",
+      "title": "Progressive search personalization and privacy protection using federated learning",
+      "year": 2023,
+      "doi": "10.1111/exsy.13318",
+      "venue": "Expert Systems"
+    },
+    {
+      "id": "10.1007/978-981-96-3212-1",
+      "title": "Cross-device Federated Recommendation",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-3212-1",
+      "venue": "Machine Learning: Foundations, Methodologies, and Applications"
+    },
+    {
+      "id": "10.63438/fpfv8556",
+      "title": "Personalization in Distributed tinyML Applications via Adaptive Clustered Federated Learning",
+      "year": 2026,
+      "doi": "10.63438/fpfv8556",
+      "venue": "Proceedings &amp; Highlights - Emerging Tech Conference Edge Intelligence 2024"
+    },
+    {
+      "id": "10.1109/ipccc59175.2023.10253826",
+      "title": "Adaptive Edge-Level Personalization on Hierarchical Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/ipccc59175.2023.10253826",
+      "venue": "2023 IEEE International Performance, Computing, and Communications Conference (IPCCC)"
+    },
+    {
+      "id": "10.1109/icde60146.2024.00144",
+      "title": "Feed: Towards Personalization-Effective Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/icde60146.2024.00144",
+      "venue": "2024 IEEE 40th International Conference on Data Engineering (ICDE)"
+    },
+    {
+      "id": "10.1145/3589334.3645513",
+      "title": "PAGE: Equilibrate Personalization and Generalization in Federated Learning",
+      "year": 2024,
+      "doi": "10.1145/3589334.3645513",
+      "venue": "Proceedings of the ACM Web Conference 2024"
+    },
+    {
+      "id": "10.1109/wcnc65185.2026.11555087",
+      "title": "Multi-Tier Split Federated Learning for Multi-Level Personalization",
+      "year": 2026,
+      "doi": "10.1109/wcnc65185.2026.11555087",
+      "venue": "2026 IEEE Wireless Communications and Networking Conference (WCNC)"
+    },
+    {
+      "id": "10.52202/079017-3197",
+      "title": "Fine-Tuning Personalization in Federated Learning to Mitigate Adversarial Clients",
+      "year": 2024,
+      "doi": "10.52202/079017-3197",
+      "venue": "Advances in Neural Information Processing Systems 37"
+    },
+    {
+      "id": "10.1109/icosics70095.2026.11746728",
+      "title": "Efficient Personalization in Federated Learning with Non-Identical Data Distributions (Non IID) Across Devices",
+      "year": 2026,
+      "doi": "10.1109/icosics70095.2026.11746728",
+      "venue": "2026 International Conference on Secure IoT and Cybersecurity (ICOSICS)"
+    },
+    {
+      "id": "10.1109/acsac63791.2024.00067",
+      "title": "FedCAP: Robust Federated Learning via Customized Aggregation and Personalization",
+      "year": 2024,
+      "doi": "10.1109/acsac63791.2024.00067",
+      "venue": "2024 Annual Computer Security Applications Conference (ACSAC)"
+    },
+    {
+      "id": "10.1137/1.9781611978032.94",
+      "title": "HyperFLoRA: Federated Learning with Instantaneous Personalization",
+      "year": 2024,
+      "doi": "10.1137/1.9781611978032.94",
+      "venue": "Proceedings of the 2024 SIAM International Conference on Data Mining (SDM)"
+    },
+    {
+      "id": "10.1007/s40009-026-02427-w",
+      "title": "Federated Contrastive Learning for Privacy-Preserving Personalization in Healthcare",
+      "year": 2026,
+      "doi": "10.1007/s40009-026-02427-w",
+      "venue": "National Academy Science Letters"
+    },
+    {
+      "id": "10.1145/3631700.3665194",
+      "title": "Exploring Federated Learning for Emotion Recognition on Brain-Computer Interfaces",
+      "year": 2024,
+      "doi": "10.1145/3631700.3665194",
+      "venue": "Adjunct Proceedings of the 32nd ACM Conference on User Modeling, Adaptation and Personalization"
+    },
+    {
+      "id": "10.3390/s21206743",
+      "title": "IDS for Industrial Applications: A Federated Learning Approach with Active Personalization",
+      "year": 2021,
+      "doi": "10.3390/s21206743",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.66280/ijair.v1i1.57",
+      "title": "Privacy-Aware AI Advertising Systems: A Federated Learning Framework for Cross-Platform Personalization",
+      "year": 2026,
+      "doi": "10.66280/ijair.v1i1.57",
+      "venue": "International Journal of Artificial Intelligence Research"
+    },
+    {
+      "id": "10.3390/s26227181",
+      "title": "Reliability-Aware Adaptive Split Federated Learning with Uncertainty-Guided Personalization for Non-IID ECG Classification in IoMT Networks",
+      "year": 2026,
+      "doi": "10.3390/s26227181",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.1109/accai61061.2024.10602435",
+      "title": "Adaptive Federated Learning: Enhancing Privacy, Accuracy and Personalization in Hypertension Risk Prediction",
+      "year": 2024,
+      "doi": "10.1109/accai61061.2024.10602435",
+      "venue": "2024 International Conference on Advances in Computing, Communication and Applied Informatics (ACCAI)"
+    },
+    {
+      "id": "10.1109/tmlcn.2023.3325297",
+      "title": "User-Centric Federated Learning: Trading off Wireless Resources for Personalization",
+      "year": 2023,
+      "doi": "10.1109/tmlcn.2023.3325297",
+      "venue": "IEEE Transactions on Machine Learning in Communications and Networking"
+    },
+    {
+      "id": "10.1109/access.2025.3606865",
+      "title": "Model-Oriented Orchestration for Federated Learning: Personalization Through Intelligent Client Matching",
+      "year": 2025,
+      "doi": "10.1109/access.2025.3606865",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1016/j.knosys.2025.114218",
+      "title": "FedECP: Enhancing global collaboration and local personalization for personalized federated learning",
+      "year": 2025,
+      "doi": "10.1016/j.knosys.2025.114218",
+      "venue": "Knowledge-Based Systems"
+    },
+    {
+      "id": "10.1109/msn57253.2022.00039",
+      "title": "CFedPer: Clustered Federated Learning with Two-Stages Optimization for Personalization",
+      "year": 2022,
+      "doi": "10.1109/msn57253.2022.00039",
+      "venue": "2022 18th International Conference on Mobility, Sensing and Networking (MSN)"
+    },
+    {
+      "id": "10.1109/icdabi60145.2023.10629638",
+      "title": "Privacy Preserving Machine Learning Model Personalization through Federated Personalized Learning",
+      "year": 2023,
+      "doi": "10.1109/icdabi60145.2023.10629638",
+      "venue": "2023 4th International Conference on Data Analytics for Business and Industry (ICDABI)"
+    },
+    {
+      "id": "10.1109/ispds62779.2024.10667609",
+      "title": "Enhancing Both Generalization and Personalization in Personalized Federated Learning via Global and Local Knowledge Distillation",
+      "year": 2024,
+      "doi": "10.1109/ispds62779.2024.10667609",
+      "venue": "2024 5th International Conference on Information Science, Parallel and Distributed Systems (ISPDS)"
+    },
+    {
+      "id": "10.1016/j.knosys.2026.116587",
+      "title": "Fed-LPAR: Hierarchical personalization and adaptive regularization for differentially private federated learning",
+      "year": 2026,
+      "doi": "10.1016/j.knosys.2026.116587",
+      "venue": "Knowledge-Based Systems"
+    },
+    {
+      "id": "10.1007/978-981-96-3212-1_1",
+      "title": "Introduction",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-3212-1_1",
+      "venue": "Machine Learning: Foundations, Methodologies, and Applications"
+    },
+    {
+      "id": "10.1016/j.jobe.2025.114476",
+      "title": "Federated machine learning for indoor thermal comfort: Real-time zone-based personalization and HVAC control",
+      "year": 2025,
+      "doi": "10.1016/j.jobe.2025.114476",
+      "venue": "Journal of Building Engineering"
+    },
+    {
+      "id": "10.23919/cje.2023.00.424",
+      "title": "Balancing Efficiency and Personalization in Federated Learning via Blockwise Knowledge Distillation",
+      "year": 2025,
+      "doi": "10.23919/cje.2023.00.424",
+      "venue": "Chinese Journal of Electronics"
+    },
+    {
+      "id": "10.1109/icccs65393.2025.11069659",
+      "title": "An Efficient Federated Learning Approach for Dynamic User Personalization in Smart Digital Cities Under Data Heterogeneity",
+      "year": 2025,
+      "doi": "10.1109/icccs65393.2025.11069659",
+      "venue": "2025 10th International Conference on Computer and Communication System (ICCCS)"
+    },
+    {
+      "id": "10.1109/jiot.2023.3318647",
+      "title": "Sparse Federated Learning With Hierarchical Personalization Models",
+      "year": 2024,
+      "doi": "10.1109/jiot.2023.3318647",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/tsusc.2023.3341836",
+      "title": "Amplitude-Aligned Personalization and Robust Aggregation for Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/tsusc.2023.3341836",
+      "venue": "IEEE Transactions on Sustainable Computing"
+    },
+    {
+      "id": "10.1109/edge55608.2022.00014",
+      "title": "Robustness and Personalization in Federated Learning: A Unified Approach via Regularization",
+      "year": 2022,
+      "doi": "10.1109/edge55608.2022.00014",
+      "venue": "2022 IEEE International Conference on Edge Computing and Communications (EDGE)"
+    },
+    {
+      "id": "10.1109/tmc.2025.3549925/mm1",
+      "title": "FedHMIR: Unified Framework for Federated Human-Machine Synergy in Personalization-Generalization Balancing Identity Recognition_supp1-3549925.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2025.3549925/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.32604/cmc.2026.079808",
+      "title": "FedGLP-ADP: Federated Learning with Gradient-Based Layer-Wise Personalization and Adaptive Differential Privacy",
+      "year": 2026,
+      "doi": "10.32604/cmc.2026.079808",
+      "venue": "Computers, Materials &amp; Continua"
+    },
+    {
+      "id": "10.1109/wimob61911.2024.10770527",
+      "title": "Neuron Personalization of Collaborative Federated Learning via Device-to-Device Communications",
+      "year": 2024,
+      "doi": "10.1109/wimob61911.2024.10770527",
+      "venue": "2024 20th International Conference on Wireless and Mobile Computing, Networking and Communications (WiMob)"
+    },
+    {
+      "id": "10.1109/infocom53939.2023.10229027",
+      "title": "SplitGP: Achieving Both Generalization and Personalization in Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/infocom53939.2023.10229027",
+      "venue": "IEEE INFOCOM 2023 - IEEE Conference on Computer Communications"
+    },
+    {
+      "id": "10.1016/j.hcc.2025.100343",
+      "title": "CHPFL: Clustered adaptive hierarchical federated learning for edge-level personalization",
+      "year": 2026,
+      "doi": "10.1016/j.hcc.2025.100343",
+      "venue": "High-Confidence Computing"
+    },
+    {
+      "id": "10.1109/gcwkshp64532.2024.11100992",
+      "title": "Federated Learning for Privacy-Preserving Health Data Analysis: Enhancing Security and Personalization in Healthcare 4.0",
+      "year": 2024,
+      "doi": "10.1109/gcwkshp64532.2024.11100992",
+      "venue": "2024 IEEE Globecom Workshops (GC Wkshps)"
+    },
+    {
+      "id": "10.1080/10618600.2026.2696264",
+      "title": "FedDecay: Balancing Model Performance and Rapid Personalization in Federated Learning with Learning Rate Scheduling",
+      "year": 2026,
+      "doi": "10.1080/10618600.2026.2696264",
+      "venue": "Journal of Computational and Graphical Statistics"
+    },
+    {
+      "id": "10.1007/978-981-96-3212-1_5",
+      "title": "Future Prospects",
+      "year": 2025,
+      "doi": "10.1007/978-981-96-3212-1_5",
+      "venue": "Machine Learning: Foundations, Methodologies, and Applications"
+    }
+  ]
+}

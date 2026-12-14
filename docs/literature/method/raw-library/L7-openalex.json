@@ -1,0 +1,78 @@
+{
+  "search_id": "L7",
+  "source": "openalex",
+  "topic": "medicine demand",
+  "exact_string": "\"medicine demand\" forecasting pharmacy",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 9,
+  "retrieved": 9,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.32628/cseit2612541",
+      "title": "Predictive Intelligence for Pharmacy Inventory: Machine Learning-Based Medicine Demand and Stockout Forecasting",
+      "year": 2026,
+      "doi": "10.32628/cseit2612541",
+      "venue": "International Journal of Scientific Research in Computer Science Engineering and Information Technology"
+    },
+    {
+      "id": "10.32877/bt.v9i2.4179",
+      "title": "Implementation of Single Exponential Smoothing for Medicine Demand Prediction in a Cashier Application",
+      "year": 2026,
+      "doi": "10.32877/bt.v9i2.4179",
+      "venue": "bit-Tech"
+    },
+    {
+      "id": "10.1109/icssas66150.2025.11080811",
+      "title": "Optimizing Pharmaceutical Supply Chains using a Hybrid CNN-LSTM Model for Accurate Medicine Demand Forecasting",
+      "year": 2025,
+      "doi": "10.1109/icssas66150.2025.11080811",
+      "venue": "International Conference on Self Sustainable Artificial Intelligence Systems (ICSSAS)"
+    },
+    {
+      "id": "10.1007/s44163-026-01956-z",
+      "title": "Hospital trust network features inform machine learning for medicines demand forecasting and resilient supply chain decisions",
+      "year": 2026,
+      "doi": "10.1007/s44163-026-01956-z",
+      "venue": "Discover Artificial Intelligence"
+    },
+    {
+      "id": "10.58532/nbennuramlv6s2b6p1c1",
+      "title": "SEASON-BASED, ON-DEMAND MEDICINE PREDICTION AND INVENTORY PLANNING TO MINIMALIZE MED-WASTAGES USING RFR",
+      "year": 2026,
+      "doi": "10.58532/nbennuramlv6s2b6p1c1",
+      "venue": "Iterative International Publishers eBooks"
+    },
+    {
+      "id": "10.1109/icitm52822.2021.00028",
+      "title": "The Study of Irregular Demand Forecasting for Medicines: The Case Study of ABC Medical Center Hospital",
+      "year": 2021,
+      "doi": "10.1109/icitm52822.2021.00028",
+      "venue": "International Conference on Industrial Technology and Management (ICITM)"
+    },
+    {
+      "id": "10.1109/icoiact67584.2025.11345050",
+      "title": "Optimizing Medicine Inventory Management with Machine Learning-Based Demand Forecasting Models",
+      "year": 2025,
+      "doi": "10.1109/icoiact67584.2025.11345050",
+      "venue": "International Conference on Information and Communications Technology (ICOIACT)"
+    },
+    {
+      "id": "10.32628/cseit251116281",
+      "title": "AI-Enabled Medication Access and Equity in the U.S Health System",
+      "year": 2025,
+      "doi": "10.32628/cseit251116281",
+      "venue": "International Journal of Scientific Research in Computer Science Engineering and Information Technology"
+    },
+    {
+      "id": "title:peningkatan-akurasi-prediksi-kebutuhan-obat-bpjs-prb-melalui-integrasi-analisis-diferensial-dan-deep-learning:2025",
+      "title": "Peningkatan Akurasi Prediksi Kebutuhan Obat BPJS PRB melalui Integrasi Analisis Diferensial dan Deep Learning",
+      "year": 2025,
+      "doi": "",
+      "venue": "Journal of Muhammadiyah’s Application Technology"
+    }
+  ]
+}

@@ -1,0 +1,708 @@
+{
+  "search_id": "L3",
+  "source": "crossref",
+  "topic": "federated aggregation",
+  "exact_string": "\"federated learning\" \"communication efficient\" aggregation",
+  "filters": "query.bibliographic, first page in relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "no",
+  "reported_total": 4912661,
+  "retrieved": 100,
+  "complete": "no",
+  "records": [
+    {
+      "id": "10.1109/globecom48099.2022.10001481",
+      "title": "Communication-Efficient Secure Aggregation for Federated Learning",
+      "year": 2022,
+      "doi": "10.1109/globecom48099.2022.10001481",
+      "venue": "GLOBECOM 2022 - 2022 IEEE Global Communications Conference"
+    },
+    {
+      "id": "10.3390/s26092885",
+      "title": "Communication-Efficient Federated Learning with Dual-Sided Sparse Aggregation for Edge Sensing Systems",
+      "year": 2026,
+      "doi": "10.3390/s26092885",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.21203/rs.3.rs-10863189/v1",
+      "title": "ASWA: An Adaptive Similarity-Weighted Aggregation Algorithm for Communication-Efficient Federated Learning under Non-IID Data",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-10863189/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.47749/t/unicamp.2024.1455804",
+      "title": "Efficient communication in federated learning",
+      "year": null,
+      "doi": "10.47749/t/unicamp.2024.1455804",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tdsc.2024.3364371/mm1",
+      "title": "Batch-Aggregate: Efficient Aggregation for Private Federated Learning in VANETs_supp1-3364371.pdf",
+      "year": null,
+      "doi": "10.1109/tdsc.2024.3364371/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.36227/techrxiv.19428755",
+      "title": "SVFL: Efficient Secure Aggregation and Verification for Cross-Silo Federated Learning",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.19428755",
+      "venue": ""
+    },
+    {
+      "id": "10.36227/techrxiv.20004140.v1",
+      "title": "FSSA: Efficient 3-Round Secure Aggregation for Privacy-Preserving Federated Learning",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.20004140.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.36227/techrxiv.20004140",
+      "title": "FSSA: Efficient 3-Round Secure Aggregation for Privacy-Preserving Federated Learning",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.20004140",
+      "venue": ""
+    },
+    {
+      "id": "10.36227/techrxiv.19428755.v1",
+      "title": "SVFL: Efficient Secure Aggregation and Verification for Cross-Silo Federated Learning",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.19428755.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/flta63145.2024.10839798",
+      "title": "FedPoll: A Novel Robustness and Communication-Efficient Aggregation Method",
+      "year": 2024,
+      "doi": "10.1109/flta63145.2024.10839798",
+      "venue": "2024 2nd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.14711/thesis-991013340345803412",
+      "title": "Algorithm design for communication-efficient federated learning",
+      "year": null,
+      "doi": "10.14711/thesis-991013340345803412",
+      "venue": ""
+    },
+    {
+      "id": "10.52202/085713-2888",
+      "title": "Layer-wise Update Aggregation with Recycling for Communication-Efficient Federated Learning",
+      "year": 2025,
+      "doi": "10.52202/085713-2888",
+      "venue": "Advances in Neural Information Processing Systems 38"
+    },
+    {
+      "id": "10.14711/thesis-991013350259203412",
+      "title": "Communication-efficient federated learning over wireless networks",
+      "year": null,
+      "doi": "10.14711/thesis-991013350259203412",
+      "venue": ""
+    },
+    {
+      "id": "10.1049/icp.2023.2576",
+      "title": "Secure aggregation in federated learning: finding a more communication-computation efficient protocol",
+      "year": 2023,
+      "doi": "10.1049/icp.2023.2576",
+      "venue": "IET Conference Proceedings"
+    },
+    {
+      "id": "10.54254/2755-2721/2026.37334",
+      "title": "Communication-Efficient Federated Learning under Non-IID Data: Aggregation and Compression Strategies",
+      "year": 2026,
+      "doi": "10.54254/2755-2721/2026.37334",
+      "venue": "Applied and Computational Engineering"
+    },
+    {
+      "id": "10.23919/aidmcps00019.2026.00051",
+      "title": "FedLRA: Adaptive Low-Rank Delta Aggregation for Communication-Efficient Federated Learning",
+      "year": 2026,
+      "doi": "10.23919/aidmcps00019.2026.00051",
+      "venue": "2026 International Conference on Artificial Intelligence and Data Mining (AIDM)"
+    },
+    {
+      "id": "10.3390/e25081125",
+      "title": "Communication-Efficient and Privacy-Preserving Verifiable Aggregation for Federated Learning",
+      "year": 2023,
+      "doi": "10.3390/e25081125",
+      "venue": "Entropy"
+    },
+    {
+      "id": "10.1109/vtc2025-fall65116.2025.11309996",
+      "title": "Communication-Efficient LEO Satellite Federated Learning with Inter-Satellite Link: Chain Aggregation vs. Ring Aggregation",
+      "year": 2025,
+      "doi": "10.1109/vtc2025-fall65116.2025.11309996",
+      "venue": "2025 IEEE 102nd Vehicular Technology Conference (VTC2025-Fall)"
+    },
+    {
+      "id": "10.1109/ieeeconf44664.2019.9049066",
+      "title": "Federated Learning with Autotuned Communication-Efficient Secure Aggregation",
+      "year": 2019,
+      "doi": "10.1109/ieeeconf44664.2019.9049066",
+      "venue": "2019 53rd Asilomar Conference on Signals, Systems, and Computers"
+    },
+    {
+      "id": "10.1109/comsnets59351.2024.10426966",
+      "title": "Towards an Efficient Federated Learning Framework with Selective Aggregation",
+      "year": 2024,
+      "doi": "10.1109/comsnets59351.2024.10426966",
+      "venue": "2024 16th International Conference on COMmunication Systems &amp; NETworkS (COMSNETS)"
+    },
+    {
+      "id": "10.1109/cisce69494.2026.11504971",
+      "title": "Communication-Computation-Efficient Federated Learning with Sparse Aggregation and Shared Anchor Data",
+      "year": 2026,
+      "doi": "10.1109/cisce69494.2026.11504971",
+      "venue": "2026 IEEE 8th International Conference on Communications, Information System and Computer Engineering (CISCE)"
+    },
+    {
+      "id": "10.1109/globecom42002.2020.9322334",
+      "title": "One-Bit Over-the-Air Aggregation for Communication-Efficient Federated Edge Learning",
+      "year": 2020,
+      "doi": "10.1109/globecom42002.2020.9322334",
+      "venue": "GLOBECOM 2020 - 2020 IEEE Global Communications Conference"
+    },
+    {
+      "id": "10.14711/thesis-991013246557703412",
+      "title": "Content-Aware Client Selection for Communication-Efficient Federated Learning",
+      "year": null,
+      "doi": "10.14711/thesis-991013246557703412",
+      "venue": ""
+    },
+    {
+      "id": "10.1145/3803630.3809169",
+      "title": "CQSA: Byzantine-robust Clustered Quantum Secure Aggregation in Federated Learning",
+      "year": 2026,
+      "doi": "10.1145/3803630.3809169",
+      "venue": "Proceedings of the International Workshop on Secure and Efficient Federated Learning"
+    },
+    {
+      "id": "10.1109/msn60784.2023.00037",
+      "title": "Communication Efficient Personalized Federated Learning via Hierarchical Clustering and Layer-wise Aggregation",
+      "year": 2023,
+      "doi": "10.1109/msn60784.2023.00037",
+      "venue": "2023 19th International Conference on Mobility, Sensing and Networking (MSN)"
+    },
+    {
+      "id": "10.31274/td-20260223-50",
+      "title": "Communication-efficient personalization in federated learning for edge devices",
+      "year": null,
+      "doi": "10.31274/td-20260223-50",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tcad.2023.3346274/mm1",
+      "title": "FedStar: Efficient Federated Learning On Heterogeneous Communication Networks_supp1-3346274.pdf",
+      "year": null,
+      "doi": "10.1109/tcad.2023.3346274/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5935003",
+      "title": "Comment on “Secure and efficient multi-key aggregation for federated learning”",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5935003",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/iccworkshops50388.2021.9473872",
+      "title": "Communication-efficient Federated Learning Through 1-Bit Compressive Sensing and Analog Aggregation",
+      "year": 2021,
+      "doi": "10.1109/iccworkshops50388.2021.9473872",
+      "venue": "2021 IEEE International Conference on Communications Workshops (ICC Workshops)"
+    },
+    {
+      "id": "10.47852/bonviewaia52026275",
+      "title": "Communication-Efficient Federated Learning: A Systematic Review of Model Compression and Aggregation Techniques",
+      "year": 2025,
+      "doi": "10.47852/bonviewaia52026275",
+      "venue": "Artificial Intelligence and Applications"
+    },
+    {
+      "id": "10.1007/978-3-030-85559-8_9",
+      "title": "Communication-Efficient Federated Learning",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-85559-8_9",
+      "venue": "EAI/Springer Innovations in Communication and Computing"
+    },
+    {
+      "id": "10.1109/jiot.2023.3324079/mm1",
+      "title": "ResFed: Communication Efficient Federated Learning With Deep Compressed Residuals_supp1-3324079.pdf",
+      "year": null,
+      "doi": "10.1109/jiot.2023.3324079/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.70675/31490459z8643z4283z8172z1bc230436886",
+      "title": "Reliable and Communication-Efficient Federated Learning for Future Intelligent Edge Networks",
+      "year": null,
+      "doi": "10.70675/31490459z8643z4283z8172z1bc230436886",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/cai64502.2025.00190",
+      "title": "Top-K Difference Sparsification and Quantization for Communication-Efficient Model Aggregation in Wireless Ad Hoc Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/cai64502.2025.00190",
+      "venue": "2025 IEEE Conference on Artificial Intelligence (CAI)"
+    },
+    {
+      "id": "10.32604/cmc.2026.086553",
+      "title": "FedCANA: Communication-Efficient Adaptive Neighborhood Aggregation for Personalized Federated Learning under Non-IID Data",
+      "year": 2026,
+      "doi": "10.32604/cmc.2026.086553",
+      "venue": "Computers, Materials &amp; Continua"
+    },
+    {
+      "id": "10.1016/j.ins.2025.122324",
+      "title": "VCFL: Verifiable and communication-efficient federated learning against collusion attack for secure aggregation",
+      "year": 2025,
+      "doi": "10.1016/j.ins.2025.122324",
+      "venue": "Information Sciences"
+    },
+    {
+      "id": "10.5220/0013380400003890",
+      "title": "Towards a Meaningful Communication and Model Aggregation in Federated Learning via Genetic Programming",
+      "year": 2025,
+      "doi": "10.5220/0013380400003890",
+      "venue": "Proceedings of the 17th International Conference on Agents and Artificial Intelligence"
+    },
+    {
+      "id": "10.1109/icccnt56998.2023.10306340",
+      "title": "Incentive-based Energy-efficient Federated Learning Aggregation for Intrusion Detection in IoT Sensor Network",
+      "year": 2023,
+      "doi": "10.1109/icccnt56998.2023.10306340",
+      "venue": "2023 14th International Conference on Computing Communication and Networking Technologies (ICCCNT)"
+    },
+    {
+      "id": "10.1109/tmc.2023.3311188/mm1",
+      "title": "FedDD: Toward Communication-efficient Federated Learning with Differential Parameter Dropout_supp1-3311188.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2023.3311188/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tdsc.2023.3341788/mm1",
+      "title": "Communication and Energy Efficient Wireless Federated Learning With Intrinsic Privacy_supp1-3341788.pdf",
+      "year": null,
+      "doi": "10.1109/tdsc.2023.3341788/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.21203/rs.3.rs-7967675/v1",
+      "title": "EPDA: An Efficient and Privacy-preserving Dual Aggregation Scheme for Federated Learning in VANETs",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-7967675/v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tnnls.2019.2953131",
+      "title": "Communication-Efficient Federated Deep Learning With Layerwise Asynchronous Model Update and Temporally Weighted Aggregation",
+      "year": 2020,
+      "doi": "10.1109/tnnls.2019.2953131",
+      "venue": "IEEE Transactions on Neural Networks and Learning Systems"
+    },
+    {
+      "id": "10.36227/techrxiv.14501814",
+      "title": "Communication-Efficient Randomized Algorithm for Multi-Kernel Online Federated Learning",
+      "year": 2021,
+      "doi": "10.36227/techrxiv.14501814",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/9781003497196-7",
+      "title": "Exploring Communication Efficient Strategies in Federated Learning Systems",
+      "year": 2024,
+      "doi": "10.1201/9781003497196-7",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.1016/j.knosys.2026.115335",
+      "title": "FedAATKE: Adaptive aggregation and targeted knowledge exchange for communication-efficient personalized federated learning",
+      "year": 2026,
+      "doi": "10.1016/j.knosys.2026.115335",
+      "venue": "Knowledge-Based Systems"
+    },
+    {
+      "id": "10.1109/tnnls.2025.3539869/mm1",
+      "title": "E-3SFC: Communication-Efficient Federated Learning With Double-Way Features Synthesizing_supp1-3539869.pdf",
+      "year": null,
+      "doi": "10.1109/tnnls.2025.3539869/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tsp.2025.3608715/mm1",
+      "title": "Towards Communication-efficient Federated Learning via Sparse and Aligned Adaptive Optimization_supp1-3608715.pdf",
+      "year": null,
+      "doi": "10.1109/tsp.2025.3608715/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.46586/tches.v2025.i2.69-93",
+      "title": "SeaFlame: Communication-Efficient Secure Aggregation for Federated Learning against Malicious Entities",
+      "year": 2025,
+      "doi": "10.46586/tches.v2025.i2.69-93",
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems"
+    },
+    {
+      "id": "10.36227/techrxiv.14501814.v1",
+      "title": "Communication-Efficient Randomized Algorithm for Multi-Kernel Online Federated Learning",
+      "year": 2021,
+      "doi": "10.36227/techrxiv.14501814.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tsc.2024.3455098/mm1",
+      "title": "QSFL: Two-Level Communication-Efficient Federated Learning on Mobile Edge Devices_supp1-3455098.pdf",
+      "year": null,
+      "doi": "10.1109/tsc.2024.3455098/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tc.2026.3654074/mm1",
+      "title": "Communication-Efficient Federated Learning by Exploiting Spatio-Temporal Correlations of Gradients_supp1-3654074.pdf",
+      "year": null,
+      "doi": "10.1109/tc.2026.3654074/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-031-51266-7_4",
+      "title": "Quantization for Federated Learning",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-51266-7_4",
+      "venue": "Wireless Networks"
+    },
+    {
+      "id": "10.1155/2023/2265852",
+      "title": "Towards Efficient Federated Learning Using Agile Aggregation in Internet of Vehicles",
+      "year": 2023,
+      "doi": "10.1155/2023/2265852",
+      "venue": "Security and Communication Networks"
+    },
+    {
+      "id": "10.1364/ofc.2024.tu3b.3",
+      "title": "Network for AI: Communication-Efficient Federated Learning with MST-based Scheduling and Multi-Aggregation over Optical Networks",
+      "year": 2024,
+      "doi": "10.1364/ofc.2024.tu3b.3",
+      "venue": "Optical Fiber Communication Conference (OFC) 2024"
+    },
+    {
+      "id": "10.1109/tnnls.2023.3333804/mm1",
+      "title": "Communication-Efficient Nonconvex Federated Learning With Error Feedback for Uplink and Downlink_supp1-3333804.pdf",
+      "year": null,
+      "doi": "10.1109/tnnls.2023.3333804/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1007/978-3-030-85559-8_8",
+      "title": "Communication-Efficient Federated Learning in Wireless-Edge Architecture",
+      "year": 2022,
+      "doi": "10.1007/978-3-030-85559-8_8",
+      "venue": "EAI/Springer Innovations in Communication and Computing"
+    },
+    {
+      "id": "10.1109/tmc.2023.3332901/mm1",
+      "title": "AQUILA: Communication Efficient Federated Learning With Adaptive Quantization in Device Selection Strategy_supp1-3332901.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2023.3332901/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tgcn.2026.3704044/mm1",
+      "title": "Efficient Client Selection in Federated Learning: Integrating Data, Communication, and Cost Factors_supp1-3704044.pdf",
+      "year": null,
+      "doi": "10.1109/tgcn.2026.3704044/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/electronics15153311",
+      "title": "PriSparK: Privacy-Preserving and Communication-Efficient Federated Spiking Neural Learning via Event-Sparse Adaptive Aggregation",
+      "year": 2026,
+      "doi": "10.3390/electronics15153311",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1007/978-3-031-51266-7_3",
+      "title": "Resource Management for Federated Learning",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-51266-7_3",
+      "venue": "Wireless Networks"
+    },
+    {
+      "id": "10.1109/icc59461.2026.11587463",
+      "title": "MetaFed: A Novel Aggregation Strategy for Efficient Federated Learning",
+      "year": 2026,
+      "doi": "10.1109/icc59461.2026.11587463",
+      "venue": "ICC 2026 - IEEE International Conference on Communications"
+    },
+    {
+      "id": "10.3390/s26144460",
+      "title": "Digital Twin-Enabled Dynamic Aggregation for Efficient Federated Learning",
+      "year": 2026,
+      "doi": "10.3390/s26144460",
+      "venue": "Sensors"
+    },
+    {
+      "id": "10.1109/access.2025.3618999",
+      "title": "Privacy-Preserving Federated Learning With Adaptive Model Aggregation for Efficient Vehicle-to-Vehicle (V2V) Communication in Intelligent Transportation Systems",
+      "year": 2025,
+      "doi": "10.1109/access.2025.3618999",
+      "venue": "IEEE Access"
+    },
+    {
+      "id": "10.1007/978-3-031-51266-7_7",
+      "title": "Federated Learning for Mobile Edge Computing",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-51266-7_7",
+      "venue": "Wireless Networks"
+    },
+    {
+      "id": "10.1007/978-3-031-51266-7_2",
+      "title": "Fundamentals and Preliminaries of Federated Learning",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-51266-7_2",
+      "venue": "Wireless Networks"
+    },
+    {
+      "id": "10.1007/978-3-031-51266-7_6",
+      "title": "Federated Learning for Autonomous Vehicles Control",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-51266-7_6",
+      "venue": "Wireless Networks"
+    },
+    {
+      "id": "10.1109/tmc.2025.3551759/mm1",
+      "title": "Communication-Efficient Federated Learning by Quantized Variance Reduction for Heterogeneous Wireless Edge Networks_supp1-3551759.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2025.3551759/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/isit50566.2022.9834750",
+      "title": "SwiftAgg: Communication-Efficient and Dropout-Resistant Secure Aggregation for Federated Learning with Worst-Case Security Guarantees",
+      "year": 2022,
+      "doi": "10.1109/isit50566.2022.9834750",
+      "venue": "2022 IEEE International Symposium on Information Theory (ISIT)"
+    },
+    {
+      "id": "10.1109/tmc.2026.3688489/mm1",
+      "title": "AsyncFed-SAR: Towards Communication-Efficient Asynchronous Federated Learning for SAR Image Target Recognition_supp1-3688489.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2026.3688489/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.6431225",
+      "title": "Communication- and Inference-Efficient Federated Learning for Polyp Segmentation",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6431225",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/lcomm.2024.3454632",
+      "title": "Communication-Efficient Model Aggregation With Layer Divergence Feedback in Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/lcomm.2024.3454632",
+      "venue": "IEEE Communications Letters"
+    },
+    {
+      "id": "10.2139/ssrn.6659352",
+      "title": "Secure and Efficient Decentralized Federated Learning with Pseudo Noise Sequence plagiarism Detection and Quality Aggregation",
+      "year": 2026,
+      "doi": "10.2139/ssrn.6659352",
+      "venue": ""
+    },
+    {
+      "id": "10.3390/electronics14051024",
+      "title": "FedCon: Scalable and Efficient Federated Learning via Contribution-Based Aggregation",
+      "year": 2025,
+      "doi": "10.3390/electronics14051024",
+      "venue": "Electronics"
+    },
+    {
+      "id": "10.1007/978-3-031-51266-7_5",
+      "title": "Federated Learning with Over the Air Computation",
+      "year": 2023,
+      "doi": "10.1007/978-3-031-51266-7_5",
+      "venue": "Wireless Networks"
+    },
+    {
+      "id": "10.1007/978-981-19-7083-2_2",
+      "title": "Communication Efficient Federated Learning",
+      "year": 2022,
+      "doi": "10.1007/978-981-19-7083-2_2",
+      "venue": "Machine Learning: Foundations, Methodologies, and Applications"
+    },
+    {
+      "id": "10.36227/techrxiv.19740394.v1",
+      "title": "Decentralized Aggregation for Energy-Efficient Federated Learning via Overlapped Clustering and D2D Communications",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.19740394.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/twc.2023.3249252",
+      "title": "Base Station Dataset-Assisted Broadband Over-the-Air Aggregation for Communication-Efficient Federated Learning",
+      "year": 2023,
+      "doi": "10.1109/twc.2023.3249252",
+      "venue": "IEEE Transactions on Wireless Communications"
+    },
+    {
+      "id": "10.1109/tmc.2023.3316645/mm1",
+      "title": "Aligning before Aggregating: Enabling Communication Efficient Cross-Domain Federated Learning via Consistent Feature Extraction_supp1-3316645.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2023.3316645/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1145/3737899.3768519",
+      "title": "Efficient Federated Model Aggregation through Neural Velocity",
+      "year": 2025,
+      "doi": "10.1145/3737899.3768519",
+      "venue": "Proceedings of the Federated Learning and Edge AI for Privacy and Mobility"
+    },
+    {
+      "id": "10.1109/tnnls.2024.3383748/mm1",
+      "title": "Communication-Efficient Hybrid Federated Learning for E-Health With Horizontal and Vertical Data Partitioning_supp1-3383748.pdf",
+      "year": null,
+      "doi": "10.1109/tnnls.2024.3383748/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.4836339",
+      "title": "Towards Efficient and Verifiable Secure Aggregation for Federated Learning",
+      "year": 2024,
+      "doi": "10.2139/ssrn.4836339",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/iccc62609.2024.10942200",
+      "title": "An Efficient Verifiable Aggregation Scheme with Privacy-Enhanced in Federated Learning",
+      "year": 2024,
+      "doi": "10.1109/iccc62609.2024.10942200",
+      "venue": "2024 10th International Conference on Computer and Communications (ICCC)"
+    },
+    {
+      "id": "10.5121/csit.2021.111816",
+      "title": "Federated Learning with Random Communication and Dynamic Aggregation",
+      "year": 2021,
+      "doi": "10.5121/csit.2021.111816",
+      "venue": "Machine Learning Techniques and Data Science"
+    },
+    {
+      "id": "10.1109/jsac.2026.3739217/mm1",
+      "title": "Fed-ZOE: Communication-Efficient Over-the-Air Federated Learning via Zeroth-Order Estimation_supp1-3739217.pdf",
+      "year": null,
+      "doi": "10.1109/jsac.2026.3739217/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/flta67013.2025.11336422",
+      "title": "Fed-DPRoC: Communication-Efficient Differentially Private and Robust Federated Learning",
+      "year": 2025,
+      "doi": "10.1109/flta67013.2025.11336422",
+      "venue": "2025 3rd International Conference on Federated Learning Technologies and Applications (FLTA)"
+    },
+    {
+      "id": "10.1145/3709023.3737688",
+      "title": "LoByITFL: Low Communication Secure and Private Federated Learning",
+      "year": 2025,
+      "doi": "10.1145/3709023.3737688",
+      "venue": "Proceedings of the International Workshop on Secure and Efficient Federated Learning"
+    },
+    {
+      "id": "10.1080/0952813x.2022.2079730",
+      "title": "AFedAvg: communication-efficient federated learning aggregation with adaptive communication frequency and gradient sparse",
+      "year": 2022,
+      "doi": "10.1080/0952813x.2022.2079730",
+      "venue": "Journal of Experimental &amp; Theoretical Artificial Intelligence"
+    },
+    {
+      "id": "10.36227/techrxiv.19740394",
+      "title": "Decentralized Aggregation for Energy-Efficient Federated Learning via Overlapped Clustering and D2D Communications",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.19740394",
+      "venue": ""
+    },
+    {
+      "id": "10.1109/tmc.2024.3464512/mm1",
+      "title": "Knowledge-Aware Parameter Coaching for Communication-Efficient Personalized Federated Learning in Mobile Edge Computing_supp1-3464512.pdf",
+      "year": null,
+      "doi": "10.1109/tmc.2024.3464512/mm1",
+      "venue": ""
+    },
+    {
+      "id": "10.1016/j.future.2026.108582",
+      "title": "Communication-efficient and Byzantine-robust personalized federated learning based on compressed sensing and adaptive local aggregation",
+      "year": 2026,
+      "doi": "10.1016/j.future.2026.108582",
+      "venue": "Future Generation Computer Systems"
+    },
+    {
+      "id": "10.1109/jiot.2024.3350241",
+      "title": "FedSL: A Communication-Efficient Federated Learning With Split Layer Aggregation",
+      "year": 2024,
+      "doi": "10.1109/jiot.2024.3350241",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.1109/tmc.2025.3551368",
+      "title": "Exploring Communication-Efficient Federated Learning via Stateless in-Network Aggregation",
+      "year": 2025,
+      "doi": "10.1109/tmc.2025.3551368",
+      "venue": "IEEE Transactions on Mobile Computing"
+    },
+    {
+      "id": "10.1109/jiot.2024.3396217",
+      "title": "Communication-Efficient and Privacy-Preserving Aggregation in Federated Learning With Adaptability",
+      "year": 2024,
+      "doi": "10.1109/jiot.2024.3396217",
+      "venue": "IEEE Internet of Things Journal"
+    },
+    {
+      "id": "10.36227/techrxiv.21502137.v1",
+      "title": "TravellingFL: Communication Efficient Peer-to-Peer Federated Learning",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.21502137.v1",
+      "venue": ""
+    },
+    {
+      "id": "10.2139/ssrn.5194150",
+      "title": "DISTILLED ONE-SHOT FEDERATED LEARNING: A HIGHLY EFFICIENT AND SECURE APPROACH FOR REDUCING COMMUNICATION COSTS IN FEDERATED EDGE LEARNING",
+      "year": 2025,
+      "doi": "10.2139/ssrn.5194150",
+      "venue": ""
+    },
+    {
+      "id": "10.1201/9781003497196-2",
+      "title": "Types of Federated Learning and Aggregation Techniques",
+      "year": 2024,
+      "doi": "10.1201/9781003497196-2",
+      "venue": "Federated Learning"
+    },
+    {
+      "id": "10.3390/math12060920",
+      "title": "Federated Learning with Efficient Aggregation via Markov Decision Process in Edge Networks",
+      "year": 2024,
+      "doi": "10.3390/math12060920",
+      "venue": "Mathematics"
+    },
+    {
+      "id": "10.36227/techrxiv.21502137",
+      "title": "TravellingFL: Communication Efficient Peer-to-Peer Federated Learning",
+      "year": 2022,
+      "doi": "10.36227/techrxiv.21502137",
+      "venue": ""
+    },
+    {
+      "id": "10.14711/thesis-991012994506603412",
+      "title": "Robust federated learning with attack-adaptive aggregation",
+      "year": null,
+      "doi": "10.14711/thesis-991012994506603412",
+      "venue": ""
+    }
+  ]
+}

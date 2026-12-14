@@ -1,0 +1,302 @@
+{
+  "search_id": "L8",
+  "source": "openalex",
+  "topic": "drug stockout",
+  "exact_string": "drug stockout \"supply chain\" forecasting",
+  "filters": "title_and_abstract.search, language:en, relevance order",
+  "date_run": "2026-12-14",
+  "page_size": 100,
+  "authenticated": "yes",
+  "reported_total": 42,
+  "retrieved": 42,
+  "complete": "yes",
+  "records": [
+    {
+      "id": "10.30574/wjaets.2025.17.2.1353",
+      "title": "AI-enabled predictive forecasting for inventory optimization in pharmaceutical supply chains",
+      "year": 2025,
+      "doi": "10.30574/wjaets.2025.17.2.1353",
+      "venue": "World Journal of Advanced Engineering Technology and Sciences"
+    },
+    {
+      "id": "10.1007/978-3-032-03072-6_18",
+      "title": "AI-Driven Optimization of Pharmaceutical Supply Chains: Enhancing Forecasting, Inventory, and Transparency",
+      "year": 2025,
+      "doi": "10.1007/978-3-032-03072-6_18",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.1097/ms9.0000000000004641",
+      "title": "Drug stockouts and treatment delays in African health systems: impact on malaria morbidity and mortality",
+      "year": 2026,
+      "doi": "10.1097/ms9.0000000000004641",
+      "venue": "Annals of Medicine and Surgery"
+    },
+    {
+      "id": "10.1109/iceca66444.2025.11382695",
+      "title": "Temporal Fusion Transformer Forecasting and MILP Prescriptive Optimization for Hospital Pharmacy Supply Chain Orchestration",
+      "year": 2025,
+      "doi": "10.1109/iceca66444.2025.11382695",
+      "venue": "International Conference on Electronics, Communication and Aerospace Technology (ICECA)"
+    },
+    {
+      "id": "10.63125/zjpe3a17",
+      "title": "Implementation of a Predictive-Analytics Framework for Pharmaceutical Demand Forecasting and Supply-Chain Resilience in U.S. Healthcare Markets",
+      "year": 2026,
+      "doi": "10.63125/zjpe3a17",
+      "venue": ""
+    },
+    {
+      "id": "10.55248/gengpi.6.0425.15105",
+      "title": "Drug Inventory and Supply Chain Tracking",
+      "year": 2025,
+      "doi": "10.55248/gengpi.6.0425.15105",
+      "venue": "International Journal of Research Publication and Reviews"
+    },
+    {
+      "id": "10.31586/wjcmr.2024.1118",
+      "title": "Optimizing Pharmaceutical Supply Chain: Key Challenges and Strategic Solutions",
+      "year": 2024,
+      "doi": "10.31586/wjcmr.2024.1118",
+      "venue": "World Journal of Clinical Medicine Research"
+    },
+    {
+      "id": "10.63084/biomedpha.v2i1.92",
+      "title": "Artificial Intelligence and Predictive Analytics in Pharmaceutical Supply Chain Optimization",
+      "year": 2025,
+      "doi": "10.63084/biomedpha.v2i1.92",
+      "venue": "BioMedPha"
+    },
+    {
+      "id": "title:impact-of-automation-and-technology-on-pharmaceutical-operations-and-supply-chain-efficiency:2024",
+      "title": "Impact of Automation and Technology on Pharmaceutical Operations and Supply Chain Efficiency",
+      "year": 2024,
+      "doi": "",
+      "venue": "Educational Administration Theory and Practice journal"
+    },
+    {
+      "id": "10.52711/0974-360x.2025.00393",
+      "title": "Machine Learning Applications in Hospital Pharmacy for Predicting Drug Shortages and Supply Chain Optimization",
+      "year": 2025,
+      "doi": "10.52711/0974-360x.2025.00393",
+      "venue": "Research Journal of Pharmacy and Technology"
+    },
+    {
+      "id": "10.1080/08880018.2022.2139028",
+      "title": "Chemotherapy supply chain management, safe-handling and disposal in Ethiopia: the case of Tikur Anbessa specialized hospital",
+      "year": 2022,
+      "doi": "10.1080/08880018.2022.2139028",
+      "venue": "Pediatric Hematology and Oncology"
+    },
+    {
+      "id": "10.36948/ijfmr.2025.v07i03.45610",
+      "title": "Fortifying Healthcare Supply Chain Resilience with Blockchain, Provider Contracts, and Analytics in a DevOps Ecosystem",
+      "year": 2025,
+      "doi": "10.36948/ijfmr.2025.v07i03.45610",
+      "venue": "International Journal For Multidisciplinary Research"
+    },
+    {
+      "id": "10.1186/s12913-020-05549-z",
+      "title": "Toward health system strengthening in low- and middle-income countries: insights from mathematical modeling of drug supply chains",
+      "year": 2020,
+      "doi": "10.1186/s12913-020-05549-z",
+      "venue": "BMC Health Services Research"
+    },
+    {
+      "id": "10.1007/978-3-032-28293-4_27",
+      "title": "Integrating Blockchain and Deep Reinforcement Learning for Secure Drug Traceability and Inventory Management in the Pharmaceutical Supply Chain",
+      "year": 2026,
+      "doi": "10.1007/978-3-032-28293-4_27",
+      "venue": "Lecture notes in networks and systems"
+    },
+    {
+      "id": "10.3389/frsus.2026.1825613",
+      "title": "Is AI-driven drug forecasting feasible in Thailand?",
+      "year": 2026,
+      "doi": "10.3389/frsus.2026.1825613",
+      "venue": "Frontiers in Sustainability"
+    },
+    {
+      "id": "10.68300/injophars.v1i2.59",
+      "title": "Forecasting Pharmaceutical Sales Using the ARIMA Method",
+      "year": 2025,
+      "doi": "10.68300/injophars.v1i2.59",
+      "venue": "Innovation Journal of Pharmaceutical Science"
+    },
+    {
+      "id": "10.46254/ba07.20240187",
+      "title": "Integrating Demand Forecasting and EOQ for Inventory Management in the Pharmaceutical Sector",
+      "year": 2024,
+      "doi": "10.46254/ba07.20240187",
+      "venue": "International Conference on Industrial Engineering and Operations Management (IEOM)"
+    },
+    {
+      "id": "10.55248/gengpi.6.0425.14152",
+      "title": "Evaluating the Economic and Clinical Impacts of Pharmaceutical Supply Chain Centralization through AI-Driven Predictive Analytics: Comparative Lessons from Large-Scale Centralized Procurement Systems and Implications for Drug Pricing, Availability, and Cardiovascular Health Outcomes in the U.S.",
+      "year": 2025,
+      "doi": "10.55248/gengpi.6.0425.14152",
+      "venue": "International Journal of Research Publication and Reviews"
+    },
+    {
+      "id": "10.1109/mi-sta68962.2026.11511212",
+      "title": "Supply Forecasting for a Pharmaceutical Distribution Company Using AutoML Techniques on Historical Sales Data",
+      "year": 2026,
+      "doi": "10.1109/mi-sta68962.2026.11511212",
+      "venue": "IEEE International Maghreb Meeting of the Conference on Sciences and Techniques of Automatic Control and Computer Engineering (MI-STA)"
+    },
+    {
+      "id": "10.1109/iitcee59897.2024.10467229",
+      "title": "Optimizing Medication Access in Public Healthcare Centers: A Machine Learning Stochastic Model for Inventory Management and Demand Forecasting in Primary Health Services",
+      "year": 2024,
+      "doi": "10.1109/iitcee59897.2024.10467229",
+      "venue": "International Conference on Intelligent and Innovative Technologies in Computing, Electrical and Electronics (IITCEE)"
+    },
+    {
+      "id": "10.62123/aqila.v2i1.80",
+      "title": "A Prognostic System for Pharmaceutical Inventory Forecasting Using the Trend Least Squares Method at Rakha Medika",
+      "year": 2025,
+      "doi": "10.62123/aqila.v2i1.80",
+      "venue": "Acceleration, Quantum, Information Technology and Algorithm Journal"
+    },
+    {
+      "id": "10.1109/rmkmate69073.2026.11518917",
+      "title": "An Integrated SARIMAX and Agentic Retrieval-Augmented Generation Framework for Pharmaceutical Sales Forecasting and Intelligent Decision Support",
+      "year": 2026,
+      "doi": "10.1109/rmkmate69073.2026.11518917",
+      "venue": "International Conference on Research Methodologies in Knowledge Management, Artificial Intelligence and Telecommunication Engineering (RMKMATE)"
+    },
+    {
+      "id": "10.5281/zenodo.8351667",
+      "title": "Forecasting Drug Demand for Optimal Medical Inventory Management: A Data-Driven Approach with Advanced Machine Learning Techniques",
+      "year": 2023,
+      "doi": "10.5281/zenodo.8351667",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.5281/zenodo.24304380",
+      "title": "Demand-Driven Inventory Optimization for Regional Pharmaceutical Distribution: Reducing Stockouts, Waste, and Cost Through Data-Driven Forecasting",
+      "year": 2026,
+      "doi": "10.5281/zenodo.24304380",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)"
+    },
+    {
+      "id": "10.51594/ijmer.v6i10.1638",
+      "title": "Optimizing pharmaceutical inventory management: A global framework for efficiency and cost reduction",
+      "year": 2024,
+      "doi": "10.51594/ijmer.v6i10.1638",
+      "venue": "International Journal of Management & Entrepreneurship Research"
+    },
+    {
+      "id": "10.17148/iarjset.2025.12820",
+      "title": "PharmaChain: A Smart Framework for Drug Inventory and Supply Flow",
+      "year": 2025,
+      "doi": "10.17148/iarjset.2025.12820",
+      "venue": "IARJSET"
+    },
+    {
+      "id": "10.1109/ce2ct64011.2025.10939612",
+      "title": "SupplyRx: Intelligent Pharmaceutical Inventory and Supply Monitoring System",
+      "year": 2025,
+      "doi": "10.1109/ce2ct64011.2025.10939612",
+      "venue": "International Conference on Advances in Computer Science, Electrical, Electronics, and Communication Technologies (CE2CT)"
+    },
+    {
+      "id": "10.1371/journal.pone.0295338",
+      "title": "Improving the availability of antihypertensive drugs in the India Hypertension Control Initiative, India, 2019–2020",
+      "year": 2023,
+      "doi": "10.1371/journal.pone.0295338",
+      "venue": "PLoS ONE"
+    },
+    {
+      "id": "10.1002/aic.17069",
+      "title": "Multisite supply planning for drug products under uncertainty",
+      "year": 2020,
+      "doi": "10.1002/aic.17069",
+      "venue": "AIChE Journal"
+    },
+    {
+      "id": "10.56975/ijcrt.v14i7.309964",
+      "title": "Intelligent Pharmaceutical Inventory and Supply Monitoring System",
+      "year": 2026,
+      "doi": "10.56975/ijcrt.v14i7.309964",
+      "venue": "INTERNATIONAL JOURNAL OF CREATIVE RESEARCH THOUGHTS"
+    },
+    {
+      "id": "10.1016/s2214-109x(21)00287-4",
+      "title": "Determinants of access to childhood cancer medicines: a comparative, mixed-methods analysis of four Caribbean countries",
+      "year": 2021,
+      "doi": "10.1016/s2214-109x(21)00287-4",
+      "venue": "The Lancet Global Health"
+    },
+    {
+      "id": "10.5220/0014272400004928",
+      "title": "A Hybrid SARIMAX-SVR Model for Drug Demand Prediction",
+      "year": 2025,
+      "doi": "10.5220/0014272400004928",
+      "venue": "International Conference on Research and Innovations in Information and Engineering Technology"
+    },
+    {
+      "id": "10.65521/ijaece.v13i1.2885",
+      "title": "Deep Learning and Optimization Approaches in IoT-Based Smart Pharmacies for Optimizing Stock Management with Siamese Heterogeneous Convolutional Neural Networks: A Review",
+      "year": 2024,
+      "doi": "10.65521/ijaece.v13i1.2885",
+      "venue": "International Journal on Advanced Electrical and Computer Engineering"
+    },
+    {
+      "id": "10.59976/jurit.v3i1.155",
+      "title": "A Backpropagation-Based Artificial Neural Network Model for Predicting Pharmaceutical Demand",
+      "year": 2025,
+      "doi": "10.59976/jurit.v3i1.155",
+      "venue": "Jurnal Riset Ilmu Teknik"
+    },
+    {
+      "id": "10.23919/indiacom66777.2025.11115775",
+      "title": "Machine Learning Based Inventory Management for Medical Stores: Predicting Seasonal and Regular Drug Demand",
+      "year": 2025,
+      "doi": "10.23919/indiacom66777.2025.11115775",
+      "venue": "International Conference on Computing for Sustainable Global Development"
+    },
+    {
+      "id": "10.65521/ijacect.v14i2.1965",
+      "title": "Deep Learning and Optimization Approaches in IoT-Based Smart Pharmacies for Optimizing Stock Management with Siamese Heterogeneous Convolutional Neural Networks: A Review",
+      "year": 2025,
+      "doi": "10.65521/ijacect.v14i2.1965",
+      "venue": "International Journal on Advanced Computer Engineering and Communication Technology"
+    },
+    {
+      "id": "10.20961/performa.v24i2.2737",
+      "title": "Optimising Inventory Control in Pharmaceutical Distribution: A Case Study on PT. XYZ",
+      "year": 2025,
+      "doi": "10.20961/performa.v24i2.2737",
+      "venue": "PERFORMA Media Ilmiah Teknik Industri"
+    },
+    {
+      "id": "10.1136/bmjopen-2026-119366",
+      "title": "Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study",
+      "year": 2026,
+      "doi": "10.1136/bmjopen-2026-119366",
+      "venue": "BMJ Open"
+    },
+    {
+      "id": "10.25258/ijddt.16.20s.94",
+      "title": "Impact of AI-Based Inventory Management Systems on Operational Efficiency: A Cross Sectional Study of Pharmaceutical Retail Chains in Nagpur Region",
+      "year": 2026,
+      "doi": "10.25258/ijddt.16.20s.94",
+      "venue": "International Journal of Drug Delivery Technology"
+    },
+    {
+      "id": "10.14273/unisa-379",
+      "title": "A holistic approach to hospital material management process reengineering by means of the MRP algorithm",
+      "year": 2014,
+      "doi": "10.14273/unisa-379",
+      "venue": "Università degli Studi di Salerno"
+    },
+    {
+      "id": "10.65521/ijacte.v13i1.3782",
+      "title": "A Survey of Methods and Architectures for IoT-Based Smart Pharmacies for Optimizing Stock Management with Siamese Heterogeneous Convolutional Neural Networks",
+      "year": 2024,
+      "doi": "10.65521/ijacte.v13i1.3782",
+      "venue": "International Journal on Advanced Computer Theory and Engineering"
+    }
+  ]
+}
