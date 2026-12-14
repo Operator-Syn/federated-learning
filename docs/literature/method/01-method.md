@@ -63,8 +63,8 @@ flowchart TB
     R1["21 of the 35 reached by reading"]
     R2["14 of the 35 returned by the strings"]
     CITED["35 works cited"]
-    REG["28 resolve by DOI<br/>title, year and author agree"]
-    WEB["7 traced to a web page<br/>engine, query and date recorded"]
+    REG["29 resolve by DOI<br/>title, year and author agree"]
+    WEB["6 traced to a web page<br/>engine, query and date recorded"]
     WIN["28 inside the window<br/>5 foundational, 1 statute, 1 outside"]
 
     SS --> REC
@@ -377,19 +377,21 @@ the version cited decides whether a foundational justification is needed.
 
 ### Every work traced
 
-`06-web-location.csv` now carries a row for all 35 included works rather than only the unindexed
+`06-web-location.csv` carries a row for all 35 included works rather than only the unindexed
 ones, because "traceable" means every citation can be opened, not that the failures have been
-noticed. Twenty-eight are traced by DOI, which the registry answers for directly, and seven by a web
+noticed. 29 are traced by DOI, which the registry answers for directly, and 6 by a web
 search: the statute, the WHO fact sheet, the two PIA reports, the PSA release and the workshop paper.
 
-Those six were re-run on 2026-12-13 with the stored query, and the result is worth recording because
-it limits what a trace can promise. Three returned the identical URL. Two returned a different page
-that satisfies the same citation: the statute's query now surfaces the Supreme Court E-Library copy
-before the Official Gazette, and the workshop paper's query surfaces the accepted-papers listing
-before OpenReview. One, the report added late in the day, was traced once and not re-run. A semantic
-search re-ranks, so the record says which page the work is cited from and what the query returns,
-rather than promising that the same click lands there next time. Where a stable identifier exists the
-DOI is used for exactly that reason.
+All 6 were re-run with the stored query, and the result limits what a trace can promise.
+4 returned the identical URL. 2 returned a different page that satisfies the same citation: the
+statute's query now surfaces the Supreme Court E-Library copy before the Official Gazette, and the
+workshop paper's query surfaces the accepted-papers listing rather than the paper. Both are the same
+work at a different address, which is a limit of search rather than a broken trace. A semantic search
+re-ranks, so the record says which page the work is cited from and what the query returns, instead of
+promising that the same click lands there next time.
+
+Ulep et al. left this list when its query was re-run on 2026-12-14: the search returned a registered
+DOI for the article, so it is traced by the registry now and the counts above reflect it.
 
 The DOI links were checked against the handle system rather than by fetching the publisher:
 `doi.org/api/handles/<doi>` returned a target for all 25. Six of those 25 answer 403 to a plain HTTP
