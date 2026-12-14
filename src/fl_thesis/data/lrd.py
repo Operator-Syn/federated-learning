@@ -385,8 +385,10 @@ def load_lrd(directory: Path) -> pd.DataFrame:
 
     before = len(frame)
     frame = (
+        # keep="last" so that when a workbook presents a month twice, the later band wins:
+        # it is the revision, and a revision carries the corrected numbers.
         frame.sort_values([*key, "block_row"], kind="stable")
-        .drop_duplicates(subset=key, keep="first")
+        .drop_duplicates(subset=key, keep="last")
         .reset_index(drop=True)
     )
     frame.attrs["rows_read"] = before
