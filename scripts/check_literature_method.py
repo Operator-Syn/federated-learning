@@ -45,6 +45,8 @@ NOTE = METHOD / "01-method.md"
 DIAGRAM = METHOD / "literature-process.mmd"
 PROVENANCE = METHOD / "09-library-provenance.csv"
 TRACE = METHOD / "10-library-trace.csv"
+LIBRARY_LOG = METHOD / "11-library-search-log.csv"
+LIBRARY_RECOVERY = METHOD / "11-library-recovery.csv"
 
 WINDOW_START = 2022
 SOURCES = {"openalex", "crossref"}
@@ -458,6 +460,35 @@ def check_prose(held: int, uncited: int, problems: list[str]) -> None:
             problems.append(f"01-method.md: expected {phrase!r}; the note and the logs disagree")
 
 
+def check_library_search(problems: list[str]) -> None:
+    """The note's numbers for the library search must match the log it was generated from.
+
+    The library search exists so the discovery is repeatable rather than asserted, which only holds
+    if the rate it quotes is the rate the log shows.
+    """
+    if not (LIBRARY_LOG.is_file() and LIBRARY_RECOVERY.is_file()):
+        problems.append("11-library-*.csv: missing; run make literature-library-search")
+        return
+    if not NOTE.is_file():
+        return
+    body = " ".join(NOTE.read_text(encoding="utf-8").split())
+    with LIBRARY_LOG.open(newline="", encoding="utf-8") as handle:
+        log = list(csv.DictReader(handle))
+    recovered = list(csv.DictReader(LIBRARY_RECOVERY.open(newline="", encoding="utf-8")))
+    retrieved = sum(int(row["retrieved"]) for row in log)
+    strings = len({row["search_id"] for row in log})
+    found = sum(1 for row in recovered if row["recovered"] == "yes")
+    expected = [
+        f"| strings | {strings},",
+        f"| responses | {len(log)},",
+        f"| records retrieved | {retrieved:,},",
+        f"| held files the strings return | **{found} of {len(recovered)}** |",
+    ]
+    for phrase in expected:
+        if phrase not in body:
+            problems.append(f"01-method.md: expected {phrase!r}; the note and the log disagree")
+
+
 def check_diagram(problems: list[str]) -> None:
     """The note's Mermaid block must equal the generated diagram.
 
@@ -594,6 +625,7 @@ def main() -> int:
         registry = sum(1 for row in web_rows if row["trace_kind"] == "registry")
         web = sum(1 for row in web_rows if row["trace_kind"] == "web")
         check_diagram(problems)
+        check_library_search(problems)
         # `held` is what the review included; the library is every row in the screening log
         check_prose(held=len(screening_rows), uncited=len(screening_rows) - held, problems=problems)
         check_figure(
