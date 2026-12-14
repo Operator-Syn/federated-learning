@@ -51,6 +51,23 @@ FIELD_LABELS: dict[str, str] = {
 
 OUT_OF_STOCK = "out of stock"
 
+# Two workbooks present their month blocks twice under an identical "January 2024" heading,
+# and the two bands needed different treatment. Measured, not assumed:
+#
+#   Captorpil 25mg  - 515 of 564 station-months identical, the rest 2-4 units apart, total
+#                     +7%. A revised copy of 2024, so the later band is dropped.
+#   Gliclazide 80mg - every month sits 120-135 units above its counterpart with the same
+#                     within-year shape, and the second band totals 1.50x the first. Across
+#                     the 28 workbooks whose years are labelled correctly the 2025/2024 ratio
+#                     has a median of 1.34 (IQR 1.19-1.62), so this is 2025 under a 2024
+#                     heading. Relabelled and kept; dropping it would discard a whole year.
+#
+# Keyed by (medicine, block header row). Confirm with the partner and delete the entry once
+# a corrected workbook arrives.
+BAND_YEAR_OVERRIDES: dict[tuple[str, int], int] = {
+    ("Gliclazide 80mg", 64): 2025,
+}
+
 # A block is nine columns wide, anchored on its "Name of BHS" column. The search window
 # covers the anchor itself plus the eight columns to its right; going wider would reach
 # into the next month's block and mis-assign its columns.
@@ -267,6 +284,9 @@ def read_workbook(path: Path) -> pd.DataFrame:
         block = _find_block(worksheet, month_row, month_col)
         if block is None:
             continue
+
+        # 2b. A band whose heading is wrong gets the year the data says it holds.
+        year = BAND_YEAR_OVERRIDES.get((medicine, block.header_row), year)
 
         station_col = block.fields[STATION_HEADER]
 
