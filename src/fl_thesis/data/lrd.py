@@ -368,12 +368,11 @@ def load_lrd(directory: Path) -> pd.DataFrame:
     )
     frame = frame.sort_values(["medicine", "station", "period"]).reset_index(drop=True)
 
-    # 3. Resolve workbooks that present the same month twice. Captorpil 25mg and
-    #    Gliclazide 80mg each carry two full bands of blocks both labelled 2024. The first
-    #    band (lowest header row) is kept, because that is the position every other workbook
-    #    uses for 2024 and the later band sits where 2025 belongs; the later copy is dropped
-    #    and counted, and the workbook is flagged for a corrected copy from the partner.
-    #    Dropping is a data decision, so it is recorded rather than performed silently.
+    # 3. Resolve workbooks that present the same month twice. Captorpil 25mg presents two full
+    #    bands of blocks under one heading, the later being a revision of the earlier one.
+    #    Gliclazide 80mg's second band is not a repeat at all and is relabelled 2025 elsewhere.
+    #    Merging is a data decision, so the counts are recorded rather than the rows moved
+    #    silently.
     key = ["medicine", "station", "year", "month"]
     repeated = frame[frame.duplicated(key, keep=False)]
     affected = sorted({str(name) for name in repeated["medicine"].tolist()})
@@ -384,16 +383,32 @@ def load_lrd(directory: Path) -> pd.DataFrame:
     conflicting_keys = int((spread > 1).sum())
 
     before = len(frame)
-    frame = (
-        # keep="last" so that when a workbook presents a month twice, the later band wins:
-        # it is the revision, and a revision carries the corrected numbers.
-        frame.sort_values([*key, "block_row"], kind="stable")
-        .drop_duplicates(subset=key, keep="last")
-        .reset_index(drop=True)
-    )
+    if repeated_rows:
+        # The copies are MERGED rather than one being dropped, because each carries cells the
+        # other leaves blank (24 station-months hold a distribution only in the earlier band,
+        # 16 only in the later). Where both speak the later band wins, since it is the
+        # revision; where it is blank the earlier value stands in. Nothing is averaged, so no
+        # value is invented, and a recorded "Out of Stock" outranks a blank.
+        bands = repeated.sort_values([*key, "block_row"], kind="stable")
+        merged = bands.groupby(key, as_index=False, sort=False).last()
+        was_out = (
+            bands.assign(_out=bands["distributed_flag"].eq("out_of_stock"))
+            .groupby(key, as_index=False, sort=False)["_out"]
+            .any()
+        )
+        merged = merged.merge(was_out, on=key, how="left")
+        merged.loc[merged["_out"] & merged["distributed"].isna(), "distributed_flag"] = (
+            "out_of_stock"
+        )
+        merged = merged.drop(columns="_out")
+        frame = (
+            pd.concat([frame.drop(index=repeated.index), merged])
+            .sort_values(["medicine", "station", "period"])
+            .reset_index(drop=True)
+        )
     frame.attrs["rows_read"] = before
     frame.attrs["repeated_rows_seen"] = repeated_rows
-    frame.attrs["repeated_rows_dropped"] = before - len(frame)
+    frame.attrs["repeated_rows_merged"] = before - len(frame)
     frame.attrs["repeated_medicines"] = affected
     frame.attrs["repeated_conflicting_keys"] = conflicting_keys
     return frame
