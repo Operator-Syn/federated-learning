@@ -1013,6 +1013,47 @@ def literature_prose_drift() -> None:
             ) = original
 
 
+@register("literature: a library search whose rate is misquoted fails")
+def literature_library_rate() -> None:
+    """The recovery rate is the finding, so the note must not round or embellish it."""
+    original = (
+        check_literature_method.NOTE,
+        check_literature_method.LIBRARY_LOG,
+        check_literature_method.LIBRARY_RECOVERY,
+    )
+    with tempfile.TemporaryDirectory() as directory:
+        note = Path(directory) / "01-method.md"
+        log = Path(directory) / "11-library-search-log.csv"
+        recovery = Path(directory) / "11-library-recovery.csv"
+        try:
+            check_literature_method.NOTE = note
+            check_literature_method.LIBRARY_LOG = log
+            check_literature_method.LIBRARY_RECOVERY = recovery
+            log.write_text("search_id,retrieved\nL1,100\nL1,90\n", encoding="utf-8")
+            recovery.write_text("file,recovered\na.pdf,yes\nb.pdf,no\n", encoding="utf-8")
+            note.write_text("35 of 127 held files", encoding="utf-8")
+            problems: list[str] = []
+            check_literature_method.check_library_search(problems)
+            assert problems, "a misquoted recovery rate was accepted"
+
+            body = [
+                "| strings | 1,",
+                "| responses | 2,",
+                "| records retrieved | 190,",
+                "| held files the strings return | **1 of 2** |",
+            ]
+            note.write_text(" ".join(body), encoding="utf-8")
+            problems = []
+            check_literature_method.check_library_search(problems)
+            assert not problems, problems
+        finally:
+            (
+                check_literature_method.NOTE,
+                check_literature_method.LIBRARY_LOG,
+                check_literature_method.LIBRARY_RECOVERY,
+            ) = original
+
+
 @register("literature: a hand-edited diagram fails the check")
 def literature_diagram_drift() -> None:
     """The diagram is the first thing a reader follows, and nothing renders it during a check."""
