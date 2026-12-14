@@ -11,7 +11,7 @@ UV ?= uv
 SPEC_DIR := docs/spec
 
 .DEFAULT_GOAL := help
-.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks eda literature literature-check literature-figure literature-provenance literature-trace literature-match check clean
+.PHONY: help sync spec spec-check spec-audit selftest lint format notebooks eda literature literature-check literature-figure literature-provenance literature-trace literature-library-search literature-match check clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "\nUsage: make <target>\n\n"} \
@@ -62,6 +62,9 @@ literature-check: ## Fail if the literature method logs disagree with the stored
 
 literature-provenance: ## Record where each held PDF came from (reads every PDF)
 	$(UV) run python scripts/library_provenance.py
+
+literature-library-search: ## Run the ten library strings and rebuild their logs (needs network)
+	$(UV) run python scripts/library_search.py
 
 literature-trace: ## Record a locator for every held PDF (calls OpenAlex)
 	$(UV) run python scripts/library_trace.py
