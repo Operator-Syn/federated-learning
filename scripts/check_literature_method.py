@@ -369,6 +369,31 @@ def check_match(
             )
 
 
+def check_web_counts(rows: list[dict[str, str]], problems: list[str], note: Path) -> None:
+    """The note's sentence about how many works are traced by DOI must match the trace log.
+
+    It read "twenty-eight ... seven" while the log held 29 and 6, because it was the one count the
+    checks skipped. A typed count nobody compares is a count that goes stale.
+    """
+    if not note.is_file():
+        return
+    body = " ".join(note.read_text(encoding="utf-8").split())
+    registry = sum(1 for row in rows if row["trace_kind"] == "registry")
+    web = sum(1 for row in rows if row["trace_kind"] == "web")
+    same = sum(
+        1
+        for row in rows
+        if row["trace_kind"] == "web" and row["reproduction"].startswith("same URL")
+    )
+    for phrase in (
+        f"{registry} are traced by DOI",
+        f"{web} by a web search",
+        f"{same} returned the identical URL",
+    ):
+        if phrase not in body:
+            problems.append(f"01-method.md: expected {phrase!r}; the note and the trace disagree")
+
+
 def check_web(
     rows: list[dict[str, str]],
     included: list[dict[str, str]],
@@ -643,6 +668,7 @@ def main() -> int:
         web = sum(1 for row in web_rows if row["trace_kind"] == "web")
         check_diagram(problems)
         check_library_search(problems)
+        check_web_counts(web_rows, problems, NOTE)
         # `held` is what the review included; the library is every row in the screening log
         check_prose(held=len(screening_rows), uncited=len(screening_rows) - held, problems=problems)
         check_figure(
