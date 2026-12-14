@@ -478,12 +478,29 @@ def check_library_search(problems: list[str]) -> None:
     retrieved = sum(int(row["retrieved"]) for row in log)
     strings = len({row["search_id"] for row in log})
     found = sum(1 for row in recovered if row["recovered"] == "yes")
+    cut = next(
+        (row for row in log if row["source"] == "openalex" and row["complete"] != "yes"), None
+    )
+    thin = next(
+        (
+            int(row["retrieved"])
+            for row in log
+            if row["search_id"] == "L7" and row["source"] == "openalex"
+        ),
+        0,
+    )
     expected = [
         f"| strings | {strings},",
         f"| responses | {len(log)},",
         f"| records retrieved | {retrieved:,},",
         f"| held files the strings return | **{found} of {len(recovered)}** |",
     ]
+    if cut is not None:
+        expected.append(
+            f"returned {int(cut['retrieved']):,} of the {int(cut['reported_total']):,} "
+            "records OpenAlex holds"
+        )
+    expected.append(f"L10 returns a single record and L7 {thin}")
     for phrase in expected:
         if phrase not in body:
             problems.append(f"01-method.md: expected {phrase!r}; the note and the log disagree")

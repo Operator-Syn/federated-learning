@@ -108,6 +108,12 @@ files already on disk.
 | records retrieved | 10,349, of which 9,165 distinct |
 | held files the strings return | **35 of 127** |
 
+Two things in the log deserve saying rather than being left in the CSV. One string hit the page
+guard: L2 returned 4,000 of the 6,877 records OpenAlex holds, the same 4,000 ceiling the chapter search runs into. And Crossref is one page
+by design, so every Crossref count is a first page rather than a total. Two strings are also too
+narrow to be searches at all: L10 returns a single record and L7 9, the same defect the PRESS
+review found in the chapter's S6, here demonstrated on a live run rather than predicted.
+
 The recovery rate is the finding, and it should be quoted as it is: the strings do not rebuild the
 library. Two thirds of it came from reading, citation chasing and reading lists, which is what the
 chapters say and what the numbers now confirm. What the search gives is a dated, repeatable starting

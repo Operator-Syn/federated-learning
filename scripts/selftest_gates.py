@@ -1029,7 +1029,10 @@ def literature_library_rate() -> None:
             check_literature_method.NOTE = note
             check_literature_method.LIBRARY_LOG = log
             check_literature_method.LIBRARY_RECOVERY = recovery
-            log.write_text("search_id,retrieved\nL1,100\nL1,90\n", encoding="utf-8")
+            log.write_text(
+                "search_id,source,retrieved,complete\nL1,openalex,100,yes\nL1,crossref,90,yes\n",
+                encoding="utf-8",
+            )
             recovery.write_text("file,recovered\na.pdf,yes\nb.pdf,no\n", encoding="utf-8")
             note.write_text("35 of 127 held files", encoding="utf-8")
             problems: list[str] = []
@@ -1041,6 +1044,7 @@ def literature_library_rate() -> None:
                 "| responses | 2,",
                 "| records retrieved | 190,",
                 "| held files the strings return | **1 of 2** |",
+                "L10 returns a single record and L7 0",
             ]
             note.write_text(" ".join(body), encoding="utf-8")
             problems = []
