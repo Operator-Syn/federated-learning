@@ -5,6 +5,8 @@ Every path in a code span below is checked by
 coverage rule names must be indexed here, and every `make` target named must exist in a Makefile.
 Folders the project creates at run time (`runs/`, `data/`) are written with a trailing slash and never
 checked. A path named here *because it is absent* is listed in the checker and fails if it appears.
+Do not quote a glob out of `.gitignore`: a tree-wide pattern matches every file under it and silently
+satisfies coverage for all of them, which is how a map passes while indexing nothing.
 
 ## Task routes
 
@@ -92,9 +94,10 @@ numbers in the run are right, only that the committed file has no outputs.
 - **No simulation code exists yet.** `src/fl_thesis/federation/` and `src/fl_thesis/evaluation/` are
   named in `README.md` as arriving with the simulation; they are not in the checkout. The
   specification is the contract for what they must do, so read it before writing them.
-- **`*.csv` is ignored repository-wide.** `.gitignore` excludes `*.csv` and re-includes only
-  `docs/**`, which is why the method logs are tracked and a results CSV written anywhere else is
-  silently untracked. Check `git status --ignored` before committing anything tabular outside `docs/`.
+- **CSV files are ignored repository-wide, by extension.** `.gitignore` excludes CSV files and
+  re-includes what sits under `docs/`, which is why the method logs are tracked and a results CSV
+  written anywhere else is silently untracked. Read the ignored listing before committing anything
+  tabular outside `docs/`.
 - **`runs_dir(*parts)` returns and creates a directory.** Passing a filename as one of the parts
   creates a directory named after that file rather than a path to it; join the filename onto the
   returned directory instead.
