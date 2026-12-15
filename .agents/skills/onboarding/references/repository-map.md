@@ -15,7 +15,7 @@ checked. A path named here *because it is absent* is listed in the checker and f
 | Change how the health-centre workbooks are read | `src/fl_thesis/data/lrd.py` | `src/fl_thesis/data/label.py` for the surge label, then `docs/spec/sections/02-entities-domain.tex`, then `make check` |
 | Regenerate or extend the exploratory analysis | `notebooks/01-lrd-eda.ipynb` | `src/fl_thesis/data/` and `src/fl_thesis/viz/figures.py`, then `make eda`, then `make notebooks` |
 | Change a figure's geometry or its saved output path | `src/fl_thesis/viz/figures.py` | `src/fl_thesis/workspace/paths.py` for where output lands, then `make lint` |
-| Add, rename or relocate a PDF in the source library | `docs/README.md` | `docs/literature/method/02-adding-a-reference.md`, then `make literature-check` |
+| Add, rename or relocate a PDF in the source library | `docs/README.md` | the record under `docs/literature/method/`, then `make literature-check` |
 | Change one of the nine literature search strings | `scripts/literature_search.py` | `docs/literature/method/01-method.md`, then `make literature` — needs network |
 | Check a citation against the DOI registries | `scripts/openalex_match.py` | `docs/literature/method/04-included.csv`, then `make literature-match` — needs network |
 | Add or change a repository check | `scripts/README.md` | `scripts/selftest_gates.py`, then `make selftest`, then `make check` |
@@ -71,8 +71,8 @@ gate objecting.
 
 **A PDF entering the library.** The naming rule and the category list are in `docs/README.md`; the
 one hand-written row goes into `docs/literature/method/04-included.csv`; the procedure and the order
-are in `docs/literature/method/02-adding-a-reference.md`; `make literature-check` fails if any layer
-is left behind, and prints the phrase `docs/literature/method/01-method.md` needs when a count moved.
+are recorded beside `docs/literature/method/01-method.md`; `make literature-check` fails if any layer
+is left behind, and prints the phrase the method record needs when a count moved.
 What it cannot cover is eligibility — it proves the record is consistent, not that the work belongs
 in the review.
 
@@ -113,7 +113,6 @@ numbers in the run are right, only that the committed file has no outputs.
 ## Documents this map covers
 
 `README.md`, `docs/README.md`, `docs/spec/README.md`, `notebooks/README.md`, `scripts/README.md`,
-`docs/literature/method/01-method.md`, `docs/literature/method/02-adding-a-reference.md`, and the
-frozen one-off analysis kept as evidence at
+`docs/literature/method/01-method.md`, and the frozen one-off analysis kept as evidence at
 `docs/literature/snapshots/matrix-vs-rrl-2026-11-26/report.md`. Build inputs:
 `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`.
