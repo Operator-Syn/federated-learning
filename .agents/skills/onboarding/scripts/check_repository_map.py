@@ -8,7 +8,8 @@ What it checks, in order:
   paths      Every path written in a code span of the map exists. Globs must match something.
              Folders the project creates on first run are allowed and never checked.
   coverage   Every tracked file a rule requires is indexed: by its own path, or by a folder span
-             where the rule allows one.
+             where the rule allows one. A glob span satisfies coverage for everything it matches,
+             so a folder is cited with a trailing slash and never as a tree-wide pattern.
   targets    Every ``make <target>`` named in the map exists in a Makefile in this repository. The
              map routes a reader by target name, so a renamed target misroutes them silently.
   ignored    No source, script or document file sits on disk ignored and untracked: a clone would
