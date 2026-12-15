@@ -47,6 +47,10 @@ did not find. The three logs beside it are held to the same standard as this ind
 `make literature-check` fails when a log disagrees with the stored search responses or when a PDF
 listed here has no row in the screening log.
 
+To add a work to the review, the steps and the order are in
+`literature/method/02-adding-a-reference.md`; that page also lists what the check says when a step is
+skipped.
+
 ## Categories
 
 | Category | PDFs |
