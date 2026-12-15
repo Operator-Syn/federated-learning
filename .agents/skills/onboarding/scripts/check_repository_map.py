@@ -345,7 +345,7 @@ def check(root: Path, map_path: Path, skill_dir: Path) -> tuple[list[str], list[
         for p in skill_pointers(skill_dir)
         if not (skill_dir / p).is_file() and not (root / p).exists()
     ]
-    failures += [f"SKILL.md names {p}, which is nowhere in the skill or the repo" for p in pointers]
+    failures += [f"SKILL.md points at {p}, absent here and in the repo" for p in pointers]
     if not pointers:
         passes.append("skill: files named by SKILL.md exist")
 
