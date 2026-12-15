@@ -36,11 +36,11 @@ the notebooks, scripts and tests import one copy instead of carrying their own.
 | `src/fl_thesis/workspace/__init__.py` | the `workspace` concern, re-exported |
 | `src/fl_thesis/workspace/paths.py` | `repo_root()` and `runs_dir()`: where the checkout is and where output goes |
 | `src/fl_thesis/runtime/__init__.py` | the `runtime` concern, re-exported |
-| `src/fl_thesis/runtime/environment.py` | interpreter and library versions, for a run to be reproducible |
+| `src/fl_thesis/runtime/environment.py` | the interpreter, host and library versions a run is using |
 | `src/fl_thesis/data/__init__.py` | the `data` concern, re-exported |
 | `src/fl_thesis/data/lrd.py` | reading the Iligan City facility workbooks into a frame |
 | `src/fl_thesis/data/label.py` | the surge label: `add_surge_label()`, `label_summary()` |
-| `src/fl_thesis/data/synthetic.py` | generated records for the cases the partner data cannot supply |
+| `src/fl_thesis/data/synthetic.py` | placeholder inputs for the workspace smoke test, not study data |
 | `src/fl_thesis/viz/__init__.py` | the `viz` concern, re-exported |
 | `src/fl_thesis/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
 
