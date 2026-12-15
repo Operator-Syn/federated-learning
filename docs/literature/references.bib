@@ -3783,6 +3783,57 @@ Page 13: Section 36 in full — the required record set, regular upload through 
 	author = {Antonio, Lou Ellen L.},
 	month = aug,
 	year = {2025},
+	annote = {Literature Review Note — Antonio (2025)
+Title: Free Wi-Fi project extends to more upland barangays in Iligan
+Authors: Lou Ellen L. Antonio
+Year: 2025
+RRL Category: Federated Learning Under Intermittent Connectivity
+Relevance: High
+1. Research Problem
+Federated learning keeps training data where it is produced and exchanges only model updates, which assumes that the participant holding the data can be reached when a round is called. That assumption is weakest exactly where the data are least available elsewhere: in facilities whose connection is intermittent, a round may pass before a station can answer, and the model is then updated without it. Uneven connectivity among the participating facilities therefore becomes uneven representation in the shared model, without anyone deciding that it should.
+The report addresses a specific instance of that condition in Iligan City. It announces the extension of the Department of Information and Communications Technology Free Wi-Fi for All programme to four upland barangays, Hindang, Kalilangan, Mainit and Bunawan, under a partnership with the Iligan Chamber of Commerce and Industry Foundation. The programme had reached Lanipao, Mandulog and Digkilaan in 2023.
+The article states plainly why those barangays were chosen: they had experienced persistent communication challenges due to limited infrastructure and weak signal coverage. It places the local case inside a national programme whose stated target is public access in geographically isolated and disadvantaged areas, and it gives the scale of that programme, from roughly 4,000 free Wi-Fi sites in June 2022 to nearly 19,000 by 2025.
+The problem the document documents is therefore not a shortage of connectivity in the abstract but a dated, named inequality between barangays of one city. That is the condition a study of collaborative training across those barangays has to model, and the article is the local record of it.
+2. Proposed Methodology
+The document has no method. It is a news report by the Philippine Information Agency, and its evidence is attributed official statement rather than measurement: letters of intent signed by barangay officials, quotations from the Iligan Chamber president and from three punong barangay, and dates supplied by the implementing agencies.
+What it does describe is the shape of the intervention. Access points will be installed in barangay halls to serve the surrounding community. The Chamber will install solar panels to maintain an uninterrupted power supply for the Wi-Fi infrastructure, which itself records that mains power at these sites is not assumed. The rollout is bundled with a Department of Science and Technology software initiative and with computer sets donated by St. Peter's College.
+Two details of the design bear directly on how connectivity would be modelled for any facility in these barangays. The access point is sited at the barangay hall, not at the health station, so the unit that gains connectivity is the barangay and not the facility that would hold a training record. And the power arrangement is treated as a separate problem from the link, since the link is only as available as the supply behind it.
+3. Key Findings
+The report establishes the following facts about connectivity in Iligan City's upland barangays.
+
+Finding 1: Rollout reached three barangays in 2023. Lanipao, Mandulog and Digkilaan were connected under the first phase, which places their connection two years before the medicine data window opens.
+Finding 2: Four more barangays were being added in 2025. Hindang, Kalilangan, Mainit and Bunawan signed letters of intent under the latest rollout, and all four had documented communication difficulty.
+Finding 3: The access point serves the barangay hall. Connectivity is delivered to a shared community building rather than to the health station, so availability at the barangay and availability at the facility are two different conditions.
+Finding 4: Power is treated as unreliable. Solar panels are funded to keep the access point running, which indicates the implementing partners do not expect a stable mains supply at these sites.
+Finding 5: The programme is large and still moving. The national count rose from roughly 4,000 sites in June 2022 to nearly 19,000 by 2025, so connectivity in this setting changes within the period a study would cover.
+
+These findings suggest that connectivity has to be treated as an attribute of a facility over time, not as a fixed property of a city, and that its arrival is recent enough in these barangays to fall inside the study's own data window.
+4. Limitations and Scope
+The report does not measure anything. It gives no uptime, no bandwidth, no latency and no failure rate, and it makes no claim that service has been observed at any facility. Its statements about difficulty are attributed to barangay officials and to the programme's own framing, which is the appropriate register for a news item and not evidence of a measured gap.
+It is also not station-level evidence. The nearest it comes is the siting of the access point in the barangay hall, which by itself leaves the health station's own connectivity unknown and possibly worse. A reader should not infer from this document that a station in a connected barangay can be reached, nor that the four 2025 barangays were without any connection before the announcement.
+The article is advocacy in shape as well as report: it is written to record a government programme delivering a benefit, and its selection of quotations follows that purpose. These distinctions describe the scope of the document relative to our study rather than limitations its author set out to address.
+5. Connection to Our Study
+This article provides the local evidence for the condition our study will simulate. It establishes that connectivity is uneven between barangays of one city, that the affected barangays are named, and that the rollout reached them only in 2023 or later, which is what makes intermittent availability a plausible operating condition rather than a hypothetical one for the stations our study models.
+It also supplies an assumption our study will have to state. Because the access point is installed in the barangay hall, connectivity at the barangay does not imply reachability at the health station, so the study will model reachability per facility and will not derive a station's availability from its barangay's connection status.
+What the article does not supply is any value for that availability. It gives no reliability figure, no latency, and no measurement of service at a facility, so the study will parameterise reachability as a simulated property and will report it as an assumption rather than as a calibrated local measurement. The article is cited for the condition and not for the numbers.
+Where the article stops, our study supplies its own evidence. The analysis will run on authentic historical medicine records provided by the local City Health Office, one row per station per medicine per month, so the facilities modelled are the city's own stations rather than a public benchmark standing in for them. The article establishes that the connectivity condition exists in those barangays; the records establish what each station was supplied, and the two are cited for different things.
+6. Research Gap
+Nothing in this document measures how often a health station in these barangays can actually reach a network, and no study reviewed for this thesis supplies that measurement for Iligan City. The gap is one of measurement rather than of reporting: the rollout is documented, its effect at facility level is not. A gap left by one document does not by itself establish a gap across the literature, and this note records it as a local observation about what this article can and cannot carry.
+Our study occupies that gap in a limited way. It will not measure connectivity either; it will treat availability as a modelled environmental process and report the conditions under which the comparison between selection policies holds, which leaves the measurement of real facility availability as future work and states so in the limitations.
+7. Suggested Use in Chapter 2
+Primary subsection: Federated Learning Under Intermittent Connectivity
+Supporting subsections:
+
+Inclusion-Aware Client Selection in Federated Learning
+Statistical and System Heterogeneity in Federated Learning
+Federated Learning in Healthcare and Distributed Classification
+The local setting in Chapter 1.1, where this is the evidence for the connectivity condition at Stage 4
+
+8. Important PDF References
+
+Page 1: the rollout and its barangays, the 2023 connection of Lanipao, Mandulog and Digkilaan, the national site count, and the programme's stated targeting of geographically isolated and disadvantaged areas.
+Page 2: the siting of access points in barangay halls, and the Chamber's statement on solar panels for an uninterrupted power supply.
+},
 	file = {Full Text PDF:/home/yashindo/Zotero/storage/RJ5UCAX6/Antonio2025 - Free Wi-Fi project extends to more upland barangays in Iligan.pdf:application/pdf},
 }
 @article{bagumbaranMedicalMissionBrings2025,
@@ -3793,6 +3844,56 @@ Page 13: Section 36 in full — the required record set, regular upload through 
 	author = {Bagumbaran, Apipa},
 	month = oct,
 	year = {2025},
+	annote = {Literature Review Note — Bagumbaran (2025)
+Title: Medical mission brings health services to remote Iligan barangays
+Authors: Apipa Bagumbaran
+Year: 2025
+RRL Category: Inclusion-Aware Client Selection in Federated Learning
+Relevance: High
+1. Research Problem
+Where medicines reach patients through a health station, the station's own records are the only continuous account of what was supplied and when. Any model trained on those records inherits their gaps, and the gaps are largest where routine access is weakest: a facility that is hard to reach is also a facility whose record is written with the least support. The problem this document speaks to is that condition of limited access, in the barangays where the thesis's partner facilities are located.
+The article reports a one-day medical mission held at the barangay gym in Digkilaan, Iligan City, organised by the Civil Service Commission in northern Mindanao with the Iligan City Government through the City Health Office. It served residents of Digkilaan and of neighbouring upland barangays, named in the report as Mainit, Rogongon, Dulag, Lanipao and Kalilangan.
+The problem it documents is stated by the institutions themselves. A resident describes people living far from the city who cannot afford regular check-ups and for whom a mission is often the only opportunity to see a doctor. The city's own account, quoted through the Commission, records that Digkilaan was selected on feedback from the City Health Office, which identified it as a priority due to limited access to health services.
+The document is therefore evidence about access rather than about medicine use: it establishes that routine service reaches these communities poorly, and it does so in the words of the health office that holds the medicine records the thesis analyses.
+2. Proposed Methodology
+The document has no method. It is a news report by the Philippine Information Agency describing a single outreach activity, and its evidence is attributed statement and observation rather than measurement.
+What it describes is the delivery arrangement. Consultations, dental services, medicines and health referrals were provided free over one day, at a barangay gym, to residents of several upland barangays rather than of Digkilaan alone. The city's supercenter health facility took part in the outreach for the first time, which is the only statement in the document about capacity being extended from the city to the periphery.
+The partners named are the Civil Service Commission, the Iligan City Government, the City Health Office, and through the quotations a barangay resident and the acting City Health Officer. The activity is dated to mid-September 2025 in the report's own text.
+3. Key Findings
+The report establishes the following about access to health services in these barangays.
+
+Finding 1: The barangays served overlap the thinnest records. Mainit, Dulag, Lanipao and Kalilangan are four of the five stations with the largest share of unsupplied months in the partner medicine records, so the facilities the health office prioritises for outreach are also the facilities whose records carry the most gaps.
+Finding 2: The health office identified limited access itself. Digkilaan was selected on City Health Office feedback, which recorded limited access to health services as the reason, so the local condition is the partner institution's own account rather than an outside characterisation.
+Finding 3: Distance and cost are named as the barrier. A resident describes the trip to the city as unaffordable alongside the medicine itself, which places access in travel and income rather than in supply alone.
+Finding 4: City capacity reached these barangays for one day. The supercenter health facility joined the outreach for the first time, which records a one-day extension of city-level capacity rather than a standing service at these stations.
+Finding 5: The programme reads as recurring. The Commission describes similar missions nationwide as part of its service commitment to underserved communities, which indicates outreach is the standing mechanism rather than a single event.
+
+These findings suggest that for these stations the routine record, not patient attendance, is the dependable trace of demand, and that its gaps are structural rather than incidental.
+4. Limitations and Scope
+The report measures nothing and counts nothing. It gives no number of patients, no quantity of medicines dispensed, and no frequency for missions at these barangays, so it cannot be used as evidence of demand or of consumption. Nor does it establish that routine services are absent, only that access is limited and that outreach is used to reach the same communities.
+It is a one-day event described in a promotional register, with quotations selected to record a benefit delivered. The overlap between the barangays it names and the stations with the thinnest records is an observation this note makes from the study's own data, not a claim the article makes.
+These distinctions describe the scope of the document relative to our study rather than limitations its author set out to address.
+5. Connection to Our Study
+This article provides the local justification for the facilities our study will treat as clients. It establishes, in the health office's own words, that access to health services is limited in the upland barangays whose stations the study models, and it names the same barangays whose medicine records are the least complete.
+That overlap is the argument the study needs at Stage 4 of its background: the stations that would take part least often in a collaborative model are also the stations with the least to contribute and the most to gain from the model being representative. The article supplies the access side of that pairing; the records supply the participation side.
+What the article does not supply is any measure of medicine demand, of station coverage, or of how often a station is reached between missions. Our study will therefore read the monthly allocation records as the demand signal and will not treat outreach as a substitute for them.
+Where this article documents access from outside, our study works from the records themselves: the analysis will run on authentic historical medicine data provided by the local City Health Office, one row per station per medicine per month, so the facilities modelled are the city's own stations. The article establishes that access is limited in the barangays those stations serve; the records establish what reached each station, and the two support different clauses of the same argument.
+6. Research Gap
+Nothing in this document records how often these stations receive medicines, what they receive, or how complete their monthly reporting is, and no study reviewed for this thesis supplies that picture for Iligan City. The gap is one of measurement at the facility level, which is where the thesis's data do speak, if imperfectly. A gap left by one document does not by itself establish a gap across the literature, and this one is recorded as what this article cannot carry rather than as a verdict on the field.
+Our study occupies a narrow part of it. It will characterise the gaps in those records as a participation structure and will report which stations the shared model represents least, leaving the measurement of actual dispensing, which the records do not contain, as a stated limitation.
+7. Suggested Use in Chapter 2
+Primary subsection: Inclusion-Aware Client Selection in Federated Learning
+Supporting subsections:
+
+Federated Learning Under Intermittent Connectivity
+Medicine Demand Variability and Collaborative Learning in Healthcare Supply Chains
+Federated Learning in Healthcare and Distributed Classification
+The local setting in Chapter 1.1, where this is the evidence for limited access at Stage 4
+
+8. Important PDF References
+
+Page 1: the resident's account of distance and cost, the barangays served, the City Health Office's identification of Digkilaan as a priority, the partners involved, and the first use of the supercenter facility.
+},
 	file = {Full Text PDF:/home/yashindo/Zotero/storage/FBMPAFN9/Bagumbaran2025 - Medical mission brings health services to remote Iligan barangays.pdf:application/pdf},
 }
 @techreport{departmentofhealthNationalHealthData2022,
