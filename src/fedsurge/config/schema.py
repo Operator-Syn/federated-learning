@@ -7,7 +7,7 @@ Design rules
 * Every key has its documented default, so ``ResolvedConfig()`` is the full default config
   (``configs/base.yaml`` repeats the same defaults and a test keeps them in step).
 * Keys whose valid values are *pluggable* (mechanism, model, engine, timing option, scenario,
-  label series, scaling) are validated against the live registries in
+  label series, scaling, deadline rule) are validated against the live registries in
   :mod:`fedsurge.config.registry`, so a new option is one registry entry and the error message
   lists every valid option. Keys with a fixed value set use ``Literal`` (the message lists them).
 * ``ResolvedConfig`` is the object the rest of the code receives. It is *resolved*: derived values
@@ -21,7 +21,8 @@ rejected with a message naming the expected value, and a value equal to the form
 (so a resolved config can be loaded again). Because they are recomputed on every validation,
 changing ``fl.T`` or ``fl.K`` (in YAML or with ``--set``) always changes them.
 
-``features.historical_levels_months`` defaults to ``features.input_window`` the same way.
+``features.historical_levels_months`` defaults to ``features.input_window`` when left null; an
+explicit integer is accepted because chapter 04 allows any int, and it is used as given.
 
 ``timing.model_size = n_parameters * 4`` bytes cannot be computed at parse time: the model's
 input dimension comes from the built feature matrix, and no model exists yet. It therefore stays
@@ -282,7 +283,7 @@ class TimingConfig(_Section):
         "(see ResolvedConfig.with_model_size). Not user input.",
     )
     independent_of_tiers: bool = True
-    deadline_rule: Literal["fixed_p90", "predicted"] = "fixed_p90"
+    deadline_rule: Annotated[str, _registry_name(reg.DEADLINE_RULES)] = "fixed_p90"
     deadline_multiplier: float = Field(default=1.5, gt=0)
     deadline_percentile: float = Field(default=90, gt=0, le=100)
     deadline_scale: float = Field(default=1.0, gt=0)
@@ -354,7 +355,7 @@ class TrainConfig(_Section):
     momentum: float = Field(default=0.0, ge=0, lt=1)
     weight_decay: float = Field(default=0.0, ge=0)
     local_epochs: int = Field(default=2, ge=1, description="E")
-    batch_size: int = Field(default=16, ge=1)
+    batch_size: Literal[16] = 16
     loss: Literal["class_weighted_ce"] = "class_weighted_ce"
     class_weights: Literal["per_station_balanced", "none"] = "per_station_balanced"
     device: Literal["cpu", "cuda"] = "cpu"
@@ -457,15 +458,22 @@ class ExpConfig(_Section):
 class GridExtension(_Section):
     """Step added to the grid when the choice lands on its edge."""
 
-    K: int = Field(default=5, ge=1)
+    K: Literal[5] = 5
     rho: float = Field(default=0.05, gt=0)
+
+    @field_validator("rho")
+    @classmethod
+    def _fixed_rho(cls, value: float) -> float:
+        if value != 0.05:
+            raise ValueError("exp2.grid_extension.rho is fixed at 0.05")
+        return value
 
 
 class Exp2Config(_Section):
     """Experiment 2: configuration of the adapted mechanism (Ch3 3.5)."""
 
     scenario: Literal["S2"] = "S2"
-    exclude_if_rho_gt_K_over_47: bool = True
+    exclude_if_rho_gt_K_over_47: Literal[True] = True
     participation_target: float = Field(default=0.10, gt=0, le=1)
     feasible_if: Literal["all_seeds", "mean_over_seeds"] = "all_seeds"
     participation_target_fallback: float = Field(default=0.05, gt=0, le=1)
