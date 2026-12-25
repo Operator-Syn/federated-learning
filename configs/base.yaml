@@ -44,7 +44,7 @@ features:
   out_of_stock_flags_months: 3
   not_supplied_flags_months: 3
   both_series: true                  # must be true
-  historical_levels_months: null     # derived: = input_window
+  historical_levels_months: null     # null -> input_window; explicit int allowed
   unlabelled_level_code: no_level
   calendar_month: one_hot            # one_hot | cyclical
   medicine: one_hot
