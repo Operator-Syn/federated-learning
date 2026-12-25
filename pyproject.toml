@@ -30,13 +30,7 @@ dependencies = [
 fedsurge = "fedsurge.cli:main"
 
 [project.optional-dependencies]
-# Optional Flower engine; imported only by src/fedsurge/engine/flower_adapter.py.
-flower = ["flwr[simulation]>=1.12"]
-# Optional NVIDIA FLARE engine; imported only by src/fedsurge/engine/nvflare_adapter.py.
-nvflare = ["nvflare>=2.9.2"]
-
-[dependency-groups]
-# Only needed to run notebooks headlessly, lint, or maintain the Git filter.
+# Development, test, lint, notebook and filter tools: `uv sync --extra dev`.
 dev = [
     "basedpyright>=1.40.3",
     "hypothesis>=6.100",
@@ -47,6 +41,10 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.7",
 ]
+# Optional Flower engine; imported only by src/fedsurge/engine/flower_adapter.py.
+flower = ["flwr[simulation]>=1.12"]
+# Optional NVIDIA FLARE engine; imported only by src/fedsurge/engine/nvflare_adapter.py.
+nvflare = ["nvflare>=2.9.2"]
 
 [build-system]
 # src-layout package: `uv sync` installs fl-thesis into .venv so notebooks, tests and
