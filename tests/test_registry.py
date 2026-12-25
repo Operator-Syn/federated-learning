@@ -13,6 +13,7 @@ REQUIRED = {
     reg.MODELS: {"mlp", "lstm"},
     reg.ENGINES: {"flower", "native", "nvflare"},
     reg.TIMING_OPTIONS: {"lognormal", "trace"},
+    reg.DEADLINE_RULES: {"fixed_p90", "predicted"},
     reg.SCENARIOS: {"S0", "S1", "S2", "S3", "S4"},
     reg.LABEL_SERIES: {"registered", "allocation"},
     reg.FEATURE_SCALINGS: {"log1p", "client_zscore", "global_zscore"},
@@ -34,8 +35,17 @@ def test_engine_registry_has_three_entries_flower_first() -> None:
 def test_all_registries_indexed_by_config_key() -> None:
     assert set(reg.ALL_REGISTRIES) == {
         "selection.mechanism", "model.name", "engine.name", "timing.option",
-        "availability.scenario", "labels.series", "features.scaling",
+        "timing.deadline_rule", "availability.scenario", "labels.series", "features.scaling",
     }  # fmt: skip
+
+
+def test_membership_and_get_do_not_raise_for_unknown() -> None:
+    assert "f3ast" in reg.MECHANISMS
+    assert "nope" not in reg.MECHANISMS
+    assert reg.MECHANISMS.get("f3ast") is reg.MECHANISMS["f3ast"]
+    assert reg.MECHANISMS.get("nope") is None
+    with pytest.raises(reg.UnknownOptionError):
+        _ = reg.MECHANISMS["nope"]
 
 
 @pytest.mark.parametrize("registry", list(REQUIRED))
