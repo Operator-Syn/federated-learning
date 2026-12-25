@@ -1,0 +1,35 @@
+name: Checks
+
+# One required status check for the repository: the job is named `checks`. No path
+# filter, so a pull request that touches only docs still reports it and can merge.
+# `make check` skips the spec audit when latexmk is absent, and nothing here needs
+# data/raw (git-ignored), so the same command runs on a clean runner.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install the locked environment
+        run: uv sync --locked
+
+      - name: Run make check
+        run: make check
