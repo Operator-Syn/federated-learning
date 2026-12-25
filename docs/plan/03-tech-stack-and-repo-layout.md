@@ -1,0 +1,115 @@
+# 03. Tech Stack and Repository Layout
+
+## Stack
+
+Named in the chapters: Python, PyTorch (Ch3 3.4.8 custom option, and the ML library behind the models),
+Flower and the other frameworks as options (Ch3 3.4.8), pandas and SciPy for statistics (Ch3 3.5.5),
+SGD with class-weighted cross-entropy (Ch3 3.4.7). Everything else below is an `ASSUMPTION` chosen for a
+small, reproducible research codebase.
+
+| Purpose | Package | Notes |
+|---|---|---|
+| Language | Python 3.11 | 3.11 or 3.12; pick one and pin it |
+| Environment | `uv` (or `venv` + `pip`) | lock file committed |
+| Deep learning | `torch` | CPU is enough for the MLP; CUDA optional (RTX 4050 on Yash's laptop) |
+| Arrays | `numpy` | `np.random.Generator` with `SeedSequence` for all randomness |
+| Tables | `pandas`, `pyarrow` | Parquet for interim and processed data and logs |
+| Spreadsheets | `openpyxl` | reads the 31 workbooks (`data_only=True`) |
+| Metrics | `scikit-learn` | `balanced_accuracy_score`, `recall_score`, `confusion_matrix`; also the centralized sanity models |
+| Statistics | `scipy` (`scipy.stats.wilcoxon`, `t`), `statsmodels` (`multipletests(method="holm")`) | Holm can be hand-written as a cross-check |
+| Config | `pydantic` v2 + `PyYAML` | typed schema, validation, defaults; one YAML per experiment |
+| CLI | `typer` | `fedsurge data build`, `fedsurge run`, `fedsurge exp exp1`, ... |
+| FL framework (optional engine) | `flwr[simulation]` | only in `engine/flower`; not imported elsewhere |
+| Plots | `matplotlib` | one style file; Times New Roman for thesis figures |
+| Progress / logs | `rich` or `tqdm`, stdlib `logging` | |
+| Parallel seeds | `joblib` or `concurrent.futures.ProcessPoolExecutor` | one process per run; set `torch.set_num_threads(1)` per worker |
+| Tests | `pytest`, `hypothesis` (optional) | |
+| Quality | `ruff` (lint + format), `mypy` (optional), `pre-commit` | |
+| Notebooks | `jupyter` | EDA notebook lives in `notebooks/`, reads processed data only |
+
+Pin exact versions in the lock file at scaffold time. Record `torch`, `numpy` and `flwr` versions in every
+run's provenance file.
+
+## Environment setup (Garuda Linux, Arch based)
+
+```bash
+sudo pacman -S --needed python git base-devel   # or use uv's managed Python
+curl -LsSf https://astral.sh/uv/install.sh | sh  # or: pacman -S uv
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -e ".[dev]"            # core + test tools
+uv pip install -e ".[flower]"         # only when the Flower engine is needed
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+GPU is optional. With 47 clients, about 300 training rows each and a 64/32 MLP, CPU runs in seconds per
+round; parallelizing seeds across CPU cores is a bigger speedup than CUDA.
+
+## Repository layout
+
+```
+thesis-fl-sim/
+  README.md
+  pyproject.toml                # deps, extras: dev, flower
+  uv.lock
+  .gitignore                    # data/raw, data/interim, data/processed, runs/, *.xlsx
+  .pre-commit-config.yaml
+  configs/
+    base.yaml                   # every default from 04-config-reference.md
+    data/default.yaml
+    scenarios/S0.yaml .. S4.yaml
+    mechanisms/baseline.yaml f3ast.yaml rbcs_f.yaml e3cs.yaml
+    models/mlp.yaml lstm.yaml
+    experiments/
+      tuning.yaml pilot.yaml
+      validation_check1.yaml .. validation_check4.yaml
+      exp1.yaml exp2.yaml exp3.yaml
+      sensitivity_surge13.yaml sensitivity_surge20.yaml
+      sensitivity_random_tiers.yaml sensitivity_deadline_short.yaml sensitivity_deadline_long.yaml
+  data/
+    raw/                        # copies of the 31 workbooks (never committed)
+    interim/                    # cells.parquet, clean.parquet
+    processed/                  # labelled.parquet, features_<hash>.parquet, clients/
+    reference/                  # medicine_groups.csv, station_ids.csv, year_rules.yaml (committed, no records)
+  src/fedsurge/
+    __init__.py
+    cli.py
+    config/       schema.py loader.py registry.py
+    data/         ingest.py clean.py relabel.py window.py labels.py features.py splits.py clients.py characterize.py checks.py
+    availability/ tiers.py scenarios.py markov.py
+    timing/       draws.py round_time.py
+    models/       mlp.py lstm.py params.py
+    training/     local.py centralized.py class_weights.py
+    selection/    base.py baseline.py f3ast.py rbcs_f.py e3cs.py floor.py aggregators.py
+    engine/       native.py flower_adapter.py seeds.py
+    metrics/      participation.py balanced_accuracy.py threshold.py duration.py
+    stats/        ci.py wilcoxon.py holm.py robustness.py
+    experiments/  planner.py tuning.py pilot.py validation.py exp1.py exp2.py exp3.py sensitivity.py
+    logging/      runlog.py provenance.py
+    reporting/    tables.py figures.py style.mplstyle
+  tests/
+    data/ availability/ timing/ selection/ models/ engine/ metrics/ stats/
+    fixtures/                   # tiny synthetic workbooks and client sets, no real records
+  notebooks/
+    01_eda.ipynb                # can absorb the eda-prompt instructions
+  runs/                         # run folders (gitignored)
+  results/                      # aggregated tables and figures (commit the small CSV/MD/PNG outputs)
+  docs/
+    mechanism_review.md         # Objective 1 record (criteria table per mechanism)
+    decisions.md                # dated log of choices Yash makes
+    plan/                       # copy of this implementation plan
+```
+
+## Reusing existing work
+
+`data-check/scripts/` already holds working logic the new package should port, with tests:
+
+| Existing script | Port to | What to keep |
+|---|---|---|
+| `parse_blocks.py` | `data/ingest.py` | block detection by every "Name of BHS" cell, month from block position, 9-column blocks |
+| `count_rules.py` | `data/relabel.py`, `data/window.py`, `data/checks.py` | year relabel table, misspelling map, window, count assertions |
+| `ch3_current_rule.py` | `data/checks.py`, `availability/tiers.py` | the current window (Amlodipine 10 mg 2026 band left out) and tier figures |
+| `demand_levels.py` | `data/labels.py` | ratio rule; but it labels from allocation with 6 supplied months and the old split, see `15-...md` |
+| `noniid.py`, `station_zero_share.py`, `tiers.py` | `data/characterize.py` | per-station characterization |
+| `floor_sim.py` | `tests/selection/test_floor_sim_regression.py` | count-based floor behaviour on real shares and tiers |
+| `eda-prompt/eda_prompt_2026-12-17.txt` | `notebooks/01_eda.ipynb` | update its label rule and split to the current Ch3 before use |
