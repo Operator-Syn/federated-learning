@@ -1,0 +1,120 @@
+# 15. Assumptions and Open Questions
+
+## Settled (Yash's answers on Dec 20, written into Ch1 and Ch3 on Dec 25)
+
+| Question | Answer (his words) | What the plan does |
+|---|---|---|
+| Q1. Which series sets the demand label: registered patients or allocation? | "both because there is relation on it based on the dataset" | `labels.series` supports `registered` and `allocation`; registered and allocation features are always both model inputs. Ch3 3.3.2 and Table 3.3 now make registered the default label series with allocation as a switch; Ch1 Key Definitions and Appendix A were brought in line on Dec 25. |
+| Q2. How much history before a month gets a label? | "Six months" | `labels.min_positive_history = 6`; now in Ch3 Eq 3.4 (no label if N_P < 6). |
+| Q3. Does a month with a current value of 0 get a label? | "Not supplied flag" | Such a month is not supplied: no label, not a target (`labels.zero_current = exclude`); `not_supplied_lag1..3` flags carry the information into later targets' inputs. |
+| Q4. Stations slower than the deadline? | "Keep it as is" | Fixed speeds for the whole run, no per-round jitter; `n_stations_d_gt_D` reported for every seed. Whether those stations still return is Q18. |
+| Q5. Feasibility over seeds? | "Every seed" | A configuration is feasible only when every station reaches the participation target u(s) >= 0.10 in every one of the 10 seeds. Not yet written in Ch3 3.5, so the plan marks it `ASSUMPTION`. |
+
+Label shares under the new default (registered, six months, zero months excluded): train 8,009 targets,
+validation 2,058, test 2,066; training below usual 1.5%, usual 84.8%, surge 13.7%. The same rules on
+allocation give 8,013 / 2,094 / 2,068 and 1.1% / 90.0% / 8.8%. Ch1 1.4 now quotes about 14% surge and about
+1% below usual (data-check/scripts/ch1_class_shares.py).
+
+Also settled by the Dec 25 chapter changes:
+
+- **Experiments map to objectives:** SO4 is split into (a) Experiment 1 for RQ3, (b) Experiment 2 for RQ4,
+  (c) Experiment 3 for RQ5.
+- **Names:** rho is the participation floor; 0.10 is the participation target (config `exp2.participation_target`).
+- **Round duration:** Ch3 3.5.4, Eq 3.20, RD(t) = min(D, slowest selected station), unreachable counts as D.
+- **Outperform (RQ5):** minimum participation significantly higher and overall BA not significantly lower,
+  by Wilcoxon with Holm. This also settles the core of the old Q9 (which tests decide RQ5).
+
+## Open questions for Yash
+
+Each open question has a default so the code can run now. The default is in `04-config-reference.md`.
+
+**Q5. E3CS and the floor.** E3CS does not see availability as published (failed clients are replaced by the
+global model). Eq 3.12 and Ch3 3.4.5 define floor stations among checked-in stations under every
+mechanism, so the default (fixed Dec 25 after the plan review) is: the floor picks only behind stations
+that checked in, and E3CS's own rule fills the remaining places from all 47. Still open: should E3CS's own
+rule also see check-ins in this design? Only matters if E3CS is the mechanism used.
+
+**Q7. Timing reference values.** Ch3 3.4.9 leaves the medians of time per sample and bandwidth as
+"[values to be set]". Default: 1.0 each in arbitrary units, model size = parameters x 4 bytes. Only ratios
+matter, but the split between training time and upload time depends on these values.
+
+**Q9. Holm family and extra tested metrics.** The outperform rule fixes two tests per scenario (minimum
+participation, overall BA). Do station-level BA (low-tier mean), time to threshold and round duration also go
+through Wilcoxon in the same Holm family? Default: yes, one family per experiment.
+
+**Q10. Experiment 1 comparisons.** Default: each intermittent scenario against S0 for the baseline, paired by seed.
+
+**Q11. Tuning details.** Hidden-layer grid (default 32/16, 64/32, 128/64) and number of tuning seeds (default 3).
+
+**Q12. Mechanism for initial results.** No mechanism is locked in. Default: F3AST for the first Exp 2 and
+Exp 3, since Ch3 writes out its equations; RBCS-F and E3CS added in M5. Alternative: run Exp 2 for all three
+and let the results chapter justify the choice.
+
+**Q13. Software.** Default: native PyTorch engine first, Flower adapter second with an equivalence test.
+Project notes from Dec 14 recorded Flower plus PyTorch; Ch3 now lists six options.
+
+**Q14. Therapeutic groups.** Confirm the five-group mapping in `05-data-pipeline.md` (Carvedilol and
+Metoprolol are placed with antihypertensives; "Clonidine 150mg" is likely 150 mcg).
+
+**Q15. F3AST details to check against Ribero et al. (2023).** Whether the rate update counts selection or
+successful return (Ch3 writes selection), and whether the unnormalized weights p/r need any safeguard.
+
+**Q16. Threshold for the surge sensitivity runs.** Recompute tau under the 1.3 and 2.0 labels from a
+baseline S0 run on those labels (default), or keep the main tau?
+
+**Q18. Reachable stations slower than the deadline.** Ch3 3.4.1 and 3.4.4 say every reachable selected
+station returns (F3AST's selected stations "return within the round"), while Ch3 3.5.1 mentions stations
+that "fail to complete their assigned tasks within the round deadline". Default (`timing.timeout_reachable
+= false`): they return and the round time is capped at D by Eq 3.20. Alternative (`true`): a reachable
+station with d(s) > D sends no update. `n_stations_d_gt_D` shows how often it matters; mostly in the
+deadline x0.5 sensitivity run.
+
+**Q17. Test window wording in Ch3 Table 3.5.** The limitations row says "a three-month test window", while
+3.3.3 tests on November to December 2025 (two months). The plan follows 3.3.3. A wording fix for the doc,
+not a code question.
+
+## Assumptions made in this plan
+
+| Area | Assumption | Where to change |
+|---|---|---|
+| Features | log1p scaling, no pooled statistics; missing filled with 0 plus indicator; one-hot calendar month; level lags = input window; a "no level" category | `features.*` |
+| LSTM | 1 layer, 32 units, static features concatenated after the LSTM | `model.lstm.*` |
+| MLP | ReLU, no dropout | `model.*` |
+| Training | plain SGD without momentum or weight decay; new optimizer each round | `train.*` |
+| Class weights | balanced formula over classes present at the station | `train.class_weights` |
+| Evaluation | last-round model; validation every round; pooled server-side evaluation | `metrics.*` |
+| Timing | medians 1.0, B = parameters x 4; empty round lasts D; no server time (no per-round jitter is now Yash's decision) | `timing.*` |
+| Floor | ties broken at random; counts are selections | `selection.floor.*` |
+| Tiers | random tier assignment redrawn per seed in the sensitivity run | `tiers.assignment` |
+| Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
+| Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005 | `exp.pilot_rule` |
+| Validation | check 1 tolerance 0.05 BA; check 2 99% binomial intervals | `validation.*` |
+| Engine | native first; deterministic CPU runs | `engine.*` |
+| Early track | Dec 26 to Jan 17 dates for M0 to M4 | `13-milestones-and-checkpoints.md` |
+
+## Fixed after the plan review (Dec 25)
+
+Yash (Dec 25): the thesis draft chapters are the source of truth, so these changes bring the plan in line with them.
+
+
+- E3CS floor: floor stations come only from checked-in stations under every mechanism (Eq 3.12, Ch3 3.4.5).
+- Pilots: the T pilot (baseline, S0) runs in M4; the Experiment 2 pilot (adapted, S2, K = 10, rho = 0.10)
+  runs in M6 after the mechanism exists.
+- Experiment 3 baseline: reused from Experiment 1 only if Experiment 2 picks K = 10; otherwise rerun at the
+  chosen K.
+- Feasibility in every seed: kept, marked `ASSUMPTION` because Ch3 3.5 does not say it yet.
+- Slow reachable stations: the plan now follows Ch3 3.4.1 and 3.4.4 (every reachable selected station
+  returns); the case of d(s) > D is Q18.
+- Wording matched to the doc: contribution source (Tab 13), `splits.train` note, tau source, Ch1 1.2
+  record counts added to the expected counts, superseded reference outputs named.
+
+## Raised during implementation
+
+(The coding agent adds new questions here with the date and the default it used.)
+
+- 2026-12-25: The default engine changed to `flower`; `native` and `nvflare` are selectable through `engine.name`. Decision by Yash, recorded in `docs/decisions.md`. Default used: `flower`.
+- 2026-12-25: Config schema carries the chapter's grids as `exp.tuning_grid`, `exp2.K_grid` and `exp2.rho_grid`, none of which is a key in chapter 04. Default used: the grid values named in Ch3 3.4.10 and Table 3.3. Question: keep these as config keys or leave grids only in experiment YAMLs?
+- 2026-12-25: `timing.model_size` stays null at config parse because the input dimension comes from the built feature matrix. Default used: `ResolvedConfig.with_model_size(n_parameters)` fills `n_parameters * 4` once a model exists; no feature dimension is invented at parse time.
+- 2026-12-25: Scenario, mechanism, model and data YAMLs are fragments, merged by the loader's `extends` key; only `configs/base.yaml` is a complete config. Default used: loader consumes `extends`; experiment files are overlays.
+- 2026-12-25 The plan copy in `docs/plan/reference/` redacts station names and the source document's personal name for the public repository; see `docs/decisions.md`.
+- 2026-12-25 `scripts/check_glossary.py` still looks for `src/fl_thesis/federation/policies.py` and will report `spec-check` skipped while the simulation lives in `src/fedsurge/`. Default used: leave the check unchanged at M0 and point it at the `fedsurge` selection registry when selection is implemented (M4/M5). Question: should `spec-check` compare glossary policy ids (`adaptive_sampling`, `resource_aware`, `fair_sampling`, `baseline_uniform`) with config mechanism names (`baseline_fedavg`, `f3ast`, `rbcs_f`, `e3cs`), and if so, what is the mapping?
