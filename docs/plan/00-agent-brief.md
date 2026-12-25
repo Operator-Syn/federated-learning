@@ -78,13 +78,13 @@ Use the numbered TODOs in `14-todos.md` as your task list and tick them in your 
 
 ```bash
 uv venv --python 3.11 && source .venv/bin/activate && uv pip install -e ".[dev]"
-fedsurge data build                       # M1, asserts counts
-fedsurge data report                      # T-data-1..3
-fedsurge exp tuning                       # baseline, S0
-fedsurge exp pilot                        # T pilot: baseline, S0
-fedsurge validate check1 && fedsurge validate check2
-fedsurge exp exp1                         # 80 runs
-fedsurge results check exp1 && fedsurge results report exp1
+ambagai data build                       # M1, asserts counts
+ambagai data report                      # T-data-1..3
+ambagai exp tuning                       # baseline, S0
+ambagai exp pilot                        # T pilot: baseline, S0
+ambagai validate check1 && ambagai validate check2
+ambagai exp exp1                         # 80 runs
+ambagai results check exp1 && ambagai results report exp1
 ```
 
 ## When you finish a milestone
