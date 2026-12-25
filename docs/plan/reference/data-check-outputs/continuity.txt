@@ -1,0 +1,40 @@
+Captorpil 25mg Dec(band1)->Jan(band2) allocation: totals 25->25, equal 47/47, mean abs gap 0.00
+Captorpil 25mg Dec(band1)->Jan(band2) registered: totals 49->49, equal 47/47, mean abs gap 0.00
+Captorpil 25mg Dec(band2)->Jan(band1) allocation: totals 28->23, equal 40/47, mean abs gap 0.15
+Captorpil 25mg Dec(band2)->Jan(band1) registered: totals 53->41, equal 36/47, mean abs gap 0.34
+Gliclazide 80mg Dec(band1)->Jan(band2) allocation: totals 285->313, equal 38/47, mean abs gap 0.81
+Gliclazide 80mg Dec(band1)->Jan(band2) registered: totals 920->980, equal 29/47, mean abs gap 1.96
+Gliclazide 80mg Dec(band2)->Jan(band1) allocation: totals 419->178, equal 6/47, mean abs gap 5.21
+Gliclazide 80mg Dec(band2)->Jan(band1) registered: totals 1337->534, equal 4/47, mean abs gap 17.26
+Amlodipine 10mg Dec(band2)->Jan(band1) allocation: totals 1318->1330, equal 32/47, mean abs gap 0.85
+Amlodipine 10mg Dec(band2)->Jan(band1) registered: totals 4330->4359, equal 22/47, mean abs gap 2.96
+Amlodipine 10mg Dec(band1)->Jan(band2) allocation: totals 1550->1091, equal 4/47, mean abs gap 9.89
+Amlodipine 10mg Dec(band1)->Jan(band2) registered: totals 5079->3620, equal 4/47, mean abs gap 31.51
+  ref Amlodipine 5mg Dec(band1)->Jan(band2) allocation: totals 1724->1725, equal 36/47, mean abs gap 1.43
+  ref Aspirin 80mg Dec(band2)->Jan(band1) allocation: totals 241->247, equal 39/47, mean abs gap 0.26
+  ref Atorvastatin 20mg Dec(band1)->Jan(band2) allocation: totals 442->441, equal 37/47, mean abs gap 0.40
+  ref Atorvastatin 40mg Dec(band1)->Jan(band2) allocation: totals 553->565, equal 32/47, mean abs gap 0.38
+  ref Atorvastatin 80mg Dec(band2)->Jan(band1) allocation: totals 18->15, equal 44/47, mean abs gap 0.06
+  ref Carvedilol 12.5mg Dec(band1)->Jan(band2) allocation: totals 1->1, equal 47/47, mean abs gap 0.00
+  ref Carvedilol 6.25mg Dec(band2)->Jan(band1) allocation: totals 174->168, equal 39/47, mean abs gap 0.47
+  ref Clonidine 150mg Dec(band2)->Jan(band1) allocation: totals 26->29, equal 43/47, mean abs gap 0.11
+  ref Clonidine 75mcg tab Dec(band2)->Jan(band1) allocation: totals 36->37, equal 44/47, mean abs gap 0.06
+  ref Clopidogrel 75mg Dec(band1)->Jan(band2) allocation: totals 560->566, equal 33/47, mean abs gap 0.72
+  ref Dapagliflozin 10mg Dec(band2)->Jan(band1) allocation: totals 22->22, equal 41/47, mean abs gap 0.13
+  ref Glibenclamide 5mg Dec(band1)->Jan(band2) allocation: totals 99->102, equal 45/47, mean abs gap 0.06
+  ref Glicla 60mg Dec(band2)->Jan(band1) allocation: totals 70->72, equal 43/47, mean abs gap 0.13
+  ref Gliclazide 30mg Dec(band1)->Jan(band2) allocation: totals 35->38, equal 44/47, mean abs gap 0.06
+  ref ISMN 30mg Dec(band2)->Jan(band1) allocation: totals 72->71, equal 46/47, mean abs gap 0.02
+  ref Losartan + HCTZ 50 12.5mg Dec(band1)->Jan(band2) allocation: totals 59->59, equal 47/47, mean abs gap 0.00
+  ref Losartan 100mg Dec(band2)->Jan(band1) allocation: totals 321->341, equal 38/47, mean abs gap 0.43
+  ref Losartan 50mg Dec(band1)->Jan(band2) allocation: totals 3614->4021, equal 26/47, mean abs gap 8.66
+  ref Losartan 50mg + Amlodipine 5mg Dec(band1)->Jan(band2) allocation: totals 48->48, equal 47/47, mean abs gap 0.00
+  ref Metformin 500mg Dec(band2)->Jan(band1) allocation: totals 937->944, equal 36/47, mean abs gap 0.28
+  ref Metoprolol 100mg Dec(band2)->Jan(band1) allocation: totals 12->11, equal 44/47, mean abs gap 0.06
+  ref Metoprolol 50mg Dec(band1)->Jan(band2) allocation: totals 183->178, equal 43/47, mean abs gap 0.23
+  ref Rosuvastatin 10mg Dec(band2)->Jan(band1) allocation: totals 35->42, equal 40/47, mean abs gap 0.23
+  ref Rosuvastatin 20mg Dec(band2)->Jan(band1) allocation: totals 49->52, equal 42/47, mean abs gap 0.11
+  ref Simvastatin 20mg Dec(band2)->Jan(band1) allocation: totals 152->154, equal 44/47, mean abs gap 0.09
+  ref Simvastatin 40mg Dec(band2)->Jan(band1) allocation: totals 40->44, equal 43/47, mean abs gap 0.13
+  ref Telmisartan 40mg Dec(band2)->Jan(band1) allocation: totals 103->111, equal 36/47, mean abs gap 0.30
+  ref Trimetazidine 35mg Dec(band2)->Jan(band1) allocation: totals 166->163, equal 38/47, mean abs gap 0.32
