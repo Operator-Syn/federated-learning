@@ -18,7 +18,7 @@ Source: Ch3 3.3 to 3.3.3, Table 3.1, Appendix A, `data-check/` scripts, EDA prom
 | 10. Checks | `data/checks.py` | every stage | assertions; cleaning log listing every check, including checks that found nothing |
 
 Each stage writes Parquet plus a small JSON manifest (row counts, config hash, input hashes) so later
-stages can skip work when nothing changed. `fedsurge data build` runs the chain.
+stages can skip work when nothing changed. `ambagai data build` runs the chain.
 
 Superseded reference outputs: `reference/data-check-outputs/tiers.txt`, `station_zero_share.txt`,
 `demand_levels.txt`, `surge.txt` and `label_rules.txt` come from older windows or label rules (for example
