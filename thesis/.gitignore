@@ -1,0 +1,11 @@
+# LaTeX build artifacts. The PDF is generated, not committed: rebuild with `latexmk -pdf cs_thesis_main.tex`.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+cs_thesis_main.pdf
