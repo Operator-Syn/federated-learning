@@ -46,7 +46,7 @@ NAME_PATTERN = r'^name\s*=\s*"{name}"\s*$'
 # Folders the project creates on first use. A map may name them; they need not exist in a clone.
 LOCAL_ONLY = (".git/", ".venv/", "runs/", "data/")
 # Trees where an ignored file on disk is a defect (relative to PROJECT_DIR).
-CHECKED_TREES = ("src/", "scripts/", "docs/")
+CHECKED_TREES = ("src/", "scripts/", "tests/", "docs/")
 # Ignored paths that are not defects: editor configuration and LaTeX build outputs. The repository
 # ignores them on purpose and a clone regenerates them, so they are not source that went missing.
 IGNORED_OK = ("docs/.obsidian/", "docs/spec/technical-spec.")
@@ -123,11 +123,12 @@ def names(*files: str) -> Callable[[str], bool]:
 def rules() -> list[Rule]:
     """Coverage rules, derived from this repository's layout.
 
-    There is no instruction-file rule because the repository has no AGENTS.md, CLAUDE.md,
-    CONTRIBUTING.md or equivalent: its READMEs are the governing documents, and they are covered
-    below. There is no tests rule because there is no test suite; the checks are scripts.
+    AGENTS.md is the standing instruction file; the READMEs are the governing documents and are
+    covered below. tests/ is covered by one folder span, like scripts/; its suite is described by
+    the tests row in the repository map and runs under `make test`.
     """
     return [
+        Rule("instructions", names(PREFIX + "AGENTS.md"), False),
         Rule(
             "READMEs",
             names(
@@ -151,6 +152,7 @@ def rules() -> list[Rule]:
         ),
         Rule("documents", tree("docs/", (".md",)), False),
         Rule("source modules", tree("src/", (".py",)), False),
+        Rule("tests", tree("tests/", (".py",)), True),
         # scripts/ is covered by one folder span: every script is documented row by row in
         # scripts/README.md, and duplicating that table here would be a second copy to keep true.
         Rule("scripts", tree("scripts/"), True),
