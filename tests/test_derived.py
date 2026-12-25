@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from fedsurge.config.loader import ConfigError, build_config, load_config
-from fedsurge.config.schema import ResolvedConfig
-from fedsurge.models.params import (
+from ambagai.config.loader import ConfigError, build_config, load_config
+from ambagai.config.schema import ResolvedConfig
+from ambagai.models.params import (
     BYTES_PER_PARAMETER,
     count_parameters,
     mlp_parameter_count,

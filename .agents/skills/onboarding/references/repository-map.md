@@ -22,9 +22,9 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 | Check a citation against the DOI registries | `scripts/openalex_match.py` | `docs/literature/method/04-included.csv`, then `make literature-match` — needs network |
 | Add or change a repository check | `scripts/README.md` | `scripts/selftest_gates.py`, then `make selftest`, then `make check` |
 | Set up a fresh clone | `notebooks/README.md` | `scripts/setup_git_hooks.py` and `scripts/setup_notebook_filters.py`, then `make sync` |
-| Change a config key, default, experiment YAML or CLI verb | `src/fedsurge/config/schema.py` | `src/fedsurge/config/loader.py`, `src/fedsurge/config/registry.py`, `src/fedsurge/cli.py`, `configs/` and `tests/`, then `fedsurge config show --experiment exp1` and `make check` |
-| Add or switch a thesis option (engine, model, mechanism, scenario, timing option, label series, scaling) | `src/fedsurge/config/registry.py` | the option's one module under `src/fedsurge/` and its config string in `docs/plan/04-config-reference.md`; an unknown string fails listing the valid options; `AGENTS.md` records the convention |
-| Implement or change the simulation, client selection or evaluation | `docs/plan/07-selection-and-aggregation.md` | the matching module under `src/fedsurge/` (module tree below), `docs/spec/sections/05-policies.tex` and `docs/spec/sections/06-metrics.tex` as the contract, then `make check`; `flwr`/`nvflare` imports stay in `src/fedsurge/engine/` only |
+| Change a config key, default, experiment YAML or CLI verb | `src/ambagai/config/schema.py` | `src/ambagai/config/loader.py`, `src/ambagai/config/registry.py`, `src/ambagai/cli.py`, `configs/` and `tests/`, then `ambagai config show --experiment exp1` and `make check` |
+| Add or switch a thesis option (engine, model, mechanism, scenario, timing option, label series, scaling) | `src/ambagai/config/registry.py` | the option's one module under `src/ambagai/` and its config string in `docs/plan/04-config-reference.md`; an unknown string fails listing the valid options; `AGENTS.md` records the convention |
+| Implement or change the simulation, client selection or evaluation | `docs/plan/07-selection-and-aggregation.md` | the matching module under `src/ambagai/` (module tree below), `docs/spec/sections/05-policies.tex` and `docs/spec/sections/06-metrics.tex` as the contract, then `make check`; `flwr`/`nvflare` imports stay in `src/ambagai/engine/` only |
 | Read the plan, checkpoints or open questions | `docs/plan/README.md` | `docs/plan/13-milestones-and-checkpoints.md`, `docs/plan/14-todos.md`, `docs/plan/15-assumptions-and-open-questions.md`; record choices in `docs/decisions.md` |
 | Place or check partner workbooks | `data/lrd-manifest.json` | `data/raw/` locally only (git-ignored, now at `data/raw/lrd/`), never committed; `docs/plan/05-data-pipeline.md` for the block offsets and checks |
 | Reproduce the technical specification PDF | `docs/spec/Makefile` | `make spec`, then `make spec-audit` — the audit needs `latexmk` |
@@ -50,25 +50,25 @@ installs it and the notebooks, scripts and tests import one copy instead of carr
 | `src/fl_thesis/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
 | `thesis/` | the thesis paper's LaTeX source as exported: the main file `thesis/cs_thesis_main.tex`, the chapters under `thesis/chap1/` to `thesis/chap6/`, `thesis/frontmatter/`, the appendices under `thesis/appA/`, and the class, bibliography style and images beside them. The compiled PDF is not committed |
 
-Simulation package `src/fedsurge/` (M0 implements the config and CLI layers; the other modules are
+Simulation package `src/ambagai/` (M0 implements the config and CLI layers; the other modules are
 documented stubs until the milestone named in `docs/plan/14-todos.md`):
 
 | Path | Holds |
 |---|---|
-| `src/fedsurge/__init__.py`, `src/fedsurge/cli.py` | package marker; Typer CLI (`config show`, `data build/report`, `run`, `exp`, `results check/collect/report`, `validate check1..check4`), stubs exit 1 until their milestone |
-| `src/fedsurge/config/__init__.py`, `src/fedsurge/config/schema.py`, `src/fedsurge/config/loader.py`, `src/fedsurge/config/registry.py` | resolved Pydantic config, validation and derived values; layered YAML loader (`extends`, `--set` overrides); option registries (mechanisms, models, engines, timing options, scenarios, label series, scaling) |
-| `src/fedsurge/data/__init__.py`, `src/fedsurge/data/ingest.py`, `src/fedsurge/data/clean.py`, `src/fedsurge/data/relabel.py`, `src/fedsurge/data/window.py`, `src/fedsurge/data/checks.py`, `src/fedsurge/data/labels.py`, `src/fedsurge/data/features.py`, `src/fedsurge/data/splits.py`, `src/fedsurge/data/clients.py`, `src/fedsurge/data/characterize.py` | data pipeline stubs (M1): ingest, clean, relabel, windows, checks, label series, features, splits, client partition, summary |
-| `src/fedsurge/availability/__init__.py`, `src/fedsurge/availability/tiers.py`, `src/fedsurge/availability/scenarios.py`, `src/fedsurge/availability/markov.py` | availability tiers, S0-S4 and Markov stickiness stubs (M2) |
-| `src/fedsurge/timing/__init__.py`, `src/fedsurge/timing/draws.py`, `src/fedsurge/timing/round_time.py` | round-time draws and Eq 3.15/3.20 stubs (M2) |
-| `src/fedsurge/models/__init__.py`, `src/fedsurge/models/mlp.py`, `src/fedsurge/models/lstm.py`, `src/fedsurge/models/params.py` | model stubs (M3); `params.py` holds parameter count and model-size helpers |
-| `src/fedsurge/training/__init__.py`, `src/fedsurge/training/local.py`, `src/fedsurge/training/centralized.py`, `src/fedsurge/training/class_weights.py` | local and centralized training stubs (M3) |
-| `src/fedsurge/selection/__init__.py`, `src/fedsurge/selection/base.py`, `src/fedsurge/selection/baseline.py`, `src/fedsurge/selection/f3ast.py`, `src/fedsurge/selection/rbcs_f.py`, `src/fedsurge/selection/e3cs.py`, `src/fedsurge/selection/floor.py`, `src/fedsurge/selection/aggregators.py` | framework-free selection stubs: baseline, F3AST, RBCS-F, E3CS, participation floor, aggregators (M4/M5) |
-| `src/fedsurge/engine/__init__.py`, `src/fedsurge/engine/flower_adapter.py`, `src/fedsurge/engine/native.py`, `src/fedsurge/engine/nvflare_adapter.py`, `src/fedsurge/engine/seeds.py` | engine adapters (M3); these are the only modules allowed to import `flwr` or `nvflare`; default engine is `flower` |
-| `src/fedsurge/metrics/__init__.py`, `src/fedsurge/metrics/balanced_accuracy.py`, `src/fedsurge/metrics/duration.py`, `src/fedsurge/metrics/participation.py`, `src/fedsurge/metrics/threshold.py` | metric stubs (M4): balanced accuracy, duration, participation, threshold |
-| `src/fedsurge/stats/__init__.py`, `src/fedsurge/stats/ci.py`, `src/fedsurge/stats/holm.py`, `src/fedsurge/stats/wilcoxon.py`, `src/fedsurge/stats/robustness.py` | statistics stubs (M6): confidence intervals, Holm, Wilcoxon, robustness |
-| `src/fedsurge/experiments/__init__.py`, `src/fedsurge/experiments/exp1.py`, `src/fedsurge/experiments/exp2.py`, `src/fedsurge/experiments/exp3.py`, `src/fedsurge/experiments/pilot.py`, `src/fedsurge/experiments/planner.py`, `src/fedsurge/experiments/sensitivity.py`, `src/fedsurge/experiments/tuning.py`, `src/fedsurge/experiments/validation.py` | experiment drivers and validation checks stubs (M4/M5/M6/M8) |
-| `src/fedsurge/logging/__init__.py`, `src/fedsurge/logging/provenance.py`, `src/fedsurge/logging/runlog.py` | provenance and run-log stubs (M3/M6) |
-| `src/fedsurge/reporting/__init__.py`, `src/fedsurge/reporting/figures.py`, `src/fedsurge/reporting/tables.py`, `src/fedsurge/reporting/style.mplstyle` | figure/table reporting stubs and shared matplotlib style (M6) |
+| `src/ambagai/__init__.py`, `src/ambagai/cli.py` | package marker; Typer CLI (`config show`, `data build/report`, `run`, `exp`, `results check/collect/report`, `validate check1..check4`), stubs exit 1 until their milestone |
+| `src/ambagai/config/__init__.py`, `src/ambagai/config/schema.py`, `src/ambagai/config/loader.py`, `src/ambagai/config/registry.py` | resolved Pydantic config, validation and derived values; layered YAML loader (`extends`, `--set` overrides); option registries (mechanisms, models, engines, timing options, scenarios, label series, scaling) |
+| `src/ambagai/data/__init__.py`, `src/ambagai/data/ingest.py`, `src/ambagai/data/clean.py`, `src/ambagai/data/relabel.py`, `src/ambagai/data/window.py`, `src/ambagai/data/checks.py`, `src/ambagai/data/labels.py`, `src/ambagai/data/features.py`, `src/ambagai/data/splits.py`, `src/ambagai/data/clients.py`, `src/ambagai/data/characterize.py` | data pipeline stubs (M1): ingest, clean, relabel, windows, checks, label series, features, splits, client partition, summary |
+| `src/ambagai/availability/__init__.py`, `src/ambagai/availability/tiers.py`, `src/ambagai/availability/scenarios.py`, `src/ambagai/availability/markov.py` | availability tiers, S0-S4 and Markov stickiness stubs (M2) |
+| `src/ambagai/timing/__init__.py`, `src/ambagai/timing/draws.py`, `src/ambagai/timing/round_time.py` | round-time draws and Eq 3.15/3.20 stubs (M2) |
+| `src/ambagai/models/__init__.py`, `src/ambagai/models/mlp.py`, `src/ambagai/models/lstm.py`, `src/ambagai/models/params.py` | model stubs (M3); `params.py` holds parameter count and model-size helpers |
+| `src/ambagai/training/__init__.py`, `src/ambagai/training/local.py`, `src/ambagai/training/centralized.py`, `src/ambagai/training/class_weights.py` | local and centralized training stubs (M3) |
+| `src/ambagai/selection/__init__.py`, `src/ambagai/selection/base.py`, `src/ambagai/selection/baseline.py`, `src/ambagai/selection/f3ast.py`, `src/ambagai/selection/rbcs_f.py`, `src/ambagai/selection/e3cs.py`, `src/ambagai/selection/floor.py`, `src/ambagai/selection/aggregators.py` | framework-free selection stubs: baseline, F3AST, RBCS-F, E3CS, participation floor, aggregators (M4/M5) |
+| `src/ambagai/engine/__init__.py`, `src/ambagai/engine/flower_adapter.py`, `src/ambagai/engine/native.py`, `src/ambagai/engine/nvflare_adapter.py`, `src/ambagai/engine/seeds.py` | engine adapters (M3); these are the only modules allowed to import `flwr` or `nvflare`; default engine is `flower` |
+| `src/ambagai/metrics/__init__.py`, `src/ambagai/metrics/balanced_accuracy.py`, `src/ambagai/metrics/duration.py`, `src/ambagai/metrics/participation.py`, `src/ambagai/metrics/threshold.py` | metric stubs (M4): balanced accuracy, duration, participation, threshold |
+| `src/ambagai/stats/__init__.py`, `src/ambagai/stats/ci.py`, `src/ambagai/stats/holm.py`, `src/ambagai/stats/wilcoxon.py`, `src/ambagai/stats/robustness.py` | statistics stubs (M6): confidence intervals, Holm, Wilcoxon, robustness |
+| `src/ambagai/experiments/__init__.py`, `src/ambagai/experiments/exp1.py`, `src/ambagai/experiments/exp2.py`, `src/ambagai/experiments/exp3.py`, `src/ambagai/experiments/pilot.py`, `src/ambagai/experiments/planner.py`, `src/ambagai/experiments/sensitivity.py`, `src/ambagai/experiments/tuning.py`, `src/ambagai/experiments/validation.py` | experiment drivers and validation checks stubs (M4/M5/M6/M8) |
+| `src/ambagai/logging/__init__.py`, `src/ambagai/logging/provenance.py`, `src/ambagai/logging/runlog.py` | provenance and run-log stubs (M3/M6) |
+| `src/ambagai/reporting/__init__.py`, `src/ambagai/reporting/figures.py`, `src/ambagai/reporting/tables.py`, `src/ambagai/reporting/style.mplstyle` | figure/table reporting stubs and shared matplotlib style (M6) |
 | `configs/` | `configs/base.yaml` holds every default; `configs/data/`, `configs/scenarios/`, `configs/mechanisms/`, `configs/models/` are fragments merged through `extends`; `configs/experiments/` has the 14 experiment overlays |
 | `tests/` | pytest suite for the M0 config schema, loader, derived values, registry, CLI and `.gitignore` coverage |
 
@@ -120,13 +120,13 @@ numbers in the run are right, only that the committed file has no outputs.
   notebook render. `scripts/selftest_gates.py` tests the checkers themselves, not the analysis.
 - **`make spec-audit` skips without `latexmk`.** It prints a notice and `make check` still passes,
   so a green run on a machine without a LaTeX distribution has not audited the specification PDF.
-- **The simulation is scaffolded, not implemented.** `src/fedsurge/` holds the M0 config layer and
+- **The simulation is scaffolded, not implemented.** `src/ambagai/` holds the M0 config layer and
   CLI skeleton plus docstring-only stubs for data, availability, timing, models, training,
   selection, engine, metrics, stats, experiments, logging and reporting; `configs/` holds the M0
   defaults and overlays. `docs/plan/` says when each stub is filled; `docs/spec/` remains the
   contract. The default engine is Flower, with native and NVFlare selectable through `engine.name`.
 - **`spec-check` still looks for the old policy module.** `scripts/check_glossary.py` looks for
-  `src/fl_thesis/federation/policies.py`, which is absent; the simulation lives in `src/fedsurge/`,
+  `src/fl_thesis/federation/policies.py`, which is absent; the simulation lives in `src/ambagai/`,
   so the check reports `skipped` until a later milestone points it at the selection registry. A green
   `spec-check` here means the glossary parses only.
 - **CSV files are ignored repository-wide, by extension, except committed reference inputs and named

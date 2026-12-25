@@ -36,8 +36,8 @@ loader with overrides; registries; CLI skeleton (`data build`, `run`, `exp`, `re
 pytest and ruff wired into pre-commit; CI (GitHub Actions or local `make check`) running tests on fixtures.
 
 CP0 acceptance:
-- [ ] `fedsurge --help` lists the commands.
-- [ ] `fedsurge config show --experiment exp1` prints the resolved config with no unknown keys.
+- [ ] `ambagai --help` lists the commands.
+- [ ] `ambagai config show --experiment exp1` prints the resolved config with no unknown keys.
 - [ ] Invalid values (for example `fl.K = 0`, unknown mechanism) fail validation with a clear message.
 - [ ] `git status` shows no data files tracked; a test asserts `.gitignore` covers `data/raw`.
 
@@ -111,7 +111,7 @@ K = 10, rho = 0.10, needs M5); Exp 2 (13 configurations, 10 seeds) and Exp 3 (8 
 approaches, 10 seeds) on the chosen settings, with the baseline rerun at the chosen K if it is not 10.
 
 CP6 acceptance:
-- [ ] `fedsurge results check` passes for Exp 1 to 3.
+- [ ] `ambagai results check` passes for Exp 1 to 3.
 - [ ] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of T-exp2.
 - [ ] T-exp2 with feasibility against the participation target and the chosen configuration; grid-edge rule applied if needed.
 - [ ] Exp 3 baseline runs use the chosen K (Exp 1 runs reused only when K = 10).

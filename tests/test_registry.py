@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from fedsurge.config import registry as reg
-from fedsurge.config.schema import ResolvedConfig
+from ambagai.config import registry as reg
+from ambagai.config.schema import ResolvedConfig
 
 REQUIRED = {
     reg.MECHANISMS: {"baseline_fedavg", "f3ast", "rbcs_f", "e3cs"},
@@ -24,12 +24,12 @@ REQUIRED = {
 def test_required_keys_present(registry: reg.Registry) -> None:
     assert set(registry) == REQUIRED[registry]
     for entry in registry.values():
-        assert ":" in entry.target and entry.target.startswith("fedsurge.")
+        assert ":" in entry.target and entry.target.startswith("ambagai.")
 
 
 def test_engine_registry_has_three_entries_flower_first() -> None:
     assert reg.ENGINES.names() == ["flower", "native", "nvflare"]
-    assert "fedsurge.engine.nvflare_adapter" in reg.ENGINES["nvflare"].target
+    assert "ambagai.engine.nvflare_adapter" in reg.ENGINES["nvflare"].target
 
 
 def test_all_registries_indexed_by_config_key() -> None:
@@ -61,7 +61,7 @@ def test_unknown_fails_listing_valid_options(registry: reg.Registry) -> None:
 def test_one_entry_adds_a_mechanism_everywhere() -> None:
     with pytest.raises(ValidationError):
         ResolvedConfig.model_validate({"selection": {"mechanism": "fake_mech"}})
-    reg.MECHANISMS.register("fake_mech", "fedsurge.selection.fake:Fake")
+    reg.MECHANISMS.register("fake_mech", "ambagai.selection.fake:Fake")
     try:
         cfg = ResolvedConfig.model_validate({"selection": {"mechanism": "fake_mech"}})
         assert cfg.selection.mechanism == "fake_mech"
@@ -83,7 +83,7 @@ def test_resolve_lazy_and_clear_when_not_implemented() -> None:
 
 
 def test_default_engine_is_flower_in_schema_and_base_yaml() -> None:
-    from fedsurge.config.loader import load_config
+    from ambagai.config.loader import load_config
 
     assert ResolvedConfig().engine.name == "flower"
     assert load_config().engine.name == "flower"
@@ -94,7 +94,7 @@ def test_registry_import_pulls_in_no_framework() -> None:
     import sys
 
     code = (
-        "import sys, fedsurge.config.loader, fedsurge.cli;"
+        "import sys, ambagai.config.loader, ambagai.cli;"
         "bad=[m for m in ('torch','flwr','nvflare') if m in sys.modules];"
         "print(','.join(bad)); raise SystemExit(1 if bad else 0)"
     )

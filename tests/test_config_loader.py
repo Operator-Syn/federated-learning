@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from fedsurge.config.loader import (
+from ambagai.config.loader import (
     ConfigError,
     condition_id,
     config_dir,
@@ -20,7 +20,7 @@ from fedsurge.config.loader import (
     resolved_config_path,
     save_resolved_config,
 )
-from fedsurge.config.schema import ResolvedConfig
+from ambagai.config.schema import ResolvedConfig
 
 EXPERIMENTS = [
     "tuning", "pilot", "validation_check1", "validation_check2", "validation_check3",
@@ -103,16 +103,16 @@ def test_extends_cycle_detected(tmp_path: Path) -> None:
     write(cdir / "experiments" / "b.yaml", {"extends": ["a"]})
     import os
 
-    old = os.environ.get("FEDSURGE_CONFIG_DIR")
-    os.environ["FEDSURGE_CONFIG_DIR"] = str(cdir)
+    old = os.environ.get("AMBAGAI_CONFIG_DIR")
+    os.environ["AMBAGAI_CONFIG_DIR"] = str(cdir)
     try:
         with pytest.raises(ConfigError, match="circular"):
             load_config(experiment="a")
     finally:
         if old is None:
-            del os.environ["FEDSURGE_CONFIG_DIR"]
+            del os.environ["AMBAGAI_CONFIG_DIR"]
         else:
-            os.environ["FEDSURGE_CONFIG_DIR"] = old
+            os.environ["AMBAGAI_CONFIG_DIR"] = old
 
 
 def test_hash_stable_and_sensitive() -> None:

@@ -1,11 +1,11 @@
 ---
 name: fl-thesis-onboarding
-description: "Use when entering, resuming or reviewing work in the fl-thesis repository. Orients from the live checkout and a task-routed map."
+description: "Use when entering, resuming or reviewing work in the AmbagAI repository. Orients from the live checkout and a task-routed map."
 ---
 
-# Onboarding for the fl-thesis repository
+# Onboarding for the AmbagAI repository
 
-`fl-thesis` is the simulation workspace for an inclusion-aware federated learning study on medicine
+`AmbagAI` is the simulation workspace for an inclusion-aware federated learning study on medicine
 surge classification across barangay health centres. This skill gets a reader in cold: confirm the
 checkout, read what governs it, route the task through the map, and verify from the code rather than
 from prose.
@@ -22,7 +22,7 @@ module and `make` target the map names still exists.
 ## 1. Verify scope
 
 The checker exits 2 when the workspace is not this project: `pyproject.toml` missing, or not naming
-`fl-thesis`. Treat that as a damaged or partial checkout, not as a different project, and apply no
+`AmbagAI`. Treat that as a damaged or partial checkout, not as a different project, and apply no
 guidance from this skill until it passes. On exit 1 the map has drifted from the checkout: the
 message names the file that moved, and the map is what needs fixing.
 
@@ -69,7 +69,7 @@ them need the network or LaTeX.
 
 State four facts: the branch and any pre-existing changes, the governing documents you read, the files
 you expect to change, and what the checks cannot prove. That last one is not a formality here: the
-pytest suite pins the `fedsurge` config and CLI scaffold, not the analysis, so `make check` proves
+pytest suite pins the `ambagai` config and CLI scaffold, not the analysis, so `make check` proves
 the logs, notebooks and names are consistent, not that the analysis is right.
 
 ## Keeping the map true

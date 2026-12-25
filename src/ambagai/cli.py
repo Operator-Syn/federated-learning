@@ -1,4 +1,4 @@
-"""``fedsurge`` command line (Typer).
+"""``ambagai`` command line (Typer).
 
 Only ``config show`` does real work at M0. Every other command exists so that the interface is
 fixed and discoverable: it validates its config options (when it takes any), then exits with
@@ -22,11 +22,11 @@ from typing import Annotated, NoReturn
 
 import typer
 
-from fedsurge.config.loader import ConfigError, load_config
-from fedsurge.config.schema import ResolvedConfig
+from ambagai.config.loader import ConfigError, load_config
+from ambagai.config.schema import ResolvedConfig
 
 app = typer.Typer(
-    name="fedsurge",
+    name="ambagai",
     help="Inclusion-aware federated learning simulation: data, runs, experiments and results.",
     no_args_is_help=True,
     add_completion=False,
@@ -66,7 +66,7 @@ class ConfigFormat(StrEnum):
 
 
 def _fail(message: str, code: int) -> NoReturn:
-    typer.echo(f"fedsurge: {message}", err=True)
+    typer.echo(f"ambagai: {message}", err=True)
     raise typer.Exit(code)
 
 
