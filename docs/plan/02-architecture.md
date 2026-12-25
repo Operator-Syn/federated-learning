@@ -13,7 +13,7 @@ Only the selection module and the aggregation weights differ between the baselin
 ## Package map
 
 ```
-fedsurge/                      # Python package (name is a suggestion)
+ambagai/                      # Python package (name is a suggestion)
   config/       schema + loader + registry of named options
   data/         ingest -> clean -> relabel -> window -> labels -> features -> splits -> clients
   availability/ tiers, scenarios S0..S4, Markov outages, pre-generated availability matrix
@@ -27,7 +27,7 @@ fedsurge/                      # Python package (name is a suggestion)
   experiments/  tuning, pilot, validation checks 1-4, exp1, exp2, exp3, sensitivity; run planner
   logging/      run folders, per-round logs, summaries, provenance
   reporting/    tables (CSV + Markdown), figures (matplotlib)
-  cli.py        `fedsurge <command>`
+  cli.py        `ambagai <command>`
 ```
 
 ## Data flow
