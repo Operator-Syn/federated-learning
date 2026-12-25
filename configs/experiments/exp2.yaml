@@ -1,0 +1,5 @@
+# Experiment 2: adapted mechanism configuration, S2; the grid is exp2.K_grid x exp2.rho_grid.
+# K and rho below are the pilot starting point (K=10, rho=0.10).
+extends: [mechanisms/f3ast, scenarios/S2]
+fl: {K: 10}
+selection: {floor: {rho: 0.10}}

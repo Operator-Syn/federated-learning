@@ -1,0 +1,3 @@
+# FRAGMENT: FedAvg baseline: uniform random K stations; no floor (rho is ignored). Use with `extends: [mechanisms/baseline]`.
+selection:
+  mechanism: baseline_fedavg

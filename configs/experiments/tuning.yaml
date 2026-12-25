@@ -1,0 +1,4 @@
+# Baseline tuning (plan 11): baseline, S0, K=10, tuning seeds; grid in exp.tuning_grid.
+extends: [mechanisms/baseline, scenarios/S0]
+fl: {K: 10, T: 150}
+exp: {seeds: [0, 1, 2]}

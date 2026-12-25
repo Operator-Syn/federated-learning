@@ -1,0 +1,146 @@
+# 02. Architecture and Module Map
+
+## Components named in the thesis (Ch3 3.4.1, Figure 3.1)
+
+1. **Server**: holds the global model, runs the selection module each round, combines returned model updates.
+2. **47 station clients**: each holds only its own prepared records and trains the global model locally.
+3. **Availability simulator**: decides from the active scenario which stations can be reached in a round.
+4. **Timing model**: gives each returning station a simulated training plus upload time.
+5. **Logger**: records selected, available and aggregated stations, round duration and validation results every round.
+
+Only the selection module and the aggregation weights differ between the baseline and the adapted mechanism.
+
+## Package map
+
+```
+fedsurge/                      # Python package (name is a suggestion)
+  config/       schema + loader + registry of named options
+  data/         ingest -> clean -> relabel -> window -> labels -> features -> splits -> clients
+  availability/ tiers, scenarios S0..S4, Markov outages, pre-generated availability matrix
+  timing/       station speed and bandwidth draws, round time d(s), deadline D, round duration
+  models/       MLP, LSTM (registry), parameter (de)serialization, model size B
+  training/     local trainer (SGD, class-weighted CE), centralized trainer, class weights
+  selection/    baseline, f3ast, rbcs_f, e3cs, participation floor wrapper, aggregators
+  engine/       native round loop (reference) and optional flower adapter
+  metrics/      participation, balanced accuracy (overall, per station, per tier), time to threshold, round duration
+  stats/        mean and 95% CI, Wilcoxon signed-rank, Holm correction, robustness check
+  experiments/  tuning, pilot, validation checks 1-4, exp1, exp2, exp3, sensitivity; run planner
+  logging/      run folders, per-round logs, summaries, provenance
+  reporting/    tables (CSV + Markdown), figures (matplotlib)
+  cli.py        `fedsurge <command>`
+```
+
+## Data flow
+
+```
+data/raw/*.xlsx
+  -> data.ingest          cells table (file, band, header, station, allocation, distributed, registered)
+  -> data.clean           typed values, flags (out_of_stock, refused, blank vs zero), station ids
+  -> data.relabel         year fixes per band (Captopril band 2 -> 2025, Gliclazide 80 band 2 -> 2025)
+  -> data.window          Jan 2024 .. Dec 2025, 729 blocks, 34,263 cells (asserted)
+  -> data.labels          y(s, m, t) by the ratio rule on the configured series
+  -> data.features        lagged features per target month, leakage-safe
+  -> data.splits          train / val / test by target month
+  -> data.clients         47 client datasets + characterization table
+  -> availability.tiers   station zero-allocation share -> high / medium / low tier
+                                                     |
+config (yaml) --> experiments.runner --> engine.run(config, seed) --> logging (run folder)
+                                                     |
+                               metrics + stats + reporting  -> results tables and figures
+```
+
+## The synchronous round (Ch3 3.4.1, 3.4.4, 3.4.5, 3.4.9)
+
+Everything random that both approaches must share is generated before round 1.
+
+```
+setup(config, seed):
+    streams      = derive_streams(seed)                 # see 09-fl-engine.md
+    clients      = data.load_clients(config.data)
+    avail[t, s]  = availability.generate(config.scenario, tiers, T, streams.availability)
+    speed, bw    = timing.draw(config.timing, streams.timing)
+    d[s]         = timing.round_time(n[s], E, speed[s], bw[s], B)      # Eq 3.15
+    D            = timing.deadline(d, config.timing)                   # Eq 3.16
+    w0           = models.init(config.model, streams.model_init)
+    selector     = selection.build(config.selection, n, K, T)          # floor wrapper around mechanism
+    c[s] = 0                                                           # selection counts
+
+for t in 1..T:
+    V = { s : avail[t, s] }                     # V(t), stations that checked in
+    if selector.sees_availability:
+        candidates = V                          # F3AST, RBCS-F
+    else:
+        candidates = all 47 stations            # baseline, E3CS's own rule
+    S = selector.select(t, candidates, V, K, c) # floor first (always from V, Eq 3.12), then the mechanism's own rule
+    returned = { s in S : avail[t, s] }          # Ch3 3.4.1, 3.4.4: every reachable selected station returns
+                                                 # (timing.timeout_reachable = false; see Q18 for d[s] > D)
+    updates  = { s : training.local_train(w_t, clients[s], E, lr, batch, streams.local(s, t)) for s in returned }
+    w_{t+1}  = selector.aggregate(w_t, updates, S, returned)          # Eq 3.6, 3.11 or the mechanism's own
+               (if returned is empty: w_{t+1} = w_t)
+    duration = timing.round_duration(S, returned, d, D)
+    c[s] += 1 for s in S
+    selector.observe(t, S, returned)            # e.g. F3AST rate update, Eq 3.10
+    val = metrics.evaluate(w_{t+1}, val_pooled)  # every round, for curves and time to threshold
+    log.round(t, S, candidates, returned, floor_stations, duration, val)
+
+test = metrics.evaluate(w_{T+1}, test_pooled, per_station=True)
+log.summary(...)
+```
+
+Round duration rule (`timing.round_duration`, see `06-availability-and-timing.md`):
+
+- Every reachable selected station returns (Ch3 3.4.1, 3.4.4); the round lasts as long as the slowest of
+  them, capped at D (Eq 3.20).
+- If any selected station cannot be reached, the server waits until D.
+
+## Interfaces (Python `Protocol`s)
+
+```python
+class AvailabilityModel(Protocol):
+    def generate(self, T: int, rng: np.random.Generator) -> np.ndarray: ...   # bool [T, 47]
+    def assigned_probability(self) -> np.ndarray: ...                         # float [47], for check 2
+
+class TimingModel(Protocol):
+    def draw(self, rng) -> tuple[np.ndarray, np.ndarray]: ...                 # u(s), b(s)
+
+class Selector(Protocol):
+    name: str
+    sees_availability: bool
+    def reset(self, ctx: "RunContext") -> None: ...
+    def select(self, t: int, candidates: list[int], checked_in: list[int], k: int, counts: np.ndarray, rng) -> list[int]: ...
+    def aggregate(self, w_global, updates: dict[int, "Params"], selected, returned) -> "Params": ...
+    def observe(self, t: int, selected: list[int], returned: list[int]) -> None: ...
+    def state_for_log(self) -> dict: ...                                      # rates, queues, probabilities
+
+class FloorWrapper(Selector):            # composes any Selector, Eq 3.12
+    def __init__(self, inner: Selector, rho: float): ...
+
+class Model(Protocol):                    # torch.nn.Module + metadata
+    input_kind: Literal["flat", "sequence"]
+
+class Engine(Protocol):
+    def run(self, cfg: "RunConfig", seed: int, out_dir: Path) -> "RunSummary": ...
+```
+
+Registries map config strings to classes:
+
+| Registry | Keys |
+|---|---|
+| `selection.mechanism` | `baseline_fedavg`, `f3ast`, `rbcs_f`, `e3cs` |
+| `models.name` | `mlp`, `lstm` |
+| `engine.name` | `native`, `flower` |
+| `timing.option` | `lognormal`, `trace` |
+| `availability.scenario` | `S0`, `S1`, `S2`, `S3`, `S4` |
+| `labels.series` | `registered`, `allocation` |
+| `features.scaling` | `log1p`, `client_zscore`, `global_zscore` |
+
+## Design decisions in this plan
+
+- **Native engine first.** The round loop is written once in plain PyTorch/NumPy (`engine/native`), which
+  is one of the six software options in Ch3 3.4.8 and the easiest to make deterministic. A Flower adapter
+  reuses the same selector, availability and timing objects through a custom Flower `Strategy`, and must
+  match the native engine's per-round logs on a fixed seed. This keeps the software choice open, as Ch3 asks.
+- **Simulation logic is framework-free.** Availability, timing, selection, floor and metrics never import
+  Flower or torch, so they can be unit tested in milliseconds.
+- **Evaluation is server-side on pooled records** (the simulation can see all records; this is how Ch3
+  defines overall balanced accuracy on "pooled test records of all stations").

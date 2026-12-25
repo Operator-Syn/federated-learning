@@ -1,0 +1,3 @@
+# FRAGMENT: availability scenario S3 (two-state Markov outages with stickiness S3_stickiness). Use with `extends: [scenarios/S3]`.
+availability:
+  scenario: S3

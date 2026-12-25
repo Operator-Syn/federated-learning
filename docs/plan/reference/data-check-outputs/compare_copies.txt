@@ -1,0 +1,6 @@
+Captorpil 25mg station-months 564 differ on any field 115 by field {'allocation': 49, 'distributed': 87, 'registered': 85} months with a difference 12
+  band1 monthly allocation totals [23.0, 27.0, 24.0, 24.0, 24.0, 24.0, 24.0, 25.0, 25.0, 25.0, 25.0, 25.0]
+  band2 monthly allocation totals [25.0, 25.0, 26.0, 26.0, 23.0, 24.0, 28.0, 28.0, 28.0, 28.0, 28.0, 28.0]
+Gliclazide 80mg station-months 564 differ on any field 513 by field {'allocation': 456, 'distributed': 459, 'registered': 510} months with a difference 12
+  band1 monthly allocation totals [178.0, 209.0, 211.0, 222.0, 227.0, 249.0, 255.0, 266.0, 275.0, 292.0, 290.0, 285.0]
+  band2 monthly allocation totals [313.0, 310.0, 327.0, 343.0, 362.0, 373.0, 381.0, 385.0, 404.0, 410.0, 419.0, 419.0]

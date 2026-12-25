@@ -1,0 +1,2 @@
+# Check 2: observed versus assigned availability; run over every scenario in exp3.scenarios.
+extends: [mechanisms/baseline, scenarios/S2]

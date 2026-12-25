@@ -1,0 +1,2 @@
+Ch3 rule supplied share by tier (pooled): [0.885, 0.803, 0.481] zero-share ranges: [(6.0, 16.3), (16.6, 23.7), (27.7, 90.0)]
+Recommended rule supplied share by tier (pooled): [0.88, 0.794, 0.477] zero-share ranges: [(6.3, 17.7), (17.9, 25.0), (27.3, 90.1)]

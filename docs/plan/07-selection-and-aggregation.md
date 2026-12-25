@@ -1,0 +1,196 @@
+# 07. Client Selection, Participation Floor and Aggregation (module `selection`)
+
+Source: Ch3 3.2, 3.4.1 to 3.4.6, Eq 3.6 to 3.14. No mechanism is locked in (Ch3 3.2, 3.4.3): build all
+three behind one interface, with the floor as a wrapper that works with any of them.
+
+## Common rules for every adapted mechanism (Ch3 3.4.2)
+
+1. Selects exactly the same K per round as the baseline (or all candidates if fewer than K).
+2. Keeps a count c(s, t) of rounds in which each station was selected.
+3. Runs for a fixed T from a stated starting state.
+4. Combines model updates by weighted averaging.
+5. With rho = 0 it behaves exactly as the published mechanism (test this).
+
+Round index convention: rounds are numbered t = 1..T. c(s, t) counts selections in rounds 1..t - 1.
+
+## Baseline: availability-blind FedAvg (Ch3 3.2, 3.4.1)
+
+Selection: draw K stations uniformly at random without replacement from all 47, using the baseline
+selection stream, ignoring availability and history. `sees_availability = False`.
+
+Aggregation (Eq 3.6):
+
+```
+w(t + 1) = sum over s in A(t) of [ n(s) / N(t) ] * w(s, t)
+N(t)     = sum over s in A(t) of n(s)
+```
+
+A(t) is the set of stations whose model updates arrived. Each returned model is multiplied by its share of
+the returned training rows and the results are added: with two stations returning, n(1) = 100 and
+n(2) = 300, N = 100 + 300 = 400 and w(t + 1) = (100 / 400) x w(1, t) + (300 / 400) x w(2, t).
+If A(t) is empty, w(t + 1) = w(t).
+
+## F3AST (Ribero et al., 2023) as adapted in Ch3 3.4.4 and 3.4.6
+
+`sees_availability = True`: only stations that checked in, V(t) = {s : avail[t, s]}, can be selected.
+
+Data share (Eq 3.7):
+
+```
+p(s) = n(s) / sum over all 47 stations j of n(j)
+```
+
+Each station's training rows divided by the training rows of all 47 stations; the 47 shares add up to 1.
+
+Selection variance (Eq 3.8), logged for analysis:
+
+```
+H(r) = sum over s of p(s)^2 / r(s)
+```
+
+Square each station's data share, divide by its participation rate, and add the 47 results.
+
+Selection score (Eq 3.9):
+
+```
+S(t) = the K stations in V(t) with the largest p(s)^2 / r(s, t)^2   (all of V(t) if |V(t)| <= K)
+```
+
+For each checked-in station compute p times p divided by r times r, sort from highest to lowest, take the
+first K.
+
+Rate update (Eq 3.10), applied after aggregation in round t:
+
+```
+r(s, t + 1) = (1 - beta) * r(s, t) + beta * 1[s in S(t)]
+```
+
+Keep (1 - beta) of the old rate and add beta if the station was selected this round (add 0 otherwise).
+`ASSUMPTION` to confirm against the paper: the indicator is "selected", as Ch3 writes, not "returned".
+
+Aggregation (Eq 3.11):
+
+```
+w(t + 1) = w(t) + sum over returned s in S(t) of [ p(s) / r(s, t) ] * ( w(s, t) - w(t) )
+```
+
+Take each returned station's change to the model, multiply it by p divided by r (using the rate before
+this round's update), and add all of these to the current model.
+
+Starting state and rate step (Eq 3.13, 3.14):
+
+```
+r(s, 0) = K / 47        beta = 1 / T
+```
+
+Every station starts at K divided by 47 (about 0.213 for K = 10), and the rate step is 1 divided by T
+(1 / 150 for T = 150).
+
+Order inside a round: floor and selection use r(s, t); aggregation uses r(s, t); then r is updated.
+
+Log per round: r(s, t) for all 47, H(r), the score of each selected station, and the sum of p/r weights
+(F3AST weights are not normalized; a large sum is a warning sign worth plotting). `ASSUMPTION`: no weight
+clipping (`selection.f3ast.weight_clip: null`).
+
+## Participation floor (Ch3 3.4.5, Eq 3.12), `selection/floor.py`
+
+```
+F(t) = { s in candidates(t) : c(s, t) < rho * t }
+```
+
+A checked-in station is a floor station when its selection count so far is less than rho times the round
+number. With rho = 0.10 at round t = 40, any checked-in station selected fewer than 0.10 x 40 = 4 times is a
+floor station.
+
+Algorithm (wrapper around any mechanism):
+
+```
+F(t) = { s in V(t) : c(s, t) < rho * t }          # V(t) for every mechanism, Eq 3.12
+F = sort F(t) by c(s, t) ascending (furthest behind first), ties by tie_break
+floor_picks = F[:K]
+rest = inner.select(t, inner_candidates minus floor_picks, K - len(floor_picks), ...)
+# inner_candidates = V(t) for F3AST and RBCS-F, all 47 for E3CS
+S(t) = floor_picks + rest
+```
+
+Floor stations take up to K places, the mechanism's own rule fills the remaining places, and model updates
+are combined with the mechanism's own weights. rho = 0 must give exactly the inner mechanism's selection
+(same RNG consumption included).
+
+Behaviour notes for tests and the write-up:
+
+- At t = 1, rho * t > 0 = c(s, 1) for every station, so every checked-in station is a floor station and the
+  floor fills all K places in the first rounds. Log the share of slots filled by the floor per round
+  (Ch3 3.5 asks for this proportion).
+- Guarantees to test (Ch3 3.4.5): (a) if at most K stations are behind at once, a behind station that
+  checks in is selected that round; (b) a station available every round ends at or above rho;
+  (c) a station available in fewer than a rho share of rounds cannot reach the floor, and rounds still run.
+- Log per round: floor set size, number of floor picks, whether |F(t)| > K, and the deficit max(rho t - c).
+
+## RBCS-F (T. Huang et al., 2021), `selection/rbcs_f.py`
+
+What Ch3 fixes: chooses among available clients in synchronous rounds (`sees_availability = True`); keeps
+a virtual queue per client that grows while the client is behind its long-term selection rate; weighs an
+estimate of model-exchange time; the floor runs before its queue-based choice; exchange times come from
+the timing model d(s).
+
+General virtual-queue form (verify against the paper before use):
+
+```
+Z(s, t + 1) = max( Z(s, t) + target_rate(s) - 1[s in S(t)], 0 )
+```
+
+Each round the queue grows by the station's target selection rate and drops by 1 when it is selected,
+never going below 0, so a station that keeps missing selection builds up a large queue.
+
+TODO from the paper: the selection objective (queue against estimated exchange time), the trade-off
+weight, the bandit estimator of exchange time and its exploration setting, the target rate, and its
+aggregation weights. Record each value and its page in `docs/mechanism_review.md`.
+
+## E3CS (T. Huang et al., 2022), `selection/e3cs.py`
+
+What Ch3 fixes: built for volatile clients whose training may fail; sets a minimum selection probability
+for every client each round; replaces a failed model update with the current global model when averaging;
+the floor acts on actual selection counts alongside the minimum probability.
+
+Aggregation replacement rule:
+
+```
+w(t + 1) = sum over s in S(t) of weight(s) * v(s, t),   v(s, t) = w(s, t) if s returned, else w(t)
+```
+
+Every selected station contributes; a station that failed contributes the current global model in place
+of its update.
+
+TODO from the paper: the probability update (exponential weights), the fairness quota or minimum
+probability, the learning rate, how K stations are drawn from the probabilities, and the weights.
+
+Floor under E3CS (Ch3 3.4.5, Eq 3.12, fixed Dec 25): E3CS, as published, does not see availability, so
+its own rule still draws from all 47 stations (`e3cs.sees_availability = False`). The floor does not
+change with the mechanism: it always takes its floor stations from the checked-in set V(t)
+(`selection.floor.candidates = checked_in`). So the wrapper receives V(t) even when the inner mechanism
+does not, picks the behind stations that checked in, and E3CS fills the remaining places from all 47.
+`candidates = all` stays only as an alternative for Q5.
+
+## Registry and config
+
+```yaml
+selection:
+  mechanism: f3ast            # baseline_fedavg | f3ast | rbcs_f | e3cs
+  floor: {rho: 0.10, tie_break: random, candidates: checked_in}   # checked_in for every mechanism (Eq 3.12)
+  f3ast: {beta: auto, r0: auto, weight_clip: null}   # auto = 1/T and K/47
+  rbcs_f: {target_rate: null, tradeoff: null, bandit: {}}   # fill from paper
+  e3cs: {min_prob: null, lr: null, sees_availability: false}  # fill from paper
+```
+
+The baseline never gets a floor (`rho` is ignored when `mechanism = baseline_fedavg`; assert this).
+
+## Tests (minimum)
+
+- Baseline: K distinct stations; uniform over many draws (chi-square); ignores availability.
+- FedAvg: weights sum to 1; one returned station gives its model unchanged; empty A(t) carries over.
+- F3AST: rates start at K/47; Eq 3.10 on a hand example; selection equals top-K score on a hand example;
+  Eq 3.11 on a hand example; selects only from V(t).
+- Floor: rho = 0 equals the inner mechanism; guarantees (a), (b), (c) above on synthetic availability;
+  regression against `data-check/scripts/floor_sim.py` outputs on the real shares and tiers.
+- Every selector returns min(K, |candidates|) stations, no duplicates, deterministic for a fixed stream.

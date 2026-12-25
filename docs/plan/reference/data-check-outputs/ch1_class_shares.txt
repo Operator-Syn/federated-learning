@@ -1,0 +1,17 @@
+cells 34263 blocks 729.0
+
+Labelled months, 2025 (P label series, Ch3 rule)
+train      n=  8009 below usual   1.5% usual  84.8% surge  13.7%
+val        n=  2058 below usual   1.1% usual  85.7% surge  13.2%
+test       n=  2066 below usual   1.5% usual  85.3% surge  13.2%
+all 2025   n= 12133 below usual   1.4% usual  85.1% surge  13.5%
+
+2025 station-medicine months 17343 labelled 12133 no label 5210 {'fewer than 6 positive months': 733, 'zero (not supplied)': 4428, 'blank': 49}
+
+Per station, train (47 stations):
+  below usual: min 0 median 2 max 15; stations with 0: 14; with fewer than 5: 35
+  surge: min 0 median 23 max 47; stations with 0: 2; with fewer than 5: 3
+
+Per station, all 2025 (47 stations):
+  below usual: min 0 median 3 max 18; stations with 0: 10; with fewer than 5: 31
+  surge: min 0 median 35 max 88; stations with 0: 1; with fewer than 5: 3

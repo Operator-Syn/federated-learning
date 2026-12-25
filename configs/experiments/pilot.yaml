@@ -1,0 +1,3 @@
+# T pilot (plan 11): baseline, S0, K=10, 10 seeds; raise fl.T if validation BA is still rising.
+extends: [mechanisms/baseline, scenarios/S0]
+fl: {K: 10, T: 150}

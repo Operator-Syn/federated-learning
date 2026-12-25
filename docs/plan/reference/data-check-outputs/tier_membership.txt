@@ -1,0 +1,3 @@
+high left: [] joined: []
+medium left: [] joined: []
+low left: [] joined: []

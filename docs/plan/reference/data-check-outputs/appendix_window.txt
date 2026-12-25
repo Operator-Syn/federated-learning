@@ -1,0 +1,15 @@
+cells 34827 {'numeric': 32491, 'text:out of stock': 2333, 'text:refused': 2, 'text:refuse': 1}
+out of stock with positive allocation 2330
+mismatch blocks [(('Metformin 500mg', (2025, 5)), 40), (('Amlodipine 5mg', (2024, 2)), 1), (('Amlodipine 5mg', (2025, 2)), 1), (('Aspirin 80mg', (2025, 5)), 1), (('Dapagliflozin 10mg', (2024, 1)), 1), (('Losartan + HCTZ 50 12.5mg', (2024, 2)), 1), (('Trimetazidine 35mg', (2025, 3)), 1)]
+median registered/allocation 3.0 24854
+min 4 1083
+min 5 1076
+min 6 1072
+min 7 1056
+min 8 1050
+min 9 1046
+min 10 1037
+min 11 1032
+min 12 1018
+Ch3 old monthly total Jan 2024 8303.0 Dec 2025 13957.0
+chosen monthly total Jan 2024 8301.0 Dec 2025 13985.0

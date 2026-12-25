@@ -22,14 +22,18 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 | Check a citation against the DOI registries | `scripts/openalex_match.py` | `docs/literature/method/04-included.csv`, then `make literature-match` — needs network |
 | Add or change a repository check | `scripts/README.md` | `scripts/selftest_gates.py`, then `make selftest`, then `make check` |
 | Set up a fresh clone | `notebooks/README.md` | `scripts/setup_git_hooks.py` and `scripts/setup_notebook_filters.py`, then `make sync` |
-| Implement the simulation, client selection or evaluation | `docs/spec/sections/05-policies.tex` | `docs/spec/sections/06-metrics.tex` and `docs/spec/sections/07-parameters.tex`, then read the boundary below: no simulation code exists yet |
+| Change a config key, default, experiment YAML or CLI verb | `src/fedsurge/config/schema.py` | `src/fedsurge/config/loader.py`, `src/fedsurge/config/registry.py`, `src/fedsurge/cli.py`, `configs/` and `tests/`, then `fedsurge config show --experiment exp1` and `make check` |
+| Add or switch a thesis option (engine, model, mechanism, scenario, timing option, label series, scaling) | `src/fedsurge/config/registry.py` | the option's one module under `src/fedsurge/` and its config string in `docs/plan/04-config-reference.md`; an unknown string fails listing the valid options; `AGENTS.md` records the convention |
+| Implement or change the simulation, client selection or evaluation | `docs/plan/07-selection-and-aggregation.md` | the matching module under `src/fedsurge/` (module tree below), `docs/spec/sections/05-policies.tex` and `docs/spec/sections/06-metrics.tex` as the contract, then `make check`; `flwr`/`nvflare` imports stay in `src/fedsurge/engine/` only |
+| Read the plan, checkpoints or open questions | `docs/plan/README.md` | `docs/plan/13-milestones-and-checkpoints.md`, `docs/plan/14-todos.md`, `docs/plan/15-assumptions-and-open-questions.md`; record choices in `docs/decisions.md` |
+| Place or check partner workbooks | `data/lrd-manifest.json` | `data/raw/` locally only (git-ignored, now at `data/raw/lrd/`), never committed; `docs/plan/05-data-pipeline.md` for the block offsets and checks |
 | Reproduce the technical specification PDF | `docs/spec/Makefile` | `make spec`, then `make spec-audit` — the audit needs `latexmk` |
 | Write or revise a thesis chapter | `thesis/cs_thesis_main.tex` | the chapter's own file under `thesis/chap1/` to `thesis/chap6/` and its bibliography beside it; the definitions it cites come from `docs/spec/sections/` |
 
 ## Where the code lives
 
-Each module is small and single-purpose; the package is a `src` layout, so `uv sync` installs it and
-the notebooks, scripts and tests import one copy instead of carrying their own.
+Each module is small and single-purpose; the package is a `src` layout, so `uv sync --extra dev`
+installs it and the notebooks, scripts and tests import one copy instead of carrying their own.
 
 | Path | Holds |
 |---|---|
@@ -45,6 +49,28 @@ the notebooks, scripts and tests import one copy instead of carrying their own.
 | `src/fl_thesis/viz/__init__.py` | the `viz` concern, re-exported |
 | `src/fl_thesis/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
 | `thesis/` | the thesis paper's LaTeX source as exported: the main file `thesis/cs_thesis_main.tex`, the chapters under `thesis/chap1/` to `thesis/chap6/`, `thesis/frontmatter/`, the appendices under `thesis/appA/`, and the class, bibliography style and images beside them. The compiled PDF is not committed |
+
+Simulation package `src/fedsurge/` (M0 implements the config and CLI layers; the other modules are
+documented stubs until the milestone named in `docs/plan/14-todos.md`):
+
+| Path | Holds |
+|---|---|
+| `src/fedsurge/__init__.py`, `src/fedsurge/cli.py` | package marker; Typer CLI (`config show`, `data build/report`, `run`, `exp`, `results check/collect/report`, `validate check1..check4`), stubs exit 1 until their milestone |
+| `src/fedsurge/config/__init__.py`, `src/fedsurge/config/schema.py`, `src/fedsurge/config/loader.py`, `src/fedsurge/config/registry.py` | resolved Pydantic config, validation and derived values; layered YAML loader (`extends`, `--set` overrides); option registries (mechanisms, models, engines, timing options, scenarios, label series, scaling) |
+| `src/fedsurge/data/__init__.py`, `src/fedsurge/data/ingest.py`, `src/fedsurge/data/clean.py`, `src/fedsurge/data/relabel.py`, `src/fedsurge/data/window.py`, `src/fedsurge/data/checks.py`, `src/fedsurge/data/labels.py`, `src/fedsurge/data/features.py`, `src/fedsurge/data/splits.py`, `src/fedsurge/data/clients.py`, `src/fedsurge/data/characterize.py` | data pipeline stubs (M1): ingest, clean, relabel, windows, checks, label series, features, splits, client partition, summary |
+| `src/fedsurge/availability/__init__.py`, `src/fedsurge/availability/tiers.py`, `src/fedsurge/availability/scenarios.py`, `src/fedsurge/availability/markov.py` | availability tiers, S0-S4 and Markov stickiness stubs (M2) |
+| `src/fedsurge/timing/__init__.py`, `src/fedsurge/timing/draws.py`, `src/fedsurge/timing/round_time.py` | round-time draws and Eq 3.15/3.20 stubs (M2) |
+| `src/fedsurge/models/__init__.py`, `src/fedsurge/models/mlp.py`, `src/fedsurge/models/lstm.py`, `src/fedsurge/models/params.py` | model stubs (M3); `params.py` holds parameter count and model-size helpers |
+| `src/fedsurge/training/__init__.py`, `src/fedsurge/training/local.py`, `src/fedsurge/training/centralized.py`, `src/fedsurge/training/class_weights.py` | local and centralized training stubs (M3) |
+| `src/fedsurge/selection/__init__.py`, `src/fedsurge/selection/base.py`, `src/fedsurge/selection/baseline.py`, `src/fedsurge/selection/f3ast.py`, `src/fedsurge/selection/rbcs_f.py`, `src/fedsurge/selection/e3cs.py`, `src/fedsurge/selection/floor.py`, `src/fedsurge/selection/aggregators.py` | framework-free selection stubs: baseline, F3AST, RBCS-F, E3CS, participation floor, aggregators (M4/M5) |
+| `src/fedsurge/engine/__init__.py`, `src/fedsurge/engine/flower_adapter.py`, `src/fedsurge/engine/native.py`, `src/fedsurge/engine/nvflare_adapter.py`, `src/fedsurge/engine/seeds.py` | engine adapters (M3); these are the only modules allowed to import `flwr` or `nvflare`; default engine is `flower` |
+| `src/fedsurge/metrics/__init__.py`, `src/fedsurge/metrics/balanced_accuracy.py`, `src/fedsurge/metrics/duration.py`, `src/fedsurge/metrics/participation.py`, `src/fedsurge/metrics/threshold.py` | metric stubs (M4): balanced accuracy, duration, participation, threshold |
+| `src/fedsurge/stats/__init__.py`, `src/fedsurge/stats/ci.py`, `src/fedsurge/stats/holm.py`, `src/fedsurge/stats/wilcoxon.py`, `src/fedsurge/stats/robustness.py` | statistics stubs (M6): confidence intervals, Holm, Wilcoxon, robustness |
+| `src/fedsurge/experiments/__init__.py`, `src/fedsurge/experiments/exp1.py`, `src/fedsurge/experiments/exp2.py`, `src/fedsurge/experiments/exp3.py`, `src/fedsurge/experiments/pilot.py`, `src/fedsurge/experiments/planner.py`, `src/fedsurge/experiments/sensitivity.py`, `src/fedsurge/experiments/tuning.py`, `src/fedsurge/experiments/validation.py` | experiment drivers and validation checks stubs (M4/M5/M6/M8) |
+| `src/fedsurge/logging/__init__.py`, `src/fedsurge/logging/provenance.py`, `src/fedsurge/logging/runlog.py` | provenance and run-log stubs (M3/M6) |
+| `src/fedsurge/reporting/__init__.py`, `src/fedsurge/reporting/figures.py`, `src/fedsurge/reporting/tables.py`, `src/fedsurge/reporting/style.mplstyle` | figure/table reporting stubs and shared matplotlib style (M6) |
+| `configs/` | `configs/base.yaml` holds every default; `configs/data/`, `configs/scenarios/`, `configs/mechanisms/`, `configs/models/` are fragments merged through `extends`; `configs/experiments/` has the 14 experiment overlays |
+| `tests/` | pytest suite for the M0 config schema, loader, derived values, registry, CLI and `.gitignore` coverage |
 
 Notebooks, the only entry points that are executed rather than imported:
 `notebooks/00-workspace-check.ipynb` (environment sanity), `notebooks/01-lrd-eda.ipynb` (the
@@ -87,19 +113,27 @@ numbers in the run are right, only that the committed file has no outputs.
 
 ## Boundaries and pitfalls
 
-- **There is no test suite.** `make check` is the gate — `lint`, `selftest`, `spec-check`,
-  `spec-audit`, `notebooks`, `literature-check` — and `scripts/selftest_gates.py` tests the checkers
-  themselves, not the analysis. A change to `src/fl_thesis/data/` is covered by lint and by whatever
-  the notebook renders, and by nothing else.
+- **Tests cover the M0 scaffold only.** `make check` is the gate — `lint`, `typecheck`, `test`,
+  `selftest`, `spec-check`, `spec-audit`, `notebooks`, `literature-check` — and `make test` runs
+  pytest over `tests/` (config, derived values, registry, CLI, `.gitignore`). No test pins the
+  analysis or any stub, so a change to `src/fl_thesis/data/` is still covered only by lint and the
+  notebook render. `scripts/selftest_gates.py` tests the checkers themselves, not the analysis.
 - **`make spec-audit` skips without `latexmk`.** It prints a notice and `make check` still passes,
   so a green run on a machine without a LaTeX distribution has not audited the specification PDF.
-- **No simulation code exists yet.** `src/fl_thesis/federation/` and `src/fl_thesis/evaluation/` are
-  named in `README.md` as arriving with the simulation; they are not in the checkout. The
-  specification is the contract for what they must do, so read it before writing them.
-- **CSV files are ignored repository-wide, by extension.** `.gitignore` excludes CSV files and
-  re-includes what sits under `docs/`, which is why the method logs are tracked and a results CSV
-  written anywhere else is silently untracked. Read the ignored listing before committing anything
-  tabular outside `docs/`.
+- **The simulation is scaffolded, not implemented.** `src/fedsurge/` holds the M0 config layer and
+  CLI skeleton plus docstring-only stubs for data, availability, timing, models, training,
+  selection, engine, metrics, stats, experiments, logging and reporting; `configs/` holds the M0
+  defaults and overlays. `docs/plan/` says when each stub is filled; `docs/spec/` remains the
+  contract. The default engine is Flower, with native and NVFlare selectable through `engine.name`.
+- **`spec-check` still looks for the old policy module.** `scripts/check_glossary.py` looks for
+  `src/fl_thesis/federation/policies.py`, which is absent; the simulation lives in `src/fedsurge/`,
+  so the check reports `skipped` until a later milestone points it at the selection registry. A green
+  `spec-check` here means the glossary parses only.
+- **CSV files are ignored repository-wide, by extension, except committed reference inputs and named
+  result tables.** `.gitignore` excludes CSV files, then re-includes `data/reference/` and `results/`,
+  which is why the method logs and planned reference CSVs are tracked while a CSV written anywhere
+  else (including `data/raw/` and `runs/`) is silently untracked. Read the ignored listing before
+  committing anything tabular outside those folders.
 - **`runs_dir(*parts)` returns and creates a directory.** Passing a filename as one of the parts
   creates a directory named after that file rather than a path to it; join the filename onto the
   returned directory instead.
@@ -117,8 +151,16 @@ numbers in the run are right, only that the committed file has no outputs.
 
 ## Documents this map covers
 
-`README.md`, `docs/README.md`, `docs/spec/README.md`, `notebooks/README.md`, `scripts/README.md`,
-`docs/literature/method/01-method.md`, `docs/literature/method/02-adding-a-reference.md`, and the
-frozen one-off analysis kept as evidence at
+`AGENTS.md`, `README.md`, `docs/README.md`, `docs/spec/README.md`, `notebooks/README.md`,
+`scripts/README.md`, `docs/decisions.md`, `docs/mechanism_review.md`, `docs/literature/method/01-method.md`,
+`docs/literature/method/02-adding-a-reference.md`, `docs/plan/README.md`, `docs/plan/00-agent-brief.md`,
+`docs/plan/01-thesis-summary.md`, `docs/plan/02-architecture.md`, `docs/plan/03-tech-stack-and-repo-layout.md`,
+`docs/plan/04-config-reference.md`, `docs/plan/05-data-pipeline.md`, `docs/plan/06-availability-and-timing.md`,
+`docs/plan/07-selection-and-aggregation.md`, `docs/plan/08-models-and-training.md`, `docs/plan/09-fl-engine.md`,
+`docs/plan/10-evaluation-metrics-statistics.md`, `docs/plan/11-experiments.md`,
+`docs/plan/12-logging-outputs-reporting.md`, `docs/plan/13-milestones-and-checkpoints.md`,
+`docs/plan/14-todos.md`, `docs/plan/15-assumptions-and-open-questions.md`, `docs/plan/16-traceability.md`,
+`docs/plan/agent-prompt.md`, `docs/plan/review-2026-12-25.md`,
+`docs/plan/reference/data-check-scripts/README.md`, and the frozen one-off analysis kept as evidence at
 `docs/literature/snapshots/matrix-vs-rrl-2026-11-26/report.md`. Build inputs:
 `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`.

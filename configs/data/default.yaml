@@ -1,0 +1,14 @@
+# FRAGMENT: the data section only (identical to base.yaml; a test keeps them equal).
+data:
+  raw_dir: data/raw
+  window: ["2024-01", "2025-12"]
+  year_relabel: {"Captorpil 25mg": {2: 2025}, "Gliclazide 80mg": {2: 2025}}  # file -> band -> year
+  amlodipine10_band2_year: 2026      # as written (outside the window); alternative 2024
+  month_misspellings: {"Janaury": "January", "Otober": "October"}
+  month_from_block_position: true
+  medicine_name_from: filename       # filename | block_label
+  out_of_stock_match: "out of stock" # case-insensitive, in the distributed cell
+  refused_values: ["Refused", "Refuse"]
+  keep_blank_and_zero_apart: true
+  flag_metformin_2025_05_distributed: true
+  medicine_groups_file: data/reference/medicine_groups.csv

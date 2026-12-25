@@ -9,7 +9,7 @@ uv run python scripts/check_spec.py
 ```
 
 The `Makefile` is *not* here: it lives at the repository root, because `make` reads `./Makefile` from
-the directory you are standing in, and its targets use root-relative paths. Its fifteen targets:
+the directory you are standing in, and its targets use root-relative paths. Its targets:
 
 ```bash
 make help      # list every target, generated from the Makefile's own comments
@@ -18,7 +18,7 @@ make help      # list every target, generated from the Makefile's own comments
 | target | what it does | when you run it |
 |---|---|---|
 | `make help` | lists targets from the `##` comments beside each rule | when you forget a target |
-| `make sync` | `uv sync` from `uv.lock` | after cloning, or after changing dependencies |
+| `make sync` | `uv sync --extra dev` from `uv.lock` | after cloning, or after changing dependencies |
 | `make spec` | builds `docs/spec/technical-spec.pdf` | after editing a section under `docs/spec/sections/` |
 | `make spec-check` | glossary names vs the implementation's policy registry | after adding, renaming or removing a policy |
 | `make spec-audit` | builds the PDF and audits it: the symbol each display equation defines must appear in the notation table, and a fixed list of repository-only phrases must not appear in the PDF. Page fill, stranded headings and overfull lines are **reported as notes, never failures** — layout is the author's call | before sending the specification to anyone |
@@ -26,13 +26,14 @@ make help      # list every target, generated from the Makefile's own comments
 | `make eda` | runs `notebooks/01-lrd-eda.ipynb` and writes a PDF snapshot of that run to `notebooks/snapshots/`, one timestamped file per run, never overwriting an earlier one | after changing the notebook, so the commit keeps the rendered run it describes |
 | `make lint` | ruff errors only — the tier the pre-commit hook blocks on | before committing |
 | `make typecheck` | basedpyright over `src` and `scripts`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
-| `make format` | applies `ruff format` to `src` and `scripts` | when the hook warns about formatting drift |
+| `make test` | runs the pytest suite under `tests/` (config, derived values, registry, CLI, `.gitignore`); no torch, no partner data | before committing Python, and in `make check` |
+| `make format` | applies `ruff format` to `src`, `scripts` and `tests` | when the hook warns about formatting drift |
 | `make notebooks` | notebook storage check, judging the form git would commit | before committing a notebook |
 | `make literature` | runs the literature searches and rebuilds `02-search-log.csv` and `03-screening-log.csv`; needs network access | when the searches are re-run |
 | `make literature-check` | fails when the method logs disagree with the stored search responses, or a held PDF has no row | in `make check` |
 | `make literature-figure` | rebuilds `literature-flow.svg` from the method logs; the check fails when the figure's counts disagree with them | after any log changes |
 | `make literature-match` | checks every included work against the DOI registries and OpenAlex, rewriting `05-openalex-match.csv`; needs network access | after the bibliography changes |
-| `make check` | `lint` + `typecheck` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
+| `make check` | `lint` + `typecheck` + `test` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
 | `make clean` | removes the spec PDF, LaTeX auxiliaries, ruff/pytest caches and `__pycache__` | when the tree looks cluttered |
 
 The target list is generated from the `##` comments in the root `Makefile`, so the comments *are* the
@@ -41,8 +42,8 @@ worse than none.
 
 | script | what it does | when you run it |
 |---|---|---|
-| `setup_notebook_filters.py` | registers the `nbstripout` git filter in this clone | once per clone, after `uv sync` |
-| `setup_git_hooks.py` | points `core.hooksPath` at `scripts/git-hooks/` | once per clone, after `uv sync` |
+| `setup_notebook_filters.py` | registers the `nbstripout` git filter in this clone | once per clone, after `uv sync --extra dev` |
+| `setup_git_hooks.py` | points `core.hooksPath` at `scripts/git-hooks/` | once per clone, after `uv sync --extra dev` |
 | `git-hooks/pre-commit` | lint gate: ruff errors block, formatting drift warns | automatic, on every `git commit` |
 | `git-hooks/pre-push` | refuses any push whose remote ref is `refs/heads/main`, deletion included; other branches pass | automatic, on every `git push` |
 | `nbstripout_safe.py` | the clean-filter/textconv wrapper itself | never by hand — git invokes it |
@@ -62,7 +63,7 @@ worse than none.
 ## Fresh clone setup
 
 ```bash
-uv sync                                        # environment, and the tools below
+uv sync --extra dev                            # environment, and the tools below
 uv run python scripts/setup_notebook_filters.py
 uv run python scripts/setup_git_hooks.py
 uv run python scripts/refresh-references.py    # only if the bibliography is missing or stale
@@ -102,12 +103,13 @@ think you are in.
 Two tiers, deliberately unequal:
 
 - `ruff check .` over the repository — **blocks** the commit and prints ruff's own output.
-- `ruff format --check src scripts` — **warns** with the files and the fix command, then allows the
-  commit. Blocking on formatting teaches people `--no-verify`, which disables the blocking tier too.
+- `ruff format --check src scripts tests` — **warns** with the files and the fix command, then allows
+  the commit. Blocking on formatting teaches people `--no-verify`, which disables the blocking tier
+  too.
 - If ruff cannot be found, the hook aborts: a linter that silently does not run is worse than none.
 
-Formatting is scoped to `src` and `scripts` because `ruff format` rewrites notebook JSON, which churns
-diffs and can race an open kernel.
+Formatting is scoped to `src`, `scripts` and `tests` because `ruff format` rewrites notebook JSON, which
+churns diffs and can race an open kernel.
 
 Bypass with `git commit --no-verify` when a commit genuinely needs to go in dirty.
 

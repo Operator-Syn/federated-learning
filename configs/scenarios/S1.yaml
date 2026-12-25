@@ -1,0 +1,3 @@
+# FRAGMENT: availability scenario S1 (independent Bernoulli(S1_p) for every station). Use with `extends: [scenarios/S1]`.
+availability:
+  scenario: S1

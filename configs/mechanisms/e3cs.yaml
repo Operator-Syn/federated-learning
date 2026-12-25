@@ -1,0 +1,3 @@
+# FRAGMENT: E3CS with the floor; paper values still to be filled. Use with `extends: [mechanisms/e3cs]`.
+selection:
+  mechanism: e3cs
