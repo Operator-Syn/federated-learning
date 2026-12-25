@@ -32,6 +32,9 @@ runs/
 # partner dataset — supplied under permission for this study, not for redistribution.
 # The files live on disk and are described by data/lrd-manifest.json, which IS committed.
 data/raw/
+data/interim/
+data/processed/
+*.xlsx
 *.pkl
 *.joblib
 *.pt
