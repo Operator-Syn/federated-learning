@@ -1,0 +1,3 @@
+# FRAGMENT: F3AST adapted mechanism with the floor; beta and r0 are derived. Use with `extends: [mechanisms/f3ast]`.
+selection:
+  mechanism: f3ast
