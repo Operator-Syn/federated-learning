@@ -41,8 +41,9 @@ and every untracked `.csv` outside `docs/` are invisible to a clone.
 
 ## 3. Read what governs the change
 
-There is no `AGENTS.md` or `CONTRIBUTING.md` in this repository. The governing documents are its
-READMEs, in this order:
+`AGENTS.md` holds the standing repository rules (PR-only, one worktree per task, `make check`, one
+file per commit, partner data, and the modular-option convention). Read it first, then the READMEs
+in this order:
 
 1. `README.md` — what the study claims, what is implemented, and the four commands that matter.
 2. `scripts/README.md` — one row per script and per `make` target, including which ones need the
@@ -52,6 +53,8 @@ READMEs, in this order:
    restating definitions, so a definition changes in the spec first.
 4. `docs/README.md` — the source-library index and the naming rule for every PDF.
 5. `notebooks/README.md` — first-run setup, the kernelspec, and why outputs are stripped.
+6. `docs/plan/README.md` — the implementation plan, milestones and checkpoints for the simulation
+   build; `docs/decisions.md` records the choices made.
 
 Read the one nearest the files you will change. Where a README and this skill disagree, the README wins.
 
@@ -65,9 +68,9 @@ them need the network or LaTeX.
 ## 5. Report before you start
 
 State four facts: the branch and any pre-existing changes, the governing documents you read, the files
-you expect to change, and what the checks cannot prove. That last one is not a formality here: there
-is no test suite, so `make check` proves the logs, notebooks and names are consistent, not that the
-analysis is right.
+you expect to change, and what the checks cannot prove. That last one is not a formality here: the
+pytest suite pins the `fedsurge` config and CLI scaffold, not the analysis, so `make check` proves
+the logs, notebooks and names are consistent, not that the analysis is right.
 
 ## Keeping the map true
 
