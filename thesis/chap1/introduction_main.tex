@@ -1,0 +1,260 @@
+\chapter{Introduction}
+
+\section{Background of the Study}
+
+\hspace*{\parindent}Machine learning is increasingly used in healthcare to forecast medicine demand from historical consumption records (Biadigilign et al., 2026; Yanto et al., 2023), yet stockouts remain common in primary care, partly because of weak forecasting (Aryani et al., 2026). About one in five countries reported stockouts of medicines for noncommunicable diseases in 2021 (World Health Organization [WHO], 2026), the group that includes the lifestyle-related disease medicines this study focuses on. Long stretches of little or no demand also make medicine demand harder to forecast (Liu et al., 2026).
+
+Federated learning lets several institutions train a shared global model while keeping their raw data local (Joshi et al., 2022), and it has been applied to collaborative demand forecasting in healthcare supply chains (Wei et al., 2023). Its weak point is participation. A synchronous round can only aggregate the model updates it receives, so clients that are available more often shape the global model more (Ribero et al., 2023), and selection rules that favor stable clients make this bias stronger (T. Huang et al., 2022). Uneven data and partial participation can also weaken the global model (Gao et al., 2022; Q. Li et al., 2022).
+
+This applies directly to barangay health stations. Most stations in a 15-municipality evaluation had no internet or only slow connections (Evio \& Bonito, 2024). Iligan City keeps its medicine records per station, as monthly allocations for 31 medicine items across 47 barangay health stations in 43 of its 44 barangays (Appendix A). The city's free public Wi-Fi reached its upland priority barangays only in 2023 or 2025, through access points in barangay halls rather than health stations (Antonio, 2025; Bagumbaran, 2025). A federated model trained on these records would learn mostly from the stations with steady connections.
+
+Client selection is the main way to control whose records the global model learns from (Fu et al., 2023). Fairness-aware and availability-aware methods exist (Cho et al., 2020; T. Huang et al., 2021; Ribero et al., 2023; Shi et al., 2023), but three gaps remain in the reviewed literature. Studies of federated learning in healthcare supply chains give limited evidence on the effects of unequal institutional participation on predictive performance. Studies of intermittent client availability mostly evaluate their approaches on general-purpose benchmark datasets rather than data from resource-constrained healthcare facilities. The effectiveness of existing client selection mechanisms in balancing client inclusion and predictive performance under intermittent connectivity in community healthcare settings also remains insufficiently evaluated.
+
+This study will implement, adapt, and evaluate an existing inclusion-aware client selection mechanism in a federated learning framework for medicine surge classification across barangay health stations in Iligan City under intermittent connectivity.
+
+
+
+\section{Statement of the Problem} 
+
+\hspace*{\parindent}Barangay health stations in Iligan City each keep their own monthly medicine records, and the 47 stations across 43 of the city's 44 barangays are not equally able to take part in training a global model: across the records available, the share of months in which a station was not allocated a particular medicine at all ranges from 6.4 percent to 91.6 percent depending on the station (see Appendix A). A model trained across these stations is therefore shaped mainly by the stations that take part most often, and the stations that take part least are also the ones whose records are thinnest. Existing client selection mechanisms in federated learning address unequal participation, but they treat it as a scheduling decision rather than a consequence of connectivity, and they have not been tested on records whose gaps come from supply rather than from low use (Fu et al., 2023; Ribero et al., 2023). Consequently, health personnel at the least connected stations have no evidence that the global model reflects the medicine surges they actually face.
+
+
+\hspace*{\parindent}Specifically, this study seeks to answer the following questions:
+
+\begin{enumerate}[noitemsep]
+    \item Which existing inclusion-aware client selection mechanism is best suited for adaptation to the 47 barangay health stations under intermittent connectivity?
+    \item How do medicine allocations and the months without allocation differ across the 47 stations, and what connectivity scenarios do these differences support?
+    \item How does availability-blind client selection perform, in participation and in balanced accuracy, when station availability is intermittent?
+    \item What inclusion-aware selection configuration maintains a participation floor across stations while maximizing balanced accuracy for medicine surge classification?
+    \item Under what connectivity conditions does the inclusion-aware configuration outperform availability-blind selection, and at what cost in time to reach the balanced accuracy threshold and in round duration?
+\end{enumerate}
+
+\section{Research Objectives}
+
+\subsection{General Objective}
+
+\hspace*{\parindent}The general objective of this study is to implement, adapt, and evaluate an existing inclusion-aware client selection mechanism within a federated learning framework for medicine surge classification across barangay health stations in Iligan City, in order to address unequal client participation under intermittent connectivity while balancing classification performance and training efficiency.
+
+\subsection{Specific Objectives}
+
+The specific objectives of this study are:
+
+\begin{enumerate}[noitemsep]
+    \item To review existing client selection mechanisms in federated learning, particularly those addressing intermittent client availability, data heterogeneity, and participation fairness, in order to establish the baseline and identify a suitable inclusion-aware client selection mechanism for adaptation, by screening each mechanism against five selection criteria drawn from the research questions and the study setting and recording which criteria it meets, in January 2027;
+    \item To prepare and characterize the historical monthly medicine records of the 47 barangay health stations (43 barangays) in Iligan City for medicine surge classification, accounting for differences in data distributions, demand-level frequencies, and supply-related data gaps, and to establish intermittent client availability scenarios for experimentation, producing a dataset of 31 medicine items from January 2024 to December 2025 labelled with three demand levels (below usual, usual, and surge) and five availability scenarios (S0 to S4), from January to February 2027;
+    \item To implement an availability-blind client selection baseline (a reference approach that selects clients without considering whether their network connections are consistently available) and adapt an existing inclusion-aware client selection mechanism within a federated learning framework, by adding a participation floor to the selected mechanism and running both approaches in a synchronous training simulation with the 47 stations as clients, verified through four validation checks before any comparison is run, from February to March 2027; and
+    \item To evaluate and compare the availability-blind client selection baseline and the inclusion-aware client selection mechanism under varying connectivity conditions by measuring client participation rates across health stations, the global model's overall and station-level balanced accuracy, the time required for the global model to reach an overall balanced accuracy threshold of 90 percent of the baseline's final validation balanced accuracy under scenario S0, and the duration of each federated training round, and to select the configuration of the mechanism that keeps every station at or above a participation rate of 0.10 while maximizing overall balanced accuracy, from March to April 2027.
+\end{enumerate}
+
+%\section{Proposed Solution} 
+
+\section{Scope and Limitations}
+
+\textbf{Scope.} This study will cover the implementation, adaptation, and evaluation of an existing inclusion-aware client selection mechanism within a federated learning framework for medicine surge classification across the 47 barangay health stations in 43 barangays in Iligan City. It will utilize historical monthly medicine records maintained by the health stations from January 2024 to December 2025, with each station represented as an individual client in the federated learning environment. The study will consider differences in local data distributions, medicine allocation patterns, and intermittent client availability.
+
+The investigation will be limited to reviewing relevant federated learning client selection mechanisms, preparing historical medicine records for surge classification, implementing an availability-blind client selection baseline, and adapting an existing inclusion-aware client selection mechanism. Controlled experiments will be conducted under varying intermittent connectivity conditions to identify a configuration that maintains a participation floor across stations while maximizing balanced accuracy. The evaluation will focus on client participation rates, overall and station-level balanced accuracy, time to reach a balanced accuracy threshold of 90 percent of the baseline's final validation balanced accuracy under scenario S0, and round duration.
+
+
+\noindent\textbf{Limitations.} The study will not cover medicine inventory optimization or the estimation of exact medicine quantities, as its primary application is the predictive classification of relative medicine demand levels. Furthermore, the study will focus on adapting an existing client selection mechanism rather than introducing an entirely new federated learning algorithm.
+
+The predicted demand levels will serve only as decision support for health personnel and the City Health Office. The study will have no control over how medicines are actually allocated to the health stations, and it will not assess whether or how the predictions are acted on, since allocation decisions remain with the responsible personnel.
+
+The reliability of medicine surge classification will depend on the completeness, quality, and historical coverage of the available medicine records. Periods without medicine allocation may not accurately represent the absence of actual medicine demand, thereby limiting the extent to which recorded consumption reflects the underlying needs of each health station. Consequently, the findings will be limited to the available datasets, selected client selection mechanisms, and experimental connectivity conditions. Their applicability to other healthcare facilities or actual network environments will require further validation.
+
+Surge and below-usual months are uncommon in the monthly records. With demand divided into three levels, about 9 percent of the labelled months are surges and only about 1 percent are below usual, leaving some stations with few or no months of either level. Although balanced accuracy is used to avoid the misleading results that class imbalance can produce in healthcare data (Ogier du Terrail et al., 2023), station-level balanced accuracy for those stations will rest on few cases and may shift considerably with a single correct or incorrect prediction.
+
+Intermittent connectivity will be represented through assumed availability patterns in controlled experiments rather than measured network logs or actual deployment, since the health stations do not keep records of their connection status. As noted in Chapter 2, availability-aware mechanisms such as F3AST rely on long-term participation estimates, while this study trains over a finite number of rounds on a short monthly series. The participation rates and balanced accuracy reported here will therefore reflect the chosen scenarios and training length, and may differ from what the mechanism would achieve over a longer deployment. The findings will also reflect how the records are divided among the 47 stations, since federated learning results have been shown to change with the way data is partitioned across clients (Q. Li et al., 2022), and may not hold for other facility splits.
+
+Round duration and the time to reach the balanced accuracy threshold will be measured in a simulated environment rather than on the health stations' own computers and connections. Since differences in device capacity and network conditions can make some clients take many times longer to complete a round (Shin et al., 2022; Yang et al., 2024), the reported times will serve as relative comparisons between the selection approaches rather than estimates of actual training time at the stations.
+
+The study will rely on local training as its only privacy measure and will not implement or evaluate additional privacy techniques such as advanced secure aggregation or differential privacy.
+
+\noindent\textbf{Key Definitions.} In this study, medicine surge classification refers to predicting which demand level a future month will fall into for each medicine at each health station, namely below usual, usual, or surge, based on historical medicine records. Each level is set by comparing the month's allocation with that station's allocations of the same medicine over the previous 12 months, rather than as a fixed quantity, so the predicted level indicates roughly how much of a medicine a station may need without estimating an exact amount. Inclusion-aware client selection refers to a client selection mechanism that accounts for unequal participation opportunities arising from intermittent connectivity, rather than guaranteeing identical participation rates or classification performance across all clients.
+
+\section{Significance of the Research} % why is this a non trivial problem
+
+\hspace*{\parindent}This study will contribute to computer science by adapting and empirically evaluating an existing inclusion-aware client selection mechanism within a federated learning framework for distributed medicine surge classification under intermittent connectivity. Unlike existing approaches to availability-aware client selection, such as that of Ribero et al. (2023), which were evaluated primarily using synthetic and general-purpose benchmark datasets, this study will examine the relationship among intermittent client availability, participation equity, classification performance, and training efficiency using historical medicine records from community healthcare facilities, specifically, Iligan City Health Office. Its computational contribution will involve establishing empirical evidence regarding the conditions under which inclusion-aware client selection can improve institutional representation and predictive performance, as well as the associated training time trade-offs.
+
+For barangay health personnel in Iligan City, the study will provide evidence on whether collaborative medicine surge classification can adequately represent health stations with limited historical records and intermittent connectivity. For the Iligan City Health Office, the findings may serve as a technical reference when assessing the feasibility of collaborative predictive modeling for medicine demand monitoring across barangay health stations.
+
+For future researchers, the study may provide a methodological reference for evaluating inclusion-aware client selection mechanisms in environments characterized by heterogeneous data and unequal client availability. More broadly, the findings may contribute to the understanding of inclusive distributed machine learning in resource-constrained healthcare settings, particularly where differences in communication capabilities may affect the representation of participating institutions during collaborative model training.
+
+
+\begin{comment}
+\section{Planning Tables}
+\subsection{B1. From Chapter 2 to Chapter 1}
+
+\medskip
+
+\noindent
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\raggedright\arraybackslash}p{0.22\textwidth}|
+    >{\raggedright\arraybackslash}p{0.32\textwidth}|
+    >{\raggedright\arraybackslash}X|}
+
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Chapter 1 needs} &
+    \textbf{Taken from} &
+    \textbf{What we wrote (one line)} \\
+    \hline
+    \endhead
+
+    1.1 stage 5 and 1.2: the gap &
+    Chapter 2 synthesis, three numbered gaps (section 2.6), and the three gaps that close each theme section (sections 2.1 to 2.5), with the lead-in to the gap drawing on sections 2.4 and 2.5 (Ribero et al., 2023; T. Huang et al., 2022; Fu et al., 2023) &
+    1.1 restates the three gaps of section 2.6: limited evidence on how unequal institutional participation affects predictive performance, evaluation on benchmark rather than healthcare data, and mechanisms not yet evaluated enough for balancing inclusion and performance under intermittent connectivity in community healthcare; 1.2 adds that these mechanisms were not tested on records whose gaps come from supply\\
+    \hline
+
+    1.1 stage 1: global context &
+    Context theme of section 2.1 (Aryani et al., 2026; Liu et al., 2026; Biadigilign et al., 2026; Yanto et al., 2023); the WHO (2026) stockout figure is Chapter 1's own &
+    Machine learning is used to forecast medicine demand, yet stockouts persist and intermittent demand makes forecasting harder \\
+    \hline
+
+    1.1 stage 2: computing state of the art &
+    Method themes in sections 2.2 to 2.5 (Joshi et al., 2022; Wei et al., 2023; Gao et al., 2022; Q. Li et al., 2022; Ribero et al., 2023; Shi et al., 2023) &
+    Federated learning keeps records local and has been used for healthcare demand forecasting; newer methods handle heterogeneity and availability, but uneven data and partial participation still weaken the global model \\
+    \hline
+
+    1.1 stages 3 and 4: national and local problem &
+    Stage 3 from the Philippine paragraph in section 2.1 (Republic Act No. 11223, 2019; Evio \& Bonito, 2024; Ulep et al., 2021); PSA (2025), Antonio (2025), Bagumbaran (2025) and the partner records (Appendix A) are Chapter 1's own &
+    Uneven eHealth rollout and internet access in the Philippines; Iligan's 47 stations keep separate records, and the free Wi-Fi program put its access points in barangay halls, not health stations \\
+    \hline
+
+    1.3 and 1.4: method, population, location &
+    Bridge paragraphs (P5) of sections 2.1 to 2.5 and the closing sentence of section 2.6 & 
+    1.3.1: implement, adapt and evaluate an existing inclusion-aware client selection mechanism in a federated learning framework for medicine surge classification across barangay health stations in Iligan City under intermittent connectivity; 1.4 names the 47 stations in 43 barangays \\
+    \hline
+
+    1.4: limitations &
+    Method critiques in section 2.1 (Q. Li et al., 2022; Ogier du Terrail et al., 2023), section 2.3 (Shin et al., 2022; Yang et al., 2024) and section 2.4 (F3AST relies on long-term participation estimates) &
+    Class imbalance, partition-dependent results, simulated timing, and finite training against F3AST's long-term rates, each with a reason \\
+    \hline
+
+    1.5: contribution &
+    Computational-contribution sentences of the P5 paragraphs (sections 2.2 to 2.5), the availability-aware row of Table 2.1, and the contribution sentence that closes section 2.6 &
+    Adapt and evaluate an inclusion-aware mechanism on community healthcare records, unlike Ribero et al. (2023), which used synthetic and benchmark datasets \\
+    \hline
+
+\end{xltabular}
+
+\subsection{B2. Funnel map of 1.1}
+
+\medskip
+
+\noindent
+
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\raggedright\arraybackslash}p{0.22\textwidth}|
+    >{\raggedright\arraybackslash}p{0.32\textwidth}|
+    >{\raggedright\arraybackslash}X|}
+
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Paragraph (page, first words)} &
+    \textbf{Funnel stage (1–6)} &
+    \textbf{Main source cited} \\
+    \hline
+    \endhead
+
+    p. 1-1, “Machine learning is increasingly used in healthcare…” &
+    1 · Global context &
+    World Health Organization (2026) \\
+    \hline
+
+    p. 1-[ ], “Federated learning lets several institutions…” &
+    2 · Field context &
+    Joshi et al. (2022) \\
+    \hline
+
+    p. 1-[ ], “In the Philippines, the Universal Health Care Act…” &
+    3 · National or regional context &
+    Republic Act No. 11223 (2019) \\
+    \hline
+
+    p. 1-[ ], “Iligan City follows the same pattern…” &
+    4 · Specific problem area &
+    Partner medicine records (Appendix A) \\
+    \hline
+
+    p. 1-[ ], “This matters for federated learning because a synchronous round…” &
+    5 · Research gap &
+    Ribero et al. (2023) \\
+    \hline
+
+    p. 1-[ ], “This study will implement, adapt, and evaluate…” &
+    6 · The present study &
+    None (states the study) \\
+    \hline
+
+
+\end{xltabular}
+
+
+\subsection{B3. Alignment table}
+
+\medskip
+
+\noindent
+
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\raggedright\arraybackslash}p{0.22\textwidth}|
+    >{\raggedright\arraybackslash}p{0.32\textwidth}|
+    >{\raggedright\arraybackslash}X|}
+
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Problem or question (1.2)} &
+    \textbf{Specific objective (1.3.2)} &
+    \textbf{Chapter 3 section or planned activity} \\
+    \hline
+    \endhead
+
+    Problem (1.2): health personnel at the least connected stations have no evidence that the global model reflects their medicine surges &
+    General objective (1.3.1): implement, adapt and evaluate an inclusion-aware mechanism &
+    Section 3.1: Research Design (four phases, one per objective) \\
+    \hline
+
+    Q1: which existing inclusion-aware mechanism is best suited for adaptation to the 47 stations &
+    1: review client selection mechanisms, set the baseline, pick the mechanism &
+    Section 3.2: Review and Selection of the Client Selection Mechanism (five criteria; F3AST chosen) \\
+    \hline
+
+    Q2: how allocations and months without allocation differ across the 47 stations, and which connectivity scenarios they support &
+    2: prepare and characterize the 47 stations' records; set availability scenarios &
+    Section 3.3: Data Preparation and Availability Scenarios (Tables 3.1 and 3.2, scenarios S0 to S4) \\
+    \hline
+    
+    Q3: how availability-blind selection performs in participation and balanced accuracy &
+    3: implement the availability-blind baseline · 4: evaluate and compare &
+    Section 3.4: Implementation of the Baseline and the Adapted Mechanism (K stations drawn at random from all 47)
+    \par Section 3.5: Evaluation, Experiment 1 (baseline under S0 to S4) \\
+    \hline
+
+    Q4: which inclusion-aware configuration keeps a participation floor and maximizes balanced accuracy &
+    3: adapt F3AST with a participation floor · 4: evaluate, compare and select the configuration &
+    Section 3.4: Implementation of the Baseline and the Adapted Mechanism (F3AST with a participation floor $\rho$; grid of K and $\rho$)
+    \par Section 3.5: Evaluation, Experiment 2 (13 configurations under S2) \\
+    \hline
+    
+    Q5: under what connectivity conditions it beats the baseline, and at what time cost &
+    4: evaluate and compare &
+    Section 3.5: Evaluation, Experiment 3 (S1, S3 and the S4 sweep) and Table 3.4 (time to threshold, round duration) \\
+    \hline
+
+\end{xltabular}
+
+
+\subsection{B4. SMART self-score}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chap1/smart.png}
+\end{figure}
+
+\end{comment}
