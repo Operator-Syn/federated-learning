@@ -1,0 +1,6 @@
+ratio rule surge>1.5: surges 1611, below 177; next month still high 1403, back to usual 113, next unsupplied/none 95
+   surges sharing their medicine-month with >=10 other stations: 435 of 1611 ; median stations surging together 7
+   pairs with >=1 surge 355 stations with >=1 surge 47
+ratio rule surge>1.33: surges 3743, below 182; next month still high 3394, back to usual 148, next unsupplied/none 201
+   surges sharing their medicine-month with >=10 other stations: 2398 of 3743 ; median stations surging together 14
+   pairs with >=1 surge 559 stations with >=1 surge 47

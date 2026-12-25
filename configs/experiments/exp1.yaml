@@ -1,0 +1,3 @@
+# Experiment 1: baseline under intermittent connectivity; scenarios from exp3.scenarios.
+extends: [mechanisms/baseline, scenarios/S0]
+fl: {K: 10}

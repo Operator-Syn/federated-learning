@@ -1,0 +1,77 @@
+"""Data and run output stay out of git (T-SETUP-02)."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
+
+
+def git(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
+
+
+def in_git_repo() -> bool:
+    return git("rev-parse", "--is-inside-work-tree").returncode == 0
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "data/raw/workbook.xlsx",
+        "data/raw/anything",
+        "data/raw/records.csv",
+        "data/interim/cells.parquet",
+        "data/processed/labelled.parquet",
+        "runs/exp1/seed0/config.resolved.yaml",
+        "runs/exp1/participation.csv",
+        "some/dir/scratch.xlsx",
+        "some/dir/scratch.csv",
+        ".venv/bin/python",
+    ],
+)
+def test_path_is_ignored(path: str) -> None:
+    if not in_git_repo():
+        pytest.skip("not a git checkout")
+    result = git("check-ignore", "--no-index", "-q", path)
+    assert result.returncode == 0, f"{path} is not git-ignored"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "configs/base.yaml",
+        "src/fedsurge/data/ingest.py",
+        "docs/spec/technical-spec.tex",
+        "data/reference/medicine_groups.csv",
+        "results/exp1.csv",
+    ],
+)
+def test_source_is_not_ignored(path: str) -> None:
+    if not in_git_repo():
+        pytest.skip("not a git checkout")
+    assert git("check-ignore", "--no-index", "-q", path).returncode == 1
+
+
+def test_gitignore_lists_the_patterns() -> None:
+    lines = {line.strip() for line in (ROOT / ".gitignore").read_text().splitlines()}
+    for pattern in ("data/raw/", "data/interim/", "data/processed/", "runs/", "*.xlsx", ".venv/"):
+        assert pattern in lines, pattern
+
+
+def test_no_tracked_data_files() -> None:
+    if not in_git_repo():
+        pytest.skip("not a git checkout")
+    assert git("ls-files", "data/raw").stdout.strip() == ""
+    tracked = git("ls-files").stdout.splitlines()
+    banned = (".xlsx", ".xls", ".parquet", ".npy", ".npz", ".pkl", ".pt", ".pth", ".ckpt")
+    offenders = [f for f in tracked if f.lower().endswith(banned)]
+    assert offenders == []
+    assert [
+        f for f in tracked if f.startswith(("data/raw/", "data/interim/", "data/processed/"))
+    ] == []

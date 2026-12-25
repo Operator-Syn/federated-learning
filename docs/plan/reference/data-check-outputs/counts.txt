@@ -1,0 +1,24 @@
+Raw station rows by header year: Counter({'2024': 18048, '2025': 16215, '2026': 1128}) total 35391
+Misspelled headers: [('Losartan 100mg', 'Janaury 2025'), ('Simvastatin 40mg', 'Otober 2024')]
+
+Appendix A basis: all years, Captopril merged, Gliclazide band 2 as 2025, headers as written, strict month names
+   {'cells': 34733, 'blocks': 739.0, 'alloc_numeric': 34686, 'alloc_positive': 25139, 'pct_positive': 72.38, 'dist_eq_alloc': '32286/32378 (99.72%)', 'out_of_stock': 2305, 'registered_zero_when_unsupplied': '9512/9547'}
+
+Reviewer step: Appendix A basis, window 2024-2025, Amlodipine 10 band relabelled 2024
+   {'cells': 34169, 'blocks': 727.0, 'alloc_numeric': 34169, 'alloc_positive': 24640, 'pct_positive': 72.11, 'dist_eq_alloc': '31857/31903 (99.86%)', 'out_of_stock': 2263, 'registered_zero_when_unsupplied': '9496/9529'}
+
+Ch3 rule as written: window, Captopril merged, Gliclazide->2025, Amlodipine 10->2024, misspellings fixed
+   {'cells': 34263, 'blocks': 729.0, 'alloc_numeric': 34263, 'alloc_positive': 24716, 'pct_positive': 72.14, 'dist_eq_alloc': '31936/31982 (99.86%)', 'out_of_stock': 2278, 'registered_zero_when_unsupplied': '9514/9547'}
+
+Recommended rule: as Ch3 but Captopril band 2 -> 2025 (no merge)
+   {'cells': 34827, 'blocks': 741.0, 'alloc_numeric': 34827, 'alloc_positive': 24914, 'pct_positive': 71.54, 'dist_eq_alloc': '32445/32491 (99.86%)', 'out_of_stock': 2333, 'registered_zero_when_unsupplied': '9880/9913'}
+
+Appendix A basis cells dated 2026: 1128
+
+Appendix A basis, drop Simvastatin 40mg Otober 2024: {'cells': 34780, 'blocks': 740.0, 'alloc_numeric': 34733, 'alloc_positive': 25183, 'pct_positive': 72.41, 'dist_eq_alloc': '32333/32425 (99.72%)', 'out_of_stock': 2305, 'registered_zero_when_unsupplied': '9515/9550'} | 2026 cells 1128
+Reviewer window, drop Simvastatin 40mg Otober 2024: {'cells': 34216, 'blocks': 728.0, 'alloc_numeric': 34216, 'alloc_positive': 24684, 'pct_positive': 72.14, 'dist_eq_alloc': '31904/31950 (99.86%)', 'out_of_stock': 2263, 'registered_zero_when_unsupplied': '9499/9532'}
+
+Appendix A basis, drop Losartan 100mg Janaury 2025: {'cells': 34780, 'blocks': 740.0, 'alloc_numeric': 34733, 'alloc_positive': 25171, 'pct_positive': 72.37, 'dist_eq_alloc': '32318/32410 (99.72%)', 'out_of_stock': 2320, 'registered_zero_when_unsupplied': '9527/9562'} | 2026 cells 1128
+Reviewer window, drop Losartan 100mg Janaury 2025: {'cells': 34216, 'blocks': 728.0, 'alloc_numeric': 34216, 'alloc_positive': 24672, 'pct_positive': 72.11, 'dist_eq_alloc': '31889/31935 (99.86%)', 'out_of_stock': 2278, 'registered_zero_when_unsupplied': '9511/9544'}
+
+Appendix A text says: 34,780 cells; 2,305 out of stock; allocation positive 72.4%; registered zero in 9,515 of 9,550 unsupplied cells.

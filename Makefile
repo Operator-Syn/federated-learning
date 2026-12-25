@@ -11,7 +11,7 @@ UV ?= uv
 SPEC_DIR := docs/spec
 
 .DEFAULT_GOAL := help
-.PHONY: help sync spec spec-check spec-audit selftest lint typecheck format notebooks eda literature literature-check literature-figure literature-provenance literature-trace literature-library-search literature-match check clean
+.PHONY: help sync spec spec-check spec-audit selftest lint typecheck test format notebooks eda literature literature-check literature-figure literature-provenance literature-trace literature-library-search literature-match check clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "\nUsage: make <target>\n\n"} \
@@ -19,7 +19,7 @@ help: ## Show this help
 	@printf "\n"
 
 sync: ## Create/refresh the environment from uv.lock
-	$(UV) sync
+	$(UV) sync --extra dev
 
 spec: ## Build the technical specification PDF (docs/spec/technical-spec.pdf)
 	$(MAKE) -C $(SPEC_DIR)
@@ -43,8 +43,11 @@ lint: ## Ruff errors only — the same scope the pre-commit hook blocks on
 typecheck: ## Type-check src and scripts with basedpyright (scope set in pyproject.toml)
 	$(UV) run basedpyright
 
+test: ## Run the pytest suite (fast: no torch, no partner data)
+	$(UV) run pytest -q
+
 format: ## Apply ruff formatting to Python sources
-	$(UV) run ruff format src scripts
+	$(UV) run ruff format src scripts tests
 
 notebooks: ## Fail if a notebook would be committed with outputs (judges the stored form)
 	$(UV) run python scripts/check_notebook_outputs.py --stored-form
@@ -79,7 +82,7 @@ literature-figure: ## Rebuild the flow figure and the process diagram from the m
 literature-match: ## Check every included work against the DOI registries and OpenAlex (needs network)
 	$(UV) run python scripts/openalex_match.py
 
-check: lint typecheck selftest spec-check spec-audit notebooks literature-check ## Everything that must pass before a commit
+check: lint typecheck test selftest spec-check spec-audit notebooks literature-check ## Everything that must pass before a commit
 	@printf "\nAll checks passed.\n"
 
 clean: ## Remove build artifacts (spec PDF, LaTeX auxiliaries, caches)

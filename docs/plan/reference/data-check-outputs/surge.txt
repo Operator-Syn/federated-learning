@@ -1,0 +1,16 @@
+Ch3 rule          linear   strict    pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (5.1, 9.5), 'val': (45.1, 0.8), 'test': (53.2, 1.0)}
+Ch3 rule          linear   inclusive pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (57.4, 25.7), 'val': (97.1, 1.8), 'test': (97.3, 1.7)}
+Ch3 rule          nearest  strict    pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (5.0, 7.0), 'val': (45.1, 0.8), 'test': (53.3, 1.0)}
+Ch3 rule          nearest  inclusive pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (60.7, 24.6), 'val': (97.7, 1.5), 'test': (97.8, 1.5)}
+Ch3 rule          lower    strict    pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (5.1, 6.9), 'val': (45.2, 0.8), 'test': (53.5, 1.0)}
+Ch3 rule          lower    inclusive pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (60.9, 24.5), 'val': (97.8, 1.5), 'test': (97.9, 1.5)}
+Ch3 rule          higher   strict    pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (3.2, 9.5), 'val': (41.4, 0.8), 'test': (51.1, 1.0)}
+Ch3 rule          higher   inclusive pairs 1457 eligible 1075 never-supplied-in-train 343  (surge%, below%) {'train': (57.4, 27.9), 'val': (97.0, 1.8), 'test': (97.1, 1.7)}
+Recommended rule  linear   strict    pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (5.1, 9.5), 'val': (44.4, 0.8), 'test': (52.4, 1.0)}
+Recommended rule  linear   inclusive pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (57.6, 25.6), 'val': (97.1, 1.7), 'test': (97.4, 1.6)}
+Recommended rule  nearest  strict    pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (5.0, 6.9), 'val': (44.4, 0.8), 'test': (52.5, 1.0)}
+Recommended rule  nearest  inclusive pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (60.9, 24.5), 'val': (97.7, 1.5), 'test': (97.8, 1.4)}
+Recommended rule  lower    strict    pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (5.1, 6.9), 'val': (44.5, 0.8), 'test': (52.7, 1.0)}
+Recommended rule  lower    inclusive pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (61.1, 24.4), 'val': (97.8, 1.5), 'test': (97.9, 1.4)}
+Recommended rule  higher   strict    pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (3.2, 9.5), 'val': (40.8, 0.8), 'test': (50.3, 1.0)}
+Recommended rule  higher   inclusive pairs 1457 eligible 1072 never-supplied-in-train 344  (surge%, below%) {'train': (57.6, 27.8), 'val': (97.1, 1.8), 'test': (97.2, 1.6)}

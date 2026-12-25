@@ -1,0 +1,136 @@
+# 13. Milestones, Checkpoints and Acceptance Criteria
+
+Two calendars run side by side:
+
+- **Chapter 4 schedule** (official): 17 weeks, January 18 to May 14, 2027; implementation Weeks 6 to 9,
+  evaluation Weeks 10 to 15, defense Week 16, revisions Week 17.
+- **Early track** (`ASSUMPTION`, suggested, revised Dec 25): December 26, 2026 to January 17, 2027, so Yash has initial
+  results before the semester starts. The early dates are targets, not commitments.
+
+Runs before Week 10 (M4 and M6) are early, initial results. The runs reported in the thesis are the
+Week 10 to 15 runs (M7 to M9), which is when Ch4 Table 4.1 schedules the evaluation.
+
+Each milestone ends with a checkpoint: a short review where the acceptance criteria are checked and the
+result is written in `docs/decisions.md`.
+
+## Overview
+
+| Milestone | Early track | Ch4 weeks | Objective and RQ | Gate |
+|---|---|---|---|---|
+| M0 Scaffold | Dec 26 to Dec 27 | before W1 | all | CP0 |
+| M1 Data pipeline | Dec 28 to Jan 3 | W2 to W5 | SO2, RQ2 | CP1 |
+| M2 Availability and timing | Jan 4 to Jan 5 | W2 to W5 | SO2, RQ2 | CP2 |
+| M3 Models, training, native engine, baseline | Jan 6 to Jan 9 | W6 to W7 | SO3 | CP3 |
+| M4 Metrics, logging, checks 1 and 2, tuning, pilot, first Exp 1 | Jan 10 to Jan 17 | W7 to W8 | SO3, SO4(a), RQ3 | CP4 = initial results 1 |
+| M5 Adapted mechanisms and floor, checks 3 and 4 | Jan 18 to Jan 31 (with the Obj 1 review) | W1 to W2 review, W8 to W9 build | SO1, SO3, RQ1 | CP5 |
+| M6 Runner, statistics, reporting; first Exp 2 and Exp 3 | Feb 1 to Feb 14 | W9 | SO4(b), SO4(c), RQ4, RQ5 | CP6 = initial results 2 |
+| M7 Full Experiments 1 to 3 | | W10 to W12 | SO4(a)(b)(c), RQ3 to RQ5 | CP7 |
+| M8 Sensitivity runs and robustness | | W13 to W14 | SO4(c), RQ5 | CP8 |
+| M9 Freeze, final tables and figures, writing support | | W15 | all | CP9 |
+
+## M0 Scaffold
+
+Deliverables: repository per `03-tech-stack-and-repo-layout.md`; `pyproject.toml`, lock file; `.gitignore`
+covering data and runs; config schema with every key of `04-config-reference.md` and its default; YAML
+loader with overrides; registries; CLI skeleton (`data build`, `run`, `exp`, `results check|collect|report`);
+pytest and ruff wired into pre-commit; CI (GitHub Actions or local `make check`) running tests on fixtures.
+
+CP0 acceptance:
+- [ ] `fedsurge --help` lists the commands.
+- [ ] `fedsurge config show --experiment exp1` prints the resolved config with no unknown keys.
+- [ ] Invalid values (for example `fl.K = 0`, unknown mechanism) fail validation with a clear message.
+- [ ] `git status` shows no data files tracked; a test asserts `.gitignore` covers `data/raw`.
+
+## M1 Data pipeline (Objective 2)
+
+Deliverables: stages 1 to 10 of `05-data-pipeline.md`; reference files (`station_ids.csv`,
+`medicine_groups.csv`, `year_rules.yaml`); cleaning log; client characterization table; label variants
+switchable by config.
+
+CP1 acceptance:
+- [ ] Every count in "Expected counts" is asserted and passes.
+- [ ] The default label variant reproduces `reference/ch3_labels_now_output.txt` (train 8,009, val 2,058,
+      test 2,066 under registered / min 6 / zero excluded), and the allocation variant with the same rules
+      reproduces its row (8,013 / 2,094 / 2,068).
+- [ ] Leakage test: shifting any month t value changes no feature of target month t, only of later targets.
+- [ ] 47 client folders exist; every station has at least one training row; pooled val and test keep `station_id`.
+- [ ] Class shares per split and excluded counts per split are written (Ch3 3.3.2, 3.5).
+- [ ] Both label series run from config; registered is the default (Ch3 3.3.2) and the allocation variant reproduces its reference row.
+- [ ] Per-station counts of below-usual months match `data-check/out/ch1_class_shares.txt` (10 stations with none in 2025; 14 in training months).
+
+## M2 Availability and timing (Objective 2)
+
+Deliverables: `availability/` (tiers, S0 to S4, Markov) and `timing/` (draws, d(s), D, round duration).
+
+CP2 acceptance:
+- [ ] Tier sizes 16/15/16, ranges and pooled probabilities match Ch3.
+- [ ] Over 10,000 simulated rounds, each scenario's observed availability matches its probabilities
+      (unit tests), S3 mean outage length matches L within 10%.
+- [ ] Log-normal 95th/5th percentile ratio is about 12 before clipping; clipped values lie inside the percentiles.
+- [ ] Same seed gives the same matrices; changing the mechanism does not change them.
+
+## M3 Models, training, native engine, baseline (Objective 3)
+
+Deliverables: MLP and LSTM; local trainer; class weights; centralized trainer; native round loop with the
+baseline selector and FedAvg; run folder writer.
+
+CP3 acceptance:
+- [ ] A 150-round baseline run under S2 completes and writes a full run folder.
+- [ ] Re-running the same seed gives identical `rounds.parquet` and final parameter hash.
+- [ ] K = 47 under S0 selects all stations every round; empty-round carry-over is tested.
+- [ ] Round durations follow the rule in `06-availability-and-timing.md` on a hand-made case.
+
+## M4 Metrics, checks 1 and 2, tuning, pilot, first Exp 1 (initial results 1)
+
+Deliverables: metrics and summaries; validation checks 1 and 2; tuning run and frozen settings; T pilot
+(baseline only, S0, K = 10); Experiment 1 with 10 seeds; tau.
+
+CP4 acceptance:
+- [ ] Check 1 and check 2 reports exist and pass (or deviations are explained and accepted by Yash).
+- [ ] Tuning table exists; chosen E, lr, hidden layers, window and T are recorded in `docs/decisions.md`.
+- [ ] Exp 1 tables T-exp1 and figures F-1, F-2, F-3 for the baseline exist; `results/tau.json` written.
+- [ ] Yash reviews the first numbers (class shares, BA levels, participation by tier).
+
+## M5 Adapted mechanisms and floor (Objectives 1 and 3)
+
+Deliverables: `docs/mechanism_review.md` (five criteria per mechanism with page references); F3AST with
+Eq 3.7 to 3.14; floor wrapper (Eq 3.12); RBCS-F and E3CS from their papers; optional Flower adapter;
+validation checks 3 and 4.
+
+CP5 acceptance:
+- [ ] rho = 0 reproduces each published mechanism's selection exactly (tested).
+- [ ] Floor guarantees (a), (b), (c) in `07-selection-and-aggregation.md` pass on synthetic availability.
+- [ ] Check 3: zero floor violations when at most K stations are behind.
+- [ ] Check 4 report shows the expected behaviour of each implemented mechanism.
+- [ ] Yash records which mechanism is used for Experiments 2 and 3 (or chooses to run Exp 2 for all three).
+
+## M6 Runner, statistics, reporting; first Exp 2 and Exp 3 (initial results 2)
+
+Deliverables: experiment planner with resume; statistics module; reporting; Exp 2 pilot (adapted, S2,
+K = 10, rho = 0.10, needs M5); Exp 2 (13 configurations, 10 seeds) and Exp 3 (8 scenarios, both
+approaches, 10 seeds) on the chosen settings, with the baseline rerun at the chosen K if it is not 10.
+
+CP6 acceptance:
+- [ ] `fedsurge results check` passes for Exp 1 to 3.
+- [ ] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of T-exp2.
+- [ ] T-exp2 with feasibility against the participation target and the chosen configuration; grid-edge rule applied if needed.
+- [ ] Exp 3 baseline runs use the chosen K (Exp 1 runs reused only when K = 10).
+- [ ] T-exp3 with CI, Wilcoxon p, Holm adjusted p and the outperform verdict per scenario; F-4, F-5, F-6 produced.
+- [ ] Holm and Wilcoxon wrappers tested against statsmodels and SciPy.
+
+## M7 Full Experiments 1 to 3 (Ch4 Weeks 10 to 12)
+
+Rerun Experiments 1 to 3 from a clean checkout with frozen settings (after any decision changes from
+CP4 to CP6). CP7: all result tables regenerated from run folders with one command; numbers in
+`results/` match the run folders' summaries.
+
+## M8 Sensitivity (Ch4 Weeks 13 to 14)
+
+Five variants of Experiment 3. CP8: robustness table T-sens; any finding whose direction flips is listed
+for the discussion chapter.
+
+## M9 Freeze (Ch4 Week 15)
+
+Tag the repository (`v1.0-results`), archive the run summaries (not raw data), export tables and figures
+in thesis style, write a short `results/README.md` mapping each table and figure to its Ch3 metric and RQ.
+CP9: every number in the results chapter traces to a `.meta.json` and run IDs.

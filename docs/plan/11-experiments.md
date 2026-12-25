@@ -1,0 +1,128 @@
+# 11. Experiments, Validation Checks and Sensitivity (module `experiments`)
+
+Source: Ch3 3.4.10, 3.5, 3.5.5. Everything is fixed across experiments except what each one varies:
+prepared data, splits, model, local training settings and software stay the same (Ch3 3.5).
+
+## Order of work
+
+```
+data build -> tuning (baseline, S0) -> T pilot (baseline, S0) -> validation checks 1, 2
+           -> Exp 1 -> tau
+           -> mechanism implemented -> validation checks 3, 4
+           -> Exp 2 pilot (adapted, S2, K = 10, rho = 0.10) -> Exp 2 -> Exp 3 -> sensitivity -> reporting
+```
+
+## Tuning (Ch3 3.4.10)
+
+- Baseline, S0, K = 10, T = 150, tuning seeds (`ASSUMPTION` 3).
+- Grid: E {1, 2, 5}; lr {0.1, 0.01, 0.001}; hidden layers (`ASSUMPTION` {32/16, 64/32, 128/64}); window {3, 6}.
+- Choose by mean final overall validation BA. Freeze the result into `configs/base.yaml` and record it in
+  `docs/decisions.md`. Model option (MLP or LSTM) is compared the same way.
+
+## Pilot runs (two separate pilots)
+
+Ch3 names two pilots, and they are run at different points.
+
+### T pilot (Ch3 3.4.10), milestone M4
+
+- Baseline only, S0 (every station available), K = 10, 10 seeds. It does not need the adapted mechanism.
+- Check whether validation BA is still rising at round 150 (`ASSUMPTION` rule: the mean validation BA over
+  rounds 141 to 150 exceeds the mean over rounds 126 to 135 by more than 0.005). If so, raise T (for example
+  to 200, then 300) and rerun the pilot. Record the final T. The T found here is used by every later run,
+  both approaches included.
+
+### Experiment 2 pilot (Ch3 3.5, Experiment 2), milestone M6
+
+- Adapted mechanism with the floor, S2, starting at K = 10 and rho = 0.10 (Ch3 3.5: "Pilot runs will begin
+  with K = 10 and rho = 0.10"), 10 seeds, T from the T pilot.
+- Runs only after M5 (mechanism, floor, validation checks 3 and 4).
+- Purpose: confirm the Exp 2 pipeline end to end (feasibility check against the participation target,
+  floor slot share, floor violations) before the full 13-configuration grid. Its runs are the
+  (K = 10, rho = 0.10) cell of the grid, so the planner reuses them rather than running that cell twice.
+
+## Validation checks (Ch3 3.5.5), all before any comparison
+
+| Check | What | Pass rule (`ASSUMPTION` thresholds) | Output |
+|---|---|---|---|
+| 1 | Federated training under S0 with all 47 stations selected every round (baseline, K = 47) vs centralized training, same model, pooled training records | Final overall validation BA within 0.05 of the centralized run (mean over seeds); larger gaps are investigated and explained in the log | `results/validation/check1.md`, curves of both |
+| 2 | Observed availability rate per station vs assigned probability, every scenario | Every station's observed rate inside its 99% binomial interval around the assigned p (Bonferroni across 47 noted); tier pooled rates within 0.01; S3 mean outage length within 10% of L | `check2.csv`, plot observed vs assigned |
+| 3 | Floor rule in the adapted mechanism's selection records | Zero rounds where a checked-in station with c < rho t was left out while the floor set had at most K members; report rounds with more than K behind and the floor slot share | `check3.md` |
+| 4 | Mechanism behaves as its reference study describes, under controlled conditions | F3AST: with rho = 0, the rate estimates track realized selection frequencies, low-rate stations get larger aggregation weights, and the toy setting from Ribero et al. (2023) shows the expected pattern (transcribe the setting from the paper); RBCS-F and E3CS: their published guarantees (queue-backed long-term rate, minimum probability) hold on synthetic availability | `check4.md` |
+
+These checks confirm the implementation, not the real stations' computing and connectivity (Ch3 3.5.5).
+
+## Experiment 1: baseline under intermittent connectivity (RQ3, SO4(a))
+
+- Approach: baseline. Scenarios: S0, S1, S2, S3, S4 at 0.1, 0.3, 0.5, 0.7. K = 10, T as fixed. 10 seeds.
+- Outputs: participation table (min u, mean u per tier, stations below 0.10), overall test BA, station BA
+  per tier, round duration, validation curves per scenario.
+- The S0 runs give BA_base and tau (`results/tau.json`).
+
+## Experiment 2: configuration of the adapted mechanism (RQ4, SO4(b))
+
+- Approach: adapted mechanism with floor. Scenario: S2. Grid K {5, 10, 15} x rho {0, 0.05, 0.10, 0.15, 0.20}.
+- Exclude configurations with rho > K / 47 (K = 5 allows rho up to 0.106, so 0.15 and 0.20 drop): 13 configurations.
+- Feasible: every station's successful participation rate u(s) is at or above the participation target of
+  0.10 in every one of the 10 seeds. Any station below 0.10 in any seed makes it infeasible. `ASSUMPTION`:
+  Ch3 3.5 states the target but not "in every seed"; this follows Yash's Dec 20 answer until Ch3 says so.
+- Choose the feasible configuration with the highest mean overall validation BA. Test records are not used.
+- No feasible configuration: lower the participation target to 0.05 and choose again.
+- Chosen configuration on the grid edge (K = 5 or 15, rho = 0 or 0.20): extend the grid by 5 for K or 0.05
+  for rho in that direction and rerun those cells.
+- Also report: rounds where an available behind station was not selected (especially when more than K were
+  behind), and the share of slots filled through the floor.
+- Outputs: 13-row table (K, rho, mean val BA with CI, min u, feasible yes or no, floor slot share), heat
+  maps of val BA and min u over (K, rho), the chosen configuration in `results/exp2_choice.json`.
+
+## Experiment 3: adapted mechanism vs baseline (RQ5, SO4(c))
+
+- Both approaches, chosen (K, rho) for the adapted mechanism (the baseline uses the same K, Ch3 3.4.2).
+- Baseline runs: if Experiment 2 picks K = 10, reuse the Experiment 1 baseline runs (same seeds, scenarios,
+  T and settings). If it picks any other K (5, 15, or a grid extension), rerun the baseline at that K for
+  all 8 scenario conditions and 10 seeds (80 runs) and use those; the planner checks that the baseline's
+  K equals the chosen K before any paired test. tau stays as computed from the Experiment 1 S0 baseline
+  (Eq 3.19) whichever K is chosen.
+- Scenarios S0, S1, S2, S3, S4 at 0.1, 0.3, 0.5, 0.7. In S4 rho stays at the Exp 2 value (Ch3 3.3.4); the
+  floor cannot be met by stations available less than rho of the time, and this is reported, not treated as a failure.
+- Identical availability, speeds, bandwidths, initial model and training settings within each seed.
+- Outputs: per scenario, mean with CI for each metric and approach (participation, overall and station-level
+  BA, time to tau, round duration from Eq 3.20), the paired difference, Wilcoxon p, Holm adjusted p, and the
+  outperform verdict (min participation significantly higher and overall BA not significantly lower); the
+  connectivity level in S4 where the approaches separate.
+
+## Sensitivity (Ch3 3.5.5)
+
+These runs check whether the answer to RQ5 holds. Repeat Experiment 3, changing one thing at a time:
+
+| Variant | Change | Note |
+|---|---|---|
+| `surge13` | `labels.upper_ratio = 1.3` | relabels the data (same 6-month and not-supplied rules); new features and class weights; tau recomputed from a baseline S0 run under the same labels (`ASSUMPTION`) |
+| `surge20` | `labels.upper_ratio = 2.0` | as above |
+| `random_tiers` | `tiers.assignment = random` | tier membership shuffled per seed |
+| `deadline_short` | `timing.deadline_scale = 0.5` | |
+| `deadline_long` | `timing.deadline_scale = 1.5` | |
+
+A finding is robust when the sign of the adapted-minus-baseline difference matches the main run in every
+variant; also report whether the outperform verdict per scenario stays the same. Output one robustness table: rows = metric x scenario, columns = main and each variant, cells =
+sign and significance.
+
+## Result tables and figures (Ch3 3.5.5: comparative tables, participation plots, station-level BA distributions, validation BA curves)
+
+| ID | Content |
+|---|---|
+| T-data-1 | Prepared dataset summary (Table 3.1 figures) |
+| T-data-2 | Class shares per split; excluded observations per split by reason |
+| T-data-3 | Client characterization (47 rows): registered patient counts, demand-level frequencies, months without allocation (RQ2) |
+| T-tier | Tiers with zero shares and S2 probabilities |
+| T-tune | Tuning grid results |
+| T-val | Validation checks 1 to 4 |
+| T-exp1 | Baseline participation and BA per scenario |
+| T-exp2 | 13 configurations with feasibility (participation target 0.10, every seed as an `ASSUMPTION`) and choice |
+| T-exp3 | Paired comparison per scenario with Wilcoxon and Holm |
+| T-sens | Robustness table |
+| F-1 | Validation BA curves per round, both approaches, per scenario (mean with CI band) |
+| F-2 | Participation per station (sorted bars, coloured by tier), both approaches |
+| F-3 | Station-level BA distributions per tier (box or strip plots) |
+| F-4 | Exp 2 heat maps over (K, rho) |
+| F-5 | S4 sweep: metric against low-tier availability, both approaches |
+| F-6 | Time to threshold and round duration per scenario |

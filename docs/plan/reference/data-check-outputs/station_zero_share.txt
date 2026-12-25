@@ -1,0 +1,11 @@
+station_01           6.3
+station_02           7.6
+station_03           8.0
+station_04           9.4
+station_05           9.7
+station_06           63.4
+station_07           68.3
+station_08           69.1
+station_09           78.3
+station_10           90.1
+median 20.0

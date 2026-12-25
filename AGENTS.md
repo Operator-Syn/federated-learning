@@ -21,3 +21,9 @@ Orient with `.agents/skills/onboarding/SKILL.md` before changing anything.
   `chore: strip notebook outputs` commit with `GITHUB_TOKEN`, and GitHub does not start
   workflows for such pushes. After it lands, push an empty or real commit yourself so
   `checks` runs on the new head.
+- **Modular by option.** Every implementation choice the thesis leaves open (selection
+  mechanism, model, engine, timing option, availability scenario, label series, feature
+  scaling, deadline rule) is a separate module behind its protocol and selected by config
+  through a named registry entry. Add or switch an option by adding one module and one
+  registry entry, then choosing its config string; do not branch on an option name inside
+  data, training, metrics or engine code.

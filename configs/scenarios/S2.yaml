@@ -1,0 +1,3 @@
+# FRAGMENT: availability scenario S2 (independent Bernoulli(tier probability)). Use with `extends: [scenarios/S2]`.
+availability:
+  scenario: S2

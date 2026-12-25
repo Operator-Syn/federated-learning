@@ -1,0 +1,188 @@
+# Every default from the configuration reference (plan chapter 04), including nested keys.
+# This is the only COMPLETE config; all other files are overlays or fragments (see
+# src/fedsurge/config/loader.py). Precedence: base -> experiment -> --config -> --set.
+#
+# Derived values are left null on purpose and filled in when the config is resolved:
+#   selection.f3ast.beta        = 1 / fl.T
+#   selection.f3ast.r0          = fl.K / 47
+#   features.historical_levels_months = features.input_window
+#   timing.model_size           = n_parameters * 4 bytes (set once a model exists; never hand-set)
+
+data:
+  raw_dir: data/raw
+  window: ["2024-01", "2025-12"]
+  year_relabel: {"Captorpil 25mg": {2: 2025}, "Gliclazide 80mg": {2: 2025}}  # file -> band -> year
+  amlodipine10_band2_year: 2026      # as written (outside the window); alternative 2024
+  month_misspellings: {"Janaury": "January", "Otober": "October"}
+  month_from_block_position: true
+  medicine_name_from: filename       # filename | block_label
+  out_of_stock_match: "out of stock" # case-insensitive, in the distributed cell
+  refused_values: ["Refused", "Refuse"]
+  keep_blank_and_zero_apart: true
+  flag_metformin_2025_05_distributed: true
+  medicine_groups_file: data/reference/medicine_groups.csv
+
+labels:
+  series: registered                 # registered | allocation
+  lookback_months: 12
+  upper_ratio: 1.5
+  lower_ratio: 0.7
+  min_positive_history: 6
+  zero_current: exclude              # exclude | label
+  missing_current: exclude
+  classes: [below_usual, usual, surge]
+
+features:
+  input_window: 3                    # 3 | 6
+  lag1_registered: true
+  mean_registered_windows: [3, 6]
+  median12_positive_registered: true
+  std12_registered: true
+  lag1_allocation: true
+  lag1_gap: true
+  zero_allocation_flags_months: 3
+  out_of_stock_flags_months: 3
+  not_supplied_flags_months: 3
+  both_series: true                  # must be true
+  historical_levels_months: null     # null -> input_window; explicit int allowed
+  unlabelled_level_code: no_level
+  calendar_month: one_hot            # one_hot | cyclical
+  medicine: one_hot
+  therapeutic_group: one_hot
+  scaling: log1p                     # log1p | client_zscore | global_zscore
+  missing_fill: zero_plus_indicator
+  exclude_current_month: true        # must be true (leakage guard)
+
+splits:
+  history_only: ["2024-01", "2024-12"]
+  train: ["2025-01", "2025-08"]
+  val: ["2025-09", "2025-10"]
+  test: ["2025-11", "2025-12"]
+  by: target_month
+
+tiers:
+  proxy: zero_allocation_share
+  sizes: [16, 15, 16]                # high, medium, low; must sum to 47
+  assignment: records                # records | random
+  probabilities: [0.878, 0.791, 0.469]
+
+availability:
+  scenario: S2                       # S0 .. S4
+  S1_p: 0.7
+  S3_stickiness: 0.9
+  S3_initial: bernoulli_tier_p
+  S4_low_tier_values: [0.1, 0.3, 0.5, 0.7]
+  independent_draws: true
+  shared_across_approaches: true     # must be true
+
+timing:
+  option: lognormal                  # lognormal | trace
+  sigma: 0.75
+  clip_percentiles: [5, 95]
+  median_time_per_sample: 1.0
+  median_bandwidth: 1.0
+  model_size: null                   # derived: n_parameters * 4 bytes
+  independent_of_tiers: true
+  deadline_rule: fixed_p90           # fixed_p90 | predicted
+  deadline_multiplier: 1.5
+  deadline_percentile: 90
+  deadline_scale: 1.0
+  per_round_jitter: 0.0
+  timeout_reachable: false
+  empty_round_duration: deadline     # deadline | zero
+  trace_file: null
+
+model:
+  name: mlp                          # mlp | lstm
+  mlp: {hidden: [64, 32], activation: relu}
+  lstm: {hidden_size: 32, num_layers: 1}
+  dropout: 0.0
+  n_classes: 3
+
+train:
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.0
+  weight_decay: 0.0
+  local_epochs: 2
+  batch_size: 16
+  loss: class_weighted_ce
+  class_weights: per_station_balanced   # per_station_balanced | none
+  device: cpu                        # cpu | cuda
+
+fl:
+  n_clients: 47
+  K: 10                              # 1..47
+  T: 150
+  empty_round_policy: carry_over
+
+selection:
+  mechanism: f3ast                   # baseline_fedavg | f3ast | rbcs_f | e3cs
+  floor:
+    rho: 0.10                        # [0, 1); ignored by baseline_fedavg
+    counts: selections
+    order: furthest_behind_first
+    tie_break: random                # random | station_index
+    candidates: checked_in           # checked_in | all
+  f3ast: {beta: null, r0: null, data_share: n_train_proportional, weight_clip: null}  # beta, r0 derived
+  rbcs_f: {target_rate: null, tradeoff: null, bandit: {}}   # to be filled from the paper
+  e3cs: {min_prob: null, lr: null, sees_availability: false}  # to be filled from the paper
+
+exp:
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  tuning_seeds: [0, 1, 2]
+  tuning_scenario: S0
+  tuning_grid:
+    local_epochs: [1, 2, 5]
+    lr: [0.1, 0.01, 0.001]
+    mlp_hidden: [[32, 16], [64, 32], [128, 64]]
+    input_window: [3, 6]
+
+exp2:
+  scenario: S2
+  exclude_if_rho_gt_K_over_47: true
+  participation_target: 0.10
+  feasible_if: all_seeds             # all_seeds | mean_over_seeds
+  participation_target_fallback: 0.05
+  grid_extension: {K: 5, rho: 0.05}
+  select_by: highest_mean_val_ba_among_feasible
+  K_grid: [5, 10, 15]
+  rho_grid: [0.0, 0.05, 0.10, 0.15, 0.20]
+
+exp3:
+  scenarios: [S0, S1, S2, S3, "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"]
+
+metrics:
+  threshold_fraction: 0.9
+  round_duration: min_D_max_selected_mean_over_T
+  min_participation_reference: participation_target
+  eval_every: 1
+  final_model: last_round
+  station_ba_missing_classes: present_only
+  lowest_station_share: 0.10
+
+stats:
+  alpha: 0.05
+  ci: t_interval_95                  # t_interval_95 | bootstrap_95
+  test: wilcoxon_signed_rank
+  correction: holm
+  outperform_rule: higher_min_participation_and_not_lower_ba
+
+sensitivity:
+  # variant name -> {dotted key: value}; configs/experiments/sensitivity_<name>.yaml applies the same
+  variants:
+    surge13: {labels.upper_ratio: 1.3}
+    surge20: {labels.upper_ratio: 2.0}
+    random_tiers: {tiers.assignment: random}
+    deadline_short: {timing.deadline_scale: 0.5}
+    deadline_long: {timing.deadline_scale: 1.5}
+
+engine:
+  name: flower                       # flower | native | nvflare (default flower since 2026-12-25)
+  workers: null                      # null = cpu_count - 1
+  deterministic: true
+
+log:
+  dir: runs/
+  round_level: full                  # full | summary
+  save_final_model: true

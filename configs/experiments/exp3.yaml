@@ -1,0 +1,4 @@
+# Experiment 3: adapted mechanism versus baseline. K and rho are placeholders for the Exp 2 choice.
+extends: [mechanisms/f3ast, scenarios/S2]
+fl: {K: 10}
+selection: {floor: {rho: 0.10}}

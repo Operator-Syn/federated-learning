@@ -1,0 +1,9 @@
+labelled training months per station min/median/max (24, 272, 331) total 11346
+labelled months (all parts) per station min/median/max (42, 423, 502)
+largest/smallest training 13.8
+zero-allocation share % per station min/median/max (6.4, 20.3, 91.6)
+medicines supplied at least once per station min/median/max (4, 27, 30) of 31
+medicines with a labelled month per station min/median/max (3, 26, 30)
+surge share % of labelled months per station min/median/max (0.6, 8.6, 32.9)
+distinct months in which stations had most surges 17 [((2025, 2), 6), ((2025, 11), 5), ((2024, 11), 5), ((2024, 9), 3), ((2025, 1), 3)]
+surge medicine-months: count 395 with exactly one station 95 median stations 3 max 20

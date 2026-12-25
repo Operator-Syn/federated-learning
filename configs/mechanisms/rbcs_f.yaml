@@ -1,0 +1,3 @@
+# FRAGMENT: RBCS-F with the floor; paper values still to be filled. Use with `extends: [mechanisms/rbcs_f]`.
+selection:
+  mechanism: rbcs_f
