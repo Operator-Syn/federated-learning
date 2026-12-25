@@ -117,62 +117,62 @@ MECHANISMS = _build(
     "selection mechanism",
     "selection.mechanism",
     {
-        "baseline_fedavg": "fedsurge.selection.baseline:BaselineFedAvg",
-        "f3ast": "fedsurge.selection.f3ast:F3AST",
-        "rbcs_f": "fedsurge.selection.rbcs_f:RBCSF",
-        "e3cs": "fedsurge.selection.e3cs:E3CS",
+        "baseline_fedavg": "ambagai.selection.baseline:BaselineFedAvg",
+        "f3ast": "ambagai.selection.f3ast:F3AST",
+        "rbcs_f": "ambagai.selection.rbcs_f:RBCSF",
+        "e3cs": "ambagai.selection.e3cs:E3CS",
     },
 )
 MODELS = _build(
     "model",
     "model.name",
-    {"mlp": "fedsurge.models.mlp:MLP", "lstm": "fedsurge.models.lstm:LSTMClassifier"},
+    {"mlp": "ambagai.models.mlp:MLP", "lstm": "ambagai.models.lstm:LSTMClassifier"},
 )
 ENGINES = _build(
     "engine",
     "engine.name",
     {
-        "flower": "fedsurge.engine.flower_adapter:FlowerEngine",
-        "native": "fedsurge.engine.native:NativeEngine",
-        "nvflare": "fedsurge.engine.nvflare_adapter:NvflareEngine",
+        "flower": "ambagai.engine.flower_adapter:FlowerEngine",
+        "native": "ambagai.engine.native:NativeEngine",
+        "nvflare": "ambagai.engine.nvflare_adapter:NvflareEngine",
     },
 )
 TIMING_OPTIONS = _build(
     "timing option",
     "timing.option",
     {
-        "lognormal": "fedsurge.timing.draws:LognormalTiming",
-        "trace": "fedsurge.timing.draws:TraceTiming",
+        "lognormal": "ambagai.timing.draws:LognormalTiming",
+        "trace": "ambagai.timing.draws:TraceTiming",
     },
 )
 DEADLINE_RULES = _build(
     "deadline rule",
     "timing.deadline_rule",
     {
-        "fixed_p90": "fedsurge.timing.round_time:FixedP90Rule",
-        "predicted": "fedsurge.timing.round_time:PredictedDeadlineRule",
+        "fixed_p90": "ambagai.timing.round_time:FixedP90Rule",
+        "predicted": "ambagai.timing.round_time:PredictedDeadlineRule",
     },
 )
 SCENARIOS = _build(
     "availability scenario",
     "availability.scenario",
-    {name: f"fedsurge.availability.scenarios:{name}" for name in ("S0", "S1", "S2", "S3", "S4")},
+    {name: f"ambagai.availability.scenarios:{name}" for name in ("S0", "S1", "S2", "S3", "S4")},
 )
 LABEL_SERIES = _build(
     "label series",
     "labels.series",
     {
-        "registered": "fedsurge.data.labels:RegisteredSeries",
-        "allocation": "fedsurge.data.labels:AllocationSeries",
+        "registered": "ambagai.data.labels:RegisteredSeries",
+        "allocation": "ambagai.data.labels:AllocationSeries",
     },
 )
 FEATURE_SCALINGS = _build(
     "feature scaling",
     "features.scaling",
     {
-        "log1p": "fedsurge.data.features:log1p_scaling",
-        "client_zscore": "fedsurge.data.features:client_zscore_scaling",
-        "global_zscore": "fedsurge.data.features:global_zscore_scaling",
+        "log1p": "ambagai.data.features:log1p_scaling",
+        "client_zscore": "ambagai.data.features:client_zscore_scaling",
+        "global_zscore": "ambagai.data.features:global_zscore_scaling",
     },
 )
 
