@@ -18,7 +18,7 @@ small, reproducible research codebase.
 | Metrics | `scikit-learn` | `balanced_accuracy_score`, `recall_score`, `confusion_matrix`; also the centralized sanity models |
 | Statistics | `scipy` (`scipy.stats.wilcoxon`, `t`), `statsmodels` (`multipletests(method="holm")`) | Holm can be hand-written as a cross-check |
 | Config | `pydantic` v2 + `PyYAML` | typed schema, validation, defaults; one YAML per experiment |
-| CLI | `typer` | `fedsurge data build`, `fedsurge run`, `fedsurge exp exp1`, ... |
+| CLI | `typer` | `ambagai data build`, `ambagai run`, `ambagai exp exp1`, ... |
 | FL framework (optional engine) | `flwr[simulation]` | only in `engine/flower`; not imported elsewhere |
 | Plots | `matplotlib` | one style file; Times New Roman for thesis figures |
 | Progress / logs | `rich` or `tqdm`, stdlib `logging` | |
@@ -71,7 +71,7 @@ thesis-fl-sim/
     interim/                    # cells.parquet, clean.parquet
     processed/                  # labelled.parquet, features_<hash>.parquet, clients/
     reference/                  # medicine_groups.csv, station_ids.csv, year_rules.yaml (committed, no records)
-  src/fedsurge/
+  src/ambagai/
     __init__.py
     cli.py
     config/       schema.py loader.py registry.py
