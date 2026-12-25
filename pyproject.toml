@@ -19,6 +19,7 @@ dependencies = [
 [dependency-groups]
 # Only needed to run notebooks headlessly, lint, or maintain the Git filter.
 dev = [
+    "basedpyright>=1.40.3",
     "nbconvert>=7.16",
     "nbstripout>=0.9.1",
     "ruff>=0.7",
