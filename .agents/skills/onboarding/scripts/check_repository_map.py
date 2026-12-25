@@ -3,7 +3,7 @@
 
 What it checks, in order:
 
-  scope      The workspace is the project: pyproject.toml names fl-thesis. Anything else exits 2,
+  scope      The workspace is the project: pyproject.toml names AmbagAI. Anything else exits 2,
              so a wrong working directory is never reported as a broken map.
   paths      Every path written in a code span of the map exists. Globs must match something.
              Folders the project creates on first run are allowed and never checked.
@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 # ---- CONFIGURE --------------------------------------------------------------------------------
-PROJECT_NAME = "fl-thesis"  # the name pyproject.toml declares; scope fails until it matches
+PROJECT_NAME = "AmbagAI"  # the name pyproject.toml declares; scope fails until it matches
 PROJECT_DIR = "."  # folder that holds MANIFEST, relative to the git root ("." when it is the root)
 MANIFEST = "pyproject.toml"  # file that names the project
 NAME_PATTERN = r'^name\s*=\s*"{name}"\s*$'
