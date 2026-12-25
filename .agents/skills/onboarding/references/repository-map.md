@@ -24,6 +24,7 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 | Set up a fresh clone | `notebooks/README.md` | `scripts/setup_git_hooks.py` and `scripts/setup_notebook_filters.py`, then `make sync` |
 | Implement the simulation, client selection or evaluation | `docs/spec/sections/05-policies.tex` | `docs/spec/sections/06-metrics.tex` and `docs/spec/sections/07-parameters.tex`, then read the boundary below: no simulation code exists yet |
 | Reproduce the technical specification PDF | `docs/spec/Makefile` | `make spec`, then `make spec-audit` — the audit needs `latexmk` |
+| Write or revise a thesis chapter | `thesis/cs_thesis_main.tex` | the chapter's own file under `thesis/chap1/` to `thesis/chap6/` and its bibliography beside it; the definitions it cites come from `docs/spec/sections/` |
 
 ## Where the code lives
 
@@ -43,6 +44,7 @@ the notebooks, scripts and tests import one copy instead of carrying their own.
 | `src/fl_thesis/data/synthetic.py` | placeholder inputs for the workspace smoke test, not study data |
 | `src/fl_thesis/viz/__init__.py` | the `viz` concern, re-exported |
 | `src/fl_thesis/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
+| `thesis/` | the thesis paper's LaTeX source as exported: the main file `thesis/cs_thesis_main.tex`, the chapters under `thesis/chap1/` to `thesis/chap6/`, `thesis/frontmatter/`, the appendices under `thesis/appA/`, and the class, bibliography style and images beside them. The compiled PDF is not committed |
 
 Notebooks, the only entry points that are executed rather than imported:
 `notebooks/00-workspace-check.ipynb` (environment sanity), `notebooks/01-lrd-eda.ipynb` (the
@@ -116,6 +118,7 @@ numbers in the run are right, only that the committed file has no outputs.
 ## Documents this map covers
 
 `README.md`, `docs/README.md`, `docs/spec/README.md`, `notebooks/README.md`, `scripts/README.md`,
-`docs/literature/method/01-method.md`, and the frozen one-off analysis kept as evidence at
+`docs/literature/method/01-method.md`, `docs/literature/method/02-adding-a-reference.md`, and the
+frozen one-off analysis kept as evidence at
 `docs/literature/snapshots/matrix-vs-rrl-2026-11-26/report.md`. Build inputs:
 `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`.
