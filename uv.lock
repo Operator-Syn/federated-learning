@@ -84,6 +84,80 @@ wheels = [
 ]
 
 [[package]]
+name = "ambagai"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "ipykernel" },
+    { name = "joblib" },
+    { name = "jupyterlab" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "openpyxl" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "rich" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+    { name = "statsmodels" },
+    { name = "tabulate" },
+    { name = "torch" },
+    { name = "typer" },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "basedpyright" },
+    { name = "hypothesis" },
+    { name = "mypy" },
+    { name = "nbconvert" },
+    { name = "nbstripout" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+flower = [
+    { name = "flwr", extra = ["simulation"] },
+]
+nvflare = [
+    { name = "nvflare" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "basedpyright", marker = "extra == 'dev'", specifier = ">=1.40.3" },
+    { name = "flwr", extras = ["simulation"], marker = "extra == 'flower'", specifier = ">=1.12" },
+    { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100" },
+    { name = "ipykernel", specifier = ">=6.29" },
+    { name = "joblib", specifier = ">=1.4" },
+    { name = "jupyterlab", specifier = ">=4.2" },
+    { name = "matplotlib", specifier = ">=3.9" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.11" },
+    { name = "nbconvert", marker = "extra == 'dev'", specifier = ">=7.16" },
+    { name = "nbstripout", marker = "extra == 'dev'", specifier = ">=0.9.1" },
+    { name = "numpy", specifier = ">=2.0" },
+    { name = "nvflare", marker = "extra == 'nvflare'", specifier = ">=2.9.2" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pandas", specifier = ">=2.2" },
+    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.8" },
+    { name = "pyarrow", specifier = ">=17.0" },
+    { name = "pydantic", specifier = ">=2.8" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "rich", specifier = ">=13.7" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.7" },
+    { name = "scikit-learn", specifier = ">=1.5" },
+    { name = "scipy", specifier = ">=1.14" },
+    { name = "statsmodels", specifier = ">=0.14.4" },
+    { name = "tabulate", specifier = ">=0.9" },
+    { name = "torch", specifier = ">=2.5" },
+    { name = "typer", specifier = ">=0.12" },
+]
+provides-extras = ["dev", "flower", "nvflare"]
+
+[[package]]
 name = "annotated-doc"
 version = "0.0.7"
 source = { registry = "https://pypi.org/simple" }
@@ -670,80 +744,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/fd/31/6a97257d2f6c287ad
 wheels = [
     { url = "https://files.pythonhosted.org/packages/98/67/9a25620cfe8714d1cbc824dfa137726f51c3f96907d03481d59dc4b9a826/filelock-4.7.0-py3-none-any.whl", hash = "sha256:4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b", size = 250968, upload-time = "2026-12-18T23:46:03.958Z" },
 ]
-
-[[package]]
-name = "fl-thesis"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "ipykernel" },
-    { name = "joblib" },
-    { name = "jupyterlab" },
-    { name = "matplotlib" },
-    { name = "numpy" },
-    { name = "openpyxl" },
-    { name = "pandas" },
-    { name = "pyarrow" },
-    { name = "pydantic" },
-    { name = "pyyaml" },
-    { name = "rich" },
-    { name = "scikit-learn" },
-    { name = "scipy" },
-    { name = "statsmodels" },
-    { name = "tabulate" },
-    { name = "torch" },
-    { name = "typer" },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "basedpyright" },
-    { name = "hypothesis" },
-    { name = "mypy" },
-    { name = "nbconvert" },
-    { name = "nbstripout" },
-    { name = "pre-commit" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-flower = [
-    { name = "flwr", extra = ["simulation"] },
-]
-nvflare = [
-    { name = "nvflare" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "basedpyright", marker = "extra == 'dev'", specifier = ">=1.40.3" },
-    { name = "flwr", extras = ["simulation"], marker = "extra == 'flower'", specifier = ">=1.12" },
-    { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100" },
-    { name = "ipykernel", specifier = ">=6.29" },
-    { name = "joblib", specifier = ">=1.4" },
-    { name = "jupyterlab", specifier = ">=4.2" },
-    { name = "matplotlib", specifier = ">=3.9" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.11" },
-    { name = "nbconvert", marker = "extra == 'dev'", specifier = ">=7.16" },
-    { name = "nbstripout", marker = "extra == 'dev'", specifier = ">=0.9.1" },
-    { name = "numpy", specifier = ">=2.0" },
-    { name = "nvflare", marker = "extra == 'nvflare'", specifier = ">=2.9.2" },
-    { name = "openpyxl", specifier = ">=3.1" },
-    { name = "pandas", specifier = ">=2.2" },
-    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.8" },
-    { name = "pyarrow", specifier = ">=17.0" },
-    { name = "pydantic", specifier = ">=2.8" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "rich", specifier = ">=13.7" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.7" },
-    { name = "scikit-learn", specifier = ">=1.5" },
-    { name = "scipy", specifier = ">=1.14" },
-    { name = "statsmodels", specifier = ">=0.14.4" },
-    { name = "tabulate", specifier = ">=0.9" },
-    { name = "torch", specifier = ">=2.5" },
-    { name = "typer", specifier = ">=0.12" },
-]
-provides-extras = ["dev", "flower", "nvflare"]
 
 [[package]]
 name = "flask"
