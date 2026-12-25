@@ -1,0 +1,3 @@
+# Check 4: mechanism behaves as its reference study describes. F3AST first, with rho = 0.
+extends: [mechanisms/f3ast, scenarios/S2]
+selection: {floor: {rho: 0.0}}
