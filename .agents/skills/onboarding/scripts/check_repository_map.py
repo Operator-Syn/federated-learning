@@ -44,7 +44,7 @@ PROJECT_DIR = "."  # folder that holds MANIFEST, relative to the git root ("." w
 MANIFEST = "pyproject.toml"  # file that names the project
 NAME_PATTERN = r'^name\s*=\s*"{name}"\s*$'
 # Folders the project creates on first use. A map may name them; they need not exist in a clone.
-LOCAL_ONLY = (".git/", ".venv/", "runs/", "data/")
+LOCAL_ONLY = (".git/", ".venv/", "runs/", "data/", "data/reference/", "results/")
 # Trees where an ignored file on disk is a defect (relative to PROJECT_DIR).
 CHECKED_TREES = ("src/", "scripts/", "tests/", "docs/")
 # Ignored paths that are not defects: editor configuration and LaTeX build outputs. The repository
