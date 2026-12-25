@@ -46,14 +46,14 @@ runs/<experiment>/<condition_id>/seed_<k>/
 
 ## Completeness check (Ch3 3.5.5)
 
-`fedsurge results check <experiment>` verifies every expected (condition, seed) folder exists, has a
+`ambagai results check <experiment>` verifies every expected (condition, seed) folder exists, has a
 `summary.json`, T rows in `rounds.parquet`, and matching config hashes, and that paired runs share
 availability and timing hashes. Analysis refuses to run until this passes.
 
 ## Aggregation and reporting
 
-- `fedsurge results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run).
-- `fedsurge results report <experiment>` writes tables as CSV and Markdown (`results/<experiment>/tables/`)
+- `ambagai results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run).
+- `ambagai results report <experiment>` writes tables as CSV and Markdown (`results/<experiment>/tables/`)
   and figures as PNG and PDF (`results/<experiment>/figures/`), using `reporting/style.mplstyle`
   (serif font, 300 dpi, colour-blind safe palette, tiers in a fixed colour order).
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".

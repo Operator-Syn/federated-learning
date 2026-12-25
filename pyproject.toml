@@ -1,5 +1,5 @@
 [project]
-name = "fl-thesis"
+name = "AmbagAI"
 version = "0.1.0"
 description = "Simulation workspace for an inclusion-aware federated learning study on medicine demand across barangay health centers"
 readme = "README.md"
@@ -27,7 +27,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fedsurge = "fedsurge.cli:main"
+ambagai = "ambagai.cli:main"
 
 [project.optional-dependencies]
 # Development, test, lint, notebook and filter tools: `uv sync --extra dev`.
@@ -41,19 +41,19 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.7",
 ]
-# Optional Flower engine; imported only by src/fedsurge/engine/flower_adapter.py.
+# Optional Flower engine; imported only by src/ambagai/engine/flower_adapter.py.
 flower = ["flwr[simulation]>=1.12"]
-# Optional NVIDIA FLARE engine; imported only by src/fedsurge/engine/nvflare_adapter.py.
+# Optional NVIDIA FLARE engine; imported only by src/ambagai/engine/nvflare_adapter.py.
 nvflare = ["nvflare>=2.9.2"]
 
 [build-system]
-# src-layout package: `uv sync` installs fl-thesis into .venv so notebooks, tests and
+# src-layout package: `uv sync` installs AmbagAI into .venv so notebooks, tests and
 # scripts import the same modules instead of carrying their own copy of the logic.
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/fl_thesis", "src/fedsurge"]
+packages = ["src/fl_thesis", "src/ambagai"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

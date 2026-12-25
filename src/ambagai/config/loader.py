@@ -19,10 +19,10 @@ Full configs versus fragments: only ``base.yaml`` is a complete config. Everythi
 section keys and is meant for ``extends``/``--config``. Experiment files are overlays that carry
 just what the experiment changes.
 
-The merged mapping is validated by :class:`fedsurge.config.schema.ResolvedConfig`, so unknown
+The merged mapping is validated by :class:`ambagai.config.schema.ResolvedConfig`, so unknown
 keys (in a file or in ``--set``), bad values and derived-value conflicts all raise
 :class:`ConfigError` with a message naming the key. ``timing.model_size`` is derived from the
-model (see :mod:`fedsurge.models.params`) and a hand-set value is rejected here.
+model (see :mod:`ambagai.models.params`) and a hand-set value is rejected here.
 """
 
 from __future__ import annotations
@@ -36,9 +36,9 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from fedsurge.config.schema import ResolvedConfig, find_field_problem
+from ambagai.config.schema import ResolvedConfig, find_field_problem
 
-CONFIG_DIR_ENV = "FEDSURGE_CONFIG_DIR"
+CONFIG_DIR_ENV = "AMBAGAI_CONFIG_DIR"
 RESOLVED_FILENAME = "config.resolved.yaml"
 _DERIVED_NOT_SETTABLE = {
     "timing.model_size": "it is derived from the model (n_parameters * 4 bytes); "
@@ -51,7 +51,7 @@ class ConfigError(ValueError):
 
 
 def config_dir() -> Path:
-    """Directory holding ``base.yaml``: ``$FEDSURGE_CONFIG_DIR`` or ``<repo>/configs``."""
+    """Directory holding ``base.yaml``: ``$AMBAGAI_CONFIG_DIR`` or ``<repo>/configs``."""
     override = os.environ.get(CONFIG_DIR_ENV)
     if override:
         return Path(override)

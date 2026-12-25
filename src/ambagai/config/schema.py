@@ -8,7 +8,7 @@ Design rules
   (``configs/base.yaml`` repeats the same defaults and a test keeps them in step).
 * Keys whose valid values are *pluggable* (mechanism, model, engine, timing option, scenario,
   label series, scaling, deadline rule) are validated against the live registries in
-  :mod:`fedsurge.config.registry`, so a new option is one registry entry and the error message
+  :mod:`ambagai.config.registry`, so a new option is one registry entry and the error message
   lists every valid option. Keys with a fixed value set use ``Literal`` (the message lists them).
 * ``ResolvedConfig`` is the object the rest of the code receives. It is *resolved*: derived values
   are filled in and checked (see below).
@@ -28,7 +28,7 @@ explicit integer is accepted because chapter 04 allows any int, and it is used a
 input dimension comes from the built feature matrix, and no model exists yet. It therefore stays
 ``null`` in a parsed config (and the loader refuses a hand-set value). Once a model exists call
 ``ResolvedConfig.with_model_size(n_parameters)``, which uses
-:func:`fedsurge.models.params.model_size_bytes`, the single source of the 4-bytes-per-parameter
+:func:`ambagai.models.params.model_size_bytes`, the single source of the 4-bytes-per-parameter
 rule, and returns a new validated config.
 
 Baseline and the floor
@@ -57,8 +57,8 @@ from pydantic import (
     model_validator,
 )
 
-from fedsurge.config import registry as reg
-from fedsurge.models.params import model_size_bytes
+from ambagai.config import registry as reg
+from ambagai.models.params import model_size_bytes
 
 N_CLIENTS = 47
 

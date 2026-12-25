@@ -1,6 +1,6 @@
 # Every default from the configuration reference (plan chapter 04), including nested keys.
 # This is the only COMPLETE config; all other files are overlays or fragments (see
-# src/fedsurge/config/loader.py). Precedence: base -> experiment -> --config -> --set.
+# src/ambagai/config/loader.py). Precedence: base -> experiment -> --config -> --set.
 #
 # Derived values are left null on purpose and filled in when the config is resolved:
 #   selection.f3ast.beta        = 1 / fl.T
