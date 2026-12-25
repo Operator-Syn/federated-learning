@@ -1,0 +1,3 @@
+# Check 1: baseline, S0, all 47 stations every round, versus centralized training.
+extends: [mechanisms/baseline, scenarios/S0]
+fl: {K: 47}
