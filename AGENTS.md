@@ -1,4 +1,4 @@
-# Agent rules for fl-thesis
+# Agent rules for AmbagAI
 
 Orient with `.agents/skills/onboarding/SKILL.md` before changing anything.
 
