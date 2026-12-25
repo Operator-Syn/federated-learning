@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from fedsurge.config.schema import ResolvedConfig
+from ambagai.config.schema import ResolvedConfig
 
 SECTIONS = [
     "data", "labels", "features", "splits", "tiers", "availability", "timing", "model", "train",
