@@ -1,0 +1,3 @@
+# Sensitivity variant `random_tiers`: Experiment 3 with one change (matches sensitivity.variants.random_tiers).
+extends: [exp3]
+tiers: {assignment: random}
