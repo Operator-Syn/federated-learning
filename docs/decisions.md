@@ -38,4 +38,11 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash
 - **Supporting runs:** none (scaffold; M0 registers the engine options only)
 
+## 2026-12-25: Project and simulation package renamed to AmbagAI
+
+- **Date:** 2026-12-25
+- **Decision:** The project, simulation package and CLI are named AmbagAI: package `src/ambagai/`, command `ambagai`, distribution name `AmbagAI`, config environment variable `AMBAGAI_CONFIG_DIR`. This supersedes the plan's provisional `fedsurge` name and the old `fl-thesis` distribution name. The README displays `AmbagAI` as the project title before the thesis title, which stays verbatim from the thesis paper. The existing `src/fl_thesis` EDA helpers and notebook kernelspec remain repository infrastructure.
+- **Decided by:** Yash
+- **Supporting runs:** none (rename before M1)
+
 Entries for later milestones are added in the same format when decisions are made.
