@@ -1,0 +1,1207 @@
+\chapter{Research Methodology}
+
+\hspace*{\parindent}This chapter presents the methodology for adapting and evaluating an existing inclusion-aware client selection mechanism in federated learning for medicine demand surge classification, specifically focusing on medicines used in the management of lifestyle-related diseases (LRDs) across barangay health stations in Iligan City. The methodology is designed to investigate how inclusion-aware client selection can improve the participation of health stations experiencing intermittent connectivity while maintaining classification performance and training efficiency. 
+
+
+\section{Research Design}
+
+\hspace*{\parindent}This study will employ an experimental research design carried out through simulation. The independent variables are the client selection approach, either the availability-blind baseline or the adapted inclusion-aware mechanism, and the connectivity condition. The dependent variables are the client participation rates, the overall and station-level balanced accuracy, the time to reach a balanced accuracy threshold, and the round duration named in the fourth specific objective. A simulation fits this problem because the health stations do not keep records of their connection status, and most barangay health stations lack the computers and internet access that a live deployment would need (Evio \& Bonito, 2024; Ulep et al., 2021). Availability therefore has to be set by the researchers, which also makes it possible to train the same model on the same records under each condition while changing only the selection approach or the connectivity condition. Ribero et al. (2023) evaluated F3AST in the same way, under simulated availability. A field deployment across the 47 stations was not chosen because it could not ensure consistent connectivity conditions for both approaches under comparison, and because the stations' current record keeping could not support it.
+
+The study will utilize quantitative data from both primary and secondary sources. Secondary data will consist of historical medicine records provided by the Iligan City Health Office (Appendix A), which will serve as the basis for medicine demand surge classification. Primary data will be generated through simulation experiments, including measurements of client participation, classification performance, and training time, to evaluate the proposed inclusion-aware client selection approach against the baseline under intermittent connectivity conditions.
+
+The study will proceed in four phases: (1) review of existing client selection mechanisms and choice of the mechanism to adapt, (2) preparation and characterization of the medicine records and design of the availability scenarios, (3) implementation of the availability-blind baseline and adaptation of the inclusion-aware mechanism, and (4) experiments and evaluation. Each phase carries out one specific objective and corresponds to one of sections 3.2 to 3.5.
+
+
+
+\section{Review and Selection of the Client Selection Mechanism}
+
+\hspace*{\parindent}To review existing client selection mechanisms in federated learning, particularly those addressing intermittent client availability, data heterogeneity, and participation fairness, in order to establish the baseline and identify a suitable inclusion-aware client selection mechanism for adaptation, this study will screen the mechanisms covered in Chapter 2 against a fixed set of criteria.
+
+The review will draw on the studies in sections 2.3 to 2.5, which cover performance-oriented selection (Cho et al., 2020; Shin et al., 2022), fairness-aware selection (T. Huang et al., 2021; Shi et al., 2023), connectivity-resilient aggregation (Gu et al., 2021; Nguyen et al., 2022; Yemini et al., 2024), and availability-aware selection (T. Huang et al., 2022; Ribero et al., 2023). Only mechanisms whose algorithm is published in enough detail to be reimplemented will be considered.
+
+Each mechanism will be checked against five criteria taken from the research questions and from the setting described in Chapter 1. First, it must decide which clients take part in a synchronous round, so that it can be compared with a baseline that also decides which clients take part. Second, it must account for clients that are intermittently unavailable or that fail to return a model update. Third, it must either set a minimum level of participation for each client or keep track of how often each client takes part, so that the participation floor needed by the fourth research question can be set or added. Fourth, it must run with 47 clients over a finite number of rounds. Fifth, it must work with the weighted averaging of model updates used in FedAvg (McMahan et al., 2017). For each mechanism, the review will record which criteria it meets as published and which it would meet only after a change.
+
+The availability-blind baseline will follow the client sampling of FedAvg (McMahan et al., 2017). In each round, the server will draw a fixed number of stations uniformly at random from all 47, without regard to whether they can be reached, and will aggregate the model updates of the stations that return. This matches the reference approach defined in the third specific objective.
+
+A first reading of the papers already narrows the options. MIFA, FedBuff and ColRel change how model updates are stored, buffered or relayed (Gu et al., 2021; Nguyen et al., 2022; Yemini et al., 2024), and FedBalancer chooses samples within each client and adjusts the round deadline (Shin et al., 2022), so none of them chooses which clients take part, and they will be kept as related work. Power-of-Choice favours the clients with the highest local loss and sets no minimum level of participation (Cho et al., 2020), and FairFedCS does not consider clients that are unavailable or that fail to return a model update (Shi et al., 2023). Three options remain, and each has something in its favour.
+
+F3AST (Ribero et al., 2023) was built for clients whose availability is intermittent and unknown to the server in advance. It chooses only among the clients that are available in each synchronous round and reweights their model updates by how often each one takes part, which acts on the bias toward frequently available stations described in Chapter 1. It aims for long-run participation rates and sets no minimum for any one client, so it keeps track of participation but would need a floor added. RBCS-F (T. Huang et al., 2021) also chooses only among available clients in synchronous rounds, and it guarantees each client a long-term selection rate through virtual queues. This guarantee is a soft constraint that allows short-term shortfalls, and its choice of clients also weighs a learned estimate of each client's model-exchange time. E3CS (T. Huang et al., 2022) was built for volatile clients whose local training may fail. It sets a minimum selection probability for every client in every round and replaces a failed model update with the current global model when model updates are averaged. Its minimum is a probability rather than a count of rounds, so a floor on actual selections would be added.
+
+The review will compare these three options in detail against the five criteria and record how each one meets them. All three can be adapted within this design, and section 3.4 sets out how they would be run, with the participation floor applying to whichever mechanism is used. Which mechanism is adapted, and the reasons for choosing it over the others, are reported with the results and taken up in the discussion chapters.
+
+The output of this phase will be the baseline definition and the chosen mechanism, together with a short record of how each reviewed mechanism met or failed the criteria. This record will be checked against the original paper of each mechanism before implementation starts. The chosen mechanism and this record together answer the first research question.
+
+
+
+\section{Data Preparation and Availability Scenarios}
+
+\hspace*{\parindent}This study will utilize the 31 LRD medicine spreadsheets provided by the Iligan City Health Office in December 2026 (Appendix A), covering 47 barangay health stations across 43 barangays from January 2024 to December 2025. All health stations will be included as individual federated learning clients without sampling. The unit of observation will consist of one health station, one medicine item, and one reporting month.
+
+The collected spreadsheets will undergo data cleaning and standardization to ensure consistency across health stations, medicine items, and reporting periods. Monthly records will be transformed into a structured tabular format, with standardized station identifiers, medicine names, and numerical fields. Duplicate entries, missing values, inconsistent records, and invalid numerical values will be examined. Recorded zero values will be distinguished from missing observations, while textual entries such as “Out of Stock” will be represented through separate indicator variables to preserve supply-related information.
+
+The cleaned records will be organized according to health station, medicine item, and reporting month. Registered patient counts will serve as the basis for demand-level labelling, while medicine allocation records will be retained for feature construction and client characterization. The prepared datasets will subsequently undergo chronological partitioning, and simulated client availability scenarios will be established for the implementation and evaluation of the baseline and adapted mechanisms.
+
+
+
+\subsection{Reference Allocation}
+
+\hspace*{\parindent}Each station-medicine-month record holds the monthly allocation A(s, m, t), the boxes allocated to the station, and the registered patient count P(s, m, t), the patients registered for the medicine at the station that month. Demand is classified from P, not from the allocation; with one patient requiring one box for 30 days, the estimated monthly requirement R and the allocation gap G are defined by Equations (3.1) and (3.2).
+
+
+\begin{equation*}
+    M(s,m,t) = \operatorname{median}
+    \left\{
+        q(s,m,t-k) \;\middle|\;
+        \begin{array}{l}
+            k = 1,\ldots,12, \\
+            q(s,m,t-k) > 0
+        \end{array}
+    \right\}
+\end{equation*}
+
+\begin{equation}
+    R(s,m,t) = P(s,m,t)
+\end{equation}
+
+\begin{equation}
+    G(s,m,t) = R(s,m,t) - A(s,m,t)
+\end{equation}
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $R(s,m,t)$ denotes the estimated monthly medicine requirement in boxes;
+    \item $A(s,m,t)$ denotes the monthly medicine distributed to the station in boxes;
+    \item $P(s,m,t)$ denotes the number of registered patients requiring medicine $m$ at station $s$ in month $t$;
+    \item $G(s,m,t)$ denotes the allocation gap in boxes;
+    \item $s$ denotes the barangay health station;
+    \item $m$ denotes the specific medicine; and
+    \item $t$ denotes the month being classified.
+\end{itemize}
+
+\subsection{Demand Level Rule}
+
+\hspace*{\parindent}Registered patient counts are classified as below usual, usual or surge against the median of positive counts in the preceding 12 months (Equations 3.3 and 3.4).
+
+\begin{equation}
+    M_P(s,m,t) = \operatorname{median}
+    \left\{
+        P(s,m,t-k) \;\middle|\;
+        \begin{array}{l}
+            k=1,\ldots,12, \\
+            P(s,m,t-k)>0
+        \end{array}
+    \right\}
+\end{equation}
+
+\begin{equation}
+    y(s,m,t) =
+    \begin{cases}
+        \text{below usual}, &
+        \text{if } P(s,m,t)<0.7M_P(s,m,t), \\
+
+        \text{usual}, &
+        \text{if } 0.7M_P(s,m,t)\leq P(s,m,t)
+        \leq 1.5M_P(s,m,t), \\
+
+        \text{surge}, &
+        \text{if } P(s,m,t)>1.5M_P(s,m,t).
+    \end{cases}
+\end{equation}
+
+\noindent\textbf{Where:}
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $y(s,m,t)$ denotes the assigned demand level classification.
+    \item $P(s,m,t)$ denotes the current month's registered patient count for medicine $m$ at station $s$.
+    \item $M_P(s,m,t)$ denotes the median of positive registered patient counts within the preceding 12 months.
+    \item $k$ denotes the historical month index ranging from 1 to 12.
+    \item $0.7$ denotes the lower classification threshold.
+    \item $1.5$ denotes the upper classification threshold.
+\end{itemize}
+
+Months with no positive registered patient count in the 
+preceding 12 months cannot be labelled and are excluded 
+from all splits; their number is reported per split.
+
+
+\subsection{Model Inputs and Data Split}
+
+\hspace*{\parindent}For each target month t, input features will be derived from the historical LRD medicine records of the same station and medicine item. These will include the previous month's registered patient count, mean patient counts over the previous three and six months, median of positive patient counts and standard deviation over the previous 12 months, previous month's allocation and allocation gap, zero-allocation and out-of-stock flags over the previous three months, and historical demand levels. The calendar month, medicine item, and therapeutic group will also be included. Current-month patient counts and allocation-related variables will be excluded to prevent data leakage, as the task will classify medicine demand levels rather than predict the number of boxes required.
+
+Each barangay health station will train using its own records, preserving the naturally occurring non-IID characteristics of the client datasets without artificial partitioning, such as Dirichlet-based partitioning (Q. Li et al., 2022). Before training, each client's dataset will be characterized according to usable labelled observations, zero-allocation proportions, zero patient counts, demand-level distributions, patient count variability, and excluded observations (Gao et al., 2022).
+
+The dataset will be partitioned chronologically into training, validation, and testing subsets. Records from January to December 2024 will establish the initial historical reference, while eligible observations from January to August 2025 will be used for training, September to October 2025 for validation, and November to December 2025 for testing. The same partitions will be maintained across both client selection mechanisms and all availability scenarios. Table 3.1 presents the variables of the prepared dataset.
+
+
+{
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\hsize=1.0\hsize\raggedright\arraybackslash}X
+    |>{\hsize=1.6\hsize\raggedright\arraybackslash}X
+    |>{\hsize=0.8\hsize\raggedright\arraybackslash}X
+    |>{\hsize=0.6\hsize\raggedright\arraybackslash}X|
+}
+
+    \caption{Variables of the Prepared Dataset}
+    \label{tab:prepared_dataset} \\
+    \hline
+
+    Parameter or variable & Value or description
+    & Source & Status \\
+    \hline
+    \endfirsthead
+
+    \hline
+    Parameter or variable & Value or description
+    & Source & Status \\
+    \hline
+    \endhead
+
+    Stations (clients) &
+    47 barangay health stations in 43 barangays &
+    Iligan City Health Office (Appendix A) &
+    In hand \\
+    \hline
+
+    Medicines &
+    31 LRD medicine items in five therapeutic groups &
+    Appendix A &
+    In hand \\
+    \hline
+
+    Period &
+    January 2024 to December 2025;
+    Aspirin 80 mg until September 2025 &
+    Appendix A &
+    In hand \\
+    \hline
+
+    Registered patient count, $P(s,m,t)$ &
+    Monthly registered patients for the medicine at the
+    station; under the one box per patient for 30 days
+    assumption this is the estimated requirement
+    $R(s,m,t)$; used for demand labels and the allocation gap &
+    Appendix A &
+    In hand \\
+    \hline
+
+    Allocation, $A(s,m,t)$ &
+    Monthly medicine allocation to the station in boxes;
+    used for the allocation gap and as an input,
+    not for the demand label &
+    Appendix A &
+    In hand \\
+    \hline
+
+    Allocation gap, $G(s,m,t)$ &
+    $R(s,m,t) - A(s,m,t)$; positive when allocation
+    is below estimated requirement, zero when it matches,
+    negative when it exceeds it; used as an input,
+    not for the demand label &
+    Derived from Appendix A &
+    In hand \\
+    \hline
+
+    Out-of-stock flag &
+    1 if the distributed cell reads ``Out of Stock'' &
+    Derived from Appendix A &
+    In hand \\
+    \hline
+
+    Zero-allocation flag &
+    1 if the station received no allocation that month &
+    Derived from Appendix A &
+    In hand \\
+    \hline
+
+    Demand level, $y(s,m,t)$ &
+    Below usual, usual or surge, from registered
+    patient counts (Equation 3.4) &
+    Derived &
+    Set from each pair's previous 12 months of positive
+    registered patient counts (ratios 1.5 and 0.7) \\
+    \hline
+
+\end{xltabular}
+}
+
+\subsection{Availability Scenarios}
+
+\hspace*{\parindent}
+Due to the absence of actual connectivity records, client availability will be simulated according to the probability assigned in each scenario. Selected clients that are available will contribute their model updates, while unavailable clients will not contribute during the corresponding communication round.
+
+The stations will be grouped into three simulated availability tiers based on their zero-allocation proportions. The high tier will consist of 16 stations with proportions ranging from 6.4\% to 18.0\%, the medium tier will consist of 15 stations ranging from 18.2\% to 25.4\%, and the low tier will consist of 16 stations ranging from 27.7\% to 91.6\%. These proportions will serve as the basis for constructing simulated availability conditions rather than direct measurements of network connectivity. This assumption will be acknowledged as a limitation in Table 3.5.
+
+{
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\hsize=0.75\hsize\raggedright\arraybackslash}X
+    |>{\hsize=1.20\hsize\raggedright\arraybackslash}X
+    |>{\hsize=1.05\hsize\raggedright\arraybackslash}X|
+}
+
+    \caption{Availability Scenarios}
+    \label{tab:availability_scenarios} \\
+    \hline
+
+    Scenario & Station availability per round & Purpose \\
+    \hline
+    \endfirsthead
+
+    \hline
+    Scenario & Station availability per round & Purpose \\
+    \hline
+    \endhead
+
+    S0 Full availability &
+    Every station available in every round (probability 1) &
+    Reference for the threshold and for the effect of intermittency \\
+    \hline
+
+    S1 Uniform intermittent &
+    Every station available with probability 0.7 &
+    Intermittency not tied to the records \\
+    \hline
+
+    S2 Tiered &
+    High tier 0.878, medium tier 0.791, low tier 0.469 &
+    Availability tied to record thinness, as assumed in Section 3.3 \\
+    \hline
+
+    S3 Tiered with outages &
+    Same tier averages as S2, but an offline station tends
+    to stay offline for several rounds (two-state on and
+    off model with stickiness 0.9, Rodio et al., 2023;
+    Section 3.3.5) &
+    Outages lasting days, such as a power or signal loss \\
+    \hline
+
+    S4 Connectivity sweep &
+    Low tier from 0.1 to 0.7 in steps of 0.2;
+    other tiers as in S2 &
+    Connectivity level at which the two approaches
+    separate (RQ5) \\
+    \hline
+
+\end{xltabular}
+}
+
+The recorded medicine supply proportions of 87.8\%, 79.1\%, and 46.9\% will serve as the availability probabilities of the respective tiers in S2. Availability states will be generated independently across clients and rounds in S1, S2, and S4, while S3 will incorporate temporal dependence. S4 will retain the participation floor parameter  selected in Experiment 2 (Section 3.4.5), with observed participation rates evaluated against the target of 0.10. Identical availability sequences will be applied to both mechanisms within each experimental repetition to ensure consistent experimental conditions. 
+
+
+\subsection{Outage Length in Scenario S3}
+
+\hspace*{\parindent}Scenario S3 will employ a two-state Markov chain to simulate 
+persistent client unavailability across communication rounds, 
+based on the Markovian modelling approach of Ribero et al. 
+(2023). Each client will transition between online and offline 
+states, with a stickiness parameter $\lambda$ set to 0.9 to 
+represent strong temporal dependence. The long-run availability 
+probability $\pi$ will correspond to the client's assigned 
+availability tier in Scenario S2. The transition probabilities 
+and expected outage length will be determined using 
+Equation (3.5).
+
+\begin{equation}
+    \begin{aligned}
+        P(\text{off} \to \text{on}) &= (1-\lambda)\pi \\
+        P(\text{on} \to \text{off}) &= (1-\lambda)(1-\pi) \\
+        L &= \frac{1}{(1-\lambda)\pi}
+    \end{aligned}
+\end{equation}
+
+In Equation (3.5), $\lambda$ denotes the stickiness parameter,
+$\pi$ denotes the assigned tier's long-run availability
+probability, and $L$ denotes the expected outage length in
+communication rounds. Initial availability states will be
+sampled using the assigned tier probabilities, while subsequent
+states will follow the defined transition probabilities.
+
+\section{Implementation of the Baseline and the Adapted Mechanism}
+
+\hspace*{\parindent}To implement an availability-blind baseline and an adapted inclusion-aware client selection mechanism, this study builds a synchronous federated training simulation in which the 47 barangay health stations are the clients and the selection approach can be swapped without changing anything else.
+
+Every part of this implementation is shaped by the study’s focus on lifestyle-related diseases (LRDs). The stations supply medicines for managing LRDs, namely antihypertensives, statins, oral antidiabetics, antiplatelets and antianginals (Appendix A), and stockouts of medicines for noncommunicable diseases remain common (World Health Organization [WHO], 2026). The stations that are hardest to reach are also the ones least able to take part in training, since most barangay health stations have no internet or only slow connections and most still keep paper records (Evio \& Bonito, 2024; Ulep et al., 2021). Each option below is set out against criteria that keep the LRD medicine records of these stations represented when the global model learns to classify demand surges.
+
+Four parts of the implementation can be built in more than one way: the mechanism that is adapted, the global model, the simulation software and the round timing. For each part, this section states the criteria it must meet and sets out the workable options, with what each offers against those criteria. Every option listed has been studied and can be run within this design, and the research questions, the baseline, the scenarios in section 3.3 and the measures in section 3.5 stay the same whichever option is used. Which option is used for each part, and the reasons for choosing it over the others, are reported with the results and taken up in the discussion chapters. Every check made in this phase is added to the record started in section 3.2.
+
+
+\subsection{Parts Shared by Every Option}
+
+\hspace*{\parindent}Some parts follow from the objectives and the setting described in Chapter 1, and they stay the same under every option. Training runs in synchronous rounds, each station trains only on its own LRD medicine records, and only model updates leave a station (Joshi et al., 2022; McMahan et al., 2017). Keeping the records local matters for LRD care because the records describe the patients each station registers for its maintenance medicines, and they stay with the station that holds them.
+
+The simulation has five components, shown in Figure 3.1. The server holds the global model, runs the selection module in each round and combines the returned model updates. Each of the 47 station clients holds only its own prepared records and trains the global model locally. The availability simulator decides from the active scenario in section 3.3 which stations can be reached in a round, and the timing model gives each returning station a simulated training and upload time (section 3.4.9). The logger records the selected, available and aggregated stations, the round duration and the validation results in every round. Only the selection module and the aggregation weights differ between the baseline and the adapted mechanism.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chap3/federated_architecture.png}
+    \caption{Architecture of the Federated Training Simulation}
+    \label{fig:federated_architecture}
+\end{figure}
+
+Each synchronous round t runs in five steps. The selection module chooses K stations, and the server sends them the current global model. Each selected station that is available trains for E local epochs on its training months and returns its model update. The server waits until every reachable selected station has returned, or until the round deadline for a selected station that cannot be reached, and then combines the returned model updates into the next global model.
+
+The baseline is set by the third specific objective. It draws its K stations uniformly at random without replacement from all 47, without regard to availability or past participation, and combines the returned model updates with FedAvg (McMahan et al., 2017), where each model update counts in proportion to the station’s number of training samples (Equation 3.6).
+
+\begin{equation}
+    w(t+1) = \sum_{s \in A(t)}
+    \left[\frac{n(s)}{N(t)}\right] \cdot w(s,t)
+    \tag{3.6}
+\end{equation}
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $w(t+1)$ denotes the new global model;
+    \item $A(t)$ denotes the set of stations whose model updates arrived in round $t$;
+    \item $n(s)$ denotes the number of training samples at station $s$;
+    \item $N(t)$ denotes the total number of training samples of the stations in $A(t)$; and
+    \item $w(s,t)$ denotes the model update returned by station $s$ in round $t$.
+\end{itemize}
+
+If no selected station returns, the global model is carried
+over to the next round unchanged.
+
+\subsection{Conditions for the Adapted Mechanism}
+
+\hspace*{\parindent}Section 3.2 lists five criteria for the mechanism. Whichever mechanism is adapted must also meet five conditions, so that it can be compared fairly with the baseline and can answer the fourth research question. It selects the same number of stations per round, K, as the baseline, so that both approaches use the same share of stations in each round. It keeps a count of how many rounds each station has been selected, so that the participation floor can be checked against what has happened in the run. It runs for a fixed number of rounds, T, from a stated starting state, because availability-aware sampling that relies on long-term participation estimates may not describe finite training well (section 2.4).
+
+It also combines the returned model updates by weighted averaging, so that the global model and local training are the same as in the baseline (McMahan et al., 2017). With the floor set to 0, it behaves as the published mechanism, so that the effect of the floor is measured against the mechanism as its authors described it. These conditions apply to every mechanism in section 3.4.3.
+
+\subsection{Mechanism Options}
+
+\hspace*{\parindent}Three mechanisms from section 3.2 meet these conditions: F3AST (Ribero et al., 2023), RBCS-F (T. Huang et al., 2021) and E3CS (T. Huang et al., 2022). Each is adapted in the same way. The participation floor of section 3.4.5 runs before the mechanism’s own selection rule, a count of selections is kept for every station, K is fixed as in the baseline, the run lasts T rounds from a stated starting state, and model updates are combined with the mechanism’s own weighting.
+
+F3AST was built around availability that is intermittent and unknown to the server in advance, and around the sampling bias this causes (section 2.4). It selects only from the stations that check in for a round, ranks them by a score built from each station’s data share and estimated participation rate, and reweights each returned model update by that rate. For LRD demand this means that a station that is rarely reachable still counts in how the global model learns the surges in its patients’ medicine needs, since its model updates are given more weight when they do arrive (Ribero et al., 2023). F3AST already tracks a smoothed participation rate for every station, so the adaptation adds the count of selections, fixed K, a run of T rounds and a starting rate. Because it aims at long-run rates, its behaviour over a finite run is checked in the validation steps of section 3.5.
+
+RBCS-F chooses among available clients in synchronous rounds and keeps a virtual queue for each client that grows while the client is behind its long-term selection rate, so a station that has fallen behind is pushed up in later rounds. Its guarantee is a soft constraint that allows short-term shortfalls, and its choice of clients also weighs an estimate of model-exchange time. Under this design, the floor runs before its queue-based choice, and each station’s model-exchange time comes from the timing model in section 3.4.9.
+
+E3CS was built for volatile clients whose local training may fail. It sets a minimum selection probability for every client in every round and uses the current global model in place of a failed model update when model updates are averaged, which matches selected stations that cannot be reached. Under this design, the floor acts on actual selection counts alongside its minimum probability, because a minimum probability does not fix how many rounds a client takes part in.
+
+Sections 3.4.4 and 3.4.6 write out how F3AST is run and adapted, as its rate estimate and weights need the most equations. For RBCS-F or E3CS, their own selection rule and weighting take the place of Equations 3.7 to 3.11, while the participation floor in section 3.4.5 and the rest of section 3.4 apply unchanged.
+
+
+\subsection{Running and Adapting F3AST}
+
+\hspace*{\parindent}Under F3AST (Ribero et al., 2023), reachable stations check in at the start of each round, and only they can be selected. F3AST keeps an estimate of each station’s long-term participation rate and uses it to reduce the variance that selection adds to the global model. This variance depends on each station’s share of the training samples (Equation 3.7).
+
+\begin{equation}
+    p(s) = \frac{n(s)}{\sum_{j} n(j)}
+\end{equation}
+
+The data share of a station is its number of training samples
+divided by the total number of training samples of all 47
+stations, so that $p(s) = n(s) \div [n(1) + n(2) + \cdots
++ n(47)]$, and the 47 shares add up to 1.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $p(s)$ denotes the data share of station $s$;
+    \item $n(s)$ denotes the number of training samples at station $s$; and
+    \item $j$ runs over all 47 stations.
+\end{itemize}
+
+With availability drawn independently for each station as in
+section 3.3, the selection variance takes the uncorrelated
+form given by Ribero et al. (2023) (Equation 3.8).
+
+\begin{equation}
+    H(r) = \sum_{s} \frac{p(s)^2}{r(s)}
+    \tag{3.8}
+\end{equation}
+
+Each station's data share is multiplied by itself and divided
+by its participation rate, and the results are added over all
+stations, so that $H(r) = [p(1) \times p(1)] \div r(1)
++ [p(2) \times p(2)] \div r(2) + \cdots
++ [p(47) \times p(47)] \div r(47)$.
+A smaller total means less variance.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $H(r)$ denotes the selection variance; and
+    \item $r(s)$ denotes the participation rate of station $s$,
+    the share of rounds in which it is selected.
+\end{itemize}
+
+Choosing up to $K$ available stations so that $H$ falls
+fastest comes down to ranking the available stations by
+a score (Equation 3.9).
+
+\begin{equation}
+    \begin{aligned}
+        S(t) ={}& \text{the } K \text{ stations in } V(t)
+        \text{ with the largest } \frac{p(s)^2}{r(s,t)^2} \\
+        & \text{(all of } V(t) \text{ if it holds } K
+        \text{ or fewer)}
+    \end{aligned}
+    \tag{3.9}
+\end{equation}
+
+Each station that checked in receives the score
+$[p(s) \times p(s)] \div [r(s,t) \times r(s,t)]$.
+The stations are sorted from the highest score to the lowest,
+and the first $K$ are selected, or all of them if $K$ or
+fewer checked in.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $S(t)$ denotes the set of stations selected in round $t$;
+    \item $V(t)$ denotes the set of stations that checked in for round $t$; and
+    \item $r(s,t)$ denotes the estimate of the participation rate of station $s$ at round $t$.
+\end{itemize}
+
+After each round, the rates are updated as an exponentially
+smoothed record of past selections (Equation 3.10).
+
+\begin{equation}
+    r(s,t+1) = (1-\beta) \cdot r(s,t)
+    + \beta \cdot 1[s \in S(t)]
+    \tag{3.10}
+\end{equation}
+
+The new rate keeps $1-\beta$ of the old rate and adds $\beta$
+when the station was selected, so that
+$r(s,t+1) = (1-\beta) \times r(s,t) + \beta \times 1$
+for a selected station and
+$r(s,t+1) = (1-\beta) \times r(s,t) + \beta \times 0$
+for a station that was not selected.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $\beta$ denotes the rate step set in Equation 3.14; and
+    \item $1[s \in S(t)]$ equals 1 if station $s$ was selected
+    in round $t$ and 0 otherwise.
+\end{itemize}
+
+In place of Equation 3.6, F3AST combines the returned model
+updates with weights that divide each station's data share
+by its participation rate (Equation 3.11).
+
+\begin{equation}
+    w(t+1) = w(t) + \sum_{s \in S(t)}
+    \left[\frac{p(s)}{r(s,t)}\right]
+    \cdot \left[w(s,t)-w(t)\right]
+    \tag{3.11}
+\end{equation}
+
+The change each selected station made to the model,
+$w(s,t)-w(t)$, is multiplied by $p(s) \div r(s,t)$,
+and these products are added to the current model, so that
+$w(t+1) = w(t) + [p(1) \div r(1,t)] \times
+[w(1,t)-w(t)] + \cdots + [p(k) \div r(k,t)]
+\times [w(k,t)-w(t)]$, where $1,2,\ldots,k$ are the
+selected stations that returned a model update.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $w(t)$ denotes the current global model; and
+    \item $w(s,t)-w(t)$ denotes the change stations made
+    to the global model in local training.
+\end{itemize}
+
+Because F3AST selects only stations that are checked in, its selected stations return within the round, while the baseline may wait until the round deadline for a selected station that cannot be reached. This difference is kept and shows in the round duration.
+
+\subsection{Participation Floor}
+
+\hspace*{\parindent}The participation floor is this study’s own addition and is not part of F3AST, RBCS-F or E3CS as published. It does not depend on the mechanism: whichever mechanism is used, the floor runs before the mechanism’s own selection rule. The floor exists because the stations with the weakest connections tend to be the ones whose LRD medicine records are thinnest, and without a minimum level of participation their patients’ demand would be learned least. In each round, every available station that has been selected fewer times than $\rho$ times the round number is selected first, furthest behind first. These floor stations are defined by Equation 3.12.
+
+\begin{equation}
+    F(t) = \left\{ s \in V(t) : c(s,t) < \rho \cdot t \right\}
+    \tag{3.12}
+\end{equation}
+
+A station that is checked in for round $t$ is a floor station
+when the number of rounds in which it has been selected so far
+is less than the floor multiplied by the round number, that is,
+when $c(s,t) < \rho \times t$.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $F(t)$ denotes the set of floor stations in round $t$;
+    \item $V(t)$ denotes the set of stations that checked in for
+    round $t$, as in Equation 3.9;
+    \item $c(s,t)$ denotes the number of rounds before round $t$
+    in which station $s$ was selected;
+    \item $\rho$ denotes the participation floor, the smallest
+    share of rounds in which a station should be selected; and
+    \item $t$ denotes the round number.
+\end{itemize}
+
+Floor stations take up to K places, furthest behind first, and the mechanism’s own rule fills the remaining places, which under F3AST is Equation 3.9. Model updates are then combined with the mechanism’s own weights, which under F3AST are those of Equation 3.11. A floor of 0 leaves the published mechanism unchanged, and $\rho$ is varied in experiment 2 to answer the fourth research question. The floor uses the count of selections rather than the smoothed rate of Equation 3.10, because the rate changes slowly and would lag behind what has happened in the run.
+
+The floor gives three guarantees, which experiment 2 and the third validation check in section 3.5 test. As long as no more than K stations are behind at the same time, a station that checks in while behind is selected in that round. A station that can be reached in every round therefore ends the run at or above the floor, and it can end below the floor only after rounds in which it could not be reached or when more than K stations were behind at once. A station that is available in fewer than a $\rho$ share of rounds cannot reach the floor, so the floor goes unmet and the round runs as usual, which scenario S4 checks for the low tier.
+
+
+\subsection{Starting State and Rate Step}
+
+\hspace*{\parindent}Adapting F3AST also sets three things that are not part of it as published. The number of stations per round, K, is fixed as in the baseline, the run lasts T rounds, and every station starts from the rate it would have under uniform selection (Equation 3.13).
+
+\begin{equation}
+    r(s,0) = \frac{K}{47}, \quad \text{for every station } s
+    \tag{3.13}
+\end{equation}
+
+Every station starts with the same rate, the number of
+stations selected per round divided by the number of
+stations, so that $r(s,0) = K \div 47$.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $r(s,0)$ denotes the starting participation rate
+    of station $s$; and
+    \item $K$ denotes the number of stations selected per round.
+\end{itemize}
+
+Ribero et al. (2023) set the rate step to the order of one
+over the number of rounds, which gives Equation 3.14.
+
+\begin{equation}
+    \beta = \frac{1}{T}
+    \tag{3.14}
+\end{equation}
+
+The rate step is one divided by the number of training
+rounds, so that $\beta = 1 \div T$.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $\beta$ denotes the rate step of Equation 3.10; and
+    \item $T$ denotes the number of training rounds.
+\end{itemize}
+
+Equation 3.12 applies under every mechanism, while
+Equations 3.7 to 3.11, 3.13 and 3.14 describe F3AST.
+
+\subsection{Global Model}
+
+\hspace*{\parindent}The global model must meet five criteria. It must be combinable by averaging its parameters, as in Equations 3.6 and 3.11 (McMahan et al., 2017), and it must suit the short input windows described in section 3.3.3. It must handle the intermittent pattern of LRD medicine records, where months of steady allocation are broken by months with none, which makes forecasting harder (Liu et al., 2026). It must train with class weights, because surge and below-usual months are rare and plain accuracy would hide missed surges in LRD medicine demand (Ogier du Terrail et al., 2023). It must also be small enough to keep each simulated round short, since slow clients already lengthen rounds (Shin et al., 2022).
+
+Two models meet these criteria. A multilayer perceptron with two hidden layers and a three-class softmax output takes the input window as a flat set of lagged values, can be averaged as FedAvg assumes (McMahan et al., 2017), and is small enough that local training adds little to each round. A long short-term memory (LSTM) network reads the input window as a sequence, can also be averaged, and has been trained with FedAvg for blood supply demand forecasting (Wei et al., 2023). It is larger than the perceptron, so local training takes longer in each round, and the short history of each medicine gives it fewer steps to learn from.
+
+Either model is trained with stochastic gradient descent and a class-weighted cross-entropy loss, with class weights computed for each station from its own training labels, and its settings in Table 3.3 are tuned on the validation months. Gradient boosted trees performed well on essential medicine demand data and on intermittent hospital drug demand (Biadigilign et al., 2026; Liu et al., 2026), but trees cannot be combined by averaging parameters, so they do not meet the first criterion for federated training.
+
+\subsection{Simulation Software}
+
+\hspace*{\parindent}The simulation needs software that runs the server and the 47 station clients on one machine. Mullie et al. (2024, Table 1) list the open-source libraries, frameworks and national initiatives that can be used for distributed analysis of healthcare data, and their table serves as the list of candidates. The software must be open source, which all twelve tools in the table are, so that the code can be checked and the runs repeated. It must also work with the Python machine learning libraries used for the global model, let the researchers write their own client selection and aggregation, and run 47 simulated clients on one machine with availability and round times set by the simulator.
+
+Mullie et al. (2024) also record whether each tool supports health data standards (FHIR and DICOM), explicit disclosure controls, auditable communication channels and no-code data visualizations. These features matter when a system is deployed across real health facilities, but not in a simulation that runs on one machine with records that never leave it, so they are not among the criteria here. They become relevant if the framework is later deployed at the stations, where the LRD records hold patient counts that must stay protected.
+
+The identification of candidate federated learning frameworks will be guided by the comparative overview of existing libraries, frameworks, and platforms presented in Table 1 of Mullie et al. (2024, pp. 653–654). The tools identified in their study will be assessed according to the technical requirements of the present research, particularly compatibility with Python-based machine learning, support for customizable client selection, and single-machine simulation under intermittent connectivity conditions.
+
+Based on these requirements, six implementation options will be considered. Among the tools reviewed by Mullie et al. (2024), Flower is described as an open-source library that supports multiple machine learning frameworks and accommodates various federated learning configurations. Fed-BioMed, SubstraFL, OpenFL, and NVIDIA FLARE are frameworks that facilitate collaborative model training across distributed institutions. OpenFL supports multiple deep learning frameworks, while NVIDIA FLARE supports federated learning applications in healthcare. In addition to the tools identified in the comparative table, a custom implementation using Python and PyTorch will be considered, as the experimental setup will operate on a single machine without requiring physical network communication between participating health stations. The suitability of each candidate will be verified through its technical documentation and preliminary implementation testing.
+
+The remaining tools identified in Table 1 of Mullie et al. (2024) will not be prioritized due to their limited alignment with the technical requirements of the present study. The German Cancer Consortium Joint Imaging Platform and the Personal Health Train primarily provide infrastructure and standards for distributed healthcare data analysis. DataSHIELD supports distributed statistical analysis through R libraries, while Pathling facilitates analytics using Fast Healthcare Interoperability Resources (FHIR) data. TensorFlow Federated is oriented toward decentralized machine learning within the TensorFlow ecosystem, whereas FATE and PySyft emphasize secure and privacy-preserving computation. Mullie et al. (2024) acknowledge that advanced security mechanisms may introduce additional complexity and reduce accessibility. Such mechanisms will not constitute a primary implementation requirement of the present study, which focuses on evaluating inclusion-aware client selection under simulated intermittent connectivity.
+
+Regardless of the selected implementation platform, the baseline and the inclusion-aware client selection mechanism will be implemented within the same federated learning simulation environment. Both approaches will utilize identical medicine allocation datasets, local data partitions, classification model architectures, training hyperparameters, and simulated intermittent connectivity conditions across the 47 barangay health stations. The client selection mechanism will be the only experimental factor varied to isolate its effect on medicine surge classification performance, client participation, and training time. This will ensure that observed differences are attributable to the client selection mechanism rather than variations in the implementation platform or experimental conditions.
+
+\subsection{Round Time and Deadline}
+
+\hspace*{\parindent}Round time is simulated, because the stations’ own computers and connections are not used (section 1.4). The timing model must make stations differ in speed, since slow clients can take many times longer to finish a round (Shin et al., 2022; Yang et al., 2024), and barangay health stations differ widely in their computers and connections (Evio \& Bonito, 2024). It must use the same draws for both approaches within a seed, and its times only need to be right relative to each other, since they are reported as relative comparisons between the approaches (section 1.4).
+
+Two options meet these criteria. Station speeds can be drawn from a log-normal distribution whose spread matches the gap between fast and slow clients reported by Shin et al. (2022), which is simple to hold fixed across both approaches. They can also be taken from device traces such as those behind FLASH (Yang et al., 2024), which are more realistic in shape but were recorded on smartphones rather than health station computers. Giving every station the same time does not meet the first criterion, because it would hide the difference in round duration that the fourth specific objective measures.
+
+Under either option, each station receives a computation speed and an upload bandwidth once at the start of a run, and its round time is given by Equation 3.15.
+
+\begin{equation}
+    d(s) = n(s) \times E \times u(s) + \frac{B}{b(s)}
+    \tag{3.15}
+\end{equation}
+
+A station's round time is its training time plus its upload
+time. The training time is its number of training samples
+times the number of local epochs times its time per sample,
+and the upload time is the model size divided by its upload
+bandwidth, so that
+$d(s) = [n(s) \times E \times u(s)] + [B \div b(s)]$.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $d(s)$ denotes the round time of station $s$;
+    \item $n(s)$ denotes the number of training samples at station $s$;
+    \item $E$ denotes the number of local epochs;
+    \item $u(s)$ denotes the time station $s$ takes to process one sample;
+    \item $B$ denotes the size of the model; and
+    \item $b(s)$ denotes the upload bandwidth of station $s$.
+\end{itemize}
+
+Under the log-normal option, speed and bandwidth are drawn with $\sigma = 0.75$, whose 5th and 95th percentiles are about 12 times apart (Shin et al., 2022), clipped to those percentiles and drawn independently of the availability tiers. Only the ratios between stations matter, and the medians are fixed reference values.
+
+The round deadline can be fixed from the start-of-run times
+before training begins (Equation 3.16).
+
+\begin{equation}
+    D = 1.5 \times \operatorname{P90}
+    [d(1), d(2), \ldots, d(47)]
+    \tag{3.16}
+\end{equation}
+
+The deadline is one and a half times the round time within
+which 90 percent of the 47 stations finish, so that
+$D = 1.5 \times \operatorname{P90}[d(1), d(2), \ldots, d(47)]$.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $D$ denotes the round deadline; and
+    \item $\operatorname{P90}$ denotes the 90th percentile
+    of the round times of the 47 stations from Equation 3.15.
+\end{itemize}
+
+A fixed deadline is the same for both approaches within a seed. The other option is a deadline predicted each round from client capacity, as in FedBalancer (Shin et al., 2022), which adapts to the stations selected in each round, so the two approaches would face different deadlines and the timing model would act as a second mechanism in the comparison. Whichever deadline is used, it is made 50 percent shorter and 50 percent longer in the sensitivity runs.
+
+
+\subsection{Settings and Search Grid}
+
+\hspace*{\parindent}Table 3.3 lists the simulation settings, their starting values and how each is set. Tuning is done once with the baseline under full availability, and the chosen values are then fixed for both approaches and every scenario.
+
+The number of stations per round, K, takes the values 5, 10 and 15, which select about 11, 21 and 32 percent of the 47 stations per round. McMahan et al. (2017) found a client fraction of 0.1 a good balance, so the grid starts just above it. A value of 10 matches Ribero et al. (2023) and is close to the 20 percent used by T. Huang et al. (2021, 2022).
+
+The floor $\rho$ takes the values 0, 0.05, 0.10, 0.15 and 0.20, from no floor to close to the average selection rate of K ÷ 47 at K = 10, following the minimum participation levels set by T. Huang et al. (2021, 2022). A floor of 0 is the published mechanism, and every floor is below the availability of the low tier in scenario S2 (Table 3.2), so even the stations whose LRD medicine records have the most months without allocation can reach every floor on the grid.
+
+Federated training is typically limited to a few hundred rounds (Rodio et al., 2023), and that study compares federated learning algorithms under intermittent and correlated client availability over about 150 rounds. T is set to 150 in line with this and with the design of this study. With K = 10 of the 47 stations selected each round, a station is selected about 32 times on average over 150 rounds, and the strictest floor of 0.20 asks for at least 30 selections per station, which is enough to compare each station’s share of rounds against $\rho$. Even with K = 5, a station at a floor of 0.10 takes part 15 times. Under scenario S3, a low-tier station stays offline for about 21 rounds on average (section 3.3.5), so over 150 rounds it drops out and comes back three or four times, and the floor is tested on repeated outages rather than a single one. The 13 configurations of experiment 2 and the scenario runs of experiment 3, each with 10 seeds, also stay practical to run on one machine with any of the simulation tools in section 3.4.8. Pilot runs under scenario S0, in which every station is available in every round (Table 3.2, section 3.3.4), confirm this value, and T is raised if validation balanced accuracy is still rising at round 150.
+
+{
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\hsize=0.75\hsize\raggedright\arraybackslash}X
+    |>{\hsize=1.05\hsize\raggedright\arraybackslash}X
+    |>{\hsize=1.20\hsize\raggedright\arraybackslash}X|
+}
+
+    \caption{Settings of the Federated Training Simulation}
+    \label{tab:federated_training_settings} \\
+    \hline
+
+    Setting & Starting value & Source or how it will be set \\
+    \hline
+    \endfirsthead
+
+    \hline
+    Setting & Starting value & Source or how it will be set \\
+    \hline
+    \endhead
+
+    Clients &
+    47 stations &
+    Appendix A \\
+    \hline
+
+    Selection mechanism &
+    F3AST, RBCS-F or E3CS &
+    Sections 3.2 and 3.4.3 \\
+    \hline
+
+    Global model &
+    Multilayer perceptron or LSTM &
+    Criteria and options in section 3.4.7 \\
+    \hline
+
+    Simulation software &
+    Flower, Fed-BioMed, SubstraFL, OpenFL, NVFlare,
+    or Python and PyTorch &
+    Criteria and options in section 3.4.8 \\
+    \hline
+
+    Stations selected per round ($K$) &
+    10 &
+    Varied over 5, 10 and 15 in experiment 2
+    (section 3.4.10) \\
+    \hline
+
+    Training rounds ($T$) &
+    150 &
+    Confirmed by pilot runs under scenario S0, with every
+    station available (Table 3.2); raised if validation
+    balanced accuracy is still rising at round 150 \\
+    \hline
+
+    Local epochs ($E$) &
+    2 &
+    Tuned on validation months over 1, 2 and 5 \\
+    \hline
+
+    Learning rate &
+    0.01 &
+    Tuned on validation months over 0.1, 0.01 and 0.001 \\
+    \hline
+
+    Batch size &
+    16 &
+    Fixed \\
+    \hline
+
+    Hidden layers &
+    Two layers of 64 and 32 units for the perceptron &
+    Tuned on validation months \\
+    \hline
+
+    Input window &
+    3 months &
+    Compared with 6 months on validation months \\
+    \hline
+
+    Aggregation &
+    Sample-weighted average (Equation 3.6) for the
+    baseline; the mechanism's own weights for the
+    adapted mechanism (Equation 3.11 under F3AST) &
+    McMahan et al. (2017); section 3.4.3 \\
+    \hline
+
+    Station speed and bandwidth &
+    Log-normal with $\sigma = 0.75$, clipped to the
+    5th and 95th percentiles, or device traces &
+    Shin et al. (2022); Yang et al. (2024); set once
+    per run, independent of the tiers \\
+    \hline
+
+    Round deadline &
+    1.5 times the 90th percentile of the stations'
+    round times, or predicted each round &
+    Section 3.4.9; 50 percent shorter and longer
+    in sensitivity runs \\
+    \hline
+
+    Rate step ($\beta$) &
+    One divided by $T$ (Equation 3.14), under F3AST &
+    Ribero et al. (2023); fixed in all runs \\
+    \hline
+
+    Participation floor ($\rho$) &
+    0.10, from a grid of 0, 0.05, 0.10, 0.15 and 0.20 &
+    Searched in experiment 2
+    (sections 3.4.5 and 3.4.10) \\
+    \hline
+
+    Random seeds per condition &
+    10 &
+    Fixed \\
+    \hline
+
+\end{xltabular}
+}
+
+\noindent The output of this phase is a working simulation with both selection modules, checked by the validation steps in section 3.5 before any comparison is run, together with the entries added to the record from section 3.2 for each check made in this phase.
+
+\section{Evaluation}
+
+\hspace*{\parindent}To evaluate the effectiveness of the adapted inclusion-aware client selection mechanism for federated learning under intermittent connectivity, this study will compare its performance against an availability-blind client selection baseline under the connectivity scenarios established in Table 3.2. The evaluation will focus on client participation, medicine surge classification performance, and simulated training efficiency across the 47 barangay health stations.
+
+\textbf{Experiments.} Three experiments will be conducted
+to address the third, fourth, and fifth research questions.
+Across all experiments, the prepared datasets, data
+partitions, global model architecture, local training
+settings, and implementation platform will remain consistent.
+The number of communication rounds will initially be set
+to $T = 150$, subject to the results of the pilot runs
+described in Section 3.4.10. The selected mechanism, global
+model, and simulation software will remain consistent
+throughout the experiments.
+
+Experiment 1 will address the third research question by
+evaluating the availability-blind client selection baseline
+under connectivity scenarios S0 to S4. This experiment will
+determine how intermittent and unequal client availability
+affects client participation and balanced accuracy. Only
+the connectivity scenario will be varied, while the
+remaining experimental parameters will remain fixed.
+
+Experiment 2 will address the fourth research question by
+evaluating the adapted inclusion-aware client selection
+mechanism under scenario S2. The experiment will utilize
+the combinations of the number of selected clients per
+round ($K$) and the minimum participation floor ($\rho$)
+established in Section 3.4.10. The number of communication
+rounds, global model, local training settings, and
+mechanism-specific parameters will remain fixed.
+
+Configurations in which the participation floor exceeds
+the maximum achievable average participation rate, expressed
+as $\rho > K/47$, will be excluded. This restriction is
+necessary because the total number of available selection
+slots limits the participation rate that can be achieved
+across all stations. However, satisfying this condition
+does not guarantee successful participation because stations
+may experience connectivity interruptions or fail to meet
+the round deadline.
+
+A configuration will be considered feasible if every station
+achieves a successful participation rate of at least 0.10
+throughout the communication rounds. This minimum follows
+the participation guarantees of earlier inclusion-aware
+selection studies, which required each client's selection
+rate or probability to stay at or above 0.15
+(T. Huang et al., 2021) and 0.10 (T. Huang et al., 2022)
+when about one in five clients was selected per round.
+With 10 of 47 stations selected per round, a minimum of
+0.10 sits at about half of the average share, and it is
+applied to successful participation rather than selection
+alone, which makes it stricter. Among the feasible
+configurations, the configuration with the highest overall
+balanced accuracy on the validation records will be selected.
+The test records will not be used during configuration
+selection.
+
+The experiment will also examine whether the adapted
+mechanism follows the participation floor rule. The selection
+records will be analyzed to identify instances in which
+available stations below the participation floor are not
+selected, particularly when the number of eligible stations
+exceeds $K$. The proportion of selection slots allocated
+through the participation floor will also be reported to
+determine its influence on the original client selection
+mechanism.
+
+Pilot runs will begin with $K = 10$ and $\rho = 0.10$.
+If no configuration satisfies the feasibility criterion,
+the minimum acceptable participation rate will be reduced
+to 0.05. If the selected configuration lies at the boundary
+of the parameter grid, the grid may be extended by increments
+of 5 for $K$ or 0.05 for $\rho$.
+
+Experiment 3 will address the fifth research question by
+comparing the selected configuration of the adapted mechanism
+against the availability-blind baseline under scenarios
+S0 to S4. Both approaches will utilize identical client
+availability patterns, processing times, upload bandwidths,
+model initialization, and training settings within each
+experimental seed. This experiment will determine whether
+the adapted mechanism improves client participation and
+balanced accuracy and identify its implications for
+simulated training efficiency.
+
+\textbf{Metrics.} Table 3.4 defines the evaluation metrics that will be used to compare the baseline and the adapted inclusion-aware client selection mechanism.
+
+Balanced accuracy will be used instead of conventional accuracy because the below usual, usual, and surge categories may contain unequal numbers of instances. By assigning equal importance to each category, balanced accuracy reduces the influence of the most frequently occurring category on the overall evaluation. The distribution of classification categories across the training, validation, and test datasets will be reported before the comparative evaluation.
+
+{
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\hsize=0.90\hsize\raggedright\arraybackslash}X
+    |>{\hsize=1.35\hsize\raggedright\arraybackslash}X
+    |>{\hsize=0.75\hsize\raggedright\arraybackslash}X|
+}
+
+    \caption{Evaluation Metrics}
+    \label{tab:evaluation_metrics} \\
+    \hline
+
+    Metric & Definition or formula & Better when \\
+    \hline
+    \endfirsthead
+
+    \hline
+    Metric & Definition or formula & Better when \\
+    \hline
+    \endhead
+
+    Participation rate &
+    Proportion of communication rounds in which a station's
+    model update is successfully aggregated. &
+    Higher and more evenly distributed \\
+    \hline
+
+    Minimum participation &
+    Lowest participation rate among the 47 stations and
+    the number of stations below the participation floor. &
+    Higher minimum rate and fewer stations below the floor \\
+    \hline
+
+    Overall balanced accuracy &
+    Average recall across the three demand categories using
+    the pooled test records of all stations. &
+    Higher \\
+    \hline
+
+    Station-level balanced accuracy &
+    Balanced accuracy computed separately for each station
+    and summarized across availability tiers. &
+    Higher and smaller differences between tiers \\
+    \hline
+
+    Time to threshold &
+    Cumulative simulated training time required to reach
+    the established validation balanced accuracy threshold. &
+    Lower \\
+    \hline
+
+    Round duration &
+    Simulated time required to complete a communication round. &
+    Lower \\
+    \hline
+
+\end{xltabular}
+}
+
+\subsection{Participation Rate}
+
+The participation rate measures how frequently a barangay
+health station successfully contributes its local model
+update to global model aggregation throughout federated
+training. The participation rate of station $s$ is
+calculated using Equation (3.17).
+
+\begin{equation}
+    u_s = \frac{1}{T} \times \sum_t 1[s \in A_t]
+    \tag{3.17}
+\end{equation}
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $u_s$ denotes the participation rate of station $s$;
+    \item $T$ denotes the total number of communication rounds;
+    \item $A_t$ denotes the set of stations whose model
+    updates are successfully aggregated in round $t$; and
+    \item $1[s \in A_t]$ denotes an indicator function
+    that returns 1 if the model update of station $s$
+    is aggregated in round $t$ and 0 otherwise.
+\end{itemize}
+
+The participation rate is calculated by dividing the number
+of rounds in which a station successfully contributes its
+model update by the total number of communication rounds.
+Successful model contributions will be measured rather than
+client selection alone because selected stations may
+experience connectivity interruptions or fail to complete
+their assigned tasks within the round deadline.
+
+The minimum participation rate and the number of stations
+below the participation floor will also be reported to
+determine whether the adapted mechanism improves the
+representation of stations with limited participation.
+
+
+\subsection{Balanced Accuracy}
+
+Balanced accuracy measures the ability of the global model
+to correctly classify medicine demand levels while assigning
+equal importance to the below usual, usual, and surge
+categories. Overall balanced accuracy is calculated using
+Equation (3.18).
+
+\begin{equation}
+    \mathrm{BA} = \frac{1}{3} \times \sum_c
+    \left[
+        \frac{\mathrm{TP}_c}{\mathrm{TP}_c + \mathrm{FN}_c}
+    \right]
+    \tag{3.18}
+\end{equation}
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $\mathrm{BA}$ denotes the overall balanced accuracy;
+    \item $c$ denotes one of the three demand categories;
+    \item $\mathrm{TP}_c$ denotes the number of instances
+    belonging to category $c$ that are correctly classified; and
+    \item $\mathrm{FN}_c$ denotes the number of instances
+    belonging to category $c$ that are incorrectly classified.
+\end{itemize}
+
+Balanced accuracy is calculated by determining the proportion of correctly classified instances within each demand category and obtaining the average of these proportions. Unlike conventional accuracy, balanced accuracy assigns equal importance to all three categories regardless of their respective frequencies.
+
+Balanced accuracy will also be computed separately for each barangay health station to examine differences in classification performance across clients and availability tiers. The distribution of station-level balanced accuracy, the lowest-performing 10\% of stations, and the mean balanced accuracy per availability tier will be reported.
+
+For stations whose test records do not contain all three demand categories, balanced accuracy will be computed using only the categories present. These stations will be identified separately when interpreting the evaluation results.
+
+\subsection{Time to Threshold}
+
+\hspace*{\parindent}Time to threshold measures the cumulative simulated training time required for the global model to achieve a predefined level of classification performance. The reference threshold is calculated using Equation (3.19).
+
+\begin{equation}
+    \tau = 0.9 \times \mathrm{BA}_{\mathrm{base}}
+    \tag{3.19}
+\end{equation}
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $\tau$ denotes the reference balanced accuracy
+    threshold; and
+    \item $\mathrm{BA}_{\mathrm{base}}$ denotes the mean
+    final overall validation balanced accuracy of the
+    availability-blind baseline under scenario S0 across
+    the experimental seeds.
+\end{itemize}
+
+The threshold represents 90\% of the classification performance achieved by the baseline under the reference connectivity scenario. The same threshold will be applied to both client selection mechanisms to establish a consistent basis for comparing simulated training efficiency.
+
+The simulated round durations established in Section 3.4.9 will be accumulated until the global model first reaches the reference threshold. Experimental runs that do not reach the threshold within the established number of communication rounds will be reported separately. The proportion of experimental runs that successfully reach the threshold will also be reported to support the interpretation of training efficiency.
+
+\subsection{Statistical Analysis and Validation}
+
+\noindent\textbf{Runs and Analysis.} Each experimental
+condition will be executed using 10 random seeds. Each
+seed will determine the initial model weights, simulated
+client availability patterns, processing times, and upload
+bandwidths. Identical seeds will be utilized for both client
+selection mechanisms to establish paired experimental
+observations.
+
+The medicine allocation records will undergo the data
+preprocessing, feature construction, demand labeling,
+and dataset partitioning procedures established in
+Section 3.3. Experimental results will be examined for
+completeness and consistency before statistical analysis.
+
+Results will be reported as mean $\pm$ 95\% confidence
+interval across the experimental runs. The Wilcoxon
+signed-rank test will be utilized to compare the paired
+results of the baseline and the adapted mechanism within
+each connectivity scenario, subject to the assumptions
+of the test. Statistical significance will be evaluated
+at a significance level of 0.05. The Holm correction
+will be applied to account for multiple statistical
+comparisons within each experiment.
+
+Statistical analysis will be conducted using Python,
+particularly pandas and SciPy. The results will be
+presented through comparative tables, client participation
+plots, station-level balanced accuracy distributions,
+and validation balanced accuracy curves across
+communication rounds.
+
+\noindent\textbf{Validation.} Before conducting the
+experiments, the federated learning simulation will be
+validated through controlled experimental scenarios.
+
+First, federated training under scenario S0, with all
+stations selected in every round, will be compared with
+centralized training using the same model and pooled
+training records. Substantial differences will be
+investigated to identify potential implementation issues
+or differences arising from distributed training. Second,
+the observed availability rates of the simulated stations
+will be compared with their assigned availability
+probabilities to verify the implementation of the
+connectivity simulation. Third, the selection records
+of the adapted mechanism will be examined to verify
+whether available stations that fall below the
+participation floor are prioritized according to the
+established selection rule and the maximum number of
+clients allowed per round. Lastly, the selected client
+selection mechanism will be evaluated under controlled
+conditions to determine whether its implementation
+exhibits the expected behavior described in its
+corresponding reference study.
+
+These procedures will establish the correctness of the
+simulation implementation before the comparative
+evaluation. However, they will not constitute validation
+against the actual computing and connectivity conditions
+of the barangay health stations.
+
+\noindent\textbf{Sensitivity Analysis.} To determine the
+robustness of the comparative results, Experiment 3 will
+be repeated under alternative demand labeling, client
+availability assignment, and round deadline configurations.
+
+The surge classification threshold will be varied from
+its reference value of 1.5 to 1.3 and 2.0 to examine the
+effects of alternative definitions of medicine demand
+surges. Client availability tiers will also be assigned
+randomly instead of being determined by the amount of
+available historical records. Furthermore, the reference
+round deadline established in Section 3.4.9 will be
+decreased and increased by 50\% to represent stricter
+and more relaxed timing constraints. Each parameter will
+be varied independently while maintaining the remaining
+experimental conditions. The resulting changes in client
+participation, balanced accuracy, and simulated training
+efficiency will be examined. A comparative finding will
+be considered robust when the direction of the observed
+difference between the two client selection mechanisms
+remains consistent across the sensitivity configurations.
+
+The findings will be interpreted within the simulated
+connectivity conditions and medicine allocation data
+partitions of the 47 barangay health stations.
+Consequently, the results will not be directly generalized
+to other healthcare facilities or actual computing and
+network environments.
+
+\section{Ethical Considerations and Limitations}
+
+\hspace*{\parindent}This study will utilize historical medicine allocation records and monthly registered patient counts for medicines used in the management of lifestyle-related diseases (LRDs), obtained from the Iligan City Health Office. Under the Terms of Reference between the MSU-IIT thesis research team and the Iligan City Health Office as Institution Partner, the records will be used only for this study, any further use of the framework will follow the signing of a Memorandum of Understanding, and the City Health Office will state at the end of the study whether the records are deleted or returned.
+
+The provided dataset does not contain personally identifiable information, such as patient names, addresses, contact details, or individual medical histories. Nevertheless, the researchers will observe responsible data handling practices and the applicable provisions of Republic Act No. 10173, otherwise known as the Data Privacy Act of 2012. Access to the dataset will be restricted to authorized members of the research team, and the records will be stored securely to prevent unauthorized access, modification, or disclosure. Within the simulated federated learning environment, each barangay health station will be represented as a separate client with its corresponding local dataset. Model training will be performed locally within each simulated client, with model updates transmitted to the central server for aggregation rather than the underlying medicine and patient count records. The study will focus on inclusion-aware client selection rather than the development or evaluation of additional privacy-preserving mechanisms.
+
+The study is subject to several methodological limitations concerning data availability, medicine demand estimation, simulated connectivity conditions, and experimental implementation. These limitations are presented in Table 3.5.
+
+
+{
+\renewcommand{\arraystretch}{1.3}
+
+\begin{xltabular}{\textwidth}{
+    |>{\hsize=0.8\hsize\raggedright\arraybackslash}X
+    |>{\hsize=1.2\hsize\raggedright\arraybackslash}X|
+}
+
+    \caption{Limitations and How They Will Be Handled}
+    \label{tab:limitations} \\
+    \hline
+
+    \textbf{Limitation} & \textbf{How it will be handled} \\
+    \hline
+    \endfirsthead
+
+    \hline
+    \textbf{Limitation} & \textbf{How it will be handled} \\
+    \hline
+    \endhead
+
+    Availability is simulated, not measured &
+    Several scenarios and a sweep (Table 3.2); logged availability checked against the assigned probabilities before the experiments (section 3.5.4); results reported as conditional on the scenarios \\
+    \hline
+
+    Availability tiers use each station's share of months with no allocation as a proxy, since no record of upland location or connection status exists &
+    Tiers also assigned at random in a sensitivity run (section 3.5.4); results reported as conditional on this tier assignment \\
+    \hline
+
+    Registered patient counts are administrative records, not confirmed dispensing, and a month without allocation may also record no registered patients &
+    Demand levels are based on registered patient counts under the one-box-per-patient-for-30-days assumption (section 3.3.1); observations whose preceding 12 months have no positive registered patient count are excluded from labelling, with the number excluded reported for each split \\
+    \hline
+
+    Class proportions may be uneven, and some stations may have few or no months of a level &
+    Class-weighted loss (section 3.4.7); balanced accuracy (Equation 3.18); class shares reported for each split; for stations missing a level in their test months, balanced accuracy computed over the levels present and these stations identified separately (section 3.5.2) \\
+    \hline
+
+    Short series of about 24 months and a three-month test window &
+    Time-based split kept fixed; each month labelled only from the months before it; results reported as mean ± 95\% confidence interval over 10 paired seeds and compared with the Wilcoxon signed-rank test and Holm correction (section 3.5.4) \\
+    \hline
+
+    Finite rounds, while the selected mechanism may rely on long-term participation estimates &
+    T set at 150 and raised if the pilot runs show validation balanced accuracy still rising at round 150 (section 3.4.10); participation reported over the rounds actually run \\
+    \hline
+
+    Round duration and time to threshold come from a timing model &
+    Reported as relative comparisons between the approaches, not as estimates of real training time; round deadline made 50 percent shorter and 50 percent longer in the sensitivity runs (section 3.5.4) \\
+    \hline
+
+    The mechanism, global model and simulation software are selected from the options in sections 3.4.3, 3.4.7 and 3.4.8, so the results apply to the options selected &
+    The same choice is kept in every experiment and scenario (section 3.5), and the choice and its reasons are reported with the results and discussion \\
+    \hline
+
+    Local training is the only privacy measure &
+    Stated as outside the scope of the study (section 1.4) \\
+    \hline
+
+\end{xltabular}
+}
+
+The global model is intended as decision support for health personnel and the City Health Office, indicating whether a station's next month for a medicine is likely to be below usual, usual or a surge. It is not a tool for distribution and estimating exact quantities, but rather, a suggestion for next medicine allocation. The activities in this chapter are scheduled in Chapter 4.
