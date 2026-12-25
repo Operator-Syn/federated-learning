@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 HOOKS_DIR = Path("scripts") / "git-hooks"
-HOOKS = ("pre-commit",)
+HOOKS = ("pre-commit", "pre-push")
 
 
 def repo_root() -> Path:
