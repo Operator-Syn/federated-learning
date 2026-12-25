@@ -1,0 +1,3 @@
+# Sensitivity variant `surge20`: Experiment 3 with one change (matches sensitivity.variants.surge20).
+extends: [exp3]
+labels: {upper_ratio: 2.0}
