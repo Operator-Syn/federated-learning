@@ -46,7 +46,7 @@ def test_path_is_ignored(path: str) -> None:
     "path",
     [
         "configs/base.yaml",
-        "src/fedsurge/data/ingest.py",
+        "src/ambagai/data/ingest.py",
         "docs/spec/technical-spec.tex",
         "data/reference/medicine_groups.csv",
         "results/exp1.csv",
