@@ -1,0 +1,4 @@
+# Check 3: floor rule in the adapted mechanism's selection records.
+extends: [mechanisms/f3ast, scenarios/S2]
+fl: {K: 10}
+selection: {floor: {rho: 0.10}}
