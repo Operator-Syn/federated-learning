@@ -64,9 +64,9 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 src = ["src", "notebooks", "scripts"]
-# runs/ and data/ are generated or partner-supplied; docs/literature/snapshots holds frozen
-# one-off analysis scripts kept as evidence, not as maintained code.
-extend-exclude = ["runs", "data", "docs/literature/snapshots"]
+# runs/ and data/ are generated or partner-supplied; docs/literature/snapshots and docs/plan hold
+# frozen one-off analysis scripts kept as evidence, not as maintained code.
+extend-exclude = ["runs", "data", "docs/literature/snapshots", "docs/plan"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
