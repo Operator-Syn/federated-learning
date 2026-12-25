@@ -9,8 +9,8 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from fedsurge.cli import app
-from fedsurge.config.schema import ResolvedConfig
+from ambagai.cli import app
+from ambagai.config.schema import ResolvedConfig
 
 runner = CliRunner()
 
@@ -139,7 +139,7 @@ def test_run_requires_config_and_seed() -> None:
 
 def test_console_script_module_entry() -> None:
     done = subprocess.run(
-        [sys.executable, "-m", "fedsurge.cli", "config", "show", "--experiment", "exp1"],
+        [sys.executable, "-m", "ambagai.cli", "config", "show", "--experiment", "exp1"],
         capture_output=True,
         text=True,
     )
