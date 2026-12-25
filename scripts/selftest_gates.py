@@ -208,13 +208,18 @@ def run_main(
     if stubs:
         defaults.update(stubs)
     originals = {name: getattr(check_spec, name) for name in defaults}
+    # main() refuses a missing PDF, and a clean checkout (CI) has none: point it at any file
+    # that exists so these tests exercise the wiring and not the build state of the machine.
+    original_pdf = check_spec.PDF
     printed = io.StringIO()
     try:
+        check_spec.PDF = Path(__file__)
         for name, stub in defaults.items():
             setattr(check_spec, name, stub)
         with contextlib.redirect_stdout(printed):
             code = check_spec.main(["--no-build"] if entry_args is None else entry_args)
     finally:
+        check_spec.PDF = original_pdf
         for name, original in originals.items():
             setattr(check_spec, name, original)
     return code, printed.getvalue()
