@@ -7,21 +7,44 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "ipykernel>=6.29",
     "jupyterlab>=4.2",
+    "joblib>=1.4",
     "matplotlib>=3.9",
     "numpy>=2.0",
     "openpyxl>=3.1",
     "pandas>=2.2",
+    "pyarrow>=17.0",
+    "pydantic>=2.8",
+    "pyyaml>=6.0",
+    "rich>=13.7",
+    "scikit-learn>=1.5",
+    "scipy>=1.14",
+    "statsmodels>=0.14.4",
     # Renders DataFrames as markdown tables so the PDF snapshot carries tables rather than
     # monospaced text; pandas needs it for DataFrame.to_markdown.
     "tabulate>=0.9",
+    "torch>=2.5",
+    "typer>=0.12",
 ]
+
+[project.scripts]
+fedsurge = "fedsurge.cli:main"
+
+[project.optional-dependencies]
+# Optional Flower engine; imported only by src/fedsurge/engine/flower_adapter.py.
+flower = ["flwr[simulation]>=1.12"]
+# Optional NVIDIA FLARE engine; imported only by src/fedsurge/engine/nvflare_adapter.py.
+nvflare = ["nvflare>=2.9.2"]
 
 [dependency-groups]
 # Only needed to run notebooks headlessly, lint, or maintain the Git filter.
 dev = [
     "basedpyright>=1.40.3",
+    "hypothesis>=6.100",
+    "mypy>=1.11",
     "nbconvert>=7.16",
     "nbstripout>=0.9.1",
+    "pre-commit>=3.8",
+    "pytest>=8.3",
     "ruff>=0.7",
 ]
 
@@ -32,7 +55,11 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/fl_thesis"]
+packages = ["src/fl_thesis", "src/fedsurge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
 
 [tool.ruff]
 line-length = 100
