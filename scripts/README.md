@@ -25,13 +25,14 @@ make help      # list every target, generated from the Makefile's own comments
 | `make selftest` | feeds each checker a fixture it must reject, so a gate that has stopped biting fails the build instead of passing everything | whenever a checker or a Makefile target changes |
 | `make eda` | runs `notebooks/01-lrd-eda.ipynb` and writes a PDF snapshot of that run to `notebooks/snapshots/`, one timestamped file per run, never overwriting an earlier one | after changing the notebook, so the commit keeps the rendered run it describes |
 | `make lint` | ruff errors only — the tier the pre-commit hook blocks on | before committing |
+| `make typecheck` | basedpyright over `src` and `scripts`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
 | `make format` | applies `ruff format` to `src` and `scripts` | when the hook warns about formatting drift |
 | `make notebooks` | notebook storage check, judging the form git would commit | before committing a notebook |
 | `make literature` | runs the literature searches and rebuilds `02-search-log.csv` and `03-screening-log.csv`; needs network access | when the searches are re-run |
 | `make literature-check` | fails when the method logs disagree with the stored search responses, or a held PDF has no row | in `make check` |
 | `make literature-figure` | rebuilds `literature-flow.svg` from the method logs; the check fails when the figure's counts disagree with them | after any log changes |
 | `make literature-match` | checks every included work against the DOI registries and OpenAlex, rewriting `05-openalex-match.csv`; needs network access | after the bibliography changes |
-| `make check` | `lint` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
+| `make check` | `lint` + `typecheck` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
 | `make clean` | removes the spec PDF, LaTeX auxiliaries, ruff/pytest caches and `__pycache__` | when the tree looks cluttered |
 
 The target list is generated from the `##` comments in the root `Makefile`, so the comments *are* the
@@ -43,6 +44,7 @@ worse than none.
 | `setup_notebook_filters.py` | registers the `nbstripout` git filter in this clone | once per clone, after `uv sync` |
 | `setup_git_hooks.py` | points `core.hooksPath` at `scripts/git-hooks/` | once per clone, after `uv sync` |
 | `git-hooks/pre-commit` | lint gate: ruff errors block, formatting drift warns | automatic, on every `git commit` |
+| `git-hooks/pre-push` | refuses any push whose remote ref is `refs/heads/main`, deletion included; other branches pass | automatic, on every `git push` |
 | `nbstripout_safe.py` | the clean-filter/textconv wrapper itself | never by hand — git invokes it |
 | `check_notebook_outputs.py` | fails when a committed notebook still holds outputs | CI, and before pushing if you skipped the filter |
 | `check_glossary.py` | validates `glossary.yml`, then compares its four policy-family identifiers against the registry the implementation actually holds. The module is executed rather than parsed, because a `dict.fromkeys` registry or a key added at runtime is invisible to a literal read, and a module that raises is reported rather than falling back to its source text. Policy names only: entities are not compared. Reports **skipped** while `src/fl_thesis/federation/policies.py` does not exist, and **fails** if it exists but cannot be executed or holds no registry | after adding, renaming or removing a policy |
