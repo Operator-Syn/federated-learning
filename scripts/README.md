@@ -9,7 +9,7 @@ uv run python scripts/check_spec.py
 ```
 
 The `Makefile` is *not* here: it lives at the repository root, because `make` reads `./Makefile` from
-the directory you are standing in, and its targets use root-relative paths. Its fifteen targets:
+the directory you are standing in, and its targets use root-relative paths. Its targets:
 
 ```bash
 make help      # list every target, generated from the Makefile's own comments
@@ -26,13 +26,14 @@ make help      # list every target, generated from the Makefile's own comments
 | `make eda` | runs `notebooks/01-lrd-eda.ipynb` and writes a PDF snapshot of that run to `notebooks/snapshots/`, one timestamped file per run, never overwriting an earlier one | after changing the notebook, so the commit keeps the rendered run it describes |
 | `make lint` | ruff errors only — the tier the pre-commit hook blocks on | before committing |
 | `make typecheck` | basedpyright over `src` and `scripts`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
-| `make format` | applies `ruff format` to `src` and `scripts` | when the hook warns about formatting drift |
+| `make test` | runs the pytest suite under `tests/` (config, derived values, registry, CLI, `.gitignore`); no torch, no partner data | before committing Python, and in `make check` |
+| `make format` | applies `ruff format` to `src`, `scripts` and `tests` | when the hook warns about formatting drift |
 | `make notebooks` | notebook storage check, judging the form git would commit | before committing a notebook |
 | `make literature` | runs the literature searches and rebuilds `02-search-log.csv` and `03-screening-log.csv`; needs network access | when the searches are re-run |
 | `make literature-check` | fails when the method logs disagree with the stored search responses, or a held PDF has no row | in `make check` |
 | `make literature-figure` | rebuilds `literature-flow.svg` from the method logs; the check fails when the figure's counts disagree with them | after any log changes |
 | `make literature-match` | checks every included work against the DOI registries and OpenAlex, rewriting `05-openalex-match.csv`; needs network access | after the bibliography changes |
-| `make check` | `lint` + `typecheck` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
+| `make check` | `lint` + `typecheck` + `test` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
 | `make clean` | removes the spec PDF, LaTeX auxiliaries, ruff/pytest caches and `__pycache__` | when the tree looks cluttered |
 
 The target list is generated from the `##` comments in the root `Makefile`, so the comments *are* the
