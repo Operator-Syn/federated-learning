@@ -95,7 +95,7 @@ def config_show(
     """Print the resolved config (base, experiment, --config, --set) with derived values."""
     resolved = _resolve(experiment, config, set_)
     if output_format is ConfigFormat.json:
-        typer.echo(resolved.canonical_json())
+        typer.echo(resolved.model_dump_json(indent=2))
     else:
         typer.echo(resolved.to_yaml(), nl=False)
 
