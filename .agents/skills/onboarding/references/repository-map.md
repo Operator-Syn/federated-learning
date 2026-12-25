@@ -28,6 +28,7 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 | Read the plan, checkpoints or open questions | `docs/plan/README.md` | `docs/plan/13-milestones-and-checkpoints.md`, `docs/plan/14-todos.md`, `docs/plan/15-assumptions-and-open-questions.md`; record choices in `docs/decisions.md` |
 | Place or check partner workbooks | `data/lrd-manifest.json` | `data/raw/` locally only (git-ignored, now at `data/raw/lrd/`), never committed; `docs/plan/05-data-pipeline.md` for the block offsets and checks |
 | Reproduce the technical specification PDF | `docs/spec/Makefile` | `make spec`, then `make spec-audit` — the audit needs `latexmk` |
+| Write or revise a thesis chapter | `thesis/cs_thesis_main.tex` | the chapter's own file under `thesis/chap1/` to `thesis/chap6/` and its bibliography beside it; the definitions it cites come from `docs/spec/sections/` |
 
 ## Where the code lives
 
@@ -47,6 +48,7 @@ installs it and the notebooks, scripts and tests import one copy instead of carr
 | `src/fl_thesis/data/synthetic.py` | placeholder inputs for the workspace smoke test, not study data |
 | `src/fl_thesis/viz/__init__.py` | the `viz` concern, re-exported |
 | `src/fl_thesis/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
+| `thesis/` | the thesis paper's LaTeX source as exported: the main file `thesis/cs_thesis_main.tex`, the chapters under `thesis/chap1/` to `thesis/chap6/`, `thesis/frontmatter/`, the appendices under `thesis/appA/`, and the class, bibliography style and images beside them. The compiled PDF is not committed |
 
 Simulation package `src/fedsurge/` (M0 implements the config and CLI layers; the other modules are
 documented stubs until the milestone named in `docs/plan/14-todos.md`):
