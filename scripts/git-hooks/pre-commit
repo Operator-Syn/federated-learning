@@ -109,7 +109,7 @@ def main() -> int:
     # Formatting is advisory: report it on every commit, never block on it. Scoped to
     # real Python files — `ruff format` would rewrite notebook JSON, which races an open
     # kernel and churns diffs for no gain in a Jupyter-first repository.
-    formatting = run([*ruff, "format", "--check", "src", "scripts"], root)
+    formatting = run([*ruff, "format", "--check", "src", "scripts", "tests"], root)
     if formatting.returncode != 0:
         print(BANNER, file=sys.stderr)
         print("pre-commit WARNING: formatting drift (not blocking)", file=sys.stderr)
