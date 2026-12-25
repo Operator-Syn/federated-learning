@@ -1,0 +1,4 @@
+# FRAGMENT: MLP model section. Use with `extends: [models/mlp]`.
+model:
+  name: mlp
+  mlp: {hidden: [64, 32], activation: relu}
