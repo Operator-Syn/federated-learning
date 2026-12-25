@@ -1,0 +1,35 @@
+Captopril band1 vs band2 same month allocation (515, 564, 3.0)
+Captopril band1 vs band2 same month distributed (438, 485, 3.0)
+Captopril band1 vs band2 same month registered (479, 564, 7.0)
+Captopril within band1, month m vs m+1 allocation (513, 517, 3.0)
+Captopril within band2, month m vs m+1 allocation (506, 517, 2.0)
+
+Year-apart agreement (2024 month m vs 2025 month m), allocation, files with both years labelled:
+  Carvedilol 12.5mg                mean monthly total       1  alloc equal 1.000  registered equal 1.000
+  Metoprolol 100mg                 mean monthly total       9  alloc equal 0.855  registered equal 0.814
+  Dapagliflozin 10mg               mean monthly total      13  alloc equal 0.590  registered equal 0.498
+  Atorvastatin 80mg                mean monthly total      15  alloc equal 0.950  registered equal 0.924
+  Clonidine 150mg                  mean monthly total      22  alloc equal 0.840  registered equal 0.711
+  Clonidine 75mcg tab              mean monthly total      25  alloc equal 0.672  registered equal 0.535
+  Gliclazide 30mg                  mean monthly total      33  alloc equal 0.860  registered equal 0.743
+  Rosuvastatin 10mg                mean monthly total      34  alloc equal 0.807  registered equal 0.624
+  Simvastatin 40mg                 mean monthly total      35  alloc equal 0.754  registered equal 0.579
+  Rosuvastatin 20mg                mean monthly total      40  alloc equal 0.642  registered equal 0.418
+  Losartan 50mg + Amlodipine 5mg   mean monthly total      44  alloc equal 0.878  registered equal 0.831
+  Losartan + HCTZ 50 12.5mg        mean monthly total      50  alloc equal 0.734  registered equal 0.520
+  Glicla 60mg                      mean monthly total      51  alloc equal 0.340  registered equal 0.216
+  ISMN 30mg                        mean monthly total      62  alloc equal 0.571  registered equal 0.339
+  Telmisartan 40mg                 mean monthly total      67  alloc equal 0.270  registered equal 0.172
+  Glibenclamide 5mg                mean monthly total      87  alloc equal 0.828  registered equal 0.683
+  Trimetazidine 35mg               mean monthly total     125  alloc equal 0.291  registered equal 0.183
+  Carvedilol 6.25mg                mean monthly total     131  alloc equal 0.213  registered equal 0.105
+  Simvastatin 20mg                 mean monthly total     140  alloc equal 0.525  registered equal 0.360
+  Metoprolol 50mg                  mean monthly total     172  alloc equal 0.564  registered equal 0.385
+  Aspirin 80mg                     mean monthly total     207  alloc equal 0.121  registered equal 0.083
+  Losartan 100mg                   mean monthly total     229  alloc equal 0.137  registered equal 0.103
+  Atorvastatin 20mg                mean monthly total     359  alloc equal 0.145  registered equal 0.096
+  Atorvastatin 40mg                mean monthly total     444  alloc equal 0.115  registered equal 0.087
+  Clopidogrel 75mg                 mean monthly total     460  alloc equal 0.156  registered equal 0.113
+  Metformin 500mg                  mean monthly total     823  alloc equal 0.131  registered equal 0.057
+  Amlodipine 5mg                   mean monthly total    1561  alloc equal 0.073  registered equal 0.044
+  Losartan 50mg                    mean monthly total    3304  alloc equal 0.028  registered equal 0.027
