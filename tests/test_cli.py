@@ -75,6 +75,16 @@ def test_config_show_json_format() -> None:
     assert json.loads(result.stdout)["fl"]["K"] == 10
 
 
+def test_config_show_json_keeps_stored_rho_for_baseline() -> None:
+    result = runner.invoke(app, ["config", "show", "--experiment", "exp1", "--format", "json"])
+    assert result.exit_code == 0
+    import json
+
+    data = json.loads(result.stdout)
+    assert data["selection"]["mechanism"] == "baseline_fedavg"
+    assert data["selection"]["floor"]["rho"] == 0.10
+
+
 @pytest.mark.parametrize(
     ("args", "needle"),
     [
