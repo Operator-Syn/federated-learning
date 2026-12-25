@@ -19,7 +19,7 @@ help: ## Show this help
 	@printf "\n"
 
 sync: ## Create/refresh the environment from uv.lock
-	$(UV) sync
+	$(UV) sync --extra dev
 
 spec: ## Build the technical specification PDF (docs/spec/technical-spec.pdf)
 	$(MAKE) -C $(SPEC_DIR)
