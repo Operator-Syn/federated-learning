@@ -5,7 +5,7 @@ test where it applies. The milestone in brackets is where it belongs.
 
 ## Setup [M0]
 
-- [ ] T-SETUP-01 Create repo `thesis-fl-sim` (private), Python 3.11 project with `uv`, package `src/fedsurge`.
+- [ ] T-SETUP-01 Create repo `thesis-fl-sim` (private), Python 3.11 project with `uv`, package `src/ambagai`.
 - [ ] T-SETUP-02 `.gitignore`: `data/raw/`, `data/interim/`, `data/processed/`, `runs/`, `*.xlsx`, `.venv/`; test that asserts it.
 - [ ] T-SETUP-03 Dependencies core (`torch numpy pandas pyarrow openpyxl scikit-learn scipy statsmodels pydantic pyyaml typer matplotlib rich joblib`), extras `dev` (`pytest ruff pre-commit mypy hypothesis`), `flower` (`flwr[simulation]`).
 - [ ] T-SETUP-04 Pre-commit with ruff lint and format; `make check` (or `just`) runs ruff and pytest.
@@ -24,7 +24,7 @@ test where it applies. The milestone in brackets is where it belongs.
 
 ## CLI [M0, grows later]
 
-- [ ] T-CLI-01 `fedsurge config show`, `data build`, `data report`, `run --config --seed`, `exp <name>`,
+- [ ] T-CLI-01 `ambagai config show`, `data build`, `data report`, `run --config --seed`, `exp <name>`,
       `results check|collect|report`, `validate check1..check4`.
 
 ## Data [M1]
