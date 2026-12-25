@@ -45,19 +45,8 @@ The cleaned records will be organized according to health station, medicine item
 
 \subsection{Reference Allocation}
 
-\hspace*{\parindent}Each station-medicine-month record holds the monthly allocation A(s, m, t), the boxes allocated to the station, and the registered patient count P(s, m, t), the patients registered for the medicine at the station that month. Demand is classified from P, not from the allocation; with one patient requiring one box for 30 days, the estimated monthly requirement R and the allocation gap G are defined by Equations (3.1) and (3.2).
+\hspace*{\parindent}Each station-medicine-month record holds the monthly allocation A(s, m, t), the boxes allocated to the station, and the registered patient count P(s, m, t), the patients registered for the medicine at the station that month. By default, demand is classified from P rather than from the allocation (Section 3.3.2); with one patient requiring one box for 30 days, the estimated monthly requirement R and the allocation gap G are defined by Equations (3.1) and (3.2).
 
-
-\begin{equation*}
-    M(s,m,t) = \operatorname{median}
-    \left\{
-        q(s,m,t-k) \;\middle|\;
-        \begin{array}{l}
-            k = 1,\ldots,12, \\
-            q(s,m,t-k) > 0
-        \end{array}
-    \right\}
-\end{equation*}
 
 \begin{equation}
     R(s,m,t) = P(s,m,t)
@@ -81,7 +70,7 @@ The cleaned records will be organized according to health station, medicine item
 
 \subsection{Demand Level Rule}
 
-\hspace*{\parindent}Registered patient counts are classified as below usual, usual or surge against the median of positive counts in the preceding 12 months (Equations 3.3 and 3.4).
+\hspace*{\parindent}Registered patient counts are classified as below usual, usual or surge against the median of positive counts in the preceding 12 months (Equations 3.3 and 3.4). The registered patient count $P(s,m,t)$ is the default label series. The configuration can switch the label series to the allocation $A(s,m,t)$, which then takes the place of $P(s,m,t)$ in Equations 3.3 and 3.4. Both counts stay model inputs in either setting (Section 3.3.3).
 
 \begin{equation}
     M_P(s,m,t) = \operatorname{median}
@@ -98,14 +87,17 @@ The cleaned records will be organized according to health station, medicine item
     y(s,m,t) =
     \begin{cases}
         \text{below usual}, &
-        \text{if } P(s,m,t)<0.7M_P(s,m,t), \\
+        \text{if } 0 < P(s,m,t)<0.7M_P(s,m,t), \\
 
         \text{usual}, &
         \text{if } 0.7M_P(s,m,t)\leq P(s,m,t)
         \leq 1.5M_P(s,m,t), \\
 
         \text{surge}, &
-        \text{if } P(s,m,t)>1.5M_P(s,m,t).
+        \text{if } P(s,m,t)>1.5M_P(s,m,t), \\
+
+        \text{no label}, &
+        \text{if } P(s,m,t)=0 \text{ or } N_P(s,m,t)<6.
     \end{cases}
 \end{equation}
 
@@ -113,21 +105,20 @@ The cleaned records will be organized according to health station, medicine item
 
 \begin{itemize}[label=\textbullet, noitemsep]
     \item $y(s,m,t)$ denotes the assigned demand level classification.
-    \item $P(s,m,t)$ denotes the current month's registered patient count for medicine $m$ at station $s$.
+    \item $P(s,m,t)$ denotes the current month's registered patient count for medicine $m$ at station $s$, the default label series.
     \item $M_P(s,m,t)$ denotes the median of positive registered patient counts within the preceding 12 months.
     \item $k$ denotes the historical month index ranging from 1 to 12.
+    \item $N_P(s,m,t)$ denotes the number of months among the preceding 12 with a positive registered patient count.
     \item $0.7$ denotes the lower classification threshold.
     \item $1.5$ denotes the upper classification threshold.
 \end{itemize}
 
-Months with no positive registered patient count in the 
-preceding 12 months cannot be labelled and are excluded 
-from all splits; their number is reported per split.
+A month receives a label only when its own count is above zero and at least six of the preceding 12 months have a count above zero. For example, a pair with counts above zero in five of the preceding 12 months has $N_P(s,m,t) = 5$, which is less than 6, so the month gets no label. A month with a count of zero is treated as not supplied: it gets no label, and its status enters the following months as a not-supplied flag (Section 3.3.3). Months without a label are left out of training and scoring in every split, and their number is reported per split. The thresholds 0.7 and 1.5 are set by the researchers as simple rounded ratios, since the reviewed studies do not fix demand-level thresholds for health station records, and the upper threshold is varied to 1.3 and 2.0 in the sensitivity analysis (Section 3.5.5).
 
 
 \subsection{Model Inputs and Data Split}
 
-\hspace*{\parindent}For each target month t, input features will be derived from the historical LRD medicine records of the same station and medicine item. These will include the previous month's registered patient count, mean patient counts over the previous three and six months, median of positive patient counts and standard deviation over the previous 12 months, previous month's allocation and allocation gap, zero-allocation and out-of-stock flags over the previous three months, and historical demand levels. The calendar month, medicine item, and therapeutic group will also be included. Current-month patient counts and allocation-related variables will be excluded to prevent data leakage, as the task will classify medicine demand levels rather than predict the number of boxes required.
+\hspace*{\parindent}For each target month t, input features will be derived from the historical LRD medicine records of the same station and medicine item. These will include the previous month's registered patient count, mean patient counts over the previous three and six months, median of positive patient counts and standard deviation over the previous 12 months, previous month's allocation and allocation gap, zero-allocation, out-of-stock and not-supplied flags over the previous three months, and historical demand levels. The calendar month, medicine item, and therapeutic group will also be included. Current-month patient counts and allocation-related variables will be excluded to prevent data leakage, as the task will classify medicine demand levels rather than predict the number of boxes required.
 
 Each barangay health station will train using its own records, preserving the naturally occurring non-IID characteristics of the client datasets without artificial partitioning, such as Dirichlet-based partitioning (Q. Li et al., 2022). Before training, each client's dataset will be characterized according to usable labelled observations, zero-allocation proportions, zero patient counts, demand-level distributions, patient count variability, and excluded observations (Gao et al., 2022).
 
@@ -182,15 +173,16 @@ The dataset will be partitioned chronologically into training, validation, and t
     Monthly registered patients for the medicine at the
     station; under the one box per patient for 30 days
     assumption this is the estimated requirement
-    $R(s,m,t)$; used for demand labels and the allocation gap &
+    $R(s,m,t)$; the default label series; used for demand
+    labels and the allocation gap &
     Appendix A &
     In hand \\
     \hline
 
     Allocation, $A(s,m,t)$ &
     Monthly medicine allocation to the station in boxes;
-    used for the allocation gap and as an input,
-    not for the demand label &
+    used for the allocation gap and as an input;
+    can be switched in as the label series (Section 3.3.2) &
     Appendix A &
     In hand \\
     \hline
@@ -216,12 +208,21 @@ The dataset will be partitioned chronologically into training, validation, and t
     In hand \\
     \hline
 
+    Not-supplied flag &
+    1 if the count in the label series was zero that month;
+    used as a model input &
+    Derived from Appendix A &
+    In hand \\
+    \hline
+
     Demand level, $y(s,m,t)$ &
-    Below usual, usual or surge, from registered
-    patient counts (Equation 3.4) &
+    Below usual, usual or surge, from the label series
+    (Equation 3.4) &
     Derived &
     Set from each pair's previous 12 months of positive
-    registered patient counts (ratios 1.5 and 0.7) \\
+    counts in the label series (ratios 1.5 and 0.7), with
+    at least six such months; a month with a zero count
+    gets no label \\
     \hline
 
 \end{xltabular}
@@ -303,7 +304,7 @@ represent strong temporal dependence. The long-run availability
 probability $\pi$ will correspond to the client's assigned 
 availability tier in Scenario S2. The transition probabilities 
 and expected outage length will be determined using 
-Equation (3.5).
+Equation (3.5). The station characterization in Section 3.3.3 and the availability scenarios in Table 3.2 together answer the second research question.
 
 \begin{equation}
     \begin{aligned}
@@ -351,6 +352,8 @@ The baseline is set by the third specific objective. It draws its K stations uni
     \left[\frac{n(s)}{N(t)}\right] \cdot w(s,t)
     \tag{3.6}
 \end{equation}
+
+The new global model is found by multiplying each returned model update by its station's share of the returned training samples and adding the results, so that $w(t+1) = \frac{n(1)}{N(t)}w(1,t) + \frac{n(2)}{N(t)}w(2,t) + \dots + \frac{n(k)}{N(t)}w(k,t)$, where $N(t) = n(1) + n(2) + \dots + n(k)$ and $1, 2, \dots, k$ are the stations that returned a model update.
 
 \noindent Where:
 
@@ -705,6 +708,12 @@ Federated training is typically limited to a few hundred rounds (Rodio et al., 2
     Sections 3.2 and 3.4.3 \\
     \hline
 
+    Label series &
+    Registered patient count, $P(s,m,t)$ &
+    Section 3.3.2; allocation can be switched
+    in by configuration \\
+    \hline
+
     Global model &
     Multilayer perceptron or LSTM &
     Criteria and options in section 3.4.7 \\
@@ -811,19 +820,20 @@ described in Section 3.4.10. The selected mechanism, global
 model, and simulation software will remain consistent
 throughout the experiments.
 
-Experiment 1 will address the third research question by
-evaluating the availability-blind client selection baseline
+Experiment 1 will address the third research question and part (a)
+of the fourth specific objective by evaluating the
+availability-blind client selection baseline
 under connectivity scenarios S0 to S4. This experiment will
 determine how intermittent and unequal client availability
 affects client participation and balanced accuracy. Only
 the connectivity scenario will be varied, while the
 remaining experimental parameters will remain fixed.
 
-Experiment 2 will address the fourth research question by
-evaluating the adapted inclusion-aware client selection
-mechanism under scenario S2. The experiment will utilize
+Experiment 2 will address the fourth research question and part (b)
+of the fourth specific objective by evaluating the adapted
+inclusion-aware client selection mechanism under scenario S2. The experiment will utilize
 the combinations of the number of selected clients per
-round ($K$) and the minimum participation floor ($\rho$)
+round ($K$) and the participation floor ($\rho$)
 established in Section 3.4.10. The number of communication
 rounds, global model, local training settings, and
 mechanism-specific parameters will remain fixed.
@@ -839,8 +849,8 @@ may experience connectivity interruptions or fail to meet
 the round deadline.
 
 A configuration will be considered feasible if every station
-achieves a successful participation rate of at least 0.10
-throughout the communication rounds. This minimum follows
+achieves a successful participation rate of at least 0.10,
+the participation target, throughout the communication rounds. This minimum follows
 the participation guarantees of earlier inclusion-aware
 selection studies, which required each client's selection
 rate or probability to stay at or above 0.15
@@ -867,13 +877,13 @@ mechanism.
 
 Pilot runs will begin with $K = 10$ and $\rho = 0.10$.
 If no configuration satisfies the feasibility criterion,
-the minimum acceptable participation rate will be reduced
+the participation target will be reduced
 to 0.05. If the selected configuration lies at the boundary
 of the parameter grid, the grid may be extended by increments
 of 5 for $K$ or 0.05 for $\rho$.
 
-Experiment 3 will address the fifth research question by
-comparing the selected configuration of the adapted mechanism
+Experiment 3 will address the fifth research question and part (c)
+of the fourth specific objective by comparing the selected configuration of the adapted mechanism
 against the availability-blind baseline under scenarios
 S0 to S4. Both approaches will utilize identical client
 availability patterns, processing times, upload bandwidths,
@@ -881,7 +891,12 @@ model initialization, and training settings within each
 experimental seed. This experiment will determine whether
 the adapted mechanism improves client participation and
 balanced accuracy and identify its implications for
-simulated training efficiency.
+simulated training efficiency. The adapted mechanism will
+be considered to outperform the baseline in a scenario when
+its minimum participation rate is significantly higher and
+its overall balanced accuracy is not significantly lower,
+based on the Wilcoxon signed-rank test with Holm correction
+(Section 3.5.5).
 
 \textbf{Metrics.} Table 3.4 defines the evaluation metrics that will be used to compare the baseline and the adapted inclusion-aware client selection mechanism.
 
@@ -917,8 +932,9 @@ Balanced accuracy will be used instead of conventional accuracy because the belo
 
     Minimum participation &
     Lowest participation rate among the 47 stations and
-    the number of stations below the participation floor. &
-    Higher minimum rate and fewer stations below the floor \\
+    the number of stations below the participation target
+    of 0.10. &
+    Higher minimum rate and fewer stations below the target \\
     \hline
 
     Overall balanced accuracy &
@@ -981,7 +997,7 @@ experience connectivity interruptions or fail to complete
 their assigned tasks within the round deadline.
 
 The minimum participation rate and the number of stations
-below the participation floor will also be reported to
+below the participation target of 0.10 will also be reported to
 determine whether the adapted mechanism improves the
 representation of stations with limited participation.
 
@@ -1041,7 +1057,28 @@ For stations whose test records do not contain all three demand categories, bala
 
 The threshold represents 90\% of the classification performance achieved by the baseline under the reference connectivity scenario. The same threshold will be applied to both client selection mechanisms to establish a consistent basis for comparing simulated training efficiency.
 
-The simulated round durations established in Section 3.4.9 will be accumulated until the global model first reaches the reference threshold. Experimental runs that do not reach the threshold within the established number of communication rounds will be reported separately. The proportion of experimental runs that successfully reach the threshold will also be reported to support the interpretation of training efficiency.
+The simulated round durations from Equation 3.20 (Section 3.5.4) will be accumulated until the global model first reaches the reference threshold. Experimental runs that do not reach the threshold within the established number of communication rounds will be reported separately. The proportion of experimental runs that successfully reach the threshold will also be reported to support the interpretation of training efficiency.
+
+\subsection{Round Duration}
+
+\noindent Round duration measures the simulated time that one communication round takes, from the moment the server sends the global model to the selected stations to the moment it combines the returned model updates. It uses the station round times and the round deadline set in Section 3.4.9. The round duration of round $t$ is calculated using Equation (3.20).
+
+\begin{equation}
+    \mathrm{RD}(t) = \min\left\{D, \max_{s \in S(t)} d(s,t)\right\}
+    \tag{3.20}
+\end{equation}
+
+The round lasts as long as the slowest selected station, but never longer than the deadline. A selected station that cannot be reached counts as the full deadline, so that $\mathrm{RD}(t)$ equals the smaller of $D$ and the largest of $d(1,t), d(2,t), \dots, d(k,t)$, where $1, 2, \dots, k$ are the stations selected in round $t$. The round duration of a run is the mean of $\mathrm{RD}(1), \mathrm{RD}(2), \dots, \mathrm{RD}(T)$, that is, $[\mathrm{RD}(1) + \mathrm{RD}(2) + \dots + \mathrm{RD}(T)] \div T$.
+
+\noindent Where:
+
+\begin{itemize}[label=\textbullet, noitemsep]
+    \item $\mathrm{RD}(t)$ denotes the round duration of round $t$;
+    \item $S(t)$ denotes the set of stations selected in round $t$;
+    \item $d(s,t)$ denotes the round time of station $s$ in round $t$, which equals $d(s)$ from Equation 3.15 when station $s$ can be reached and equals $D$ when it cannot;
+    \item $D$ denotes the round deadline from Equation 3.16; and
+    \item $T$ denotes the total number of communication rounds.
+\end{itemize}
 
 \subsection{Statistical Analysis and Validation}
 
@@ -1110,6 +1147,8 @@ of the barangay health stations.
 robustness of the comparative results, Experiment 3 will
 be repeated under alternative demand labeling, client
 availability assignment, and round deadline configurations.
+These runs check whether the answer to the fifth research
+question holds under these changes.
 
 The surge classification threshold will be varied from
 its reference value of 1.5 to 1.3 and 2.0 to examine the
@@ -1166,23 +1205,23 @@ The study is subject to several methodological limitations concerning data avail
     \endhead
 
     Availability is simulated, not measured &
-    Several scenarios and a sweep (Table 3.2); logged availability checked against the assigned probabilities before the experiments (section 3.5.4); results reported as conditional on the scenarios \\
+    Several scenarios and a sweep (Table 3.2); logged availability checked against the assigned probabilities before the experiments (section 3.5.5); results reported as conditional on the scenarios \\
     \hline
 
     Availability tiers use each station's share of months with no allocation as a proxy, since no record of upland location or connection status exists &
-    Tiers also assigned at random in a sensitivity run (section 3.5.4); results reported as conditional on this tier assignment \\
+    Tiers also assigned at random in a sensitivity run (section 3.5.5); results reported as conditional on this tier assignment \\
     \hline
 
     Registered patient counts are administrative records, not confirmed dispensing, and a month without allocation may also record no registered patients &
-    Demand levels are based on registered patient counts under the one-box-per-patient-for-30-days assumption (section 3.3.1); observations whose preceding 12 months have no positive registered patient count are excluded from labelling, with the number excluded reported for each split \\
+    Demand levels are based on registered patient counts under the one-box-per-patient-for-30-days assumption (section 3.3.1); months with a zero count, or with fewer than six positive months among the preceding 12, get no label, with the number excluded reported for each split \\
     \hline
 
     Class proportions may be uneven, and some stations may have few or no months of a level &
     Class-weighted loss (section 3.4.7); balanced accuracy (Equation 3.18); class shares reported for each split; for stations missing a level in their test months, balanced accuracy computed over the levels present and these stations identified separately (section 3.5.2) \\
     \hline
 
-    Short series of about 24 months and a three-month test window &
-    Time-based split kept fixed; each month labelled only from the months before it; results reported as mean ± 95\% confidence interval over 10 paired seeds and compared with the Wilcoxon signed-rank test and Holm correction (section 3.5.4) \\
+    Short series of about 24 months and a two-month test window (November and December 2025) &
+    Time-based split kept fixed; each month labelled only from the months before it; results reported as mean ± 95\% confidence interval over 10 paired seeds and compared with the Wilcoxon signed-rank test and Holm correction (section 3.5.5) \\
     \hline
 
     Finite rounds, while the selected mechanism may rely on long-term participation estimates &
@@ -1190,7 +1229,7 @@ The study is subject to several methodological limitations concerning data avail
     \hline
 
     Round duration and time to threshold come from a timing model &
-    Reported as relative comparisons between the approaches, not as estimates of real training time; round deadline made 50 percent shorter and 50 percent longer in the sensitivity runs (section 3.5.4) \\
+    Reported as relative comparisons between the approaches, not as estimates of real training time; round deadline made 50 percent shorter and 50 percent longer in the sensitivity runs (section 3.5.5) \\
     \hline
 
     The mechanism, global model and simulation software are selected from the options in sections 3.4.3, 3.4.7 and 3.4.8, so the results apply to the options selected &
@@ -1205,3 +1244,52 @@ The study is subject to several methodological limitations concerning data avail
 }
 
 The global model is intended as decision support for health personnel and the City Health Office, indicating whether a station's next month for a medicine is likely to be below usual, usual or a surge. It is not a tool for distribution and estimating exact quantities, but rather, a suggestion for next medicine allocation. The activities in this chapter are scheduled in Chapter 4.
+
+\bigskip
+\noindent\textbf{References:}
+
+\noindent Biadigilign, T. M., Tagele, M. J., Wondimu, A., \& Ayenew, W. (2026). The prediction of essential medicine demand using machine learning and traditional methods on EPSS Gondar hub 2018–2022 data. Exploratory Research in Clinical and Social Pharmacy, 23, 100801. https://doi.org/10.1016/j.rcsop.2026.100801
+
+\noindent Cho, Y. J., Wang, J., \& Joshi, G. (2020). Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies (arXiv:2010.01243). arXiv. https://doi.org/10.48550/arXiv.2010.01243
+
+\noindent Evio, B. D., \& Bonito, S. R. (2024). Formative Evaluation of the Implementation of eHealth in the Philippines: A Qualitative Study. Acta Medica Philippina, 58(12), 35–47. https://doi.org/10.47895/amp.v58i12.9289
+
+\noindent Gao, D., Yao, X., \& Yang, Q. (2022). A Survey on Heterogeneous Federated Learning (arXiv:2210.04505). arXiv. https://doi.org/10.48550/arXiv.2210.04505
+
+\noindent Gu, X., Huang, K., Zhang, J., \& Huang, L. (2021). Fast Federated Learning in the Presence of Arbitrary Device Unavailability. Advances in Neural Information Processing Systems 34. https://papers.neurips.cc/paper\_files/paper/2021/hash/64be20f6dd1dd46adf110cf871e3ed35-Abstract.html
+
+\noindent Huang, T., Lin, W., Shen, L., Li, K., \& Zomaya, A. Y. (2022). Stochastic Client Selection for Federated Learning With Volatile Clients. IEEE Internet of Things Journal, 9(20), 20055–20070. https://doi.org/10.1109/jiot.2022.3172113
+
+\noindent Huang, T., Lin, W., Wu, W., He, L., Li, K., \& Zomaya, A. Y. (2021). An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee. IEEE Transactions on Parallel and Distributed Systems, 32(7), 1552–1564. https://doi.org/10.1109/TPDS.2020.3040887
+
+\noindent Joshi, M., Pal, A., \& Sankarasubbu, M. (2022). Federated Learning for Healthcare Domain—Pipeline, Applications and Challenges. ACM Trans. Comput. Healthcare, 3(4), 40:1-40:36. https://doi.org/10.1145/3533708
+
+\noindent Li, Q., Diao, Y., Chen, Q., \& He, B. (2022). Federated Learning on Non-IID Data Silos: An Experimental Study. 2022 IEEE 38th International Conference on Data Engineering (ICDE), 965–978. https://doi.org/10.1109/ICDE53745.2022.00077
+
+\noindent Liu, Y., Zhou, M., Yu, J., An, Y., Nie, G., Ji, Z., \& Wang, L. (2026). Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: A single-centre, retrospective study. BMJ Open, 16(10), e119366. https://doi.org/10.1136/bmjopen-2026-119366
+
+\noindent McMahan, H. B., Moore, E., Ramage, D., Hampson, S., \& Agüera y Arcas, B. (2017). Communication-Efficient Learning of Deep Networks from Decentralized Data. Proceedings of the 20th International Conference on Artificial Intelligence and Statistics, 54, 1273–1282. https://doi.org/10.48550/arXiv.1602.05629
+
+\noindent Mullie, L., Afilalo, J., Archambault, P., Bouchakri, R., Brown, K., Buckeridge, D. L., Cavayas, Y. A., Turgeon, A. F., Martineau, D., Lamontagne, F., Lebrasseur, M., Lemieux, R., Li, J., Sauthier, M., St-Onge, P., Tang, A., Witteman, W., \& Chassé, M. (2024). CODA: An open-source platform for federated analysis and machine learning on distributed healthcare data. Journal of the American Medical Informatics Association, 31(3), 651–665. https://doi.org/10.1093/jamia/ocad235
+
+\noindent Nguyen, J., Malik, K., Zhan, H., Yousefpour, A., Rabbat, M., Malek, M., \& Huba, D. (2022). Federated Learning with Buffered Asynchronous Aggregation. Proceedings of The 25th International Conference on Artificial Intelligence and Statistics, Proceedings of Machine Learning Research, 151, 3581–3607. https://proceedings.mlr.press/v151/nguyen22b.html
+
+\noindent Ogier du Terrail, J., Ayed, S.-S., Cyffers, E., Grimberg, F., He, C., Loeb, R., Mangold, P., Marchand, T., Marfoq, O., Mushtaq, E., Muzellec, B., Philippenko, C., Silva, S., Teleńczuk, M., Albarqouni, S., Avestimehr, S., Bellet, A., Dieuleveut, A., Jaggi, M., … Andreux, M. (2023). FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings (arXiv:2210.04620). arXiv. https://doi.org/10.48550/arXiv.2210.04620
+
+\noindent Ribero, M., Vikalo, H., \& De Veciana, G. (2023). Federated Learning Under Intermittent Client Availability and Time-Varying Communication Constraints. IEEE Journal of Selected Topics in Signal Processing, 17(1), 98–111. https://doi.org/10.1109/JSTSP.2022.3224590
+
+\noindent Rodio, A., Faticanti, F., Marfoq, O., Neglia, G., \& Leonardi, E. (2023). Federated Learning under Heterogeneous and Correlated Client Availability. IEEE INFOCOM 2023 - IEEE Conference on Computer Communications, 1–10. https://doi.org/10.1109/INFOCOM53939.2023.10228876
+
+\noindent Shi, Y., Liu, Z., Shi, Z., \& Yu, H. (2023). Fairness-Aware Client Selection for Federated Learning (arXiv:2307.10738). arXiv. https://doi.org/10.48550/arXiv.2307.10738
+
+\noindent Shin, J., Li, Y., Liu, Y., \& Lee, S.-J. (2022). FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients. Proceedings of the 20th Annual International Conference on Mobile Systems, Applications and Services, 436–449. https://doi.org/10.1145/3498361.3538917
+
+\noindent Ulep, V. G. T., Uy, J., \& Casas, L. D. D. (2021). Primary Health Care and Management of Noncommunicable Diseases in the Philippines. Philippine Journal of Development, 45(2), 71–90.
+
+\noindent Wei, H., Li, N., Wu, J., Zhou, J., \& Drew, S. (2023). Federated Blood Supply Chain Demand Forecasting: A Case Study.
+
+\noindent World Health Organization. (2026, January 26). Essential medicines. https://www.who.int/news-room/fact-sheets/detail/essential-medicines
+
+\noindent Yang, C., Xu, M., Wang, Q., Chen, Z., Huang, K., Ma, Y., Bian, K., Huang, G., Liu, Y., Jin, X., \& Liu, X. (2024). FLASH: Heterogeneity-Aware Federated Learning at Scale. IEEE Transactions on Mobile Computing, 23(1), 483–500. https://doi.org/10.1109/TMC.2022.3214234
+
+\noindent Yemini, M., Saha, R., Ozfatura, E., Gündüz, D., \& Goldsmith, A. J. (2024). Robust Semi-Decentralized Federated Learning via Collaborative Relaying. IEEE Transactions on Wireless Communications, 23(7), 7520–7536. https://doi.org/10.1109/TWC.2023.3342095
