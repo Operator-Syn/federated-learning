@@ -23,9 +23,9 @@ This study therefore does not propose a new selection algorithm. It takes the po
 ## Working in this repository
 
 ```bash
-uv sync                  # environment from uv.lock
-uv sync --extra flower   # optional Flower engine (the default engine in configs/base.yaml)
-uv sync --extra nvflare  # optional NVIDIA FLARE engine
+uv sync --extra dev      # environment from uv.lock, with pytest, ruff, basedpyright and notebooks
+uv sync --extra dev --extra flower   # optionally the default Flower engine (M3 onward)
+uv sync --extra dev --extra nvflare  # optionally NVIDIA FLARE
 make help                # every target, with what it does
 make check               # lint, types, pytest, gate self-tests, spec checks, notebooks, literature — what a commit must pass
 make test                # pytest only (fast, no torch)
@@ -57,7 +57,7 @@ milestone named until that milestone lands. `make check` and `make test` are rea
 
 | Milestone | Command |
 |---|---|
-| M0 Scaffold | `uv sync && make check`; `fedsurge config show --experiment exp1` |
+| M0 Scaffold | `uv sync --extra dev && make check`; `fedsurge config show --experiment exp1` |
 | M1 Data pipeline | `fedsurge data build` then `fedsurge data report` |
 | M2 Availability and timing | `make test` (availability and timing tests) |
 | M3 Models, training, engine, baseline | `fedsurge run --config configs/experiments/exp1.yaml --seed 0` |
