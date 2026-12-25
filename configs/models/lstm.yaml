@@ -1,0 +1,4 @@
+# FRAGMENT: LSTM model section. Use with `extends: [models/lstm]`.
+model:
+  name: lstm
+  lstm: {hidden_size: 32, num_layers: 1}
