@@ -69,7 +69,7 @@ them need the network or LaTeX.
 
 State four facts: the branch and any pre-existing changes, the governing documents you read, the files
 you expect to change, and what the checks cannot prove. That last one is not a formality here: the
-pytest suite pins the `fedsurge` config and CLI scaffold, not the analysis, so `make check` proves
+pytest suite pins the `ambagai` config and CLI scaffold, not the analysis, so `make check` proves
 the logs, notebooks and names are consistent, not that the analysis is right.
 
 ## Keeping the map true
