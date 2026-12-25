@@ -25,10 +25,13 @@ def in_git_repo() -> bool:
     [
         "data/raw/workbook.xlsx",
         "data/raw/anything",
+        "data/raw/records.csv",
         "data/interim/cells.parquet",
         "data/processed/labelled.parquet",
         "runs/exp1/seed0/config.resolved.yaml",
+        "runs/exp1/participation.csv",
         "some/dir/scratch.xlsx",
+        "some/dir/scratch.csv",
         ".venv/bin/python",
     ],
 )
@@ -41,7 +44,13 @@ def test_path_is_ignored(path: str) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    ["configs/base.yaml", "src/fedsurge/data/ingest.py", "docs/spec/technical-spec.tex"],
+    [
+        "configs/base.yaml",
+        "src/fedsurge/data/ingest.py",
+        "docs/spec/technical-spec.tex",
+        "data/reference/medicine_groups.csv",
+        "results/exp1.csv",
+    ],
 )
 def test_source_is_not_ignored(path: str) -> None:
     if not in_git_repo():
