@@ -25,6 +25,12 @@ htmlcov/
 # experiment output and model artifacts — run output belongs in runs/
 runs/
 *.csv
+# Committed reference inputs and named result tables are re-included below; raw/interim/processed
+# and runs/ stay ignored by their directory rules.
+!data/reference/
+!data/reference/*.csv
+!results/
+!results/*.csv
 *.npy
 *.npz
 *.parquet
