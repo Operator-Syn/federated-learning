@@ -31,8 +31,8 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 
 ## Where the code lives
 
-Each module is small and single-purpose; the package is a `src` layout, so `uv sync` installs it and
-the notebooks, scripts and tests import one copy instead of carrying their own.
+Each module is small and single-purpose; the package is a `src` layout, so `uv sync --extra dev`
+installs it and the notebooks, scripts and tests import one copy instead of carrying their own.
 
 | Path | Holds |
 |---|---|
@@ -127,10 +127,11 @@ numbers in the run are right, only that the committed file has no outputs.
   `src/fl_thesis/federation/policies.py`, which is absent; the simulation lives in `src/fedsurge/`,
   so the check reports `skipped` until a later milestone points it at the selection registry. A green
   `spec-check` here means the glossary parses only.
-- **CSV files are ignored repository-wide, by extension.** `.gitignore` excludes CSV files and
-  re-includes what sits under `docs/`, which is why the method logs are tracked and a results CSV
-  written anywhere else is silently untracked. Read the ignored listing before committing anything
-  tabular outside `docs/`.
+- **CSV files are ignored repository-wide, by extension, except committed reference inputs and named
+  result tables.** `.gitignore` excludes CSV files, then re-includes `data/reference/` and `results/`,
+  which is why the method logs and planned reference CSVs are tracked while a CSV written anywhere
+  else (including `data/raw/` and `runs/`) is silently untracked. Read the ignored listing before
+  committing anything tabular outside those folders.
 - **`runs_dir(*parts)` returns and creates a directory.** Passing a filename as one of the parts
   creates a directory named after that file rather than a path to it; join the filename onto the
   returned directory instead.
