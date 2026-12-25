@@ -66,6 +66,20 @@ def test_n_clients_fixed() -> None:
         make(fl={"n_clients": 40})
 
 
+@pytest.mark.parametrize(
+    ("section", "bad"),
+    [
+        ({"train": {"batch_size": 8}}, "train.batch_size"),
+        ({"exp2": {"exclude_if_rho_gt_K_over_47": False}}, "exp2.exclude_if_rho_gt_K_over_47"),
+        ({"exp2": {"grid_extension": {"K": 7}}}, "exp2.grid_extension.K"),
+        ({"exp2": {"grid_extension": {"rho": 0.1}}}, "exp2.grid_extension.rho"),
+    ],
+)
+def test_fixed_values_reject_changes(section: dict, bad: str) -> None:
+    with pytest.raises(ValidationError, match=bad.split(".")[-1]):
+        make(**section)
+
+
 def test_exclude_current_month_must_be_true() -> None:
     with pytest.raises(ValidationError, match="exclude_current_month must be true"):
         make(features={"exclude_current_month": False})
@@ -90,6 +104,7 @@ def test_baseline_ignores_rho_without_error() -> None:
         ("model", "name", "cnn", "mlp, lstm"),
         ("engine", "name", "ray", "flower, native, nvflare"),
         ("timing", "option", "gamma", "lognormal, trace"),
+        ("timing", "deadline_rule", "none", "fixed_p90, predicted"),
         ("availability", "scenario", "S9", "S0, S1, S2, S3, S4"),
         ("labels", "series", "mixed", "registered, allocation"),
         ("features", "scaling", "minmax", "log1p, client_zscore, global_zscore"),
