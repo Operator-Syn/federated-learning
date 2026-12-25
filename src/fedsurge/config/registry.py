@@ -84,6 +84,12 @@ class Registry(Mapping[str, Entry]):
     def __getitem__(self, name: str) -> Entry:
         return self.get_entry(name)
 
+    def __contains__(self, name: object) -> bool:
+        return name in self._entries
+
+    def get(self, name: str, default: Any = None) -> Any:
+        return self._entries.get(name, default)
+
     def __iter__(self) -> Iterator[str]:
         return iter(self._entries)
 
@@ -139,6 +145,14 @@ TIMING_OPTIONS = _build(
         "trace": "fedsurge.timing.draws:TraceTiming",
     },
 )
+DEADLINE_RULES = _build(
+    "deadline rule",
+    "timing.deadline_rule",
+    {
+        "fixed_p90": "fedsurge.timing.round_time:FixedP90Rule",
+        "predicted": "fedsurge.timing.round_time:PredictedDeadlineRule",
+    },
+)
 SCENARIOS = _build(
     "availability scenario",
     "availability.scenario",
@@ -169,6 +183,7 @@ ALL_REGISTRIES: dict[str, Registry] = {
         MODELS,
         ENGINES,
         TIMING_OPTIONS,
+        DEADLINE_RULES,
         SCENARIOS,
         LABEL_SERIES,
         FEATURE_SCALINGS,
