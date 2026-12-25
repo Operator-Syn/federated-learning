@@ -1,0 +1,3 @@
+# FRAGMENT: availability scenario S0 (every station available). Use with `extends: [scenarios/S0]`.
+availability:
+  scenario: S0
