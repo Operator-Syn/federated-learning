@@ -9,7 +9,7 @@ Stations are positions here, never ids. The rules are in
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from typing import TYPE_CHECKING
 
@@ -50,6 +50,23 @@ def log_round_opened(opened: OpenRound) -> None:
     )
 
 
+def _who_text(outcomes: Mapping[str, Sequence[int]]) -> str:
+    """Name the stations of a round by what happened to them.
+
+    Args:
+        outcomes: every outcome with its stations.
+
+    Returns:
+        For example ``averaged 5, 6, 12; offline 4, 10``, without the outcomes nobody had.
+    """
+    parts = [
+        f"{outcome} {', '.join(map(str, stations))}"
+        for outcome, stations in outcomes.items()
+        if stations
+    ]
+    return "; ".join(parts) or "nobody was selected"
+
+
 def _score_text(scores: ValidationScores) -> str:
     """Say how good the round's model is, or that it was not scored."""
     if scores.ba is None:
@@ -65,21 +82,23 @@ def log_round(record: RoundRecord, facts: RunFacts, seconds: float) -> None:
         facts: what holds for every round of the run.
         seconds: how long the round took on this computer.
     """
-    averaged = aggregated_stations(record)
+    # Every selected station is in exactly one of these, except that a late one can still answer.
+    outcomes = {
+        "averaged": aggregated_stations(record),
+        "offline": unreachable_stations(record),
+        "late": late_stations(record, facts),
+        "failed": record.failed,
+        "rejected": record.rejected,
+    }
     log_event(
         _LOG,
         "round_finished",
-        f"round {record.round}: {len(averaged)} of {len(record.selected)} selected stations "
-        f"averaged, {_score_text(record.validation)}",
+        f"round {record.round}: {_who_text(outcomes)}; {_score_text(record.validation)}",
         clock={"seconds": seconds},
         round=record.round,
-        online=len(record.available),
+        online=record.available,
         selected=record.selected,
-        offline=unreachable_stations(record),
-        late=late_stations(record, facts),
-        failed=record.failed,
-        rejected=record.rejected,
-        averaged=averaged,
+        **outcomes,
         duration=record.duration,
         epoch_losses=record.epoch_losses,
         update_sizes=record.update_sizes,
