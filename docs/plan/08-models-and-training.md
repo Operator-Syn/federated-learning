@@ -25,16 +25,28 @@ Hidden sizes come from config (`model.mlp.hidden`, tuned on validation; Table 3.
 No batch normalization (running statistics complicate parameter averaging). Initialization uses the model
 init stream so both approaches start from identical weights within a seed.
 
+The input sizes come from the built features (`models/inputs.py`, `InputShape.from_feature_meta`), and
+`models/build.py` builds the configured model. With the 83 flat inputs of a 3-month window the MLP has
+83 x 64 + 64 = 5,376, then 64 x 32 + 32 = 2,080, then 32 x 3 + 3 = 99, together 7,555 parameters. The LSTM,
+with 13 fields per month and 48 static features, has 6,259.
+
 `models/params.py`: `get_params(model) -> list[np.ndarray]`, `set_params(model, params)`, arithmetic
-helpers (add, subtract, scale) used by the aggregators, and `n_parameters` for the timing model's B.
+helpers (`add`, `subtract`, `scale`) used by the aggregators, `is_finite` for checking a returned update,
+`params_hash` for comparing two runs exactly, and `count_parameters` for the timing model's B.
 
 ## Local training (`training/local.py`)
 
 - Optimizer: plain SGD, lr from config (0.01 start; tuned over 0.1, 0.01, 0.001).
 - Local epochs E (2 start; tuned over 1, 2, 5); batch size 16; shuffle with the stream for (seed, station, round).
-- Loss: cross-entropy with per-station class weights from that station's own training labels.
+- Loss: cross-entropy with per-station class weights from that station's own training labels, divided as
+  `train.loss_reduction` says (see below).
 - A new optimizer each round (no optimizer state carried between rounds). `ASSUMPTION`.
 - Returns the updated parameters, the number of training rows n(s) and the mean training loss.
+- A station without training rows returns the global model unchanged with n(s) = 0. An update that ran away to
+  NaN or infinity is returned as it is, so the round loop can see it and keep it out of the average;
+  `set_params` refuses such values, so the global model never holds one.
+- Records are checked when they are loaded (`training/examples.py`): a missing or infinite input, or a label
+  that is not 0, 1 or 2, stops the run with the station and the row.
 
 Class weights (balanced weighting, `training/class_weights.py`):
 
@@ -48,12 +60,45 @@ at that station. A station with 200 rows, 3 classes present and 20 surge rows gi
 station get weight 0 (they never appear in its loss). `ASSUMPTION` on the exact formula; Ch3 only says
 class weights computed per station from its own labels.
 
+### Dividing the loss of a batch (`train.loss_reduction`)
+
+Ch3 3.4.7 asks for a class-weighted loss and does not say what the weighted sum is divided by. Both ways are
+built, and Yash chose `rows` on Dec 26, 2026. The reasons and draft text for the thesis are in
+`docs/thesis-additions/class-weighted-loss.md`.
+
+```
+rows:     loss = ( w1 * l1 + w2 * l2 + ... ) / number of rows in the batch
+weights:  loss = ( w1 * l1 + w2 * l2 + ... ) / ( w1 + w2 + ... )
+```
+
+Here l is a row's cross-entropy and w the weight of its class. Two rows with weights 3 and 1 and losses 0.5
+and 0.1 add up to 1.5 + 0.1 = 1.6, which is 1.6 / 2 = 0.8 by rows and 1.6 / 4 = 0.4 by weights.
+
+- By rows, a row counts the same whichever rows share its batch. A rare row with a large weight therefore
+  makes a larger step than a normal one.
+- By weights (PyTorch's own mean), steps stay even, but in a batch with a single class the weights cancel:
+  such a batch counts as if it were not weighted.
+
+Compared on Dec 26 with a separate simulation of the baseline under S2 (K = 10, 150 rounds, E = 2, 10 paired
+seeds), pooled validation balanced accuracy averaged over the last 20 rounds:
+
+| Learning rate | By rows | By weights | Difference (95% interval) |
+|---|---|---|---|
+| 0.1 | 0.670 | 0.648 | 0.021 +- 0.010 |
+| 0.01 (default) | 0.722 | 0.688 | 0.034 +- 0.013 |
+| 0.001 | 0.554 | 0.520 | 0.034 +- 0.014 |
+
+No update ran away in these runs. The limits: one mechanism and one scenario, few below-usual validation
+rows, and the score of the last round alone differs less clearly (0.014 +- 0.033 at 0.01).
+
 ## Centralized reference trainer (`training/centralized.py`)
 
 Same model, same loss family (class weights from the pooled training labels), same optimizer, trained on
 the pooled training rows of all 47 stations. Used for validation check 1. `ASSUMPTION`: epochs for the
 centralized run are chosen so the number of gradient passes over the data is comparable to T x E of the
-federated run with K = 47 (for example, the same number of epochs as T x E), with validation BA logged per epoch.
+federated run with K = 47: T x E epochs, so 150 rounds of 2 local epochs are 300, with validation BA logged
+per epoch. The batches are shuffled with `streams.local(47, 0)`, the position after the last station, which
+no station uses.
 
 ## Tuning (Ch3 3.4.10)
 
