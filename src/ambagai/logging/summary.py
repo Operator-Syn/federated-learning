@@ -8,14 +8,30 @@ M4 (T-MET-06) and the floor fields of M5 fill the rest.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from ambagai.logging.training_failures import FailureCounts
 from ambagai.logging.whole_files import write_whole
 
 SUMMARY_FILE = "summary.json"
+
+# What every run knows by itself, in the order of the file.
+RUN_FIELDS = (
+    "condition_id",
+    "config_hash",
+    "seed",
+    "T",
+    "D",
+    "n_stations_d_gt_D",
+    "final_model_hash",
+    "n_failed_attempts",
+    "n_recovered_trainings",
+    "n_skipped_trainings",
+    "has_skipped_trainings",
+)
 
 # The metric fields of plan chapter 10, in its order.
 METRIC_FIELDS = (
@@ -44,7 +60,7 @@ METRIC_FIELDS = (
 
 
 class SummaryError(ValueError):
-    """A run summary cannot be written. The message names the field."""
+    """A run summary cannot be written or read. The message names the field or the file."""
 
 
 @dataclass(frozen=True)
@@ -91,7 +107,7 @@ def summary_payload(summary: RunSummary) -> dict[str, object]:
     unknown = sorted(set(summary.metrics) - set(METRIC_FIELDS))
     if unknown:
         raise SummaryError(f"unknown summary fields {unknown}; known: {', '.join(METRIC_FIELDS)}")
-    return {
+    payload = {
         "condition_id": summary.condition_id,
         "config_hash": summary.config_hash,
         "seed": summary.seed,
@@ -105,6 +121,28 @@ def summary_payload(summary: RunSummary) -> dict[str, object]:
         "has_skipped_trainings": summary.failures.skipped > 0,
         **{name: summary.metrics.get(name) for name in METRIC_FIELDS},
     }
+    # The same check as when the file is read, so a field cannot be forgotten in one place.
+    check_fields(payload)
+    return payload
+
+
+def check_fields(names: Collection[str]) -> None:
+    """Check that a summary has every field and no other.
+
+    Args:
+        names: the fields of a ``summary.json``.
+
+    Raises:
+        SummaryError: naming the fields that are missing or unknown.
+    """
+    known = {*RUN_FIELDS, *METRIC_FIELDS}
+    missing, unknown = sorted(known - set(names)), sorted(set(names) - known)
+    if missing or unknown:
+        raise SummaryError(
+            f"the summary has other fields than this version writes (missing: "
+            f"{', '.join(missing) or 'none'}; unknown: {', '.join(unknown) or 'none'}); it was "
+            "probably written by another version, so do the run again"
+        )
 
 
 def write_summary(run_dir: Path, summary: RunSummary) -> Path:
@@ -129,3 +167,26 @@ def write_summary(run_dir: Path, summary: RunSummary) -> Path:
         raise SummaryError(f"a summary value is not a finite number: {error}") from error
     write_whole(path, (text + "\n").encode("utf-8"))
     return path
+
+
+def read_summary(run_dir: Path) -> dict[str, Any]:
+    """Read ``summary.json`` back and check that no field is missing.
+
+    Args:
+        run_dir: a finished run folder.
+
+    Returns:
+        Field name to value, None for a field that was not computed.
+
+    Raises:
+        SummaryError: when the file is missing or damaged, or a field is missing or unknown.
+    """
+    path = run_dir / SUMMARY_FILE
+    try:
+        summary = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise SummaryError(f"{path} does not exist, so this is not a finished run") from error
+    except ValueError as error:
+        raise SummaryError(f"{path} is not valid JSON: {error}") from error
+    check_fields(summary)
+    return summary
