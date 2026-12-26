@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -86,6 +87,13 @@ def test_co_surging_counts_stations_per_medicine_and_month() -> None:
     assert levels.co_surging(frame).to_dict() == {("Med A", "2025-01"): 2}
 
 
+def test_targets_by_medicine_shows_zero_for_an_empty_split() -> None:
+    late = one_series([np.nan] * 12 + [5] * 12)
+    table = levels.targets_by_medicine(labelled(late), ["Med A", "Med B"]).set_index("medicine")
+    assert table.loc["Med A", ["train", "val", "test"]].tolist() == [2, 2, 2]
+    assert table.loc["Med B"].sum() == 0
+
+
 def test_median_bins_put_a_median_of_two_in_the_first_bin() -> None:
     bins = levels.median_bins(labelled(one_series([2] * 23 + [4]))).set_index("12-month median")
     assert bins.loc["up to 2", ["usual", "surge", "months"]].tolist() == [17, 1, 18]
@@ -124,10 +132,62 @@ def test_stations_without_lists_the_ids() -> None:
 
 
 # -------------------------------------------------------------------------------- coverage
+def two_stations(rows: int) -> pd.DataFrame:
+    """A window table of ``rows`` records at two stations in 2024."""
+    return pd.DataFrame({"station_id": ["BHS01", "BHS02"] * (rows // 2), "year": 2024})
+
+
 def test_window_steps_add_up() -> None:
-    steps = coverage.window_steps({"2025": 94, "2026": 47}, pd.DataFrame(index=range(94)), 47)
-    assert steps["cells"].tolist() == [141, -47, 94, 94 + 12 * 47]
-    assert steps["blocks"].tolist() == [3, -1, 2, 14]
+    steps = coverage.window_steps({"2024": 8, "2026": 4}, two_stations(8))
+    assert steps["cells"].tolist() == [12, -4, 8]
+    assert steps["blocks"].tolist() == [6, -2, 4]
+
+
+def test_unused_reading_is_empty_when_the_band_is_in_the_window() -> None:
+    assert coverage.unused_reading(two_stations(8), 2024).empty
+    row = coverage.unused_reading(two_stations(8), 2026).iloc[0]
+    assert (row["cells"], row["blocks"]) == (8 + 12 * 2, 4 + 12)
+
+
+def banded(relabelled: list[bool], allocation: list[float]) -> pd.DataFrame:
+    """One station and month in two bands that are both headed 2024."""
+    text = [str(value) for value in allocation]
+    return pd.DataFrame(
+        {
+            "medicine": "Med A",
+            "station_id": "BHS01",
+            "month": 1,
+            "header_year": 2024,
+            "year_relabelled": relabelled,
+            "allocation": allocation,
+            "allocation_raw": text,
+            "distributed_raw": text,
+            "registered_raw": "9",
+        }
+    )
+
+
+def test_relabelled_bands_finds_them_in_the_data() -> None:
+    table = coverage.relabelled_bands(banded([False, True], [3.0, 5.0]))
+    assert table.loc[0, "medicine"] == "Med A"
+    assert table.loc[0, "largest allocation difference (boxes)"] == 2
+
+
+def test_relabelled_bands_is_empty_without_a_relabel() -> None:
+    assert coverage.relabelled_bands(banded([False, False], [3.0, 5.0])).empty
+
+
+def test_incomplete_medicines_lists_late_and_missing_ones() -> None:
+    table = pd.DataFrame(
+        {
+            "medicine": ["full", "late", "fewer stations"],
+            "first": ["2024-01", "2025-01", "2024-01"],
+            "last": "2025-12",
+            "months": [24, 12, 24],
+            "stations": [47, 47, 46],
+        }
+    )
+    assert coverage.incomplete_medicines(table)["medicine"].tolist() == ["late", "fewer stations"]
 
 
 @pytest.mark.parametrize(
@@ -179,10 +239,44 @@ def test_missing_input_names_the_command(tmp_path: Path) -> None:
 def test_read_labelled_drops_station_names(tmp_path: Path) -> None:
     path = tmp_path / load.LABELLED_FILE
     path.parent.mkdir(parents=True)
-    pd.DataFrame({"station_id": ["BHS01"], "station": ["A"], "station_raw": ["A "]}).to_parquet(
-        path
-    )
-    assert load.read_labelled(tmp_path).columns.tolist() == ["station_id"]
+    columns = [*load.REQUIRED_COLUMNS, *load.STATION_NAME_COLUMNS]
+    pd.DataFrame({column: ["A"] for column in columns}).to_parquet(path)
+    assert load.read_labelled(tmp_path).columns.tolist() == load.REQUIRED_COLUMNS
+
+
+def test_a_table_without_a_needed_column_is_refused() -> None:
+    with pytest.raises(load.UnexpectedDataError, match="n_positive"):
+        load.require_columns(pd.DataFrame(columns=["medicine", "station_id"]))
+
+
+def test_a_medicine_without_a_group_is_refused() -> None:
+    groups = pd.DataFrame({"medicine": ["Med A"], "group": ["Statins"]})
+    with pytest.raises(load.UnexpectedDataError, match="Med B"):
+        load.add_group(pd.DataFrame({"medicine": ["Med A", "Med B"]}), groups)
+
+
+def test_a_check_missing_from_the_log_is_named() -> None:
+    with pytest.raises(load.UnexpectedDataError, match="raw cells"):
+        load.logged_value(pd.DataFrame({"name": ["other"], "found": [1]}), "raw cells")
+
+
+def test_a_report_without_an_expected_row_is_refused(step_up: pd.DataFrame) -> None:
+    with pytest.raises(reconcile.ReconciliationError, match="Month blocks"):
+        reconcile.compare_summary(step_up, pd.DataFrame({"item": [], "value": []}))
+
+
+@pytest.mark.parametrize(
+    "example",
+    [
+        render.example_gap,
+        lambda frame: render.example_median(frame, LABELS),
+        lambda frame: render.example_history(frame, LABELS),
+        lambda frame: render.example_levels(frame, LABELS),
+    ],
+)
+def test_examples_say_so_when_the_data_has_none(example: Callable[[pd.DataFrame], str]) -> None:
+    never_supplied = labelled(one_series([0] * 24))
+    assert "nothing to work out here" in example(never_supplied)
 
 
 def test_example_median_leaves_out_the_zero() -> None:
@@ -210,3 +304,10 @@ def notebook_source(kind: str) -> str:
 @pytest.mark.parametrize("forbidden", ["data/raw", "interim", "read_excel", "openpyxl", "load_lrd"])
 def test_notebook_code_reads_processed_data_only(forbidden: str) -> None:
     assert forbidden not in notebook_source("code")
+
+
+@pytest.mark.parametrize(
+    "fixed", ["Amlodipine 10mg", "Captorpil", "Gliclazide", "BHS47", "34,263", "47 stations"]
+)
+def test_notebook_code_names_no_medicine_station_or_count(fixed: str) -> None:
+    assert fixed not in notebook_source("code")
