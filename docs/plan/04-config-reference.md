@@ -103,7 +103,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `timing.sigma` | `0.75` | float | Ch3 3.4.9 (Shin et al., 2022) |
 | `timing.clip_percentiles` | `[5, 95]` | pair | Ch3 3.4.9 |
 | `timing.median_time_per_sample` | `1.0` (arbitrary unit) | float | `ASSUMPTION` ("[values to be set]" in Ch3) |
-| `timing.median_bandwidth` | `1.0` (arbitrary unit) | float | `ASSUMPTION` ("[values to be set]") |
+| `timing.median_bandwidth` | `1.0` (arbitrary unit) until M4 sets it so that training and upload are equal for a typical station (T-EXP-02b) | float | Yash Dec 26 (Q7; "[values to be set]" in Ch3) |
 | `timing.model_size` | `n_parameters * 4` bytes, in the bandwidth's unit | derived | `ASSUMPTION` |
 | `timing.independent_of_tiers` | `true` | fixed | Ch3 3.4.9 |
 | `timing.deadline_rule` | `fixed_p90` | `fixed_p90`, `predicted` | Ch3 3.4.9 |
@@ -111,7 +111,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `timing.deadline_percentile` | `90` | float | Eq 3.16 |
 | `timing.deadline_scale` | `1.0` | `1.0`; sensitivity `0.5`, `1.5` | Ch3 3.4.9, 3.5.5 |
 | `timing.per_round_jitter` | `0.0` (times fixed for the run) | `0.0` | Yash Dec 20 (Q4): keep fixed speeds; report stations with d(s) > D per seed |
-| `timing.timeout_reachable` | `false` (every reachable selected station returns; round time capped at D by Eq 3.20) | `false`, `true` | Ch3 3.4.1, 3.4.4 (`OPEN` Q18 for stations with d(s) > D) |
+| `timing.timeout_reachable` | `false` (every reachable selected station returns; round time capped at D by Eq 3.20) | `false`, `true` | Ch3 3.4.1, 3.4.4; Yash Dec 26 (Q18: stations with d(s) > D still return) |
 | `timing.empty_round_duration` | `deadline` | `deadline`, `zero` | `ASSUMPTION` |
 | `timing.trace_file` | `null` | path of a CSV with the columns `time_per_sample` and `bandwidth`, one device per row, at least as many rows as stations; required by `timing.option: trace` | Ch3 3.4.9 trace option (file format `ASSUMPTION`) |
 
