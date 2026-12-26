@@ -83,7 +83,8 @@ another number than K (or than all candidates when there are fewer than K).
 | `engine/flower/station.py` | the station's side: reads its own rows and trains with `training/local.py` |
 | `engine/flower/strategy.py` | the server's side: a Flower `Strategy` around the shared round steps |
 | `engine/flower/grid.py` | waits for the replies of a round, and gives up on a silent station |
-| `engine/flower/runtime.py` | starts Flower's simulation with `engine.workers` processes and always stops it |
+| `engine/flower/runtime.py` | starts Flower's simulation with `engine.workers` processes |
+| `engine/flower/ending.py` | makes sure that it always ends and leaves no process behind, also after an error or an interrupt |
 
 - **Same results as native.** Stations train in parallel and answer in any order. The updates are averaged in
   the order the stations were selected, and each station's shuffling comes from `local(s, t)`, so neither the
@@ -97,6 +98,9 @@ another number than K (or than all candidates when there are fewer than K).
   result. An error in a station's code, or no reply for 10 minutes, stops the run with the round and the station
   in the message and leaves no finished folder. It is not logged as "did not return", which would change who took
   part and break the comparison between approaches. In M10, with real stations, it does count as not returned.
+- **Stopping a run.** After Ctrl+C or the system's stop signal the stations that are training finish first,
+  Flower ends in its usual order, and the program leaves with the usual status (130 and 143). A worker that is
+  still busy 30 seconds later is killed. No process, scratch folder or finished run folder is left.
 - **Speed.** Starting and stopping the workers takes about 15 seconds per run and a round at least 0.1 seconds,
   because Flower looks for new messages ten times a second. A 150-round MLP baseline under S2 with K = 10 took
   about 35 seconds with 3 workers and 15 seconds on the native engine (4 cores, Dec 26).
