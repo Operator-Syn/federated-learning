@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import logging
 import shutil
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -134,6 +136,63 @@ def test_the_log_says_why_a_station_or_a_medicine_has_few_rows(root: Path) -> No
         assert {station: counts[0] for station, counts in why["by_station"][split].items()} == {
             station: counts[place] for station, counts in rows_by_station.items()
         }
+
+
+def content_of(value: object) -> object:
+    """Write down everything a log function is given, down to the last value of every table."""
+    if isinstance(value, (pd.DataFrame, pd.Series)):
+        kinds = value.dtypes if isinstance(value, pd.DataFrame) else (value.name, value.dtype)
+        return str(kinds), pd.util.hash_pandas_object(value).tolist()
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return [
+            (field.name, content_of(getattr(value, field.name)))
+            for field in dataclasses.fields(value)
+        ]
+    if isinstance(value, Mapping):
+        return [(key, content_of(item)) for key, item in value.items()]
+    if isinstance(value, (list, tuple)):
+        return [content_of(item) for item in value]
+    # An object of our own is read through its attributes, because its text can leave some out.
+    return content_of(vars(value)) if hasattr(value, "__dict__") else repr(value)
+
+
+def test_no_log_function_changes_what_it_is_given(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A build goes on with the same tables. ``stage_events.py`` is left out of the hash of the data
+    code, so a change it made to them would keep the names of the feature files."""
+    functions = {name: f for name, f in vars(stage_events).items() if name.startswith("log_")}
+    del functions["log_event"]
+    called = set()
+
+    def watched(name: str, function: Callable[..., None]) -> Callable[..., None]:
+        """Compare what a function is given before and after its call."""
+
+        def call(*given: object) -> None:
+            """Log, and look at the tables again."""
+            before = content_of(given)
+            function(*given)
+            assert content_of(given) == before, name
+            called.add(name)
+
+        return call
+
+    for name, function in functions.items():
+        monkeypatch.setattr(stage_events, name, watched(name, function))
+    logged_build(root, force=True)
+    assert called == set(functions)
+
+
+def test_the_middle_number_of_rows_is_the_median(caplog: pytest.LogCaptureFixture) -> None:
+    """Three stations with 1, 2 and 9 training rows: the middle one has 2, and the mean is 4."""
+    stations = ["BHS01", "BHS02", "BHS03"]
+    flat = pd.DataFrame({"station_id": stations, "split": "train", "y": 1})
+    sizes = pd.DataFrame({"train": [9, 1, 2], "val": 1, "test": 1}, index=stations)
+    with caplog.at_level(logging.INFO):
+        stage_events.log_clients(flat, sizes)
+    logged = values_of(caplog.records[-1])
+    assert logged["training_rows"] == {"min": 1, "median": 2, "max": 9}
+    assert logged["rows_by_station"]["BHS01"] == [9, 1, 1]
 
 
 def test_the_reasons_keep_their_names(caplog: pytest.LogCaptureFixture) -> None:
