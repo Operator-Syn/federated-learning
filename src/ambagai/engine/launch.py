@@ -34,15 +34,16 @@ def build_engine(config: ResolvedConfig, root: Path) -> Engine:
         The engine.
 
     Raises:
-        NotImplementedError: when that engine is not built yet; the message names the one that is.
+        NotImplementedError: when that engine is not built yet or a package it needs is missing;
+            the message says which, and names the engine that always works.
     """
     name = config.engine.name
     try:
         return reg.ENGINES.get_entry(name).resolve()(root)
     except NotImplementedError as error:
         raise NotImplementedError(
-            f"engine.name {name!r} is not built yet; use the built-in engine with "
-            "`--set engine.name=native`"
+            f"engine.name {name!r} cannot be used here: {error}. The built-in engine needs nothing "
+            "extra: `--set engine.name=native`"
         ) from error
 
 
