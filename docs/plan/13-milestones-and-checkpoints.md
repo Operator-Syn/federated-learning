@@ -89,6 +89,7 @@ Deliverables: metrics and summaries; validation checks 1 and 2; tuning run and f
 CP4 acceptance:
 - [ ] Check 1 and check 2 reports exist and pass (or deviations are explained and accepted by Yash).
 - [ ] Tuning table exists; chosen E, lr, hidden layers, window and T are recorded in `docs/decisions.md`.
+- [ ] `timing.median_bandwidth` is set from the chosen model and E (T-EXP-02b) before the first Exp 1 run, and recorded in `docs/decisions.md`.
 - [ ] Exp 1 tables T-exp1 and figures F-1, F-2, F-3 for the baseline exist; `results/tau.json` written.
 - [ ] Yash reviews the first numbers (class shares, BA levels, participation by tier).
 
