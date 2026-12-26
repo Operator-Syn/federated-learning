@@ -59,7 +59,7 @@ documented stubs until the milestone named in `docs/plan/14-todos.md`):
 | `src/ambagai/config/__init__.py`, `src/ambagai/config/schema.py`, `src/ambagai/config/loader.py`, `src/ambagai/config/registry.py` | resolved Pydantic config, validation and derived values; layered YAML loader (`extends`, `--set` overrides); option registries (mechanisms, models, engines, timing options, scenarios, label series, scaling) |
 | `src/ambagai/data/__init__.py`, `src/ambagai/data/ingest.py`, `src/ambagai/data/clean.py`, `src/ambagai/data/relabel.py`, `src/ambagai/data/window.py`, `src/ambagai/data/checks.py`, `src/ambagai/data/labels.py`, `src/ambagai/data/features.py`, `src/ambagai/data/splits.py`, `src/ambagai/data/clients.py`, `src/ambagai/data/characterize.py`, `src/ambagai/data/pipeline.py`, `src/ambagai/data/paths.py`, `src/ambagai/data/manifests.py`, `src/ambagai/data/report.py`, `src/ambagai/data/checklog.py`, `src/ambagai/data/expected.py`, `src/ambagai/data/addresses.py`, `src/ambagai/data/corrections.py`, `src/ambagai/data/quality.py`, `src/ambagai/data/quality_run.py`, `src/ambagai/data/decide.py` | the M1 data pipeline: ingest, clean, relabel, window, count checks (`checks.py`, with the log in `checklog.py` and the plan 05 values in `expected.py`), label series, features, splits, client datasets, characterization; `pipeline.py` chains the stages for `ambagai data build` (paths in `paths.py`, stage caching in `manifests.py`) and `report.py` writes `ambagai data report`; typo handling: `quality.py` flags mistyped cells, `corrections.py` reads and applies the local corrections file (cell addresses from `addresses.py`), `quality_run.py` runs both inside the build and `decide.py` records a decision for `ambagai data correct` and `data accept` |
 | `src/ambagai/availability/__init__.py`, `src/ambagai/availability/tiers.py`, `src/ambagai/availability/scenarios.py`, `src/ambagai/availability/markov.py`, `src/ambagai/availability/draw.py`, `src/ambagai/availability/files.py` | who is online in each round (M2): tiers from the records or at random, scenarios S0-S4, the S3 outage chain (Eq 3.5); `draw.py` is the entry point a run calls and `files.py` writes the run folder's two availability files |
-| `src/ambagai/timing/__init__.py`, `src/ambagai/timing/draws.py`, `src/ambagai/timing/round_time.py`, `src/ambagai/timing/run_timing.py`, `src/ambagai/timing/timing_file.py` | station timing (M2): speed and bandwidth draws and the trace reader; round time, deadline, round duration and slow stations (Eq 3.15, 3.16, 3.20); all of a run's times in one call; the timing file in the run folder |
+| `src/ambagai/timing/__init__.py`, `src/ambagai/timing/draws.py`, `src/ambagai/timing/round_time.py`, `src/ambagai/timing/run_timing.py`, `src/ambagai/timing/timing_file.py`, `src/ambagai/timing/round_noise.py`, `src/ambagai/timing/round_noise_files.py` | station timing (M2): speed and bandwidth draws and the trace reader; round time, deadline, round duration and slow stations (Eq 3.15, 3.16, 3.20); all of a run's times in one call; the timing file in the run folder; speeds that change every round and their files (sensitivity runs only) |
 | `src/ambagai/models/__init__.py`, `src/ambagai/models/mlp.py`, `src/ambagai/models/lstm.py`, `src/ambagai/models/params.py` | model stubs (M3); `params.py` holds parameter count and model-size helpers |
 | `src/ambagai/training/__init__.py`, `src/ambagai/training/local.py`, `src/ambagai/training/centralized.py`, `src/ambagai/training/class_weights.py` | local and centralized training stubs (M3) |
 | `src/ambagai/selection/__init__.py`, `src/ambagai/selection/base.py`, `src/ambagai/selection/baseline.py`, `src/ambagai/selection/f3ast.py`, `src/ambagai/selection/rbcs_f.py`, `src/ambagai/selection/e3cs.py`, `src/ambagai/selection/floor.py`, `src/ambagai/selection/aggregators.py` | framework-free selection stubs: baseline, F3AST, RBCS-F, E3CS, participation floor, aggregators (M4/M5) |
@@ -67,9 +67,9 @@ documented stubs until the milestone named in `docs/plan/14-todos.md`):
 | `src/ambagai/metrics/__init__.py`, `src/ambagai/metrics/balanced_accuracy.py`, `src/ambagai/metrics/duration.py`, `src/ambagai/metrics/participation.py`, `src/ambagai/metrics/threshold.py` | metric stubs (M4): balanced accuracy, duration, participation, threshold |
 | `src/ambagai/stats/__init__.py`, `src/ambagai/stats/ci.py`, `src/ambagai/stats/holm.py`, `src/ambagai/stats/wilcoxon.py`, `src/ambagai/stats/robustness.py` | statistics stubs (M6): confidence intervals, Holm, Wilcoxon, robustness |
 | `src/ambagai/experiments/__init__.py`, `src/ambagai/experiments/exp1.py`, `src/ambagai/experiments/exp2.py`, `src/ambagai/experiments/exp3.py`, `src/ambagai/experiments/pilot.py`, `src/ambagai/experiments/planner.py`, `src/ambagai/experiments/sensitivity.py`, `src/ambagai/experiments/tuning.py`, `src/ambagai/experiments/validation.py` | experiment drivers and validation checks stubs (M4/M5/M6/M8) |
-| `src/ambagai/logging/__init__.py`, `src/ambagai/logging/provenance.py`, `src/ambagai/logging/runlog.py` | provenance and run-log stubs (M3/M6) |
+| `src/ambagai/logging/__init__.py`, `src/ambagai/logging/provenance.py`, `src/ambagai/logging/runlog.py`, `src/ambagai/logging/whole_files.py` | provenance and run-log stubs (M3/M6); `whole_files.py` writes a run file completely or not at all |
 | `src/ambagai/reporting/__init__.py`, `src/ambagai/reporting/figures.py`, `src/ambagai/reporting/tables.py`, `src/ambagai/reporting/style.mplstyle` | figure/table reporting stubs and shared matplotlib style (M6) |
-| `configs/` | `configs/base.yaml` holds every default; `configs/data/`, `configs/scenarios/`, `configs/mechanisms/`, `configs/models/` are fragments merged through `extends`; `configs/experiments/` has the 14 experiment overlays |
+| `configs/` | `configs/base.yaml` holds every default; `configs/data/`, `configs/scenarios/`, `configs/mechanisms/`, `configs/models/` are fragments merged through `extends`; `configs/experiments/` has the 16 experiment overlays |
 | `tests/` | pytest suite for the M0 config schema, loader, derived values, registry, CLI and `.gitignore` coverage |
 
 Notebooks, the only entry points that are executed rather than imported:
@@ -81,6 +81,8 @@ whether it needs the network or LaTeX. The three a reader runs directly are
 `scripts/setup_git_hooks.py` (points `core.hooksPath` at the committed hook),
 `scripts/setup_notebook_filters.py` (registers the output-stripping filter) and
 `scripts/selftest_gates.py` (feeds each checker a fixture it must reject).
+`scripts/measure_round_noise.py` reproduces the lateness table in `docs/thesis-additions/noisy-sensitivity-run.md`
+and needs a data build.
 
 ## Worked traces
 
@@ -159,6 +161,7 @@ numbers in the run are right, only that the committed file has no outputs.
 `docs/plan/12-logging-outputs-reporting.md`, `docs/plan/13-milestones-and-checkpoints.md`,
 `docs/plan/14-todos.md`, `docs/plan/15-assumptions-and-open-questions.md`, `docs/plan/16-traceability.md`,
 `docs/plan/agent-prompt.md`, `docs/plan/review-2026-12-25.md`,
-`docs/plan/reference/data-check-scripts/README.md`, and the frozen one-off analysis kept as evidence at
+`docs/plan/reference/data-check-scripts/README.md`, `docs/thesis-additions/README.md`,
+`docs/thesis-additions/noisy-sensitivity-run.md`, and the frozen one-off analysis kept as evidence at
 `docs/literature/snapshots/matrix-vs-rrl-2026-11-26/report.md`. Build inputs:
 `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`.
