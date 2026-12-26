@@ -35,6 +35,7 @@ from ambagai.engine.evaluate import (
 from ambagai.engine.rounds import (
     candidate_stations,
     check_selection,
+    check_weights,
     online_stations,
     settle_round,
 )
@@ -235,6 +236,8 @@ def play_round(
     new_params = selector.aggregate(params, updates.accepted, selected, updates.aggregated)
     # The mechanism learns who answered; a station with a broken update did answer.
     selector.observe(round_number, selected, outcome.returned)
+    state = selector.state_for_log()
+    check_weights(state.get("weights", {}), updates.rejected, round_number)
     record = RoundRecord(
         round=round_number,
         available=checked_in,
@@ -244,7 +247,7 @@ def play_round(
         round_times=round_times,
         rejected=updates.rejected,
         train_loss=updates.train_loss,
-        state=selector.state_for_log(),
+        state=state,
         validation=score_round(simulation, round_number, new_params),
     )
     return new_params, record
