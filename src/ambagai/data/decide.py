@@ -15,6 +15,7 @@ workbook changes later. The next ``data build`` applies the entry and reruns the
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -75,6 +76,28 @@ def pick_sheet(cells: pd.DataFrame, workbook: str, sheet: str | None) -> str:
     return str(sheets[0])
 
 
+def require_finite(value: str | None) -> None:
+    """Refuse a corrected value that reads as a number but is not a finite one ("inf", "nan").
+
+    Python reads "inf", "-infinity" and "nan" as numbers, so without this they would pass as
+    counts; no medicine count can be infinite or undefined.
+
+    Args:
+        value: The corrected value, or None for an accept.
+
+    Raises:
+        CorrectionError: For a non-finite number.
+    """
+    if value is None:
+        return
+    try:
+        number = float(value.strip())
+    except ValueError:
+        return  # text is checked by the build, which knows which column the cell is in
+    if not math.isfinite(number):
+        raise CorrectionError(f"{value!r} is not a finite number; give the count as typed digits")
+
+
 def corrections_path(config: ResolvedConfig, paths: DataPaths) -> Path:
     """Where decisions are written: the existing corrections file, or a new one in the folder.
 
@@ -114,8 +137,10 @@ def record_decision(
         The corrections file written and the decision recorded.
 
     Raises:
-        CorrectionError: When there is no cell table yet, or the workbook or cell is unknown.
+        CorrectionError: When the value is not a finite number ("inf"), there is no cell table
+            yet, or the workbook or cell is unknown.
     """
+    require_finite(value)
     paths = DataPaths.from_config(config, root)
     cells = load_raw_cells(paths)
     chosen_sheet = pick_sheet(cells, workbook, sheet)
