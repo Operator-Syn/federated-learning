@@ -1,9 +1,9 @@
 """``ambagai`` command line (Typer).
 
-``config show`` (M0) and ``data build`` / ``data report`` (M1) do real work. Every other command
-exists so that the interface is fixed and discoverable: it validates its config options (when it
-takes any), then exits with status 1 and a message naming the milestone that implements it. A stub
-never exits 0.
+``config show`` (M0) and ``data build``, ``data report``, ``data correct`` and ``data accept``
+(M1) do real work. Every other command exists so that the interface is fixed and discoverable:
+it validates its config options (when it takes any), then exits with status 1 and a message
+naming the milestone that implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, or a data check failed).
@@ -174,17 +174,35 @@ def data_build(
 
     Raises:
         typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_DATA`` when the raw
-            workbooks are missing or unreadable or a data check failed.
+            workbooks are missing, renamed or unreadable, a recorded correction no longer
+            matches its cell, or a data check failed.
     """
     # Imported here so that commands which never touch the data stay quick to start.
     from ambagai.data.checks import DataCheckError
+    from ambagai.data.clients import ClientError
+    from ambagai.data.corrections import CorrectionError
     from ambagai.data.ingest import IngestError
     from ambagai.data.pipeline import build
+    from ambagai.data.quality import QualityError
+    from ambagai.data.relabel import RelabelError
+    from ambagai.data.window import DuplicateCellError
+
+    # Every problem with the data itself ends as a short message and exit status 3, not a
+    # traceback, so a person without programming background can act on it.
+    data_errors = (
+        DataCheckError,
+        IngestError,
+        CorrectionError,
+        QualityError,
+        RelabelError,
+        DuplicateCellError,
+        ClientError,
+    )
 
     resolved = _resolve(None, config, set_)
     try:
         result = build(resolved, Path.cwd(), force=force)
-    except (DataCheckError, IngestError) as error:
+    except data_errors as error:
         _fail(str(error), EXIT_DATA)
     _echo_build_summary(result)
 
@@ -237,6 +255,123 @@ def data_report(
         _fail(str(error), EXIT_DATA)
     for path in written.values():
         typer.echo(f"wrote {path} (and .csv)")
+
+
+WorkbookArgument = Annotated[
+    str, typer.Argument(help="Workbook file name, as the quality report shows it.")
+]
+CellArgument = Annotated[str, typer.Argument(help="Cell address, such as P6.")]
+NoteOption = Annotated[
+    str, typer.Option("--note", help="Why, for example: checked the paper logbook.")
+]
+SheetOption = Annotated[
+    str | None, typer.Option("--sheet", help="Sheet name, needed only if the workbook has several.")
+]
+
+
+@data_app.command(
+    "correct",
+    help="Record a confirmed fix of a typing slip in one workbook cell (applied by data build).",
+)
+def data_correct(
+    workbook: WorkbookArgument,
+    cell: CellArgument,
+    value: Annotated[str, typer.Argument(help="The corrected value, as it should be typed.")],
+    note: NoteOption,
+    sheet: SheetOption = None,
+    config: ConfigOption = None,
+    set_: SetOption = None,
+) -> None:
+    """Record a confirmed fix of a typing slip in one workbook cell.
+
+    Writes one entry to the corrections file inside the dataset folder; the next ``data build``
+    applies it. The workbook itself is never changed.
+
+    Args:
+        workbook: workbook file name.
+        cell: cell address.
+        value: the corrected value.
+        note: why the fix was made (``--note``).
+        sheet: sheet name (``--sheet``), when the workbook has more than one.
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_DATA`` when the cell
+            cannot be found.
+    """
+    _record(workbook, cell, value, note, sheet, config, set_)
+
+
+@data_app.command(
+    "accept",
+    help="Record that a flagged workbook cell is right as typed (it is then no longer flagged).",
+)
+def data_accept(
+    workbook: WorkbookArgument,
+    cell: CellArgument,
+    note: NoteOption,
+    sheet: SheetOption = None,
+    config: ConfigOption = None,
+    set_: SetOption = None,
+) -> None:
+    """Record that a flagged workbook cell is right as typed.
+
+    Args:
+        workbook: workbook file name.
+        cell: cell address.
+        note: why the value is right (``--note``).
+        sheet: sheet name (``--sheet``), when the workbook has more than one.
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_DATA`` when the cell
+            cannot be found.
+    """
+    _record(workbook, cell, None, note, sheet, config, set_)
+
+
+def _record(
+    workbook: str,
+    cell: str,
+    value: str | None,
+    note: str,
+    sheet: str | None,
+    config: Path | None,
+    set_: list[str] | None,
+) -> None:
+    """Write one decision with ``record_decision`` and print what was recorded and where.
+
+    Args:
+        workbook: workbook file name.
+        cell: cell address.
+        value: the corrected value, or None to accept the cell as typed.
+        note: why the decision was made.
+        sheet: sheet name, or None for the workbook's only sheet.
+        config: extra YAML overlay, or None.
+        set_: ``key=value`` overrides, or None.
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_DATA`` when the cell
+            cannot be found or there is no cell table yet.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.data.corrections import CorrectionError
+    from ambagai.data.decide import record_decision
+
+    resolved = _resolve(None, config, set_)
+    try:
+        path, decision = record_decision(
+            resolved, Path.cwd(), workbook, cell, value=value, note=note, sheet=sheet
+        )
+    except CorrectionError as error:
+        _fail(str(error), EXIT_DATA)
+    what = "accepted as typed" if value is None else f"corrected to {value!r}"
+    typer.echo(
+        f"{decision.workbook}, {decision.sheet}!{decision.cell}: {decision.original!r} {what}"
+    )
+    typer.echo(f"recorded in {path}; run `ambagai data build` to apply it")
 
 
 @app.command("run", help="Run one federated simulation for a config and seed (M3).")

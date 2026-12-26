@@ -45,7 +45,9 @@ full experiment runs and writing.
 
 ## What the system is and is not
 
-- It is a single-machine simulation with 47 simulated clients. Nothing leaves the machine.
+- It is a single-machine simulation with 47 simulated clients. Nothing leaves the machine. This covers M0 to
+  M9, which is everything the thesis reports. M10 (`13-milestones-and-checkpoints.md`) puts the finished
+  system on real computers afterwards and changes no research question, experiment or reported result.
 - It predicts relative demand levels, not quantities, and is decision support only (Ch1 1.4, Ch3 3.6).
 - It does not implement secure aggregation or differential privacy (Ch1 1.4).
 - Times are simulated and only meaningful as comparisons between approaches (Ch1 1.4, Ch3 3.4.9).

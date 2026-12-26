@@ -420,6 +420,30 @@ def compare_with_manifest(
     return missing, unknown
 
 
+def renamed_workbooks(files: list[RawFile], manifest: dict[str, object]) -> list[tuple[str, str]]:
+    """Name the workbooks whose contents the manifest lists under another file name.
+
+    A second download of the same file often gets " (1)" added to its name. The contents still
+    match, but the medicine name comes from the file name, so the name has to match too.
+
+    Args:
+        files: The workbooks found under the raw directory.
+        manifest: ``data/lrd-manifest.json`` as read from disk.
+
+    Returns:
+        ``(found name, listed name)`` pairs, sorted by the found name.
+    """
+    listed = manifest.get("files", [])
+    assert isinstance(listed, list)
+    by_hash = {str(entry["sha256"]): str(entry["filename"]) for entry in listed}
+    pairs = [
+        (raw.path.name, by_hash[raw.sha256])
+        for raw in files
+        if raw.sha256 in by_hash and raw.path.name != by_hash[raw.sha256]
+    ]
+    return sorted(pairs)
+
+
 def require_manifest_workbooks(files: list[RawFile], manifest: dict[str, object]) -> None:
     """Stop before any reading when the workbooks are not exactly the ones the manifest lists.
 
@@ -428,13 +452,20 @@ def require_manifest_workbooks(files: list[RawFile], manifest: dict[str, object]
         manifest: ``data/lrd-manifest.json`` as read from disk.
 
     Raises:
-        IngestError: Naming every missing workbook and every unlisted or changed one, with what
-            to do about each.
+        IngestError: Naming every missing, renamed, unlisted or changed workbook, with what to
+            do about each.
     """
     missing, unknown = compare_with_manifest(files, manifest)
-    if not missing and not unknown:
+    renamed = renamed_workbooks(files, manifest)
+    if not missing and not unknown and not renamed:
         return
     lines = []
+    if renamed:
+        lines.append(
+            f"{len(renamed)} workbook(s) have a different file name from data/lrd-manifest.json "
+            "(a second download often gets \" (1)\" added); rename each one back:"
+        )
+        lines.extend(f"  - {found!r} should be named {listed!r}" for found, listed in renamed)
     if missing:
         lines.append(f"{len(missing)} workbook(s) listed in data/lrd-manifest.json are missing:")
         lines.extend(f"  - {name}" for name in missing)

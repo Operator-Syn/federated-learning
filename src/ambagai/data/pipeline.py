@@ -53,6 +53,13 @@ from ambagai.data.labels import compute_labels
 from ambagai.data.manifests import STAGE_VERSION, BuildResult, code_hash, hash_config, run_stage
 from ambagai.data.paths import LABEL_SETTINGS_FILE, MANIFEST_FILE, DataPaths
 from ambagai.data.relabel import relabel
+from ambagai.data.quality_run import (
+    PreparedCells,
+    log_quality,
+    prepare_cells,
+    relax_reference_checks,
+    report_quality,
+)
 from ambagai.data.report import ReportError, report, station_tiers
 from ambagai.data.splits import TARGET_SPLITS, assign_split, is_target
 from ambagai.data.window import apply_window, months_between
@@ -140,11 +147,52 @@ def _require_listed_workbooks(paths: DataPaths, files: list[RawFile]) -> None:
         files: The workbooks found under the raw directory.
 
     Raises:
-        IngestError: When a listed workbook is missing or an unlisted one is present.
+        IngestError: When a listed workbook is missing or renamed, or an unlisted one is present.
     """
     manifest_file = paths.root / MANIFEST_FILE
     if manifest_file.is_file():
         require_manifest_workbooks(files, json.loads(manifest_file.read_text()))
+
+
+def _unknown_medicines_message(unknown: list[str], groups_file: Path) -> str:
+    """Explain, for a non-programmer, what to do about medicines the groups file does not list.
+
+    Args:
+        unknown: Medicine names (from workbook file names) missing from the groups file.
+        groups_file: The medicine groups file.
+
+    Returns:
+        The message: each name, then the two usual causes and their fixes.
+    """
+    lines = [f"{len(unknown)} medicine name(s) are not listed in {groups_file.name}:"]
+    lines.extend(f"  - {name!r}" for name in unknown)
+    lines.append(
+        "The medicine name comes from the workbook's file name. If a file was renamed (for "
+        "example \" (1)\" added by a second download), rename it back; if it is a new medicine, "
+        f"add a row for it to {groups_file}."
+    )
+    return "\n".join(lines)
+
+
+def _require_known_medicines(config: ResolvedConfig, paths: DataPaths, files: list[RawFile]) -> None:
+    """Stop before reading when a workbook's file name gives a medicine the groups file lacks.
+
+    Without this, a renamed workbook is read in full and the build stops much later, at the
+    feature stage.
+
+    Args:
+        config: Resolved config (``data.medicine_groups_file``).
+        paths: Data paths.
+        files: The workbooks found under the raw directory.
+
+    Raises:
+        IngestError: Naming each unknown medicine and what to do about it.
+    """
+    groups_file = paths.groups_file(config)
+    known = set(load_groups(groups_file)["medicine"])
+    unknown = sorted({raw.medicine for raw in files} - known)
+    if unknown:
+        raise IngestError(_unknown_medicines_message(unknown, groups_file))
 
 
 def _require_filename_medicines(config: ResolvedConfig) -> None:
@@ -317,14 +365,21 @@ def _write_clean(
 
 
 def _clean_stage(
-    result: BuildResult, paths: DataPaths, cells: pd.DataFrame, config: ResolvedConfig, force: bool
+    result: BuildResult,
+    paths: DataPaths,
+    prepared: PreparedCells,
+    config: ResolvedConfig,
+    force: bool,
 ) -> tuple[pd.DataFrame, list[str]]:
     """Stage 2: clean and relabel the cells (plan 05 sections 2 and 3).
+
+    The corrections file is an input of this stage, so recording a correction reruns it and
+    every stage after it.
 
     Args:
         result: Build result to record the stage in.
         paths: Data paths.
-        cells: Stage 1 cells.
+        prepared: Stage 1 cells with the recorded corrections applied.
         config: Resolved config.
         force: Rerun even when fresh.
 
@@ -337,9 +392,12 @@ def _clean_stage(
         "clean",
         [clean_path, ids_path],
         hash_config(config.data.model_dump()),
-        {"cells": sha256_of(paths.interim / "cells.parquet")},
+        {
+            "cells": sha256_of(paths.interim / "cells.parquet"),
+            "corrections": prepared.corrections_hash,
+        },
         force,
-        lambda: _write_clean(cells, config, clean_path, ids_path),
+        lambda: _write_clean(prepared.cells, config, clean_path, ids_path),
     )
     ids = pd.read_csv(ids_path, dtype=str)
     return pd.read_parquet(clean_path), ids["station_id"].tolist()
@@ -519,11 +577,11 @@ def _check_groups_cover(spec: _FeatureSpec, labelled: pd.DataFrame) -> None:
         labelled: Stage 4 labelled rows.
 
     Raises:
-        ValueError: When a medicine in the data is missing from the groups file.
+        IngestError: When a medicine in the data is missing from the groups file.
     """
     unknown = sorted(set(labelled["medicine"]) - set(spec.group_map))
     if unknown:
-        raise ValueError(f"medicines missing from {spec.groups_path.name}: {unknown}")
+        raise IngestError(_unknown_medicines_message(unknown, spec.groups_path))
 
 
 def _feature_set(
@@ -842,6 +900,11 @@ def build(
         ValueError: When a station name has no id, the groups file lacks a column or misses a
             medicine, or ``tiers.sizes`` does not cover the stations. ``RelabelError``,
             ``DuplicateCellError`` and ``ClientError`` are ``ValueError`` subclasses.
+        CorrectionError: When the corrections file is malformed or a correction no longer
+            matches the text of its cell.
+        QualityError: When a header or station name cannot be read, a header names the wrong
+            month, a station is listed twice in a block, or a correction's new value would
+            itself be a slip.
         DataCheckError: When ``strict`` and any check failed (the log is written first).
     """
     paths = DataPaths.from_config(config, root)
@@ -849,13 +912,16 @@ def build(
     _require_filename_medicines(config)
     files = find_workbooks(paths.raw)
     _require_listed_workbooks(paths, files)
+    _require_known_medicines(config, paths, files)
     file_hashes = {f.medicine: f.sha256 for f in files}
     months = months_between(*config.data.window)
 
     # Each stage reads its output back from disk, so a skipped stage feeds the next one the same
     # way a computed one does.
     cells = _ingest_stage(result, paths, files, file_hashes, expected_stations, force)
-    relabelled, station_list = _clean_stage(result, paths, cells, config, force)
+    # Recorded corrections go in before cleaning; a cell that still needs a decision stops here.
+    prepared = prepare_cells(cells, config, paths)
+    relabelled, station_list = _clean_stage(result, paths, prepared, config, force)
     window = _window_stage(result, paths, relabelled, config, force)
     labelled = _labels_stage(result, paths, window, config, months, force)
     spec = _feature_spec(config, paths)
@@ -874,7 +940,11 @@ def build(
         client_manifest=client_manifest,
     )
     _run_checks(result.log, config, paths, stages, file_hashes)
+    relax_reference_checks(result.log, prepared)
     _log_features(result.log, spec.meta)
+    groups = load_groups(paths.groups_file(config))
+    summary = report_quality(prepared, window, groups, station_tiers(window, config), config, paths)
+    log_quality(result.log, summary)
     result.outputs = {
         "cleaning_log": _write_log(result.log, paths),
         "features": spec.flat,

@@ -3,6 +3,9 @@
 Use this table to check that every research question has code, a metric, an experiment, an output and a
 milestone, and that nothing is built without a reason in the thesis. Sections refer to the Dec 25 doc.
 
+M10 (real deployment) has no row on purpose. It starts after the evaluation is frozen at CP9 and answers no
+research question, so nothing it produces is reported as a thesis result (Yash, Dec 26, `docs/decisions.md`).
+
 | RQ | Objective | Ch3 | Modules | Config keys | Metrics | Experiment / check | Outputs | Milestone |
 |---|---|---|---|---|---|---|---|---|
 | RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 | `docs/mechanism_review.md`, `check4.md` | M5 |
