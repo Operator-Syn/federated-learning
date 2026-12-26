@@ -235,4 +235,11 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash asked for M3 (Dec 26: "proceed with M3"); the defaults are recorded for Yash
 - **Supporting runs:** `tests/test_selection_*.py` and `tests/test_logging_*.py`, with made-up runs that use the real availability, timing, baseline and averaging but no training
 
+## 2026-12-26: Analysis package renamed to ambagai_eda
+
+- **Date:** 2026-12-26
+- **Decision:** The package behind the notebooks moves from `src/fl_thesis/` to `src/ambagai_eda/`, so it carries the project's name. Only the name changes: the functions, the notebook results and the `ambagai` package stay the same. Earlier entries in this log keep the old path, which means this package. The notebook kernel stays `fl-thesis`, so a clone that already registered it needs no new setup.
+- **Decided by:** Yash (Dec 26: "Lets rename src/fl_thesis into src/ambagai_eda")
+- **Supporting runs:** `make check`, and both notebooks run before and after the rename with the same results
+
 Entries for later milestones are added in the same format when decisions are made.
