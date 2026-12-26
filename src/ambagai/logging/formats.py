@@ -19,6 +19,8 @@ WARNINGS_LOGGER = "py.warnings"
 WARNING_EVENT = "python_warning"
 
 _INDENT = "    "
+# The value of an event that holds a traceback as text.
+_DETAILS = "details"
 
 
 def _moment(record: logging.LogRecord) -> datetime:
@@ -43,6 +45,9 @@ def event_name(record: logging.LogRecord) -> str:
 class TextFormat(logging.Formatter):
     """``2026-12-26T09:30:00Z INFO deadline 412.5``, with a traceback below it when there is one.
 
+    An event about an error that happened elsewhere, such as in a worker process, has no error
+    object. It gives the traceback as text in the value ``details``, which is written there too.
+
     Further lines of the same event are indented, so that only an event starts at the left edge.
     """
 
@@ -58,6 +63,8 @@ class TextFormat(logging.Formatter):
         line = f"{_moment(record):%Y-%m-%dT%H:%M:%SZ} {record.levelname} {record.getMessage()}"
         if record.exc_info and record.exc_info[1]:
             line += "\n" + "".join(traceback.format_exception(record.exc_info[1])).rstrip()
+        if details := getattr(record, EVENT_DATA, {}).get(_DETAILS):
+            line += f"\n{str(details).rstrip()}"
         return hide_home(line).replace("\n", f"\n{_INDENT}")
 
 
