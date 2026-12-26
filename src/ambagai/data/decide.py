@@ -1,10 +1,11 @@
 """Record one confirmed decision about a workbook cell (``ambagai data correct`` / ``accept``).
 
-The build never changes a value on its own. When the quality report flags a cell, the person
-who checked the paper record runs one of two commands:
+The build never changes a value on its own, and counts are used as the stations entered them.
+Two commands record a decision about one cell:
 
-* ``ambagai data correct WORKBOOK CELL VALUE --note ...`` when the cell holds a typing slip;
-* ``ambagai data accept WORKBOOK CELL --note ...`` when the value is right as typed.
+* ``ambagai data correct WORKBOOK CELL VALUE --note ...`` when the source itself (for example
+  the health office) sends a correction for that cell;
+* ``ambagai data accept WORKBOOK CELL --note ...`` to note that a reported cell was checked.
 
 Either command writes one entry to the corrections file inside the dataset folder (found by its
 config name, ``data.quality.corrections_file_name``, and created at the top of the folder when
