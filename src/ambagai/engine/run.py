@@ -18,6 +18,7 @@ from ambagai.logging.round_record import ValidationScores
 from ambagai.logging.run_folder import start_run
 from ambagai.logging.runlog import ROUNDS_FILE, RunLog
 from ambagai.logging.summary import RunSummary
+from ambagai.logging.training_failures import warn_skipped
 from ambagai.models.params import Params, params_hash, set_params
 
 # Plays rounds 1 to T of a prepared run, writing warnings to the run's own log. Returns the final
@@ -77,6 +78,7 @@ def summarize(simulation: Simulation, seed: int, params: Params, rounds: RunLog)
         D=timing.deadline,
         n_stations_d_gt_D=timing.n_slower_than_deadline,
         final_model_hash=params_hash(params),
+        failures=rounds.failure_counts,
         metrics=summary_metrics(rounds, validation, test),
     )
 
@@ -117,5 +119,6 @@ def run_simulation(
         rounds.write(run.path, config.log.round_level)
         if config.log.save_final_model:
             write_final_model(run.path, simulation.model.state_dict())
+        warn_skipped(run.log, summary.failures)
         run.finish(summary)
     return summary

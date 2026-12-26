@@ -13,15 +13,18 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache, lru_cache, partial
+from pathlib import Path
 
 import numpy as np
 from flwr.app import Context, Message
 from flwr.clientapp import ClientApp
 
 from ambagai.config.schema import ResolvedConfig, TrainConfig
+from ambagai.engine.attempts import train_station
 from ambagai.engine.determinism import pin_determinism
-from ambagai.engine.flower.messages import pack_identity, pack_update, unpack_task
+from ambagai.engine.flower.attempt_files import AttemptFiles
+from ambagai.engine.flower.messages import pack_identity, pack_training, unpack_task
 from ambagai.engine.seeds import derive_streams
 from ambagai.models.base import Classifier
 from ambagai.models.build import build_model
@@ -48,11 +51,13 @@ class StationJob:
         files: the prepared data, already checked by the server.
         config_json: the resolved config as text, which unlike the config itself can be a cache key.
         seed: the run's seed.
+        attempts: a folder for the notes on the tries that are going on.
     """
 
     files: PreparedFiles
     config_json: str
     seed: int
+    attempts: Path
 
 
 @lru_cache(maxsize=1)
@@ -100,7 +105,7 @@ def train_at_station(
         train: the training function.
 
     Returns:
-        The station's update.
+        The station's update. The same arguments always give the same one.
     """
     config, model = _open_worker(job)
     rng = derive_streams(job.seed).local(station, round_number)
@@ -134,14 +139,23 @@ def build_client_app(job: StationJob, train: TrainStation = local_train) -> Clie
 
     @app.query()
     def answer_roll_call(message: Message, context: Context) -> Message:
-        """Say which station this is."""
+        """Say which station this is, once its process can build the model.
+
+        A config that the process cannot use stops the run here, before round 1.
+        """
+        _open_worker(job)
         return Message(pack_identity(_position(context)), reply_to=message)
 
     @app.train()
     def train_on_own_rows(message: Message, context: Context) -> Message:
-        """Train the received model and send it back."""
-        params, round_number = unpack_task(message.content)
-        update = train_at_station(job, _position(context), params, round_number, train)
-        return Message(pack_update(update), reply_to=message)
+        """Train the received model, once more if that fails, and send back what came of it."""
+        params, round_number, n_rows = unpack_task(message.content)
+        station = _position(context)
+        training = train_station(
+            partial(train_at_station, job, station, params, round_number, train),
+            n_rows,
+            AttemptFiles(job.attempts, round_number, station),
+        )
+        return Message(pack_training(training), reply_to=message)
 
     return app

@@ -1,4 +1,4 @@
-"""Turn one round's record into rows of the three tables in :mod:`ambagai.logging.schemas`."""
+"""Turn one round's record into rows of the four tables in :mod:`ambagai.logging.schemas`."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from ambagai.logging.round_record import (
     unreachable_stations,
 )
 from ambagai.logging.schemas import STATE_COLUMNS
+from ambagai.logging.training_failures import Outcome
 
 Row = dict[str, object]
 
@@ -76,6 +77,7 @@ def round_row(record: RoundRecord, facts: RunFacts, cum_time: float) -> Row:
         "aggregated": aggregated_stations(record),
         "timeouts": late_stations(record, facts),
         "unreachable": unreachable_stations(record),
+        "failed": _stations(record.failed),
         "duration": float(record.duration),
         "cum_time": cum_time,
         **_score_columns(record.validation),
@@ -93,9 +95,12 @@ def _reason(station: int, record: RoundRecord) -> str:
         record: the round.
 
     Returns:
-        ``ok`` (averaged), ``rejected`` (came back unusable), ``unavailable`` (offline) or
-        ``timeout`` (online but too late, only when late updates are dropped).
+        ``ok`` (averaged), ``rejected`` (came back unusable), ``failed`` (could not train),
+        ``unavailable`` (offline) or ``timeout`` (online but too late, only when late updates are
+        dropped).
     """
+    if station in record.failed:
+        return "failed"
     if station in record.rejected:
         return "rejected"
     if station in record.returned:
@@ -125,6 +130,44 @@ def station_rows(record: RoundRecord) -> list[Row]:
             "weight": float(weights.get(station, 0.0)),
         }
         for station in _stations(record.selected)
+    ]
+
+
+# ---------------------------------------------------------------------- training_failures.parquet
+def failure_outcome(record: RoundRecord, station: int) -> Outcome:
+    """Say what followed after a station's training failed.
+
+    Args:
+        record: the round.
+        station: a station with at least one failed try.
+
+    Returns:
+        ``skipped`` when every try failed, otherwise ``recovered``.
+    """
+    return "skipped" if station in record.failed else "recovered"
+
+
+def failure_rows(record: RoundRecord) -> list[Row]:
+    """Build one row of ``training_failures.parquet`` per failed try.
+
+    Args:
+        record: the round.
+
+    Returns:
+        The rows by station and try; none in a normal round.
+    """
+    return [
+        {
+            "round": record.round,
+            "station": station,
+            "attempt": failure.attempt,
+            "kind": failure.kind,
+            "error": failure.error,
+            "message": failure.message,
+            "outcome": failure_outcome(record, station),
+        }
+        for station in _stations(record.failures)
+        for failure in record.failures[station]
     ]
 
 
