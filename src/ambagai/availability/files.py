@@ -15,30 +15,15 @@ from __future__ import annotations
 
 import io
 import json
-import os
 from pathlib import Path
 
 import numpy as np
 
 from ambagai.availability.draw import RunAvailability
+from ambagai.logging.whole_files import write_whole
 
 AVAILABILITY_FILE = "availability.npy"
 TIERS_FILE = "tiers.json"
-
-
-def _write_whole(path: Path, content: bytes) -> None:
-    """Write a file completely or not at all.
-
-    The bytes go to ``<name>.tmp`` first, which then takes the final name in one step. A run
-    stopped half way leaves no cut-off file that a later step could read as complete.
-
-    Args:
-        path: Final path; an existing file is replaced.
-        content: The file's bytes.
-    """
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_bytes(content)
-    os.replace(temporary, path)
 
 
 def _matrix_bytes(drawn: RunAvailability) -> bytes:
@@ -75,6 +60,6 @@ def write_availability(run_dir: Path, drawn: RunAvailability) -> None:
         drawn: The run's availability.
     """
     run_dir.mkdir(parents=True, exist_ok=True)
-    _write_whole(run_dir / AVAILABILITY_FILE, _matrix_bytes(drawn))
+    write_whole(run_dir / AVAILABILITY_FILE, _matrix_bytes(drawn))
     record = json.dumps(tiers_record(drawn), indent=2) + "\n"
-    _write_whole(run_dir / TIERS_FILE, record.encode("utf-8"))
+    write_whole(run_dir / TIERS_FILE, record.encode("utf-8"))
