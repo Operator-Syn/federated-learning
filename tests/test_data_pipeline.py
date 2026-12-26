@@ -20,7 +20,7 @@ from ambagai.cli import app
 from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.data.checks import FAIL, PASS, SKIP, CheckLog, DataCheckError
-from ambagai.data.ingest import IngestError
+from ambagai.data.ingest import IngestError, sha256_of
 from ambagai.data.pipeline import ReportError, build, report
 from tests.synthetic_workbooks import write_workbook
 
@@ -305,3 +305,29 @@ def test_block_label_medicine_names_are_refused(workspace: Workspace) -> None:
     root, overrides = workspace
     with pytest.raises(IngestError, match="block_label is not implemented"):
         build(config([*overrides, "data.medicine_name_from=block_label"]), root, strict=False)
+
+
+def _write_manifest(root: Path, entries: list[tuple[str, str]]) -> None:
+    """Write ``data/lrd-manifest.json`` under ``root`` listing (file name, SHA-256) pairs."""
+    files = [{"filename": name, "sha256": sha} for name, sha in entries]
+    (root / "data" / "lrd-manifest.json").write_text(json.dumps({"files": files}))
+
+
+def test_a_missing_or_unlisted_workbook_is_named(workspace: Workspace) -> None:
+    """The build compares the workbooks with the manifest first and names each odd file.
+
+    One missing workbook would otherwise show up only as many failed totals in the cleaning
+    log, which tells a new user nothing about what to copy in (clean-clone test, gap 1).
+    """
+    root, overrides = workspace
+    raw = root / "data" / "raw"
+    listed = [(p.name, sha256_of(p)) for p in sorted(raw.glob("*.xlsx"))]
+    _write_manifest(root, [*listed, ("Absent 5mg V2.xlsx", "0" * 64)])
+    with pytest.raises(IngestError, match="are missing:\\n  - Absent 5mg V2.xlsx"):
+        build(config(overrides), root, strict=False)
+    _write_manifest(root, listed[:1])
+    with pytest.raises(IngestError, match="not in data/lrd-manifest.json") as error:
+        build(config(overrides), root, strict=False)
+    assert MEDICINES[1] in str(error.value) and "ask the repository owner" in str(error.value)
+    _write_manifest(root, listed)
+    assert build(config(overrides), root, strict=False).ran
