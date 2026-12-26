@@ -57,7 +57,31 @@ def format_value(value: object, decimals: int = 1) -> str:
         return f"{value:,.0f}" if value.is_integer() else f"{value:,.{decimals}f}"
     if isinstance(value, int):
         return f"{value:,}"
+    if isinstance(value, Mapping | list | tuple):
+        return describe_nested(value)
     return str(value)
+
+
+def describe_nested(value: object) -> str:
+    """Write a mapping or a list as plain words, as some log entries hold several counts.
+
+    Parts inside parts are put in brackets, so a reader sees which count belongs to what.
+    """
+    if isinstance(value, Mapping):
+        parts = [
+            f"{str(key).replace('_', ' ')}: {nested_part(item)}" for key, item in value.items()
+        ]
+    elif isinstance(value, list | tuple):
+        parts = [nested_part(item) for item in value]
+    else:
+        return format_value(value)
+    return ", ".join(parts) if parts else "none"
+
+
+def nested_part(item: object) -> str:
+    """Write one part of a nested value, in brackets when it holds parts of its own."""
+    text = describe_nested(item)
+    return f"({text})" if isinstance(item, Mapping | list | tuple) else text
 
 
 def key_values(values: Mapping[str, object], decimals: int = 2) -> str:
