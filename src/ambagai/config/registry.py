@@ -1,9 +1,9 @@
 """Registries of named options: config string -> one entry.
 
 Every pluggable choice in the config (selection mechanism, model, engine, timing option,
-availability scenario, label series, feature scaling) is a string. A :class:`Registry` maps
-each valid string to a single :class:`Entry` naming where its implementation lives
-(``"package.module:attribute"``). Consequences:
+deadline rule, availability scenario, label series, feature scaling, class weights, loss
+reduction) is a string. A :class:`Registry` maps each valid string to a single :class:`Entry`
+naming where its implementation lives (``"package.module:attribute"``). Consequences:
 
 * Adding an option is **one** ``register`` call (or one line in the tables below); the schema
   validators read the live registry, so no ``Literal`` needs editing.
@@ -203,6 +203,22 @@ FEATURE_SCALINGS = _build(
         "global_zscore": "ambagai.data.features:global_zscore_scaling",
     },
 )
+CLASS_WEIGHTINGS = _build(
+    "class weighting",
+    "train.class_weights",
+    {
+        "per_station_balanced": "ambagai.training.class_weights:balanced_weights",
+        "none": "ambagai.training.class_weights:equal_weights",
+    },
+)
+LOSS_REDUCTIONS = _build(
+    "loss reduction",
+    "train.loss_reduction",
+    {
+        "rows": "ambagai.training.loss_divisors:row_count",
+        "weights": "ambagai.training.loss_divisors:weight_sum",
+    },
+)
 
 ALL_REGISTRIES: dict[str, Registry] = {
     registry.config_key: registry
@@ -215,5 +231,7 @@ ALL_REGISTRIES: dict[str, Registry] = {
         SCENARIOS,
         LABEL_SERIES,
         FEATURE_SCALINGS,
+        CLASS_WEIGHTINGS,
+        LOSS_REDUCTIONS,
     )
 }
