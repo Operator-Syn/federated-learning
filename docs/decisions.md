@@ -303,3 +303,11 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the file names, the JSON fields, `INFO` as the default level, and numbers rounded to eight digits in the log (the tables keep the exact ones).
 - **Decided by:** Yash (Dec 26: "the logging is the most important aspect of this thesis since we need to understand it - remember that and scan all the completed milestones for logging and implement robust logging")
 - **Supporting runs:** `tests/test_logging_events.py`, `tests/test_logging_files.py`
+
+## 2026-12-26: The data commands keep a log of every use
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai data build`, `data report`, `data correct` and `data accept` each write a log folder per use, and none is overwritten. The build log accounts for every row from the workbooks to the station files, with the reason for each row that is left out, and says why a stage ran again. `data correct` and `data accept` also log the earlier decision about a cell that a new one replaces, which the corrections file does not keep. `--verbose` shows the log on the screen.
+- **Unchanged:** every prepared table is byte for byte the same. The names of the feature files change once, because they carry a hash of the data code, so `ambagai data build` has to run again after this change.
+- **Decided by:** Yash (Dec 26: "scan all the completed milestones for logging and implement robust logging")
+- **Supporting runs:** `tests/test_data_logs.py`; the build on the 31 workbooks, compared with the build before the change
