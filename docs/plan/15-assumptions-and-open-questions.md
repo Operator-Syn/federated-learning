@@ -234,3 +234,8 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-26 Baseline order: the drawn stations are kept in ascending order, and the average adds them in that order, so neither depends on the order of the draw.
 - 2026-12-26 Run records: `log.round_level: summary` has no definition in chapter 04. It writes `rounds.parquet` and leaves out the two larger tables. Default used: `full`.
 - 2026-12-26 Run records: `host` in `provenance.json` is a code made from the computer's name instead of the name, which often holds a person's name.
+- 2026-12-26 Validation loss with class weights: the validation months have their own class shares, so the training weights do not fit them. `val_loss_weighted` is the plain average of the three class means: each demand level counts one third. Default used: as stated.
+- 2026-12-26 Rounds that are scored: `metrics.eval_every` skips validation in the rounds between, and the last round is always scored. Default used: 1, every round.
+- 2026-12-26 Prepared data: a run stops when the prepared files are missing, were built with other data settings, changed since the build, come from two different builds, or have a failed check in the data report. The message says to run `ambagai data build`.
+- 2026-12-26 First model: `log.txt` has the hash of the model before round 1, so two paired runs can be checked for the same starting point without storing that model.
+- 2026-12-26 Exact repeats: the same config and seed give the same `rounds.parquet` and final model, bit for bit, on one machine with the locked library versions. PyTorch does not promise this between processors or versions. `provenance.json` records both.

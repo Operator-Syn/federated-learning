@@ -1,12 +1,13 @@
 """``ambagai`` command line (Typer).
 
-``config show`` (M0) and ``data build``, ``data report``, ``data correct`` and ``data accept``
-(M1) do real work. Every other command exists so that the interface is fixed and discoverable:
-it validates its config options (when it takes any), then exits with status 1 and a message
-naming the milestone that implements it. A stub never exits 0.
+``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1) and
+``run`` (M3) do real work. Every other command exists so that the interface is fixed and
+discoverable: it validates its config options (when it takes any), then exits with status 1 and a
+message naming the milestone that implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
-3 data error (raw workbooks missing or unreadable, or a data check failed).
+3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
+cannot use).
 
 Config options shared by the commands that take them:
 
@@ -32,6 +33,7 @@ from ambagai.config.schema import ResolvedConfig
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
+    from ambagai.logging.summary import RunSummary
 
 app = typer.Typer(
     name="ambagai",
@@ -374,16 +376,22 @@ def _record(
     typer.echo(f"recorded in {path}; run `ambagai data build` to apply it")
 
 
-@app.command("run", help="Run one federated simulation for a config and seed (M3).")
+@app.command("run", help="Run one federated simulation for a config and seed.")
 def run(
     config: Annotated[Path, typer.Option("--config", "-c", help="Run config YAML.")],
-    seed: Annotated[int, typer.Option("--seed", help="Seed for this run.")],
+    seed: Annotated[int, typer.Option("--seed", min=0, help="Seed for this run.")],
     set_: SetOption = None,
-    out_dir: Annotated[Path | None, typer.Option("--out-dir", help="Run folder.")] = None,
+    out_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--out-dir", help="Run folder. Default: runs/<config name>/<condition>/seed_<seed>."
+        ),
+    ] = None,
 ) -> None:
-    """Run one federated simulation for a config and seed (M3).
+    """Run one federated simulation for a config and seed.
 
-    A stub until M3: it validates the config, then exits with status 1.
+    Reads the prepared data of the current folder (the repository root), plays the T rounds and
+    writes one run folder. The config file's name is the experiment's name in the folder path.
 
     Args:
         config: the run config YAML (``--config``).
@@ -392,10 +400,60 @@ def run(
         out_dir: the run folder (``--out-dir``).
 
     Raises:
-        typer.Exit: with ``EXIT_USAGE`` on a config error, otherwise ``EXIT_NOT_IMPLEMENTED``.
+        typer.Exit: with ``EXIT_USAGE`` when a setting or the run folder cannot be used,
+            ``EXIT_DATA`` when the prepared data is missing, stale or unusable, or
+            ``EXIT_NOT_IMPLEMENTED`` when the engine, mechanism or floor is not built yet.
     """
-    _resolve(None, config, set_)
-    _not_implemented("run", "M3")
+    # Imported here so that commands which never train stay quick to start.
+    from ambagai.availability.scenarios import ScenarioError
+    from ambagai.engine.conditions import StationOrderError
+    from ambagai.engine.evaluate import EvaluationError
+    from ambagai.engine.launch import build_engine, choose_run_folder
+    from ambagai.logging.provenance import ProvenanceError
+    from ambagai.logging.run_folder import RunFolderError
+    from ambagai.timing.draws import TimingError
+    from ambagai.training.examples import ExamplesError
+    from ambagai.training.prepared import PreparedDataError
+    from ambagai.training.sgd import TrainingError
+
+    # Expected problems end as one message. Anything else is a bug and keeps its traceback.
+    data_errors = (
+        PreparedDataError,
+        ExamplesError,
+        StationOrderError,
+        EvaluationError,
+        ProvenanceError,
+    )
+    setting_errors = (RunFolderError, ScenarioError, TimingError, TrainingError)
+
+    resolved = _resolve(None, config, set_)
+    root = Path.cwd()
+    try:
+        engine = build_engine(resolved, root)
+        folder = choose_run_folder(resolved, seed, config.stem, root, out_dir)
+        summary = engine.run(resolved, seed, folder)
+    except NotImplementedError as error:
+        _fail(str(error), EXIT_NOT_IMPLEMENTED)
+    except data_errors as error:
+        _fail(str(error), EXIT_DATA)
+    except setting_errors as error:
+        _fail(str(error), EXIT_USAGE)
+    _echo_run_summary(summary, folder)
+
+
+def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
+    """Print where a finished run is and its main numbers.
+
+    Args:
+        summary: what the engine returned.
+        folder: the run folder.
+    """
+    metrics = summary.metrics
+    typer.echo(f"finished {summary.condition_id}, seed {summary.seed}: {summary.T} rounds")
+    typer.echo(f"balanced accuracy, validation: {metrics['overall_val_ba_final']:.3f}")
+    typer.echo(f"balanced accuracy, test: {metrics['overall_test_ba']:.3f}")
+    typer.echo(f"final model: {summary.final_model_hash}")
+    typer.echo(f"run folder: {folder}")
 
 
 @app.command("exp", help="Plan and run every condition and seed of a named experiment (M4 onward).")

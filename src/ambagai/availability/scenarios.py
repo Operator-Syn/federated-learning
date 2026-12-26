@@ -34,6 +34,10 @@ from ambagai.config.registry import SCENARIOS
 from ambagai.config.schema import ResolvedConfig
 
 
+class ScenarioError(ValueError):
+    """A scenario lacks a setting it needs; the message names the setting."""
+
+
 class AvailabilityModel(Protocol):
     """What the engine and validation check 2 need from a scenario."""
 
@@ -123,11 +127,11 @@ def S4(config: ResolvedConfig, station_tiers: Sequence[str]) -> IndependentDraws
     """Connectivity sweep: S2 with the low tier at one value of the sweep.
 
     Raises:
-        ValueError: when ``availability.S4_low_tier_p`` does not say which value to run.
+        ScenarioError: when ``availability.S4_low_tier_p`` does not say which value to run.
     """
     low = config.availability.S4_low_tier_p
     if low is None:
-        raise ValueError(
+        raise ScenarioError(
             "scenario S4 needs availability.S4_low_tier_p, the low tier's chance in this run; "
             f"choose one of {config.availability.S4_low_tier_values}"
         )
@@ -146,7 +150,7 @@ def build_scenario(config: ResolvedConfig, station_tiers: Sequence[str]) -> Avai
         The scenario's model, ready to draw.
 
     Raises:
-        ValueError: when the scenario lacks a setting it needs (see :func:`S4`).
+        ScenarioError: when the scenario lacks a setting it needs (see :func:`S4`).
     """
     factory = SCENARIOS[config.availability.scenario].resolve()
     return factory(config, station_tiers)

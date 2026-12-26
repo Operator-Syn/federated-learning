@@ -38,14 +38,45 @@ approaches use identical seeds. Use `numpy.random.SeedSequence(seed).spawn(...)`
 Deriving `local(s, t)` from (seed, s, t) instead of drawing from one running stream means a station's
 local training randomness does not depend on which other stations were selected.
 
-Determinism settings: `torch.use_deterministic_algorithms(True)`, `torch.set_num_threads(1)` per worker,
-CPU by default. Record library versions in `provenance.json`.
+Determinism settings (`engine/determinism.py`): `torch.use_deterministic_algorithms(True)`,
+`torch.set_num_threads(1)` per worker, CPU by default. Library versions are recorded in `provenance.json`. A repeat
+is exact on the same machine and library versions; another processor or torch version can round differently.
+
+## The native loop (`engine/native.py`)
+
+| Module | Job |
+|---|---|
+| `engine/launch.py` | picks the engine named in `engine.name` and the run folder |
+| `training/prepared.py` | checks that one finished `data build` with these settings wrote every file the run reads |
+| `training/stations.py` | reads each station's training rows and the pooled validation and test rows, in the model's view |
+| `engine/conditions.py` | draws what both approaches share before round 1 (availability, tiers, times, D) and writes it |
+| `engine/rounds.py` | candidates, the check on a selection, who answers, how long the round lasts |
+| `engine/updates.py` | trains the stations that answered and separates broken updates |
+| `engine/evaluate.py` | validation scores every round, test scores once after the last round |
+| `engine/native.py` | puts these together: the T rounds and the run folder |
+
+Three groups of stations stay apart in every round and in the log:
+
+- **selected**, S(t): chosen by the mechanism;
+- **returned**: selected and answered. They set the round duration and are what `selector.observe` gets;
+- **aggregated**, A(t): returned with a usable model. Only these are averaged (Eq 3.6) and count in the
+  participation rate (Eq 3.17).
+
+`ASSUMPTION` (neither the chapters nor this plan cover it): a returned model with a NaN or infinite value is
+rejected. It is never averaged, because one such value would spread to every station. The run writes a warning,
+lists the station in the round's `rejected` column and goes on. When every update of a round is rejected, the
+global model carries over as in an empty round.
+
+The loop also stops when a mechanism returns a wrong selection: a station twice, one that is not a candidate, or
+another number than K (or than all candidates when there are fewer than K).
 
 ## Run unit
 
-`engine.run(cfg, seed, out_dir)` runs one condition for one seed and writes one run folder. The experiment
-planner expands a YAML into (condition, seed) jobs, skips jobs whose run folder already has a complete
-`summary.json` with the same config hash, and runs the rest in a process pool.
+`engine.run(cfg, seed, out_dir)` runs one condition for one seed and writes one run folder. The command is
+`ambagai run --config configs/experiments/exp1.yaml --seed 0 --set engine.name=native`. `flower` is the
+default engine; its adapter (T-ENG-06) follows in its own pull request, and runs use `engine.name=native` until
+then. The experiment planner (M6) expands a YAML into (condition, seed) jobs, skips jobs whose run folder already
+has a complete `summary.json` with the same config hash, and runs the rest in a process pool.
 
 ## Size of the job list (default settings)
 
@@ -69,6 +100,8 @@ a process pool. LSTM runs cost more; time a pilot before scheduling.
 ## Tests
 
 - Same seed, same config: identical `rounds.parquet` and final parameters (hash compare).
-- Baseline and adapted runs with the same seed: identical `avail.npy`, `d.npy`, initial parameters.
+- Baseline and adapted runs with the same seed: identical `availability.npy`, `tiers.json`, `timing.json` (d and D),
+  `round_times.npy` with noise on, and initial parameters. The test runs over the mechanism registry, so each mechanism is
+  compared from the day it is built.
 - K = 47 under S0 with the baseline selects everyone every round.
 - Native and Flower engines agree on a 10-round smoke run (when the adapter exists).
