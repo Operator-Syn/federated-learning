@@ -313,3 +313,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the file names, the JSON fields, `INFO` as the default level, and numbers rounded to eight digits in the log (the tables keep the exact ones).
 - **Decided by:** Yash (Dec 26: "the logging is the most important aspect of this thesis since we need to understand it - remember that and scan all the completed milestones for logging and implement robust logging")
 - **Supporting runs:** `tests/test_logging_events.py`, `tests/test_logging_files.py`
+
+## 2026-12-26: Papers renamed so that Windows can store them
+
+- **Date:** 2026-12-26
+- **Decision:** In the file name of a paper a colon is written as ` - `. 57 papers were renamed, and the contents of the files did not change. The titles in the logs and the text keep their colons. The dated copies in `docs/literature/snapshots/` keep the old names, because they record what the sheets said that day.
+- **Why:** Windows cannot store a colon in a file name, so a clone on Windows stopped at the papers. One group member uses Windows.
+- **Long names:** the full paths of three papers pass the 260 characters Windows allows by default. Their names stay whole, and the clone line for Windows carries `-c core.longpaths=true`.
+- **Guide:** `docs/windows-setup.md` takes a Windows computer from nothing to a first run.
+- **Decided by:** Yash (Dec 26: "Yes, rename them"; for the guide: "document that in the docs")
+- **Supporting runs:** `tests/test_file_names.py` fails on a name that Windows cannot store, and the job `runs on Windows` clones the whole repository. The commands of the guide were run on a Windows computer of GitHub with made-up workbooks.
