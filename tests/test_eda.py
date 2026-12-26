@@ -294,6 +294,21 @@ def test_markdown_table_formats_and_clamps() -> None:
     assert max(len(part) for part in lines[1].strip("|").split("|")) == 41  # colon and 40 dashes
 
 
+@pytest.mark.parametrize(
+    ("name", "cells", "width"),
+    [
+        ("zero_allocation_share", ["0.5"], len("allocation_")),  # the name breaks at underscores
+        ("tier", ["medium"], len("medium")),  # a cell longer than the name
+        ("n", ["1"], 3),  # Markdown needs three dashes
+        ("n", [], 3),
+    ],
+)
+def test_column_width_follows_the_longest_unbroken_part(
+    name: str, cells: list[str], width: int
+) -> None:
+    assert render.column_width(name, pd.Series(cells, dtype=object)) == width
+
+
 # -------------------------------------------------------------------------------- notebook
 def notebook_source(kind: str) -> str:
     """All source of the notebook's ``kind`` cells as one string."""
