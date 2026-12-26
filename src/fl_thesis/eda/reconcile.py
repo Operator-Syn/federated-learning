@@ -38,8 +38,11 @@ def failed_checks(log: pd.DataFrame) -> pd.DataFrame:
 
 def compare_summary(labelled: pd.DataFrame, summary: pd.DataFrame) -> pd.DataFrame:
     """Compare record counts taken from ``labelled`` with the T-data-1 table."""
-    counts = window_counts(labelled)
     reported = summary.set_index("item")["value"]
+    absent = [item for item in SUMMARY_ITEMS if item not in reported.index]
+    if absent:
+        raise ReconciliationError(f"the data report has no row for {absent}")
+    counts = window_counts(labelled)
     rows = [
         {"count": item, "notebook": counts[key], "data report": int(reported.loc[item])}
         for item, key in SUMMARY_ITEMS.items()
