@@ -48,6 +48,23 @@ $env:MPLBACKEND="Agg"; uv run --frozen jupyter nbconvert --to notebook --execute
   notebooks/00-workspace-check.ipynb > $null
 ```
 
+## Run the EDA
+
+`01-lrd-eda.ipynb` describes the prepared dataset under the Chapter 3 label rule and split. It reads
+only what the pipeline wrote (`data/processed/` and `results/tables/`), so build those first:
+
+```bash
+uv run ambagai data build     # data/raw/ -> data/processed/
+uv run ambagai data report    # results/tables/
+uv run jupyter nbconvert --to html --execute notebooks/01-lrd-eda.ipynb \
+  --output-dir runs/01-lrd-eda
+```
+
+The run stops when one of the pipeline's checks failed or when a count differs from the data report.
+The HTML copy and the figures land in `runs/`, which is ignored: their values come from the partner's
+records, so they stay out of commits. The analysis functions are in `src/fl_thesis/eda/` and are
+tested by `tests/test_eda.py` on made-up tables.
+
 ## Git filter (one-time, per clone)
 
 Notebooks are stored stripped: `.gitattributes` routes `*.ipynb` through a clean filter, so outputs
@@ -84,7 +101,7 @@ working file, so the notebook on disk keeps its outputs until something strips i
   file that escaped — it cannot be imported, tested or diffed.
 - **The package is organised by concern, not by convenience.** `workspace/` (paths, run layout),
   `runtime/` (interpreter and library introspection), `data/` (loaders, generators, splits),
-  `viz/` (figures, tables). Add a subpackage when a new concern arrives rather than a tenth module to
+  `viz/` (figures, tables), `eda/` (the exploratory analysis of the processed data). Add a subpackage when a new concern arrives rather than a tenth module to
   the top level, and give each subpackage an `__init__.py` that says what it owns.
 - **No `%%writefile`.** Modules under `src/` are ordinary files and the source of truth. Generating
   them from notebook cells inverts that ownership and makes the notebook authoritative, which the
