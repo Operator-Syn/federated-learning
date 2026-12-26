@@ -52,9 +52,39 @@ make spec                # build the technical specification PDF
 `data/raw/lrd/`). The directory is git-ignored and the committed `data/lrd-manifest.json` is the
 record; `data/interim/`, `data/processed/` and `*.xlsx` are ignored too. Never commit raw or derived data.
 
+### Reproduce M1 from a clean clone
+
+You need `git`, `make` and [`uv`](https://docs.astral.sh/uv/) (uv fetches Python 3.13 itself).
+The environment takes about 6.5 GB, most of it PyTorch. A LaTeX distribution with `latexmk` is
+needed only for the specification PDF.
+
+The workbooks are partner data and are not in this repository. Ask the repository owner for the
+dataset folder. `ambagai data build` checks every workbook against `data/lrd-manifest.json` by
+SHA-256 and stops, naming the file, when one is missing, unlisted or changed.
+
+Run every command from the repository root:
+
+```bash
+git clone https://github.com/Operator-Syn/federated-learning.git
+cd federated-learning
+uv sync --locked --extra dev                  # the exact package versions in uv.lock
+uv run python scripts/setup_git_hooks.py      # pre-commit and pre-push hooks, once per clone
+uv run python scripts/setup_notebook_filters.py   # notebook output stripping, once per clone
+mkdir -p data/raw && cp -r /path/to/dataset-folder data/raw/lrd
+uv run ambagai data build     # ends with "checks: 48 passed, 0 failed, ..."
+uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/
+make check                    # lint, types and tests; the workbook tests run too
+```
+
+Everything the build writes (`data/interim/`, `data/processed/`, including the station id map
+and the 47 client folders, and `results/tables/`) is rebuilt from the dataset folder alone, and two
+clean builds give byte-identical tables. Without the workbooks, `make check` still passes (the
+six tests that need them are skipped, as in CI) and `data build` exits with status 3 and says what
+is missing.
+
 ### Milestone commands
 
-The CLI verbs below already exist (`ambagai --help`); from M1 onward a command exits 1 with the
+The CLI verbs below already exist (`ambagai --help`); from M2 onward a command exits 1 with the
 milestone named until that milestone lands. `make check` and `make test` are real from M0.
 
 | Milestone | Command |
@@ -70,6 +100,7 @@ milestone named until that milestone lands. `make check` and `make test` are rea
 | M8 Sensitivity | `ambagai exp sensitivity_surge13` (and the other four `sensitivity_*` experiment files) |
 | M9 Freeze | `ambagai results report --experiment exp3`; tag `v1.0-results` |
 
-Prerequisites are `uv` and, for the specification, a LaTeX distribution with `latexmk`. Without
+Prerequisites are `git`, `make`, `uv` (which fetches Python 3.13) and, for the specification, a
+LaTeX distribution with `latexmk`. Without
 `latexmk`, `make spec` cannot run and `make check` skips the PDF audit with a printed notice.
 
