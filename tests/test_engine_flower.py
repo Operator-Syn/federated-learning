@@ -18,6 +18,7 @@ from threading import Event
 import numpy as np
 import pandas as pd
 import pytest
+from flwr.clientapp import ClientApp
 
 from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import ResolvedConfig
@@ -232,10 +233,10 @@ def test_a_station_without_rows_has_no_say_on_either_engine(
     """It answers with the model it got and n(s) = 0, so its weight is 0."""
     real = stations._station_rows
 
-    def without_bhs05(files, view, station_id: str) -> Examples:  # noqa: ANN001
+    def without_bhs05(files, view, station_ids, position: int) -> Examples:  # noqa: ANN001
         """Read the rows, and none for station 4."""
-        rows = real(files, view, station_id)
-        keep = 0 if station_id == "BHS05" else rows.n_rows
+        rows = real(files, view, station_ids, position)
+        keep = 0 if position == 4 else rows.n_rows
         return Examples(rows.name, tuple(part[:keep] for part in rows.inputs), rows.labels[:keep])
 
     monkeypatch.setattr(stations, "_station_rows", without_bhs05)
@@ -346,7 +347,7 @@ def test_a_passing_problem_leaves_every_result_as_it_was(
     assert differing_files(native, flower) <= ENGINE_FILES
     # provenance.json holds the time in whole seconds, so it can be the same for two quick runs.
     different = differing_files(plain, native) - {"provenance.json"}
-    assert different == {"log.txt", "summary.json", FAILURES_FILE}
+    assert different == {"log.txt", "events.jsonl", "summary.json", FAILURES_FILE}
     results = [pd.read_json(f / "summary.json", typ="series") for f in (plain, native)]
     trained = int(pd.read_parquet(plain / "rounds.parquet")["returned"].map(len).sum())
     assert results[0][COUNTS].tolist() == [0, 0, 0, False]
@@ -525,3 +526,20 @@ def test_an_error_of_flower_reaches_the_log(caplog: pytest.LogCaptureFixture) ->
     [record] = [r for r in caplog.records if r.name.startswith("ambagai")]
     assert (record.levelname, record.getMessage()) == ("ERROR", "the superlink is gone")
     assert (flower.level, flower.handlers) == before
+
+
+def test_a_run_keeps_what_flower_reports(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The simulation is started where the log listens."""
+
+    def reports_an_error(*_: object) -> None:
+        """Stand in for a simulation that Flower complains about."""
+        logging.getLogger("flwr").error("the superlink is gone")
+
+    monkeypatch.setattr(runtime, "run_to_the_end", reports_an_error)
+    with caplog.at_level(logging.INFO, "ambagai"), pytest.raises(IndexError):
+        runtime.simulate(ResolvedConfig(), ClientApp(), 47, lambda grid: None, tmp_path)
+    assert "the superlink is gone" in [
+        record.getMessage() for record in caplog.records if record.name.startswith("ambagai")
+    ]
