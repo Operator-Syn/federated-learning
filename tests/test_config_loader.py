@@ -26,6 +26,7 @@ EXPERIMENTS = [
     "tuning", "pilot", "validation_check1", "validation_check2", "validation_check3",
     "validation_check4", "exp1", "exp2", "exp3", "sensitivity_surge13", "sensitivity_surge20",
     "sensitivity_random_tiers", "sensitivity_deadline_short", "sensitivity_deadline_long",
+    "sensitivity_round_noise_low", "sensitivity_round_noise_high",
 ]  # fmt: skip
 FRAGMENTS = (
     [f"scenarios/S{i}" for i in range(5)]

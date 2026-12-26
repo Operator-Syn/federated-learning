@@ -14,6 +14,8 @@ timing             time per sample u(s) and bandwidth b(s)               yes
 baseline_select    the baseline's uniform draws                          baseline only
 mechanism_select   floor tie breaks, E3CS sampling and the like          adapted only
 local(s, t)        batch shuffling of station s in round t               yes
+round_noise        round times that change per round, used only when     yes
+                   timing.per_round_jitter is above 0
 ================== ===================================================== =====================
 
 This module needs NumPy only. A torch generator is seeded from a stream by drawing one integer
@@ -36,6 +38,7 @@ STREAM_NAMES = (
     "baseline_select",
     "mechanism_select",
     "local",
+    "round_noise",
 )
 _LOCAL_KEY = STREAM_NAMES.index("local")
 
@@ -91,6 +94,7 @@ class SeedStreams:
         timing: Station speeds and bandwidths.
         baseline_select: The baseline's draws.
         mechanism_select: The adapted mechanism's draws.
+        round_noise: Noise on the station times of every round (sensitivity run only).
     """
 
     seed: int
@@ -99,6 +103,7 @@ class SeedStreams:
     timing: np.random.Generator
     baseline_select: np.random.Generator
     mechanism_select: np.random.Generator
+    round_noise: np.random.Generator
 
     def local(self, station: int, round_number: int) -> np.random.Generator:
         """Generator for one station's local training in one round.

@@ -40,6 +40,7 @@ make spec                # build the technical specification PDF
 | `docs/spec/` | **technical specification** — entities, selection policies, metric formulas, parameters, conformance. Not the paper: the paper cites its section numbers |
 | `docs/plan/` | the implementation plan copied into the repository (00 to 16, README, reference); the thesis chapters remain the source of truth |
 | `docs/decisions.md` | dated record of decisions, who made each one and the supporting runs |
+| `docs/thesis-additions/` | explanations and draft text for work that may be added to the thesis |
 | `docs/mechanism_review.md` | Objective 1 record: the five criteria against F3AST, RBCS-F and E3CS; filled in M5 |
 | `src/fl_thesis/` | reusable logic behind the notebooks, organised by concern: `workspace` (paths), `runtime` (environment), `data` (generators), `viz` (figures), `eda` (the exploratory analysis). The simulation package lives in `src/ambagai/` |
 | `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, `data/` (`ambagai data build`, `ambagai data report`) at M1, and `availability/` (tiers and scenarios S0 to S4) and `timing/` (station speeds, round time, deadline, round duration) at M2; the models, training, selection, engine, metrics, stats, experiments, logging and reporting modules are documented stubs until their milestones. Default engine: `flower`, with `native` and `nvflare` selectable through `engine.name` |
@@ -113,7 +114,7 @@ milestone named until that milestone lands. `make check` and `make test` are rea
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results collect --experiment exp3`, `ambagai results report --experiment exp3` |
 | M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout |
-| M8 Sensitivity | `ambagai exp sensitivity_surge13` (and the other four `sensitivity_*` experiment files) |
+| M8 Sensitivity | `ambagai exp sensitivity_surge13` (and the other six `sensitivity_*` experiment files) |
 | M9 Freeze | `ambagai results report --experiment exp3`; tag `v1.0-results` |
 
 Prerequisites are `git`, `make`, `uv` (which fetches Python 3.13) and, for the specification, a

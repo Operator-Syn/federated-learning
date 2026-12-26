@@ -100,13 +100,13 @@ Every selected station that can be reached returns its model update (Ch3 3.4.1: 
 every reachable selected station has returned; Ch3 3.4.4: F3AST's selected stations return within the
 round). The round lasts as long as the slowest selected station, capped at D. When any selected station
 cannot be reached, the server waits until the deadline. Config `timing.timeout_reachable = false` keeps
-this rule; `true` (a reachable station with d(s) > D sends no update) is only an alternative for Q18.
+this rule. `true` (a late station's update is dropped) is used only in the noise sensitivity runs below.
 
 Notes and `ASSUMPTION`s:
 
 - B is the model's parameter count times 4 bytes, in the same arbitrary unit as bandwidth. Only ratios
   between stations matter (Ch1 1.4), so the medians are reference values (Ch3: "[values to be set]").
-- Speeds are fixed for the whole run with no per-round jitter (Yash Dec 20, "Keep it as is"). Report how
+- In all main runs speeds are fixed for the whole run with no per-round jitter (Yash Dec 20, "Keep it as is"). Report how
   many stations have d(s) > D in every seed (summary field `n_stations_d_gt_D`, plus a column in T-exp1
   and T-exp3). These stations still return (Ch3 3.4.1; Yash Dec 26, Q18).
 - If nobody is selected (mechanism with no checked-in stations), the round duration is D (`timing.empty_round_duration`).
@@ -116,7 +116,53 @@ Notes and `ASSUMPTION`s:
 - `timing.deadline_rule: predicted` (FedBalancer style) is listed as an option in Ch3 3.4.9 but would act as
   a second mechanism; implement only as a stub that raises `NotImplementedError` until Yash asks for it.
 
+## Noise between rounds (sensitivity runs only)
+
+In real use the same computer and connection are faster on some days than on others. Two extra
+sensitivity runs repeat Experiment 3 with station speeds that change every round and late updates dropped
+(Yash Dec 26). They are off by default, and the main runs are unchanged. Module `timing/round_noise.py`.
+
+Every station gets its own time per sample and bandwidth in every round:
+
+```
+u(s, t) = u(s) * exp(level * Z_u(s, t)),   Z_u(s, t) ~ Normal(0, 1)
+b(s, t) = b(s) * exp(level * Z_b(s, t)),   Z_b(s, t) ~ Normal(0, 1)
+d(s, t) = n(s) * E * u(s, t) + B / b(s, t)
+```
+
+Each value is the station's usual one times a random factor whose middle value is 1. With level 0.2 and a
+usual bandwidth of 100, Z = 1 gives 100 x e^0.2 = 122 and Z = -1 gives 100 x e^-0.2 = 82. The round time is
+Eq 3.15 with that round's pair: n = 200, E = 2, B = 50 and usual values 0.01 and 10 give 9, and a round with
+half the signal gives 200 x 2 x 0.01 + 50 / 5 = 4 + 10 = 14.
+
+- `timing.per_round_jitter` is the level. At 0 nothing is drawn and every output is the same as without
+  this option.
+- All T rounds and all 47 stations are drawn before training from their own stream (`round_noise`, chapter
+  09), so the noise never depends on the mechanism, K, the floor or who is selected, and both approaches meet
+  the same slow rounds.
+- The deadline D stays the one from the usual times d(s) (Eq 3.16).
+- With `timing.timeout_reachable = true` a reachable selected station returns in round t only when
+  d(s, t) <= D. A station that is late in one round can return in the next.
+- The round duration (Eq 3.20) uses d(s, t). A late station makes the round last D.
+
+`ASSUMPTION` (form and levels; Yash chose both levels on Dec 26, "Yes, use both"): Ch3 gives no noise between
+rounds, the stations keep no connection records, and no source gives the values, so the paper states them as
+assumptions. The form follows the log-normal speeds of Ch3 3.4.9: always positive, one number to set,
+and separate draws for the computer and the connection, because a bad signal does not slow the computer.
+
+| Level | A speed in 9 of 10 rounds, times its usual one | Station rounds that are late | Why this level |
+|---|---|---|---|
+| 0 (main runs) | exactly 1 | 0.7% | speeds fixed; the few late stations are late in every round |
+| 0.2 (low) | 0.72 to 1.39 | 1.4% | an ordinary slow or fast day |
+| 0.5 (high) | 0.44 to 2.28 | 5.7% | a day at half or double speed is common |
+
+Both levels stay below the 0.75 spread between stations (Ch3 3.4.9), so a slow station is still usually slow.
+The late shares count every station in every round, selected or not, over 300 seeds with an equal split of
+training and upload and the default model (`scripts/measure_round_noise.py` prints them). Without noise 29% of those seeds have a station that is late in
+every round; with either level none has. The write-up for the thesis, with worked examples and draft text, is
+`docs/thesis-additions/noisy-sensitivity-run.md`.
+
 ## Logged per run
 
 `avail.npy`, `u.npy`, `b.npy`, `d.npy`, `D`, count of stations with d(s) > D, the tier vector, and the
-assigned probability vector.
+assigned probability vector. With noise on, also every d(s, t) and how often each station is late (chapter 12).

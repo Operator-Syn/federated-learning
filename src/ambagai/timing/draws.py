@@ -73,7 +73,7 @@ def check_positive(name: str, values: np.ndarray, hint: str) -> None:
         first = int(bad[0])
         raise TimingError(
             f"{name} must be a positive number for every station, but {bad.size} of {values.size} "
-            f"are not (position {first} is {values[first]}); check {hint}"
+            f"are not (position {first} is {values.flat[first]}); check {hint}"
         )
 
 

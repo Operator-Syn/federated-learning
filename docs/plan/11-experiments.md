@@ -101,6 +101,11 @@ These runs check whether the answer to RQ5 holds. Repeat Experiment 3, changing 
 | `random_tiers` | `tiers.assignment = random` | tier membership shuffled per seed |
 | `deadline_short` | `timing.deadline_scale = 0.5` | |
 | `deadline_long` | `timing.deadline_scale = 1.5` | |
+| `round_noise_low` | `timing.per_round_jitter = 0.2`, `timing.timeout_reachable = true` | station speeds change every round and late updates are dropped (chapter 06, "Noise between rounds"); level `ASSUMPTION` |
+| `round_noise_high` | `timing.per_round_jitter = 0.5`, `timing.timeout_reachable = true` | as above |
+
+The two noise variants change two settings, because they stand for one thing: a deployment where speeds vary
+and the server does not wait. Report how often selected stations were late (`timeouts` in `rounds.parquet`).
 
 A finding is robust when the sign of the adapted-minus-baseline difference matches the main run in every
 variant; also report whether the outperform verdict per scenario stays the same. Output one robustness table: rows = metric x scenario, columns = main and each variant, cells =

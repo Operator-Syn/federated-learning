@@ -110,8 +110,8 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `timing.deadline_multiplier` | `1.5` | float | Eq 3.16 |
 | `timing.deadline_percentile` | `90` | float | Eq 3.16 |
 | `timing.deadline_scale` | `1.0` | `1.0`; sensitivity `0.5`, `1.5` | Ch3 3.4.9, 3.5.5 |
-| `timing.per_round_jitter` | `0.0` (times fixed for the run) | `0.0` | Yash Dec 20 (Q4): keep fixed speeds; report stations with d(s) > D per seed |
-| `timing.timeout_reachable` | `false` (every reachable selected station returns; round time capped at D by Eq 3.20) | `false`, `true` | Ch3 3.4.1, 3.4.4; Yash Dec 26 (Q18: stations with d(s) > D still return) |
+| `timing.per_round_jitter` | `0.0` (speeds fixed for the run) | `0.0` in every main run; above 0 and up to 1 gives each station new speeds every round, `0.2` and `0.5` in the sensitivity runs | Yash Dec 20 (Q4) for the main runs, Yash Dec 26 for the extra sensitivity run; the levels are an `ASSUMPTION` |
+| `timing.timeout_reachable` | `false` (every reachable selected station returns; round time capped at D by Eq 3.20) | `false`; `true` only in the noise sensitivity runs (a late update is dropped) | Ch3 3.4.1, 3.4.4; Yash Dec 26 (Q18: stations with d(s) > D still return) |
 | `timing.empty_round_duration` | `deadline` | `deadline`, `zero` | `ASSUMPTION` |
 | `timing.trace_file` | `null` | path of a CSV with the columns `time_per_sample` and `bandwidth`, one device per row, at least as many rows as stations; required by `timing.option: trace` | Ch3 3.4.9 trace option (file format `ASSUMPTION`) |
 
@@ -183,7 +183,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `stats.test` | `wilcoxon_signed_rank`, two-sided, exact for n = 10 | fixed | Ch3 3.5.5 |
 | `stats.correction` | `holm` within each experiment | fixed | Ch3 3.5.5 |
 | `stats.outperform_rule` | adapted outperforms the baseline in a scenario when its minimum participation rate is significantly higher AND its overall balanced accuracy is not significantly lower (Wilcoxon, Holm) | fixed | Ch3 3.5 Exp 3 (Dec 25) |
-| `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5` | list | Ch3 3.5.5 |
+| `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5`, `per_round_jitter 0.2` and `0.5` (each with `timeout_reachable true`) | list | Ch3 3.5.5; the two noise variants from Yash Dec 26 |
 
 ## engine, logging, reproducibility
 

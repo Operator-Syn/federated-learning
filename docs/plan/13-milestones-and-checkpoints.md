@@ -128,7 +128,7 @@ CP4 to CP6). CP7: all result tables regenerated from run folders with one comman
 
 ## M8 Sensitivity (Ch4 Weeks 13 to 14)
 
-Five variants of Experiment 3. CP8: robustness table T-sens; any finding whose direction flips is listed
+Seven variants of Experiment 3: the five of Ch3 3.5.5 and two levels of noise between rounds (T-EXP-12). CP8: robustness table T-sens; any finding whose direction flips is listed
 for the discussion chapter.
 
 ## M9 Freeze (Ch4 Week 15)

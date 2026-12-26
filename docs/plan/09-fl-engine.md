@@ -33,6 +33,7 @@ approaches use identical seeds. Use `numpy.random.SeedSequence(seed).spawn(...)`
 | `local(s, t)` | batch shuffling for station s in round t, derived from (seed, s, t) | yes (same station, same round, same data order) |
 | `baseline_select` | uniform draws of the baseline | baseline only |
 | `mechanism_select` | floor tie breaks, E3CS sampling, any mechanism randomness | adapted only |
+| `round_noise` | u(s, t), b(s, t) in the noise sensitivity runs; added after the others, so it moves none of them | yes |
 
 Deriving `local(s, t)` from (seed, s, t) instead of drawing from one running stream means a station's
 local training randomness does not depend on which other stations were selected.
@@ -58,8 +59,8 @@ planner expands a YAML into (condition, seed) jobs, skips jobs whose run folder 
 | Experiment 2 (13 configs under S2) | 13 | 10 | 130 |
 | Experiment 3 (adapted, 8 scenarios; baseline reused from Exp 1 only if K = 10) | 8 | 10 | 80 |
 | Experiment 3 baseline rerun (only if Exp 2 picks K other than 10) | 8 | 10 | 0 or 80 |
-| Sensitivity (5 variants x Exp 3 with both approaches) | 5 x 16 | 10 | 800 |
-| Total | | | about 1,320, or about 1,400 with the baseline rerun |
+| Sensitivity (7 variants x Exp 3 with both approaches) | 7 x 16 | 10 | 1,120 |
+| Total | | | about 1,640, or about 1,720 with the baseline rerun |
 
 One MLP run is 150 rounds with up to 15 local trainings of about 200 rows for 2 epochs, plus a pooled
 validation pass per round, which is seconds to a minute on a laptop CPU. The whole plan fits in hours with

@@ -1,0 +1,4 @@
+# Sensitivity variant `round_noise_low`: Experiment 3 with station speeds that change a little every round and
+# late updates dropped (matches sensitivity.variants.round_noise_low). The level is an ASSUMPTION.
+extends: [exp3]
+timing: {per_round_jitter: 0.2, timeout_reachable: true}
