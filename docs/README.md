@@ -22,6 +22,10 @@ the thesis, such as the [sensitivity run with real-world noise](thesis-additions
 [class-weighted loss](thesis-additions/class-weighted-loss.md). They
 are notes, not sources, so they are not counted below.
 
+## Setting up on Windows
+
+[`windows-setup.md`](windows-setup.md) takes a new Windows computer to a first run. It is a guide, not a source.
+
 ## Bibliography
 
 `docs/literature/references.bib` is generated, never hand-edited. It is exported from the

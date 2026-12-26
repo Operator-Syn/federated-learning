@@ -22,6 +22,7 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 | Check a citation against the DOI registries | `scripts/openalex_match.py` | `docs/literature/method/04-included.csv`, then `make literature-match` — needs network |
 | Add or change a repository check | `scripts/README.md` | `scripts/selftest_gates.py`, then `make selftest`, then `make check` |
 | Set up a fresh clone | `notebooks/README.md` | `scripts/setup_git_hooks.py` and `scripts/setup_notebook_filters.py`, then `make sync` |
+| Set up a clone on Windows | `docs/windows-setup.md` | `README.md`; the job `runs on Windows` in `.github/workflows/check.yml` |
 | Change a config key, default, experiment YAML or CLI verb | `src/ambagai/config/schema.py` | `src/ambagai/config/loader.py`, `src/ambagai/config/registry.py`, `src/ambagai/cli.py`, `configs/` and `tests/`, then `ambagai config show --experiment exp1` and `make check` |
 | Add or switch a thesis option (engine, model, mechanism, scenario, timing option, label series, scaling) | `src/ambagai/config/registry.py` | the option's one module under `src/ambagai/` and its config string in `docs/plan/04-config-reference.md`; an unknown string fails listing the valid options; `AGENTS.md` records the convention |
 | Implement or change the simulation, client selection or evaluation | `docs/plan/07-selection-and-aggregation.md` | the matching module under `src/ambagai/` (module tree below), `docs/spec/sections/05-policies.tex` and `docs/spec/sections/06-metrics.tex` as the contract, then `make check`; `flwr`/`nvflare` imports stay in `src/ambagai/engine/` only |
@@ -152,7 +153,7 @@ numbers in the run are right, only that the committed file has no outputs.
 
 ## Documents this map covers
 
-`AGENTS.md`, `README.md`, `docs/README.md`, `docs/spec/README.md`, `notebooks/README.md`,
+`AGENTS.md`, `README.md`, `docs/README.md`, `docs/windows-setup.md`, `docs/spec/README.md`, `notebooks/README.md`,
 `scripts/README.md`, `docs/decisions.md`, `docs/mechanism_review.md`, `docs/literature/method/01-method.md`,
 `docs/literature/method/02-adding-a-reference.md`, `docs/plan/README.md`, `docs/plan/00-agent-brief.md`,
 `docs/plan/01-thesis-summary.md`, `docs/plan/02-architecture.md`, `docs/plan/03-tech-stack-and-repo-layout.md`,

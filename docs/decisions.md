@@ -249,7 +249,7 @@ This log records each decision with the date, what was decided, who decided it, 
 
 - **Date:** 2026-12-26
 - **Result:** all four acceptance points are met on main at 6ce1710, checked from a clean clone with the 31 workbooks. The runs have one seed and untuned settings, so they show that the system works and say nothing yet about how well.
-- **Still open:** the checkpoint closes after Yash has seen the tables.
+- **Closed:** on 2026-12-26, after Yash had seen the tables. The four points were checked again with the change to failing stations (pull request 169), and all hold.
 - **Checked by:** a separate check of the merged training rounds, which rebuilt every round from the raw run files
 
 | Point | Result | Where it is proved |
@@ -321,3 +321,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Unchanged:** every prepared table is byte for byte the same. The names of the feature files change once, because they carry a hash of the data code, so `ambagai data build` has to run again after this change.
 - **Decided by:** Yash (Dec 26: "scan all the completed milestones for logging and implement robust logging")
 - **Supporting runs:** `tests/test_data_logs.py`; the build on the 31 workbooks, compared with the build before the change
+
+## 2026-12-26: Papers renamed so that Windows can store them
+
+- **Date:** 2026-12-26
+- **Decision:** In the file name of a paper a colon is written as ` - `. 57 papers were renamed, and the contents of the files did not change. The titles in the logs and the text keep their colons. The dated copies in `docs/literature/snapshots/` keep the old names, because they record what the sheets said that day.
+- **Why:** Windows cannot store a colon in a file name, so a clone on Windows stopped at the papers. One group member uses Windows.
+- **Long names:** the full paths of three papers pass the 260 characters Windows allows by default. Their names stay whole, and the clone line for Windows carries `-c core.longpaths=true`.
+- **Guide:** `docs/windows-setup.md` takes a Windows computer from nothing to a first run.
+- **Decided by:** Yash (Dec 26: "Yes, rename them"; for the guide: "document that in the docs")
+- **Supporting runs:** `tests/test_file_names.py` fails on a name that Windows cannot store, and the job `runs on Windows` clones the whole repository. The commands of the guide were run on a Windows computer of GitHub with made-up workbooks.
