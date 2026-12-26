@@ -7,6 +7,7 @@ Flower's own simulation.
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
@@ -22,7 +23,7 @@ from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine import flower_adapter, updates
 from ambagai.engine.attempts import StationTraining
-from ambagai.engine.flower import attempt_files
+from ambagai.engine.flower import attempt_files, runtime
 from ambagai.engine.flower.grid import SimulationStoppedError, WaitingGrid
 from ambagai.engine.flower.messages import (
     StationFailedError,
@@ -35,6 +36,7 @@ from ambagai.engine.flower.runtime import count_workers
 from ambagai.engine.flower.station import TrainStation, build_client_app
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.native import NativeEngine
+from ambagai.logging.read_events import read_events, without_clock
 from ambagai.logging.training_failures import FailedAttempt
 from ambagai.training import stations
 from ambagai.training.examples import Examples
@@ -54,7 +56,13 @@ from tests.small_dataset import small_config
 from tests.stand_in_selector import STAND_IN, registered_stand_in
 
 # These say which engine ran, when and where, and which config that makes.
-ENGINE_FILES = {"config.resolved.yaml", "log.txt", "provenance.json", "summary.json"}
+ENGINE_FILES = {
+    "config.resolved.yaml",
+    "events.jsonl",
+    "log.txt",
+    "provenance.json",
+    "summary.json",
+}
 COUNTS = [
     "n_failed_attempts",
     "n_recovered_trainings",
@@ -138,7 +146,11 @@ def test_the_order_of_the_replies_does_not_matter(
     for order_seed in (1, 2):
         in_process.order_seed = order_seed
         FlowerEngine(small_dataset).run(config, 0, tmp_path / str(order_seed))
-    assert differing_files(tmp_path / "1", tmp_path / "2") <= {"log.txt", "provenance.json"}
+    timed = {"events.jsonl", "log.txt", "provenance.json"}
+    assert differing_files(tmp_path / "1", tmp_path / "2") <= timed
+    # Even the logs say the same once the times are left out.
+    logs = [without_clock(read_events(tmp_path / name / "events.jsonl")) for name in "12"]
+    assert logs[0] == logs[1]
 
 
 # ------------------------------------------------------------------------------- who trains
@@ -487,3 +499,29 @@ def test_a_missing_ray_is_explained(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(flower_adapter, "find_spec", lambda name: None)
     with pytest.raises(NotImplementedError, match="uv sync --locked"):
         FlowerEngine(tmp_path)
+
+
+# ---------------------------------------------------------------------------------------- the log
+def test_both_engines_log_the_same_events(
+    small_dataset: Path, tmp_path: Path, in_process: InProcessSimulation
+) -> None:
+    """Only the first event differs, because it says which engine was asked for."""
+    engines = {"native": NativeEngine, "flower": FlowerEngine}
+    logs = []
+    for name, engine in engines.items():
+        engine(small_dataset).run(config_for(small_dataset, name), 0, tmp_path / name)
+        logs.append(without_clock(read_events(tmp_path / name / "events.jsonl")))
+    assert logs[0][1:] == logs[1][1:]
+    assert len([event for event in logs[0] if event["event"] == "round_finished"]) == 10
+
+
+def test_an_error_of_flower_reaches_the_log(caplog: pytest.LogCaptureFixture) -> None:
+    """Its progress lines do not. Afterwards Flower prints by itself again."""
+    flower = logging.getLogger("flwr")
+    before = flower.level, flower.handlers
+    with caplog.at_level(logging.INFO, "ambagai"), runtime._errors_of_flower_in_the_log():
+        flower.info("starting")
+        flower.error("the superlink is gone")
+    [record] = [r for r in caplog.records if r.name.startswith("ambagai")]
+    assert (record.levelname, record.getMessage()) == ("ERROR", "the superlink is gone")
+    assert (flower.level, flower.handlers) == before
