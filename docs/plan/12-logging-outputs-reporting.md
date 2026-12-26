@@ -19,7 +19,7 @@ runs/<experiment>/<condition_id>/seed_<k>/
   mechanism_state.parquet  # one row per (round, station), schema below
   summary.json             # run-level metrics (10-evaluation-metrics-statistics.md) and final_model_hash
   final_model.pt           # the final global model's state dict; only with `log.save_final_model`
-  log.txt                  # start, end or the reason the run stopped, times in UTC
+  log.txt                  # start, hash of the first model, warnings, end or the reason the run stopped, times in UTC
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example

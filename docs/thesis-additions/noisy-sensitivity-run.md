@@ -251,8 +251,7 @@ f(s, t) = exp(level x Z(s, t))
 
 The draft text gives no citation for the last three, and says that the levels are assumed.
 
-Yang et al. (2024) is not in the reviewed Zotero library yet, so it has to be read there first before any new text
-leans on it. The draft text above does not use it.
+Yang et al. (2024) is in the reviewed Zotero library. The draft text above does not use it.
 
 ## How to get the numbers again
 

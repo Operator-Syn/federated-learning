@@ -164,5 +164,6 @@ every round; with either level none has. The write-up for the thesis, with worke
 
 ## Logged per run
 
-`avail.npy`, `u.npy`, `b.npy`, `d.npy`, `D`, count of stations with d(s) > D, the tier vector, and the
-assigned probability vector. With noise on, also every d(s, t) and how often each station is late (chapter 12).
+`availability.npy` (the matrix), `timing.json` (u, b and d per station, D, B and the count of stations with
+d(s) > D) and `tiers.json` (the tier and assigned probability per station). With noise on, also every d(s, t) and
+how often each station is late. Chapter 12 describes each file.

@@ -56,13 +56,15 @@ Everything random that both approaches must share is generated before round 1.
 ```
 setup(config, seed):
     streams      = derive_streams(seed)                 # see 09-fl-engine.md
-    clients      = data.load_clients(config.data)
+    files        = training.find_prepared_data(config)    # refuses a missing, stale or half finished build
+    model        = models.build_model(config.model, input_shape, streams.model_init)
+    w1           = models.get_params(model)
+    data         = training.load_run_data(files, model.input_kind)     # rows per station, pooled val and test
+    B            = parameter count x 4 bytes
     avail[t, s]  = availability.generate(config.scenario, tiers, T, streams.availability)
     speed, bw    = timing.draw(config.timing, streams.timing)
     d[s]         = timing.round_time(n[s], E, speed[s], bw[s], B)      # Eq 3.15
     D            = timing.deadline(d, config.timing)                   # Eq 3.16
-    model        = models.build_model(config.model, input_shape, streams.model_init)
-    w0           = models.get_params(model)
     selector     = selection.build(config.selection, n, K, T)          # floor wrapper around mechanism
     c[s] = 0                                                           # selection counts
 
@@ -75,14 +77,16 @@ for t in 1..T:
     S = selector.select(t, candidates, V, K, c) # floor first (always from V, Eq 3.12), then the mechanism's own rule
     returned = { s in S : avail[t, s] }          # Ch3 3.4.1, 3.4.4: every reachable selected station returns
                                                  # (timing.timeout_reachable = false; see Q18 for d[s] > D)
-    updates  = { s : training.local_train(model, w_t, clients[s], config.train, streams.local(s, t)) for s in returned }
-    w_{t+1}  = selector.aggregate(w_t, updates, S, returned)          # Eq 3.6, 3.11 or the mechanism's own
-               (if returned is empty: w_{t+1} = w_t)
+    updates  = { s : training.local_train(model, w_t, data.train[s], config.train, streams.local(s, t)) for s in returned }
+    rejected   = { s in returned : updates[s] has a NaN or infinite value }   # ASSUMPTION, see 09
+    aggregated = returned - rejected                                  # A(t)
+    w_{t+1}  = selector.aggregate(w_t, updates of aggregated, S, aggregated)  # Eq 3.6, 3.11 or the mechanism's own
+               (if aggregated is empty: w_{t+1} = w_t)
     duration = timing.round_duration(S, returned, d, D)
     c[s] += 1 for s in S
-    selector.observe(t, S, returned)            # e.g. F3AST rate update, Eq 3.10
+    selector.observe(t, S, returned)            # e.g. F3AST rate update, Eq 3.10; a rejected station did answer
     val = metrics.evaluate(w_{t+1}, val_pooled)  # every round, for curves and time to threshold
-    log.round(t, S, candidates, returned, floor_stations, duration, val)
+    log.round(t, V, S, returned, rejected, duration, val, selector.state_for_log())
 
 test = metrics.evaluate(w_{T+1}, test_pooled, per_station=True)
 log.summary(...)
