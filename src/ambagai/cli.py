@@ -452,6 +452,11 @@ def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
     typer.echo(f"finished {summary.condition_id}, seed {summary.seed}: {summary.T} rounds")
     typer.echo(f"balanced accuracy, validation: {metrics['overall_val_ba_final']:.3f}")
     typer.echo(f"balanced accuracy, test: {metrics['overall_test_ba']:.3f}")
+    if summary.failures.attempts:
+        typer.echo(
+            f"failed trainings: {summary.failures.recovered} recovered, "
+            f"{summary.failures.skipped} skipped"
+        )
     typer.echo(f"final model: {summary.final_model_hash}")
     typer.echo(f"run folder: {folder}")
 
