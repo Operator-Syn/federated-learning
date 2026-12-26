@@ -8,6 +8,7 @@ it describes (``label_settings.json``), not from its own config options.
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +18,13 @@ from ambagai.availability.tiers import assign_tiers_by_records, zero_allocation_
 from ambagai.config.schema import ResolvedConfig
 from ambagai.data import checks
 from ambagai.data.characterize import characterize, class_shares
+from ambagai.data.ingest import sha256_of
 from ambagai.data.paths import LABEL_SETTINGS_FILE, DataPaths
+from ambagai.logging.events import log_event
+
+_LOG = logging.getLogger(__name__)
+
+LABELLED_FILE = "labelled.parquet"
 
 
 class ReportError(RuntimeError):
@@ -51,7 +58,7 @@ def _load_report_inputs(paths: DataPaths) -> tuple[pd.DataFrame, pd.DataFrame, d
         ReportError: When a file is missing, that is ``data build`` has not run (or ran before
             the settings file existed).
     """
-    labelled_path = paths.processed / "labelled.parquet"
+    labelled_path = paths.processed / LABELLED_FILE
     window_path = paths.interim / "window.parquet"
     settings_path = paths.processed / LABEL_SETTINGS_FILE
     if not all(p.is_file() for p in (labelled_path, window_path, settings_path)):
@@ -170,4 +177,15 @@ def report(config: ResolvedConfig, root: Path) -> dict[str, Path]:
         ),
     )
     paths.tables.mkdir(parents=True, exist_ok=True)
-    return {name: _write_table(paths.tables, name, frame, title) for name, frame, title in tables}
+    written = {
+        name: _write_table(paths.tables, name, frame, title) for name, frame, title in tables
+    }
+    log_event(
+        _LOG,
+        "tables_written",
+        f"wrote {len(written)} tables",
+        # The hash names the build that the tables describe.
+        labelled_sha256=sha256_of(paths.processed / LABELLED_FILE),
+        rows={name: len(frame) for name, frame, _ in tables},
+    )
+    return written

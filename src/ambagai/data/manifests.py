@@ -10,12 +10,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from ambagai.data import checks
 from ambagai.data.ingest import sha256_of
+from ambagai.logging.events import log_event
+from ambagai.logging.stopwatch import Stopwatch
+
+_LOG = logging.getLogger(__name__)
 
 # Bump to rebuild every stage on purpose, for a change the code hash cannot see.
 STAGE_VERSION = "m1-1"
@@ -127,8 +132,14 @@ def _output_hashes(outputs: list[Path]) -> dict[str, str]:
     return {_output_key(p, outputs[0]): sha256_of(p) for p in outputs if p.is_file()}
 
 
-def _fresh(outputs: list[Path], stage_hash: str, inputs: dict[str, str]) -> bool:
-    """Whether a stage can be skipped because nothing it depends on changed.
+def _changed_inputs(stored: dict[str, str], current: dict[str, str]) -> list[str]:
+    """Name the inputs whose hash is not the stored one, new and missing inputs included."""
+    names = sorted(stored.keys() | current.keys())
+    return [name for name in names if stored.get(name) != current.get(name)]
+
+
+def _why_stale(outputs: list[Path], stage_hash: str, inputs: dict[str, str]) -> str | None:
+    """Say why a stage has to run again, or that it can be skipped because nothing changed.
 
     A stage is fresh when its manifest and every output exist, the stored config hash and input
     hashes equal the current ones, and every output file still has the hash stored for it. Every
@@ -141,17 +152,21 @@ def _fresh(outputs: list[Path], stage_hash: str, inputs: dict[str, str]) -> bool
         inputs: Current input name to SHA-256.
 
     Returns:
-        True when the stage is up to date.
+        The first reason found, or None when the stage is up to date.
     """
     manifest = _manifest_path(outputs[0])
     if not manifest.is_file() or not all(p.exists() for p in outputs):
-        return False
+        return "an output is missing"
     stored = json.loads(manifest.read_text())
-    if stored.get("config_hash") != stage_hash or stored.get("inputs") != inputs:
-        return False
+    if stored.get("config_hash") != stage_hash:
+        return "its settings or the data code changed"
+    if changed := _changed_inputs(stored.get("inputs", {}), inputs):
+        return f"changed inputs: {', '.join(changed)}"
     # Compare file by file, so an output edited by hand is caught even when its name stayed.
     hashes = stored.get("outputs", {})
-    return all(hashes.get(key) == sha256 for key, sha256 in _output_hashes(outputs).items())
+    if any(hashes.get(key) != sha256 for key, sha256 in _output_hashes(outputs).items()):
+        return "an output was changed after it was written"
+    return None
 
 
 def _write_manifest(
@@ -196,11 +211,25 @@ def run_stage(
         force: Rerun even when the stage is fresh.
         compute: Writes the outputs and returns the row count for the manifest.
     """
-    if not force and _fresh(outputs, stage_hash, inputs):
+    reason = "forced" if force else _why_stale(outputs, stage_hash, inputs)
+    if reason is None:
+        log_event(_LOG, "stage_reused", f"{stage}: up to date, reused", stage=stage)
         result.skipped.append(stage)
         return
+    log_event(_LOG, "stage_started", f"{stage}: running, {reason}", stage=stage, reason=reason)
+    watch = Stopwatch()
     outputs[0].parent.mkdir(parents=True, exist_ok=True)
     rows = compute()
     # The manifest is written only after compute returns, so a stage that raised stays stale.
     _write_manifest(stage, outputs, stage_hash, inputs, rows)
+    log_event(
+        _LOG,
+        "stage_finished",
+        f"{stage}: wrote {rows:,} rows",
+        stage=stage,
+        rows=rows,
+        first_output=outputs[0].name,
+        sha256=sha256_of(outputs[0]),
+        clock={"seconds": watch.seconds},
+    )
     result.ran.append(stage)
