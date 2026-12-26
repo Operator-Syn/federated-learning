@@ -162,3 +162,10 @@ def test_cli_data_build_without_workbooks_is_a_data_error(
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, ["data", "build", "--set", f"data.raw_dir={tmp_path / 'raw'}"])
     assert result.exit_code == 3 and "does not exist" in result.output
+
+
+def test_a_code_change_rebuilds_every_stage(workspace, monkeypatch: pytest.MonkeyPatch) -> None:
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    monkeypatch.setattr("ambagai.data.pipeline.code_hash", lambda: "different code")
+    assert len(build(config(overrides), root, strict=False).ran) == 6
