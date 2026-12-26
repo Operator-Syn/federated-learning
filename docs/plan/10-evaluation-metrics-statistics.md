@@ -60,7 +60,10 @@ runs that reached it. `ASSUMPTION`: these runs are left out of the paired test f
 only when both approaches reached tau), and the count of dropped pairs is reported.
 
 Order dependency: tau needs Experiment 1's S0 baseline runs over the 10 seeds (Eq 3.19), so compute it once and store
-it in `results/tau.json`; later analyses read it from there.
+it in `results/tau.json`; later analyses read it from there. The file also has the seeds, their scores and the
+config hash of the condition, so a tau made with other settings can be recognised. The runs themselves cannot
+know tau, so `time_to_tau` and `reached_tau` stay null in `summary.json`, and the analysis works them out
+from `rounds.parquet` and `tau.json` (`ASSUMPTION`; a finished run folder is never changed).
 
 ## Round duration (Ch3 3.5.4, Eq 3.20)
 
