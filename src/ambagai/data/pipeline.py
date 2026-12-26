@@ -37,9 +37,9 @@ import pandas as pd
 
 from ambagai.availability.tiers import tier_summary
 from ambagai.config.schema import ResolvedConfig
-from ambagai.data import checks
+from ambagai.data import checks, stage_events
 from ambagai.data.clean import clean, flag_artefacts, station_ids
-from ambagai.data.clients import write_clients
+from ambagai.data.clients import client_sizes, write_clients
 from ambagai.data.features import SEQ_STEP_FIELDS, FeatureSet, build_features
 from ambagai.data.ingest import (
     IngestError,
@@ -913,21 +913,29 @@ def build(
     files = find_workbooks(paths.raw)
     _require_listed_workbooks(paths, files)
     _require_known_medicines(config, paths, files)
+    stage_events.log_workbooks(files)
     file_hashes = {f.medicine: f.sha256 for f in files}
     months = months_between(*config.data.window)
 
     # Each stage reads its output back from disk, so a skipped stage feeds the next one the same
-    # way a computed one does.
+    # way a computed one does. It is also what each stage's event is counted from.
     cells = _ingest_stage(result, paths, files, file_hashes, expected_stations, force)
+    stage_events.log_cells(cells)
     # Recorded corrections go in before cleaning; a cell that still needs a decision stops here.
     prepared = prepare_cells(cells, config, paths)
+    stage_events.log_corrections(prepared)
     relabelled, station_list = _clean_stage(result, paths, prepared, config, force)
+    stage_events.log_cleaned(relabelled)
     window = _window_stage(result, paths, relabelled, config, force)
+    stage_events.log_window(relabelled, window, config)
     labelled = _labels_stage(result, paths, window, config, months, force)
+    stage_events.log_labels(labelled, config)
     spec = _feature_spec(config, paths)
     result.feature_hash = spec.fhash
     flat = _features_stage(result, paths, spec, labelled, config, months, force)
+    stage_events.log_features(labelled, flat, _read_json(spec.meta))
     client_manifest = _clients_stage(result, paths, spec, flat, station_list, force)
+    stage_events.log_clients(flat, client_sizes(flat, station_list))
 
     # The checks run on every build, skipped stages included.
     stages = _StageOutputs(
@@ -945,11 +953,14 @@ def build(
     groups = load_groups(paths.groups_file(config))
     summary = report_quality(prepared, window, groups, station_tiers(window, config), config, paths)
     log_quality(result.log, summary)
+    stage_events.log_quality_summary(summary)
+    stage_events.log_checks(result.log)
     result.outputs = {
         "cleaning_log": _write_log(result.log, paths),
         "features": spec.flat,
         "clients": paths.clients,
     }
+    stage_events.log_build(result)
     if strict:
         result.log.raise_if_failed()
     return result

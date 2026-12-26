@@ -1,4 +1,4 @@
-"""The columns of the three per-round tables of a run folder (plan chapter 12).
+"""The columns of the four per-round tables of a run folder (plan chapter 12).
 
 ================================ ====================================
 file                             one row per
@@ -6,6 +6,7 @@ file                             one row per
 ``rounds.parquet``               round
 ``station_rounds.parquet``       round and selected station
 ``mechanism_state.parquet``      round and station, all 47 of them
+``training_failures.parquet``    failed try of a station to train
 ================================ ====================================
 
 Stations are positions 0 to 46, the order of ``tiers.json``. A column marked ``nullable=False`` has
@@ -45,6 +46,7 @@ _ROUND_FACTS = [
     _always("aggregated", STATION_LIST),
     _always("timeouts", STATION_LIST),
     _always("unreachable", STATION_LIST),
+    _always("failed", STATION_LIST),
     _always("duration", pa.float64()),
     _always("cum_time", pa.float64()),
 ]
@@ -58,7 +60,13 @@ _VALIDATION_SCORES = [
     _sometimes("val_loss_weighted"),
 ]
 ROUNDS = pa.schema(
-    [*_ROUND_FACTS, *_VALIDATION_SCORES, _sometimes("h_r"), _always("weight_sum", pa.float64())]
+    [
+        *_ROUND_FACTS,
+        *_VALIDATION_SCORES,
+        _sometimes("h_r"),
+        _always("weight_sum", pa.float64()),
+        _always("model_change", pa.float64()),
+    ]
 )
 
 STATION_ROUNDS = pa.schema(
@@ -69,7 +77,22 @@ STATION_ROUNDS = pa.schema(
         _always("reason", pa.string()),
         _always("round_time", pa.float64()),
         _sometimes("train_loss"),
+        _always("epoch_losses", pa.list_(pa.float64())),
+        _sometimes("update_size"),
         _always("weight", pa.float64()),
+    ]
+)
+
+# No rows in a run without failures. The text columns are empty, not null, where nothing applies.
+TRAINING_FAILURES = pa.schema(
+    [
+        _always("round", pa.int32()),
+        _always("station", pa.int32()),
+        _always("attempt", pa.int32()),
+        _always("kind", pa.string()),
+        _always("error", pa.string()),
+        _always("message", pa.string()),
+        _always("outcome", pa.string()),
     ]
 )
 

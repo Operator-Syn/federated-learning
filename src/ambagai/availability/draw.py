@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
+from ambagai.availability.events import log_availability
 from ambagai.availability.scenarios import build_scenario
 from ambagai.availability.tiers import assign_tiers
 from ambagai.config.schema import ResolvedConfig
@@ -63,7 +64,7 @@ def draw_availability(
     assigned = assign_tiers(shares, config.tiers, rng).sort_values("station_id")
     station_tiers = tuple(assigned["tier"])
     model = build_scenario(config, station_tiers)
-    return RunAvailability(
+    availability = RunAvailability(
         scenario=config.availability.scenario,
         assignment=config.tiers.assignment,
         station_ids=tuple(assigned["station_id"]),
@@ -71,3 +72,5 @@ def draw_availability(
         probabilities=model.assigned_probability(),
         online=model.generate(config.fl.T, rng),
     )
+    log_availability(availability)
+    return availability

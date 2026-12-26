@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ambagai.logging.training_failures import FailureCounts
 from ambagai.logging.whole_files import write_whole
 
 SUMMARY_FILE = "summary.json"
@@ -58,6 +59,8 @@ class RunSummary:
         D: the deadline.
         n_stations_d_gt_D: stations whose usual round time d(s) is past the deadline.
         final_model_hash: SHA-256 of the final global model's parameters.
+        failures: how often stations failed. A run that skipped one should be repeated before its
+            numbers are used (plan chapter 09).
         metrics: values for any of :data:`METRIC_FIELDS`.
     """
 
@@ -68,6 +71,7 @@ class RunSummary:
     D: float
     n_stations_d_gt_D: int
     final_model_hash: str
+    failures: FailureCounts = FailureCounts()
     metrics: Mapping[str, object] = field(default_factory=dict)
 
 
@@ -95,6 +99,10 @@ def summary_payload(summary: RunSummary) -> dict[str, object]:
         "D": summary.D,
         "n_stations_d_gt_D": summary.n_stations_d_gt_D,
         "final_model_hash": summary.final_model_hash,
+        "n_failed_attempts": summary.failures.attempts,
+        "n_recovered_trainings": summary.failures.recovered,
+        "n_skipped_trainings": summary.failures.skipped,
+        "has_skipped_trainings": summary.failures.skipped > 0,
         **{name: summary.metrics.get(name) for name in METRIC_FIELDS},
     }
 

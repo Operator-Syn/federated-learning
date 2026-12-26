@@ -21,6 +21,7 @@ from ambagai.logging.provenance import (
     library_versions,
     manifest_hashes,
     start_provenance,
+    utc_now,
 )
 
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
@@ -112,7 +113,7 @@ def test_the_record_names_no_person_folder_or_computer(tmp_path: Path) -> None:
     """Every text value is checked against this computer's own names and paths."""
     manifest = tmp_path / "manifest.json"
     manifest.write_bytes(b"{}")
-    record = start_provenance(ResolvedConfig(), 0, {"clients": manifest})
+    record = start_provenance(ResolvedConfig(), 0, {"clients": manifest}, utc_now())
     text = json.dumps(record)
     assert str(tmp_path) not in text and str(Path.home()) not in text
     assert "@" not in text and "/" not in text
@@ -129,7 +130,7 @@ def test_the_record_names_no_person_folder_or_computer(tmp_path: Path) -> None:
 def test_the_record_identifies_the_settings() -> None:
     """Condition, hash and seed, with the end still open."""
     config = ResolvedConfig()
-    record = start_provenance(config, 4, {})
+    record = start_provenance(config, 4, {}, utc_now())
     assert (record["config_hash"], record["seed"]) == (config.config_hash(), 4)
     assert record["condition_id"] == config.condition_id()
     assert record["ended_at"] is None and record["data_manifests"] == {}

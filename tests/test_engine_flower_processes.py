@@ -15,18 +15,20 @@ import time
 from collections.abc import Iterator
 from pathlib import Path
 
+import pandas as pd
 import psutil
 import pytest
 
 from ambagai.config.schema import ResolvedConfig
+from ambagai.engine import updates
 from ambagai.engine.flower import ending, runtime
-from ambagai.engine.flower.messages import StationFailedError
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.native import NativeEngine
 from tests.engine_faults import (
     KILL_ONCE_VARIABLE,
     TRAINING_VARIABLE,
-    crashes_beside_a_slow_one,
+    dies_at_bhs05_and_hangs_at_bhs06,
+    fails_at_bhs05_and_bhs06,
     is_killed_once,
 )
 from tests.needs_ray import WITHOUT_RAY
@@ -35,7 +37,14 @@ from tests.small_dataset import small_config
 
 ray = pytest.importorskip("ray", reason=WITHOUT_RAY, exc_type=ModuleNotFoundError)
 
-ENGINE_FILES = {"config.resolved.yaml", "log.txt", "provenance.json", "summary.json"}
+ENGINE_FILES = {
+    "config.resolved.yaml",
+    "events.jsonl",
+    "log.txt",
+    "provenance.json",
+    "summary.json",
+}
+FAILURES_FILE = "training_failures.parquet"
 
 
 def ten_rounds(root: Path, *overrides: str) -> ResolvedConfig:
@@ -93,24 +102,37 @@ def test_flower_equals_native_with_any_number_of_workers_and_after_a_kill(
     FlowerEngine(small_dataset, train=is_killed_once).run(three_workers, 0, three)
     assert marker.exists()
     assert differing_files(native, one) <= ENGINE_FILES
-    assert differing_files(native, three) <= ENGINE_FILES
+    assert differing_files(native, three) <= {*ENGINE_FILES, FAILURES_FILE}
+    failures = pd.read_parquet(three / FAILURES_FILE)
+    assert failures[["attempt", "kind", "outcome"]].to_numpy().tolist() == [
+        [1, "worker_died", "recovered"]
+    ]
 
 
-def test_an_error_at_a_station_ends_the_run_cleanly(
+def test_a_station_whose_process_dies_or_never_ends_is_skipped(
     small_dataset: Path,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     leaves_nothing_behind: None,
 ) -> None:
-    """Another station is still training when one fails. The message names the station that failed,
-    and no folder looks finished."""
-    monkeypatch.setenv(TRAINING_VARIABLE, str(tmp_path / "training"))
-    config = everyone_online(small_dataset)
-    with pytest.raises(StationFailedError, match=r"(?s)round 1: station \d+ failed: .*made up"):
-        FlowerEngine(small_dataset, train=crashes_beside_a_slow_one).run(
-            config, 0, tmp_path / "run"
-        )
-    assert not (tmp_path / "run").exists()
+    """Station 4 kills its worker process at both tries and station 5 never comes back. The round
+    goes on without them, with the result of the native engine for two stations that fail."""
+    everyone = ("fl.K=47", "fl.T=1", "availability.scenario=S0", "engine.workers=2")
+    monkeypatch.setattr(updates, "local_train", fails_at_bhs05_and_bhs06)
+    native, flower = tmp_path / "native", tmp_path / "flower"
+    config = ten_rounds(small_dataset, *everyone, "engine.name=native")
+    NativeEngine(small_dataset).run(config, 0, native)
+    monkeypatch.setattr(runtime, "_PATIENCE_S", 15.0)
+    engine = FlowerEngine(small_dataset, train=dies_at_bhs05_and_hangs_at_bhs06)
+    engine.run(ten_rounds(small_dataset, *everyone), 0, flower)
+    assert differing_files(native, flower) <= {*ENGINE_FILES, FAILURES_FILE}
+    failures = pd.read_parquet(flower / FAILURES_FILE)
+    assert list(zip(failures["station"], failures["kind"], strict=True)) == [
+        (4, "worker_died"),
+        (4, "worker_died"),
+        (5, "no_answer"),
+        (5, "no_answer"),
+    ]
 
 
 # Runs the engine in a program of its own, so that a test can stop that program.
@@ -163,6 +185,9 @@ def test_a_run_stopped_during_training_ends_and_leaves_nothing_behind(
             time.sleep(0.1)
         started = psutil.Process(program.pid).children(recursive=True)
         program.send_signal(sent)
+        if sent == signal.SIGTERM:
+            # Some programs, such as timeout, send it twice.
+            program.send_signal(sent)
         assert program.wait(timeout=60) == status
     finally:
         program.kill()

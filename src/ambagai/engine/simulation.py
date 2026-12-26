@@ -23,9 +23,11 @@ from ambagai.engine.seeds import SeedStreams, derive_streams
 from ambagai.logging.round_record import RunFacts
 from ambagai.models.base import Classifier
 from ambagai.models.build import build_model
+from ambagai.models.events import log_model
 from ambagai.models.params import Params, count_parameters, get_params
 from ambagai.selection.base import RunContext, Selector
 from ambagai.selection.build import build_selector, selection_stream
+from ambagai.training.events import log_class_weights, log_prepared_data
 from ambagai.training.prepared import find_prepared_data
 from ambagai.training.stations import RunData, load_run_data, read_input_shape
 
@@ -95,6 +97,7 @@ def prepare(
     check_every_level(data.test)
     # The upload time depends on the model's size, which is known only now (Eq 3.15).
     config = config.with_model_size(count_parameters(model))
+    log_class_weights(data, config.train)
     selector = build_selector(config)
     selector.reset(RunContext(data.n_train, config.fl.K, config.fl.T, streams))
     return Simulation(
@@ -128,5 +131,10 @@ def load_simulation(config: ResolvedConfig, seed: int, root: Path) -> Simulation
     pin_determinism(config.engine)
     files = find_prepared_data(config, root)
     streams = derive_streams(seed)
-    model = build_model(config.model, read_input_shape(files), streams.model_init)
+    shape = read_input_shape(files)
+    model = build_model(config.model, shape, streams.model_init)
+    # Logged here and not where they are made: the stations read the data and build a model too,
+    # and the log would then hold the run's own several times.
+    log_prepared_data(files)
+    log_model(model, config.model, shape)
     return prepare(config, load_run_data(files, model.input_kind), model, streams)

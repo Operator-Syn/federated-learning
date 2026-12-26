@@ -62,7 +62,7 @@ is exact on the same machine and library versions; another processor or torch ve
 Three groups of stations stay apart in every round and in the log:
 
 - **selected**, S(t): chosen by the mechanism;
-- **returned**: selected and answered. They set the round duration and are what `selector.observe` gets;
+- **returned**: selected and answered. They are what `selector.observe` gets;
 - **aggregated**, A(t): returned with a usable model. Only these are averaged (Eq 3.6) and count in the
   participation rate (Eq 3.17).
 
@@ -70,6 +70,34 @@ Three groups of stations stay apart in every round and in the log:
 rejected. It is never averaged, because one such value would spread to every station. The run writes a warning,
 lists the station in the round's `rejected` column and goes on. When every update of a round is rejected, the
 global model carries over as in an empty round.
+
+### When a station fails
+
+Yash, Dec 26: retry once, then skip, then log. An error at a station never stops a run, on either engine
+(`engine/attempts.py`). A station fails when its training raises an error, its worker process dies, it does
+not finish in time, or it reports another number of training rows than the server counted.
+
+1. **Second try.** The station trains once more in the same round, from the same global model, rows, seed and
+   round number. A passing problem therefore leaves every result as if nothing had happened.
+2. **Skip.** After two failed tries the round goes on without the station. To the server and the mechanism it
+   looks like a station that did not answer: not in `returned`, no averaging weight, not counted as taking part
+   (Eq 3.17). When every station fails, the global model carries over as in an empty round.
+3. **Log.** Every failed try is in `training_failures.parquet` and in the event log, a skipped station is in the
+   round's `failed` list, and `summary.json` has the counts (chapter 12). A run that skipped a station says so
+   at the end, so that it can be repeated before its numbers are used: if the error hit one approach and not the
+   other, the two runs of a pair no longer faced the same conditions.
+
+`ASSUMPTION`, because Chapter 3 says only that a mechanism must account for clients that fail to return an
+update (3.2): a skipped station makes the round last until D, like one that is offline, and a station that
+recovers on its second try changes nothing about the simulated time.
+
+The time limit is part of the Flower engine. The native engine trains in its own process and cannot cut a
+station off: a station that never finishes keeps the run waiting until someone stops it, and when that one
+process dies the run is over and leaves no finished folder.
+
+What is not a station's failure still stops the run with a message: a wrong config, prepared data that is
+missing or stale before round 1, a mechanism's wrong choice, a full disk, Ctrl+C, and workers that cannot start
+at all.
 
 The loop also stops when a mechanism returns a wrong selection: a station twice, one that is not a candidate, or
 another number than K (or than all candidates when there are fewer than K).
@@ -79,10 +107,11 @@ another number than K (or than all candidates when there are fewer than K).
 | Module | Job |
 |---|---|
 | `engine/flower/__init__.py` | switches off the usage reports of Flower and Ray before either loads |
-| `engine/flower/messages.py` | what the server and a station send each other: the model and the round, and the trained model, n(s) and loss back |
+| `engine/flower/messages.py` | what the server and a station send each other: the model and the round, and the trained model, n(s) and the losses back |
 | `engine/flower/station.py` | the station's side: reads its own rows and trains with `training/local.py` |
 | `engine/flower/strategy.py` | the server's side: a Flower `Strategy` around the shared round steps |
-| `engine/flower/grid.py` | waits for the replies of a round, and gives up on a silent station |
+| `engine/flower/attempt_files.py` | keeps note of a station's tries in files, so that they are still known after a worker process died |
+| `engine/flower/grid.py` | waits for the replies of a round, and has the busy workers killed when none comes |
 | `engine/flower/runtime.py` | starts Flower's simulation with `engine.workers` processes |
 | `engine/flower/ending.py` | makes sure that it always ends and leaves no process behind, also after an error or an interrupt |
 
@@ -90,18 +119,17 @@ another number than K (or than all candidates when there are fewer than K).
   the order the stations were selected, and each station's shuffling comes from `local(s, t)`, so neither the
   order nor the number of workers changes a result. A run folder differs from the native one only in
   `config.resolved.yaml` (the engine's name), `summary.json` (config hash and condition id), `provenance.json`
-  and `log.txt`.
+  and the times and first event of the log.
 - **Nothing of Flower's own choosing.** Its sampling of clients, its minimum number of clients, its scoring of
   the first model as round 0 and its scoring at the stations are not used.
-- **Data stays at the station.** Messages hold model parameters, the round number, n(s) and a loss, never rows.
-- **Failures** (`ASSUMPTION`): a killed worker process starts again and trains its station again, with the same
-  result. An error in a station's code, or no reply for 10 minutes, stops the run with the round and the station
-  in the message and leaves no finished folder. It is not logged as "did not return", which would change who took
-  part and break the comparison between approaches. In M10, with real stations, it does count as not returned.
+- **Data stays at the station.** Messages hold model parameters, the round number, n(s) and the losses, never rows.
+- **Failures.** A worker process that dies is started again and its station gets its second try. When no reply
+  comes for 10 minutes, the workers that are still busy are killed, which ends that try in the same way. See
+  "When a station fails" above.
 - **Stopping a run.** After Ctrl+C or the system's stop signal the stations that are training finish first,
   Flower ends in its usual order, and the program leaves with the usual status (130 and 143). A worker that is
   still busy 30 seconds later is killed. No process, scratch folder or finished run folder is left. A second Ctrl+C
-  cuts this clean-up short and can leave a scratch folder (`ray-...`) in the temporary folder.
+  cuts this clean-up short and can leave a scratch folder (`ray-...` or `attempts-...`) in the temporary folder.
 - **Speed.** Starting and stopping the workers takes about 15 seconds per run and a round at least 0.1 seconds,
   because Flower looks for new messages ten times a second. A 150-round MLP baseline under S2 with K = 10 took
   about 35 seconds with 3 workers and 15 seconds on the native engine (4 cores, Dec 26).

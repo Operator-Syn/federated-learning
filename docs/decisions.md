@@ -293,6 +293,16 @@ Examples of the hand-made rounds, with a deadline D of 100:
 - **Decided by:** Yash (Dec 26: "Keep Flower"; "We should've built flower at this point")
 - **Supporting runs:** `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py` on made-up data. On the real data, both engines: the baseline under S2 (K = 10, 150 rounds, seed 0, and once more on Flower), the LSTM for 30 rounds, the high noise level with late updates dropped for 150 rounds, and K = 47 under S0 for 15 rounds.
 
+## 2026-12-26: A station that fails is tried again, then skipped, and always logged
+
+- **Date:** 2026-12-26
+- **Decision:** an error at a station no longer stops a run, on either engine. The station trains once more in the same round from the same starting point. If that fails too, the round goes on without it. Every failed try is recorded with its error, and a run that skipped a station is marked and says so at the end.
+- **Replaces:** the rule of the Flower engine that a station's error stops the run.
+- **Other ways looked at:** skip at once (a brief problem costs a station its turn), stop the run (blocks progress), and reuse the station's last update (mixes in old updates, which changes the averaging of Chapter 3).
+- **Assumed:** how a skipped station counts and how long its round lasts; see the entry on failing stations under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash (Dec 26: "retry once then skip then log"; "the logging is the most important aspect of this thesis since we need to understand it")
+- **Supporting runs:** `tests/test_engine_attempts.py`, and the parts on failing stations in `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py`. On the real data, planned failures of 15%, 60% and all trainings of the baseline end at the final models that a separate check had worked out before
+
 Entries for later milestones are added in the same format when decisions are made.
 
 ## 2026-12-26: One event log for every command
@@ -303,3 +313,22 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the file names, the JSON fields, `INFO` as the default level, and numbers rounded to eight digits in the log (the tables keep the exact ones).
 - **Decided by:** Yash (Dec 26: "the logging is the most important aspect of this thesis since we need to understand it - remember that and scan all the completed milestones for logging and implement robust logging")
 - **Supporting runs:** `tests/test_logging_events.py`, `tests/test_logging_files.py`
+
+## 2026-12-26: The data commands keep a log of every use
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai data build`, `data report`, `data correct` and `data accept` each write a log folder per use, and none is overwritten. The build log accounts for every row from the workbooks to the station files, with the reason for each row that is left out, and says why a stage ran again. `data correct` and `data accept` also log the earlier decision about a cell that a new one replaces, which the corrections file does not keep. `--verbose` shows the log on the screen.
+- **Unchanged:** every prepared table is byte for byte the same. The names of the feature files change once, because they carry a hash of the data code, so `ambagai data build` has to run again after this change.
+- **Decided by:** Yash (Dec 26: "scan all the completed milestones for logging and implement robust logging")
+- **Supporting runs:** `tests/test_data_logs.py`; the build on the 31 workbooks, compared with the build before the change
+
+## 2026-12-26: A run's log tells every round, also of a run that was stopped
+
+- **Date:** 2026-12-26
+- **Decision:** A run opens its folder and its event log before it reads the data. Each round is logged when it ends, with everything that happened to every selected station. A stopped run therefore shows every round it played, and a run that cannot start says why. When a stopped run is started again, the logs of the earlier tries stay in `earlier_tries/`. `ambagai run --verbose` shows the rounds on the screen.
+- **New numbers:** the loss of every local epoch and the size of the update per station (`epoch_losses` and `update_size` in `station_rounds.parquet`), and how far the global model moved per round (`model_change` in `rounds.parquet`). They explain what uneven data does to the training and change nothing about it.
+- **Unchanged:** the baseline under S2 (K = 10, 150 rounds, seed 0) ends at the same model on both engines as before.
+- **Size:** about 210 kB per run, so about 340 MB for the 1,640 runs of the study.
+- **Assumed:** the distance over all parameters (L2) as the size of an update.
+- **Decided by:** Yash (Dec 26: "scan all the completed milestones for logging and implement robust logging")
+- **Supporting runs:** `tests/test_run_logs.py`, `tests/test_logging_run_folder.py`, `tests/test_engine_flower.py`

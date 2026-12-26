@@ -6,23 +6,26 @@ plays the rounds, so the files of two engines have the same names, columns and m
 
 from __future__ import annotations
 
-import logging
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from pathlib import Path
 
+from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.conditions import write_conditions
 from ambagai.engine.evaluate import TestScores, score_test, score_validation
-from ambagai.engine.simulation import Simulation
+from ambagai.engine.events import log_rounds_end, log_scores
+from ambagai.engine.simulation import Simulation, load_simulation
 from ambagai.logging.final_model import write_final_model
+from ambagai.logging.provenance import data_manifests
 from ambagai.logging.round_record import ValidationScores
 from ambagai.logging.run_folder import start_run
 from ambagai.logging.runlog import ROUNDS_FILE, RunLog
 from ambagai.logging.summary import RunSummary
+from ambagai.logging.training_failures import warn_skipped
 from ambagai.models.params import Params, params_hash, set_params
 
-# Plays rounds 1 to T of a prepared run, writing warnings to the run's own log. Returns the final
-# global model w(T + 1) and the record of every round.
-PlayRounds = Callable[[Simulation, logging.Logger], tuple[Params, RunLog]]
+# Plays rounds 1 to T of a prepared run. Returns the final global model w(T + 1) and the record of
+# every round.
+PlayRounds = Callable[[Simulation], tuple[Params, RunLog]]
 
 
 # ------------------------------------------------------------------------------------- the results
@@ -69,6 +72,7 @@ def summarize(simulation: Simulation, seed: int, params: Params, rounds: RunLog)
     set_params(simulation.model, params)
     validation = score_validation(simulation.model, simulation.data.validation)
     test = score_test(simulation.model, simulation.data.test, simulation.n_stations)
+    log_scores(validation, test)
     return RunSummary(
         condition_id=config.condition_id(),
         config_hash=config.config_hash(),
@@ -77,28 +81,28 @@ def summarize(simulation: Simulation, seed: int, params: Params, rounds: RunLog)
         D=timing.deadline,
         n_stations_d_gt_D=timing.n_slower_than_deadline,
         final_model_hash=params_hash(params),
+        failures=rounds.failure_counts,
         metrics=summary_metrics(rounds, validation, test),
     )
 
 
 # ---------------------------------------------------------------------------------------- the run
 def run_simulation(
-    simulation: Simulation,
-    seed: int,
-    out_dir: Path,
-    manifests: Mapping[str, Path],
-    play: PlayRounds,
+    config: ResolvedConfig, seed: int, root: Path, out_dir: Path, play: PlayRounds
 ) -> RunSummary:
-    """Play a prepared run and write its folder.
+    """Prepare a run, play it and write its folder.
+
+    The folder and its log are opened before the data is read, so a run that cannot start leaves a
+    log that says why.
 
     The folder gets its final name only when every file is in it, so a run that is stopped at any
     point never looks complete (:mod:`ambagai.logging.run_folder`).
 
     Args:
-        simulation: the prepared run.
-        seed: its seed.
+        config: the resolved run config.
+        seed: the run's seed.
+        root: the repository root, which holds ``data/processed``.
         out_dir: the run's final folder.
-        manifests: the data manifests for ``provenance.json``; empty for made-up data.
         play: plays the rounds; this is where the engines differ.
 
     Returns:
@@ -106,16 +110,20 @@ def run_simulation(
 
     Raises:
         RunFolderError: when ``out_dir`` already holds a run or cannot be completed.
+        PreparedDataError: when ``data build`` has to run first.
+        NotImplementedError: when the mechanism or the floor is not built yet.
+        ValueError: when a setting or a value cannot be used (the message says which).
     """
-    config = simulation.config
-    with start_run(out_dir, config, seed, manifests) as run:
+    with start_run(out_dir, config, seed) as run:
+        simulation = load_simulation(config, seed, root)
+        run.describe(simulation.config, data_manifests(root))
         write_conditions(run.path, simulation.conditions)
-        # Two approaches run on one seed must show the same value here (plan chapter 09).
-        run.log.info("first model %s", params_hash(simulation.first_params))
-        params, rounds = play(simulation, run.log)
+        params, rounds = play(simulation)
+        log_rounds_end(rounds, params)
         summary = summarize(simulation, seed, params, rounds)
         rounds.write(run.path, config.log.round_level)
         if config.log.save_final_model:
             write_final_model(run.path, simulation.model.state_dict())
+        warn_skipped(summary.failures)
         run.finish(summary)
     return summary

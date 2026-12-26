@@ -21,7 +21,9 @@ docstring can document the arguments for readers of the code without showing up 
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import logging
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, NoReturn
@@ -30,6 +32,8 @@ import typer
 
 from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import ResolvedConfig
+from ambagai.logging.command_log import command_log
+from ambagai.logging.outputs import show_on_screen
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
@@ -66,6 +70,9 @@ ConfigOption = Annotated[
 SetOption = Annotated[
     list[str] | None,
     typer.Option("--set", "-s", help="Override a config key, e.g. --set fl.K=5. Repeatable."),
+]
+VerboseOption = Annotated[
+    bool, typer.Option("--verbose", "-v", help="Also show on the screen what the log is told.")
 ]
 
 
@@ -110,6 +117,45 @@ def _resolve(
         return load_config(experiment=experiment, config=config, overrides=overrides or [])
     except ConfigError as error:
         _fail(str(error), EXIT_USAGE)
+
+
+@contextmanager
+def _logged(
+    output: Path,
+    command: str,
+    config: ResolvedConfig,
+    options: Mapping[str, object],
+    data_errors: tuple[type[Exception], ...],
+    verbose: bool = False,
+) -> Iterator[None]:
+    """Run a data command with a log, and end it with a short message when the data is the problem.
+
+    A person without programming background can act on such a message; the log has the details. Any
+    other error is a bug and keeps its traceback.
+
+    Args:
+        output: the folder with the command's output; the log goes under it.
+        command: the command's name, for the log folder.
+        config: the resolved config.
+        options: the command's other options, for the log.
+        data_errors: the errors that mean a problem with the data.
+        verbose: also show the log's events on the screen (``--verbose``).
+
+    Yields:
+        Nothing; the command runs inside the block.
+
+    Raises:
+        typer.Exit: with ``EXIT_DATA`` on a data error.
+    """
+    if verbose:
+        show_on_screen(logging.INFO)
+    folder: Path | None = None
+    try:
+        with command_log(output, command, config, options) as folder:
+            yield
+    except data_errors as error:
+        _fail(f"{error}\nlog: {folder}", EXIT_DATA)
+    typer.echo(f"log: {folder}")
 
 
 def _not_implemented(command: str, milestone: str) -> NoReturn:
@@ -163,16 +209,19 @@ def data_build(
     config: ConfigOption = None,
     set_: SetOption = None,
     force: Annotated[bool, typer.Option(help="Rebuild even if outputs exist.")] = False,
+    verbose: VerboseOption = False,
 ) -> None:
     """Build interim and processed data from data/raw and assert every expected count (M1).
 
     Runs the stage chain of ``ambagai.data.pipeline.build`` from the current folder (the
-    repository root) and prints what ran and the check counts.
+    repository root) and prints what ran and the check counts. Its log goes into a folder of its own
+    under ``data/processed/logs/``.
 
     Args:
         config: extra YAML overlay (``--config``).
         set_: ``key=value`` overrides (``--set``).
         force: rebuild every stage even when its outputs are up to date (``--force``).
+        verbose: also show the log on the screen (``--verbose``).
 
     Raises:
         typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_DATA`` when the raw
@@ -184,13 +233,12 @@ def data_build(
     from ambagai.data.clients import ClientError
     from ambagai.data.corrections import CorrectionError
     from ambagai.data.ingest import IngestError
+    from ambagai.data.paths import DataPaths
     from ambagai.data.pipeline import build
     from ambagai.data.quality import QualityError
     from ambagai.data.relabel import RelabelError
     from ambagai.data.window import DuplicateCellError
 
-    # Every problem with the data itself ends as a short message and exit status 3, not a
-    # traceback, so a person without programming background can act on it.
     data_errors = (
         DataCheckError,
         IngestError,
@@ -202,11 +250,11 @@ def data_build(
     )
 
     resolved = _resolve(None, config, set_)
-    try:
+    output = DataPaths.from_config(resolved, Path.cwd()).processed
+    options = {"config": config, "set": set_, "force": force}
+    with _logged(output, "data-build", resolved, options, data_errors, verbose):
         result = build(resolved, Path.cwd(), force=force)
-    except data_errors as error:
-        _fail(str(error), EXIT_DATA)
-    _echo_build_summary(result)
+        _echo_build_summary(result)
 
 
 def _echo_build_summary(result: BuildResult) -> None:
@@ -233,6 +281,7 @@ def _echo_build_summary(result: BuildResult) -> None:
 def data_report(
     config: ConfigOption = None,
     set_: SetOption = None,
+    verbose: VerboseOption = False,
 ) -> None:
     """Write the prepared-dataset summary and characterization tables, T-data-1 to 3 (M1).
 
@@ -242,21 +291,22 @@ def data_report(
     Args:
         config: extra YAML overlay (``--config``).
         set_: ``key=value`` overrides (``--set``).
+        verbose: also show the log on the screen (``--verbose``).
 
     Raises:
         typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_DATA`` when ``data build``
             has not been run yet.
     """
     # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.data.paths import DataPaths
     from ambagai.data.pipeline import ReportError, report
 
     resolved = _resolve(None, config, set_)
-    try:
-        written = report(resolved, Path.cwd())
-    except ReportError as error:
-        _fail(str(error), EXIT_DATA)
-    for path in written.values():
-        typer.echo(f"wrote {path} (and .csv)")
+    output = DataPaths.from_config(resolved, Path.cwd()).tables
+    options = {"config": config, "set": set_}
+    with _logged(output, "data-report", resolved, options, (ReportError,), verbose):
+        for path in report(resolved, Path.cwd()).values():
+            typer.echo(f"wrote {path} (and .csv)")
 
 
 WorkbookArgument = Annotated[
@@ -361,19 +411,21 @@ def _record(
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.data.corrections import CorrectionError
     from ambagai.data.decide import record_decision
+    from ambagai.data.paths import DataPaths
 
     resolved = _resolve(None, config, set_)
-    try:
+    output = DataPaths.from_config(resolved, Path.cwd()).processed
+    command = "data-accept" if value is None else "data-correct"
+    options = {"sheet": sheet, "cell": cell, "value": value, "note": note}
+    with _logged(output, command, resolved, options, (CorrectionError,)):
         path, decision = record_decision(
             resolved, Path.cwd(), workbook, cell, value=value, note=note, sheet=sheet
         )
-    except CorrectionError as error:
-        _fail(str(error), EXIT_DATA)
-    what = "accepted as typed" if value is None else f"corrected to {value!r}"
-    typer.echo(
-        f"{decision.workbook}, {decision.sheet}!{decision.cell}: {decision.original!r} {what}"
-    )
-    typer.echo(f"recorded in {path}; run `ambagai data build` to apply it")
+        what = "accepted as typed" if value is None else f"corrected to {value!r}"
+        typer.echo(
+            f"{decision.workbook}, {decision.sheet}!{decision.cell}: {decision.original!r} {what}"
+        )
+        typer.echo(f"recorded in {path}; run `ambagai data build` to apply it")
 
 
 @app.command("run", help="Run one federated simulation for a config and seed.")
@@ -387,6 +439,7 @@ def run(
             "--out-dir", help="Run folder. Default: runs/<config name>/<condition>/seed_<seed>."
         ),
     ] = None,
+    verbose: VerboseOption = False,
 ) -> None:
     """Run one federated simulation for a config and seed.
 
@@ -398,6 +451,7 @@ def run(
         seed: the seed for this run (``--seed``).
         set_: ``key=value`` overrides (``--set``).
         out_dir: the run folder (``--out-dir``).
+        verbose: also show the log on the screen as the run goes on (``--verbose``).
 
     Raises:
         typer.Exit: with ``EXIT_USAGE`` when a setting or the run folder cannot be used,
@@ -424,21 +478,47 @@ def run(
         EvaluationError,
         ProvenanceError,
     )
-    setting_errors = (RunFolderError, ScenarioError, TimingError, TrainingError)
+    setting_errors = (ScenarioError, TimingError, TrainingError)
 
     resolved = _resolve(None, config, set_)
     root = Path.cwd()
+    if verbose:
+        show_on_screen(logging.INFO)
     try:
         engine = build_engine(resolved, root)
         folder = choose_run_folder(resolved, seed, config.stem, root, out_dir)
-        summary = engine.run(resolved, seed, folder)
     except NotImplementedError as error:
         _fail(str(error), EXIT_NOT_IMPLEMENTED)
-    except data_errors as error:
-        _fail(str(error), EXIT_DATA)
-    except setting_errors as error:
+    except RunFolderError as error:
         _fail(str(error), EXIT_USAGE)
+    try:
+        summary = engine.run(resolved, seed, folder)
+    except RunFolderError as error:
+        # Said without a log, because the folder may be another run's.
+        _fail(str(error), EXIT_USAGE)
+    except NotImplementedError as error:
+        _fail(_with_log(error, folder), EXIT_NOT_IMPLEMENTED)
+    except data_errors as error:
+        _fail(_with_log(error, folder), EXIT_DATA)
+    except setting_errors as error:
+        _fail(_with_log(error, folder), EXIT_USAGE)
     _echo_run_summary(summary, folder)
+
+
+def _with_log(error: Exception, folder: Path) -> str:
+    """Add to an error's message where the log of the stopped run is.
+
+    Args:
+        error: what stopped the run.
+        folder: the run's final folder.
+
+    Returns:
+        The message, with a second line when there is a log.
+    """
+    from ambagai.logging.run_folder import log_of_stopped_run
+
+    log = log_of_stopped_run(folder)
+    return str(error) if log is None else f"{error}\nlog: {log}"
 
 
 def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
@@ -452,6 +532,11 @@ def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
     typer.echo(f"finished {summary.condition_id}, seed {summary.seed}: {summary.T} rounds")
     typer.echo(f"balanced accuracy, validation: {metrics['overall_val_ba_final']:.3f}")
     typer.echo(f"balanced accuracy, test: {metrics['overall_test_ba']:.3f}")
+    if summary.failures.attempts:
+        typer.echo(
+            f"failed trainings: {summary.failures.recovered} recovered, "
+            f"{summary.failures.skipped} skipped"
+        )
     typer.echo(f"final model: {summary.final_model_hash}")
     typer.echo(f"run folder: {folder}")
 

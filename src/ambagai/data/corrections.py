@@ -281,22 +281,25 @@ def _text_at(cells: pd.DataFrame, row: object, field: str) -> str:
     return str(value)
 
 
-def record_correction(path: Path, correction: Correction) -> None:
+def record_correction(path: Path, correction: Correction) -> Correction | None:
     """Add one decision to the corrections file, replacing an earlier entry for the same cell.
 
     Args:
         path: The corrections file (created when absent).
         correction: The decision to record.
+
+    Returns:
+        The earlier decision about the same cell, which the file no longer holds, or None.
     """
-    existing = [
-        c for c in load_corrections(path if path.is_file() else None) if c.key != correction.key
-    ]
-    entries = [_entry(c) for c in [*existing, correction]]
+    existing = load_corrections(path if path.is_file() else None)
+    replaced = next((c for c in existing if c.key == correction.key), None)
+    entries = [_entry(c) for c in [*(c for c in existing if c != replaced), correction]]
     header = (
         "# Confirmed corrections of hand-typed mistakes (see src/ambagai/data/corrections.py).\n"
         "# Keep this file with the workbooks; it holds station data, so never commit it.\n"
     )
     path.write_text(header + yaml.safe_dump({"corrections": entries}, sort_keys=False))
+    return replaced
 
 
 def _entry(correction: Correction) -> dict[str, object]:

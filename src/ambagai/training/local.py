@@ -24,11 +24,14 @@ class LocalUpdate:
         n_rows: n(s), its training rows, for the weighted average (Eq 3.6).
         mean_loss: Mean training loss over the local epochs; NaN when it has no rows or its
             training ran away.
+        epoch_losses: Mean training loss of each local epoch, in order; empty without rows. They
+            show whether the station was still learning when it stopped.
     """
 
     params: Params
     n_rows: int
     mean_loss: float
+    epoch_losses: tuple[float, ...] = ()
 
 
 def local_train(
@@ -72,4 +75,4 @@ def local_train(
     # shuffles, so turning dropout on does not change the order of the batches.
     with torch_seeded_from(rng.spawn(1)[0]):
         losses = list(sgd_epochs(model, examples, config, config.local_epochs, rng))
-    return LocalUpdate(get_params(model), examples.n_rows, float(np.mean(losses)))
+    return LocalUpdate(get_params(model), examples.n_rows, float(np.mean(losses)), tuple(losses))

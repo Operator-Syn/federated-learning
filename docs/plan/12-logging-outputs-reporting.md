@@ -17,9 +17,12 @@ runs/<experiment>/<condition_id>/seed_<k>/
   rounds.parquet           # one row per round (schema below)
   station_rounds.parquet   # one row per (round, selected station), schema below
   mechanism_state.parquet  # one row per (round, station), schema below
+  training_failures.parquet # one row per failed try of a station, schema below; no rows in a normal run
   summary.json             # run-level metrics (10-evaluation-metrics-statistics.md) and final_model_hash
   final_model.pt           # the final global model's state dict; only with `log.save_final_model`
-  log.txt                  # start, hash of the first model, warnings, end or the reason the run stopped, times in UTC
+  log.txt                  # the event log to read, from the first step to the end or what stopped the run ("Event log" below)
+  events.jsonl             # the same events to analyse, with the numbers behind each
+  earlier_tries/<n>/       # only after a stopped run was started again: the two logs of each stopped try
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
@@ -30,12 +33,15 @@ the speed of a run and none of its results, so a condition has one id on every c
 
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
-leaves only the `unfinished_` folder, and starting it again begins from an empty one. A finished folder is
+leaves only the `unfinished_` folder, and starting it again begins from an empty one, but keeps the logs of
+the stopped tries in `earlier_tries/`. The folder and its log are opened before the data is read, so a run that
+cannot even start leaves a log that says why. A finished folder is
 never overwritten, whatever the settings, and two processes cannot work in the same one: the running one
 holds `unfinished_seed_<k>.lock` beside it. A killed run can leave that file behind; it blocks nobody. All of
 this works on Linux, macOS and Windows.
 
-With `log.round_level: summary` a run writes `rounds.parquet` and leaves out the other two tables.
+With `log.round_level: summary` a run writes `rounds.parquet` and `training_failures.parquet` and leaves out
+the other two tables.
 
 `provenance.json` names no person, folder or computer: `host` holds a short code made from the computer's
 name, the system, the processor type and the number of cores. `commit` and `dirty` are null when the code
@@ -43,7 +49,10 @@ is not in a git checkout. `data_manifests` has the SHA-256 of the workbook list,
 and of the manifest with the hash of every client file.
 
 `summary.json` has `condition_id`, `config_hash`, `seed`, `T`, `D`, `n_stations_d_gt_D` and
-`final_model_hash` (SHA-256 of the final global model's parameters), then every metric field of chapter 10.
+`final_model_hash` (SHA-256 of the final global model's parameters), then the failure counts, then every
+metric field of chapter 10. The failure counts are `n_failed_attempts` (tries that failed),
+`n_recovered_trainings` (a second try worked), `n_skipped_trainings` (both tries failed) and
+`has_skipped_trainings`. A run with `has_skipped_trainings: true` should be repeated before its numbers are used.
 A field that was not computed is null.
 
 ## Event log: the rules for every module and command
@@ -70,6 +79,18 @@ same order:
 | `clock` | only when an event has something of this computer or moment: seconds, memory, the computer itself |
 | `error` | only with an error: `type`, `message`, `traceback` |
 
+**Where the files are.** A run has them in its run folder (`unfinished_seed_<k>` while it runs). A data command is used again and again on the same
+output, so each use gets a folder of its own and none is overwritten:
+
+| Command | Its logs |
+|---|---|
+| `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
+| `data report` | `results/tables/logs/<command>_<time in UTC>/` |
+
+Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
+package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 20 kB. Old folders
+can be deleted; nothing reads them.
+
 **How to log.** One logger per module, one function, no set-up in the module:
 
 ```python
@@ -93,7 +114,7 @@ adds an output, and nothing in the package uses `print`.
 
 **Levels.** `DEBUG` is detail for finding a mistake in the code. `INFO` is what happened. `WARNING` is
 something that can affect a result or needs a look. `ERROR` is what stopped the command. `log.level` sets the
-lowest level both files keep (default `INFO`). The screen shows warnings and errors.
+lowest level both files keep (default `INFO`). The screen shows warnings and errors; `--verbose` shows `INFO` too.
 
 **Rules that keep the results safe.**
 
@@ -116,15 +137,52 @@ lowest level both files keep (default `INFO`). The screen shows warnings and err
   about a workbook cell.
 - The home folder is written as `~`, because its name is often a person's name.
 
+**What the log says before round 1.** Each part logs one event, in this order. Two runs of one seed that should
+face the same conditions must show the same fingerprints here:
+
+| Event | Answers |
+|---|---|
+| `prepared_data_checked` | which finished data build the run reads |
+| `model_built` | which model, how many parameters, and the hash of the first weights |
+| `run_data_loaded` | rows and demand levels of every station, which stations lack a level, and the fingerprint of each set |
+| `class_weights_set` | how much each demand level counts in the loss of every station |
+| `mechanism_built` | which mechanism selects, how many stations, whether it sees who is online, and its random stream |
+| `availability_drawn` | per tier the assigned chance beside the share that was drawn, per station the rounds online and the longest outage |
+| `speeds_drawn` | the spread of the speeds, and which stations were moved onto a bound |
+| `deadline_set` | the deadline and its settings, the share of a round spent on the upload, and who is usually too slow |
+| `round_times_fixed` | whether the times change every round, and then how often each station is late |
+
+Warnings: `rounds_with_nobody_online`, `stations_never_online`, `stations_without_training_rows`. The pooled
+reference of validation check 1 logs `pooled_training_started`, `pooled_epoch_finished` for every epoch and
+`pooled_training_finished`.
+
+**What the log says from round 1 on.**
+
+| Event | Answers |
+|---|---|
+| `round_opened` | who trains, before anyone does; only with `log.level: DEBUG`, for a round that never ends |
+| `round_finished` | who was selected, offline, late, failed, rejected and averaged; the loss of every local epoch and the size of the update of each station; the weights and the state of the mechanism; how far the global model moved; the validation scores |
+| `training_failed` | one failed try of a station, with its traceback in `details` and what followed |
+| `updates_rejected` | which updates held NaN or infinite values |
+| `rounds_finished` | per station how often each outcome followed its selection, and who was never part of the average |
+| `stations_were_skipped` | a warning that the run went on without a station, so it should be repeated |
+| `final_model_scored` | the test and validation scores, overall and per station |
+| `flower_message` | an error that Flower reported by itself |
+
+The tables are written when a run ends. Until then `round_finished` is the only record of its rounds, so a run
+that was stopped can still be read up to its last round.
+
 **Size.** One event per thing that happened, not per station or per row: a round is one event with lists in it.
+A run of 150 rounds with K = 10 writes about 210 kB: 17 kB of `log.txt` and 193 kB of `events.jsonl`.
 
 ## `rounds.parquet` schema
 
 Stations are positions 0 to 46 in the order of `tiers.json`, and every list is in ascending order. A
-selected station can end in one of four ways, and the lists keep them apart:
+selected station can end in one of five ways, and the lists keep them apart:
 
 - offline: in `unreachable`;
 - online but too late, where late updates are dropped: in `timeouts`, not in `returned`;
+- online, but both of its tries to train failed: in `failed`, not in `returned`;
 - it answered, but its model holds NaN or infinite values: in `returned` and `rejected`;
 - it answered and its model was averaged: in `returned` and `aggregated`.
 
@@ -144,6 +202,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `aggregated` | list[int] | A(t), returned minus rejected: the stations whose update was averaged |
 | `timeouts` | list[int] | selected, available, d(s, t) > D (they still return unless `timing.timeout_reachable = true`); d(s, t) = d(s) without noise |
 | `unreachable` | list[int] | selected, not available |
+| `failed` | list[int] | selected stations that should have answered but failed twice; the round then lasts until D. Empty in a normal round |
 | `duration` | float | simulated round duration |
 | `cum_time` | float | running total |
 | `val_ba` | float | pooled validation BA after aggregation |
@@ -151,6 +210,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `val_loss`, `val_loss_weighted` | float | pooled validation loss, unweighted and class-weighted |
 | `h_r` | float | F3AST selection variance (null for others) |
 | `weight_sum` | float | sum of aggregation weights used; 1 for FedAvg, 0 when nothing was averaged |
+| `model_change` | float | distance between the global model before and after the round (below) |
 
 A validation column is null in a round where that score was not computed. Missing numbers are always null,
 never NaN, so two runs of one seed give the same bytes.
@@ -161,10 +221,37 @@ never NaN, so two runs of one seed give the same bytes.
 |---|---|---|
 | `round`, `station` | int | t and a selected station |
 | `returned` | bool | the station answered with a model |
-| `reason` | string | `ok` (averaged), `unavailable`, `timeout` (only when `timing.timeout_reachable = true`) or `rejected` |
+| `reason` | string | `ok` (averaged), `unavailable`, `timeout` (only when `timing.timeout_reachable = true`), `failed` (both tries) or `rejected` |
 | `round_time` | float | d(s, t); d(s) without noise |
 | `train_loss` | float | mean training loss; null when the station did not train or has no training rows |
+| `epoch_losses` | list[float] | the same for each local epoch, in order; empty when the station did not train |
+| `update_size` | float | distance between the model the station sent back and the one it received; null when it sent none or a broken one |
 | `weight` | float | aggregation weight used, 0 when the update was not averaged |
+
+The distance between two models is one number over all their parameters:
+
+```
+distance = sqrt( (a1 - b1)^2 + (a2 - b2)^2 + ... )
+```
+
+Take the difference of every pair of parameters, square it, add the squares up and take the root. With only two
+parameters that moved by 3 and by 4, the distance is the root of 9 + 16 = 25, which is 5. A large `update_size`
+at one station says that its own data pulls the model away from the others, which is expected with uneven data.
+
+## `training_failures.parquet` schema
+
+One row per failed try, in the order of round, station and try. The file is always there, so no rows means that
+nothing failed. The traceback is only in the event log, because it differs between the engines and the table does
+not.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `round`, `station` | int | t and the station |
+| `attempt` | int | which try failed, 1 or 2 |
+| `kind` | string | `error` (the training raised one), `worker_died` (its process ended) or `no_answer` (it did not finish in time) |
+| `error` | string | the error's class, for example `MemoryError`; empty for the other kinds |
+| `message` | string | the error's own text without folder names, or a fixed sentence for the other kinds |
+| `outcome` | string | `recovered` (the second try worked) or `skipped` (both failed), the same on every row of that station and round |
 
 ## `mechanism_state.parquet` schema
 

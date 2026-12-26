@@ -21,6 +21,7 @@ from numpy.typing import NDArray
 
 from ambagai.availability.tiers import zero_allocation_shares
 from ambagai.models.inputs import InputKind, InputShape
+from ambagai.training.events import log_run_data
 from ambagai.training.examples import Examples
 from ambagai.training.prepared import PreparedDataError, PreparedFiles, read_json
 
@@ -242,10 +243,12 @@ def load_run_data(files: PreparedFiles, input_kind: InputKind) -> RunData:
     station_ids = read_station_ids(files)
     train = tuple(_station_rows(files, view, station) for station in station_ids)
     window = pd.read_parquet(files.window, columns=["station_id", "is_zero_allocation"])
-    return RunData(
+    data = RunData(
         station_ids=station_ids,
         train=train,
         validation=_pooled("validation", files.clients / "pooled_val.parquet", station_ids, view),
         test=_pooled("pooled test", files.clients / "pooled_test.parquet", station_ids, view),
         shares=zero_allocation_shares(window),
     )
+    log_run_data(data, input_kind)
+    return data
