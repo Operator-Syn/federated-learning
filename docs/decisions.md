@@ -207,4 +207,14 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "Yes, build it"; on the two levels: "Yes, use both")
 - **Supporting runs:** `scripts/measure_round_noise.py` prints how often stations are late at each level; `tests/test_timing_round_noise.py`; with the noise off, the availability and timing files of 320 made-up runs are the same bytes as before the change
 
+## 2026-12-26: Baseline selection, averaging and run records built (M3)
+
+- **Date:** 2026-12-26
+- **Decision:** `selection/` has the interface every mechanism follows, the availability-blind baseline (K stations uniformly at random out of all 47) and FedAvg (Eq 3.6), which keeps the global model when nothing was averaged. `logging/` writes the run folder of plan chapter 12. A folder gets its final name only when every file is there, a stopped run never looks complete, and a finished one is never overwritten.
+- **Rejected updates:** a returned model with NaN or infinite values is left out of the average and listed in the round's `rejected` column. The participation rate counts averaged updates only.
+- **Config hash:** `timing.model_size` is no longer part of it, because it follows from the model and the features. Every condition id changes once; no run existed yet.
+- **Assumed:** the entries on selection and run records under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash asked for M3 (Dec 26: "proceed with M3"); the defaults are recorded for Yash
+- **Supporting runs:** `tests/test_selection_*.py` and `tests/test_logging_*.py`, with made-up runs that use the real availability, timing, baseline and averaging but no training
+
 Entries for later milestones are added in the same format when decisions are made.
