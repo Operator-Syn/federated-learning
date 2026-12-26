@@ -14,6 +14,7 @@ import pytest
 from ambagai.config.loader import load_resolved_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging import run_folder
+from ambagai.logging.file_lock import FileLock
 from ambagai.logging.final_model import read_final_model
 from ambagai.logging.provenance import ProvenanceError
 from ambagai.logging.run_folder import (
@@ -162,6 +163,36 @@ def test_a_finished_run_is_never_overwritten(tmp_path: Path, second: ResolvedCon
         start_run(out_dir, second, 0, {})
     assert snapshot(out_dir) == before
     assert names(tmp_path) == ["seed_0"]
+
+
+def test_a_start_that_waited_for_the_last_step_of_another_run_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The other run finishes after the first look and before the lock. The late start stops at once
+    and not after a whole run, and leaves nothing behind."""
+    out_dir, config = tmp_path / "seed_0", baseline_config()
+    real_lock = run_folder._lock_working_folder
+
+    def lock_after_the_other_run(working: Path) -> FileLock:
+        """Let the other run start and finish first."""
+        monkeypatch.setattr(run_folder, "_lock_working_folder", real_lock)
+        do_run(out_dir, config)
+        return real_lock(working)
+
+    monkeypatch.setattr(run_folder, "_lock_working_folder", lock_after_the_other_run)
+    with pytest.raises(RunFolderError, match="never overwritten"):
+        start_run(out_dir, config, 0, {})
+    assert names(tmp_path) == ["seed_0"]
+
+
+def test_only_an_empty_folder_is_removed(tmp_path: Path) -> None:
+    """The step before the rename cannot delete anyone's files."""
+    folder = tmp_path / "seed_0"
+    folder.mkdir()
+    (folder / "notes.txt").write_text("mine")
+    with pytest.raises(OSError):
+        run_folder._remove_empty_folder(folder)
+    assert names(folder) == ["notes.txt"]
 
 
 def test_an_empty_output_folder_can_be_used(tmp_path: Path) -> None:
