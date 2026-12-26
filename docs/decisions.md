@@ -95,4 +95,12 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "Keep it public"; "They just need to clone the repo with the dataset and run it")
 - **Supporting runs:** clean-clone test of 03b1575
 
+## 2026-12-26: Real deployment is the last milestone (M10)
+
+- **Date:** 2026-12-26
+- **Decision:** A new last milestone, M10, covers a real deployment with a test run at barangay health stations: registration and setup, secure connections, sign-in for each node, updates, offline behaviour, the comparison with the simulation and the test run. It also holds dataset profiles, so the pipeline can serve other medicine categories. The simulation is finished first, in full agreement with the plan and Chapter 3, and no M10 work starts before CP9. The thesis stays a single-machine simulation study: M10 changes no research question, experiment or reported result.
+- **Assumed:** two tasks were added because the others need them: server and station programs that talk over a network, and data preparation on the station. The allowed difference in model parameters (0.00001) is a starting value.
+- **Decided by:** Yash (Dec 26: "it should be after everything else now let us make complete parity with the simulation"; "Add it there" for the dataset profiles)
+- **Supporting runs:** none (planning only)
+
 Entries for later milestones are added in the same format when decisions are made.

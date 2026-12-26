@@ -149,6 +149,22 @@ test where it applies. The milestone in brackets is where it belongs.
 - [ ] T-REP-03 Figures F-1 to F-6 as PNG and PDF.
 - [ ] T-REP-04 `results/README.md` mapping outputs to RQs, SO4 parts and Ch3 metrics (use `16-traceability.md`).
 
+## Deployment [M10, after CP9]
+
+None of these starts before CP9 passes. Details and acceptance are in the GitHub issues and in M10 of
+`13-milestones-and-checkpoints.md`.
+
+- [ ] T-DEP-01 Server and station programs over a network, reusing the simulation's selection, training and aggregation code (needs T-ENG-06); per-class counts instead of pooled test rows; test of what leaves a station.
+- [ ] T-DEP-02 Prepare one station's own records on the station: same labels and features as the 47-station build, typo checks on its own history, corrections kept locally.
+- [ ] T-DEP-03 Secure connections: TLS only, certificate checks and renewal, stations open no port to the network; keys never committed.
+- [ ] T-DEP-04 Sign-in for each node: one key pair per station, unknown and removed stations refused, lost-key drill, named operators.
+- [ ] T-DEP-05 Station registration and setup: hardware check, install guide for non-technical staff, station id kept when a computer is replaced.
+- [ ] T-DEP-06 Offline behaviour: round deadline in real time, power and connection loss, late updates, server restart, predictions while offline.
+- [ ] T-DEP-07 Updates: version check, staged rollout, rollback, stations that missed updates, only trusted code runs on a station.
+- [ ] T-DEP-08 Comparison with the simulation: same selections and same model with the same inputs; replay of the test run.
+- [ ] T-DEP-09 Test run at barangay health stations, after a rehearsal and with every approval complete.
+- [ ] T-DEP-10 Dataset profiles so the pipeline serves other medicine categories; LRD first, with unchanged results.
+
 ## Documentation and decisions [all milestones]
 
 - [ ] T-DOC-01 Keep `docs/decisions.md` current (date, decision, who decided, supporting runs).
