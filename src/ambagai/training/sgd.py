@@ -13,10 +13,11 @@ import numpy as np
 import torch
 from torch.nn import functional
 
+from ambagai.config import registry as reg
 from ambagai.config.schema import TrainConfig
 from ambagai.models.base import Classifier
-from ambagai.training.class_weights import CLASS_WEIGHTINGS
 from ambagai.training.examples import Examples
+from ambagai.training.loss_divisors import LossDivisor
 
 
 class TrainingError(RuntimeError):
@@ -74,16 +75,8 @@ def _batches(n_rows: int, batch_size: int, rng: np.random.Generator) -> Iterator
     yield from order.split(batch_size)
 
 
-# train.loss_reduction option -> what a batch's summed loss is divided by, from the weights of
-# its rows
-_LOSS_DIVISORS: dict[str, Callable[[torch.Tensor], torch.Tensor | int]] = {
-    "rows": len,
-    "weights": torch.sum,
-}
-
-
 def batch_loss(
-    logits: torch.Tensor, labels: torch.Tensor, class_weights: torch.Tensor, reduction: str
+    logits: torch.Tensor, labels: torch.Tensor, class_weights: torch.Tensor, divisor: LossDivisor
 ) -> torch.Tensor:
     """Return the class-weighted cross-entropy of one batch.
 
@@ -105,13 +98,13 @@ def batch_loss(
         logits: Scores, shape (rows, classes).
         labels: Level codes of the rows.
         class_weights: One weight per level.
-        reduction: ``train.loss_reduction``, ``"rows"`` or ``"weights"``.
+        divisor: What the sum is divided by, from the option in ``train.loss_reduction``.
 
     Returns:
         The loss, a single number to derive the step from.
     """
     summed = functional.cross_entropy(logits, labels, weight=class_weights, reduction="sum")
-    return summed / _LOSS_DIVISORS[reduction](class_weights[labels])
+    return summed / divisor(class_weights[labels])
 
 
 def _train_epoch(
@@ -176,11 +169,11 @@ def sgd_epochs(
     """
     device = training_device(config)
     tensors = to_tensors(examples, device)
-    class_weights = CLASS_WEIGHTINGS[config.class_weights](examples.labels)
+    class_weights = reg.CLASS_WEIGHTINGS[config.class_weights].resolve()(examples.labels)
     loss_function = partial(
         batch_loss,
         class_weights=torch.tensor(class_weights, dtype=torch.float32, device=device),
-        reduction=config.loss_reduction,
+        divisor=reg.LOSS_REDUCTIONS[config.loss_reduction].resolve(),
     )
     optimizer = torch.optim.SGD(
         model.parameters(),
