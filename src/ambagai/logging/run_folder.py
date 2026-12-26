@@ -134,6 +134,18 @@ def _refuse_existing(final: Path) -> None:
         )
 
 
+def _remove_empty_folder(folder: Path) -> None:
+    """Remove a folder with nothing in it, if there is one.
+
+    Windows does not rename a folder onto an existing one, even when that one is empty.
+
+    Raises:
+        OSError: when the folder has something in it; the system never removes such a folder here.
+    """
+    if folder.is_dir():
+        folder.rmdir()
+
+
 def _working_folder(final: Path) -> Path:
     """Return the folder a run works in, ``unfinished_<name>`` beside its final folder."""
     return final.with_name(UNFINISHED_PREFIX + final.name)
@@ -319,6 +331,7 @@ class RunFolder:
         _close_log(self.log)
         try:
             _flush_folder(self.path)
+            _remove_empty_folder(self._final)
             os.rename(self.path, self._final)
         except OSError as error:
             # The run stays unfinished, and its log has to say why.
@@ -379,6 +392,9 @@ def start_run(
     working = _working_folder(out_dir)
     lock = _lock_working_folder(working)
     try:
+        # Looked at again under the lock: another process may have finished this run between the
+        # first look and the lock, and the whole run would be done for nothing.
+        _refuse_existing(out_dir)
         _empty_folder(working)
         save_resolved_config(config, working)
         write_provenance(working, record)
