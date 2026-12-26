@@ -280,5 +280,5 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     assert not [path for path in scratch.iterdir() if path.name.startswith(("ray-", "attempts-"))]
     assert not out.exists()
     [log] = tmp_path.rglob("log.txt")
-    reason = "KeyboardInterrupt" if sent == signal.SIGINT else "SystemExit"
+    reason = "KeyboardInterrupt" if sent == signal.SIGINT else "StopSignal"
     assert f"stopped: {reason}" in log.read_text()
