@@ -98,3 +98,6 @@ def build_small_dataset(root: Path) -> None:
     (root / "groups.csv").write_text("\n".join(["medicine,display_name,group", *lines, ""]))
     build(small_config(root), root, strict=False)
     _mark_checks_passed(root)
+    # Provenance hashes the list of workbooks. It is added after the build, which would otherwise
+    # look for the partner files the real list names.
+    (root / "data/lrd-manifest.json").write_text('{"files": []}\n')
