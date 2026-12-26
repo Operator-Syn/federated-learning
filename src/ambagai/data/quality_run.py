@@ -26,6 +26,8 @@ from ambagai.data.checklog import FAIL, SKIP, CheckLog
 from ambagai.data.corrections import (
     Correction,
     apply_corrections,
+    cell_index,
+    corrected_fields,
     find_corrections_file,
     load_corrections,
 )
@@ -44,11 +46,17 @@ class PreparedCells:
     corrections: list[Correction] = field(default_factory=list)
     applied: list[Correction] = field(default_factory=list)
     stops: list[quality.Flag] = field(default_factory=list)
+    fields: dict[tuple[str, str, str], str] = field(default_factory=dict)
 
     @property
     def changed_values(self) -> int:
         """How many applied corrections changed a value (``correct``; ``accept`` changes none)."""
         return sum(1 for c in self.applied if c.action == "correct")
+
+    @property
+    def only_counts_changed(self) -> bool:
+        """True when every applied correction changed a count cell (none a header or station)."""
+        return all(self.fields.get(c.key) in quality.COUNT_COLUMNS for c in self.applied)
 
     @property
     def corrections_hash(self) -> str:
@@ -75,13 +83,17 @@ def prepare_cells(cells: pd.DataFrame, config: ResolvedConfig, paths: DataPaths)
     path = find_corrections_file(paths.raw, config.data.quality.corrections_file_name)
     corrections = load_corrections(path)
     corrected, applied = apply_corrections(cells, corrections)
+    fields = corrected_fields(cell_index(cells), applied) if applied else {}
     stops = [
+        *quality.unreadable_corrections(corrected, applied, fields, config.data),
         *quality.unreadable_headers(corrected, config.data),
+        *quality.misplaced_headers(corrected, config.data),
         *quality.unknown_stations(corrected, config.data.quality),
+        *quality.repeated_stations(corrected, config.data.quality),
     ]
     stops = quality.mark_confirmed(stops, corrections)
     quality.raise_on_stops(stops)
-    return PreparedCells(corrected, path, corrections, applied, stops)
+    return PreparedCells(corrected, path, corrections, applied, stops, fields)
 
 
 def report_quality(
@@ -134,37 +146,64 @@ def log_quality(log: CheckLog, summary: dict[str, object]) -> None:
     assert isinstance(flags, dict)
     log.info(
         "quality",
-        "flags by kind (open / confirmed)",
+        "reported cells by kind (open / with a decision)",
         {kind: f"{n[quality.OPEN]} / {n[quality.CONFIRMED]}" for kind, n in flags.items()},
         "see data/processed/quality_report.md",
     )
     log.info("quality", "far above usual, by tier", summary["far_above_usual_by_tier"])
 
 
-# Checks on the raw cells (file hashes, block and station counts) read the workbooks as typed,
-# so they stay assertions even when corrections change values.
-_AS_TYPED_STAGES = ("ingest",)
+# Reference checks whose found value a count correction can move. Everything else (the raw
+# workbooks, headers, blocks, cells, stations, medicines, client files, feature rows) stays an
+# assertion whatever was corrected. A check missing here is never relaxed, the safe side.
+_COUNT_DEPENDENT_STAGES = ("tiers", "labels")
+_COUNT_DEPENDENT_CHECKS = {
+    ("window", name)
+    for name in (
+        "distributed numeric",
+        "distributed Out of Stock",
+        "distributed Refused",
+        "Out of Stock with positive allocation",
+        "allocation numeric",
+        "allocation positive",
+        "distributed equals allocation (both numeric)",
+        "both numeric (distributed, allocation)",
+        "registered zero where allocation zero",
+        "allocation zero",
+        "registered numeric",
+        "registered positive",
+        "blank or non-numeric registered",
+        "allocation positive share (%)",
+        "Telmisartan 40mg 2025-10 flagged cells with blank registered",
+    )
+} | {("clients", "clients with no training row")}
 
 
-def relax_reference_checks(log: CheckLog, changed_values: int) -> None:
-    """Turn reference-count failures into skips when confirmed corrections changed values.
+def is_count_dependent(stage: str, name: str) -> bool:
+    """True for a reference check whose found value a corrected count can move."""
+    return stage in _COUNT_DEPENDENT_STAGES or (stage, name) in _COUNT_DEPENDENT_CHECKS
 
-    The expected counts of plan 05 describe the workbooks as typed. A confirmed correction can
-    move a total by design, so after one the reference no longer applies: a failed comparison
-    is logged as skipped with the reason, the way a non-default data config is. Checks that
-    still match stay passed, and checks on the raw cells stay assertions.
+
+def relax_reference_checks(log: CheckLog, prepared: PreparedCells) -> None:
+    """Turn count-total failures into skips when confirmed count corrections changed values.
+
+    The expected counts of plan 05 describe the workbooks as typed. A confirmed correction of a
+    count can move a count total by design, so such a total no longer applies and its failure
+    is logged as skipped with the reason, the way a non-default data config is. Nothing else is
+    relaxed: a check that a count cannot move stays an assertion, and after a correction of a
+    header or a station name every check stays an assertion.
 
     Args:
         log: The cleaning log after every check ran.
-        changed_values: How many applied corrections changed a value.
+        prepared: What :func:`prepare_cells` applied.
     """
-    if changed_values == 0:
+    if prepared.changed_values == 0 or not prepared.only_counts_changed:
         return
     note = (
-        f"{changed_values} confirmed correction(s) changed values; "
+        f"{prepared.changed_values} confirmed count correction(s) changed values; "
         "the reference counts describe the workbooks as typed"
     )
     for check in log.checks:
-        if check.status == FAIL and check.stage not in _AS_TYPED_STAGES:
+        if check.status == FAIL and is_count_dependent(check.stage, check.name):
             check.status = SKIP
             check.note = note
