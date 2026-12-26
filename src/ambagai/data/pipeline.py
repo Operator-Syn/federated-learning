@@ -20,114 +20,58 @@ stages included, so the cleaning log always describes the files on disk.
 characterization) as CSV and Markdown under ``results/tables/``, which is git-ignored because every
 table there is derived from partner records. It takes the label settings from the build it
 describes (``label_settings.json``), not from its own config options.
+
+This module holds ``build`` and the stage functions. The paths live in ``paths``, the manifests
+and the stage runner in ``manifests`` and the tables in ``report``; their public names are
+re-exported here, so ``from ambagai.data.pipeline import ...`` keeps working for all of them.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
-from typing import Any
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from ambagai.availability.tiers import assign_tiers_by_records, tier_summary, zero_allocation_shares
+from ambagai.availability.tiers import tier_summary
 from ambagai.config.schema import ResolvedConfig
 from ambagai.data import checks
-from ambagai.data.characterize import characterize, class_shares
 from ambagai.data.clean import clean, flag_artefacts, station_ids
 from ambagai.data.clients import write_clients
 from ambagai.data.features import SEQ_STEP_FIELDS, FeatureSet, build_features
-from ambagai.data.ingest import IngestError, RawFile, find_workbooks, ingest, sha256_of
+from ambagai.data.ingest import (
+    IngestError,
+    RawFile,
+    find_workbooks,
+    ingest,
+    require_manifest_workbooks,
+    sha256_of,
+)
 from ambagai.data.labels import compute_labels
+from ambagai.data.manifests import STAGE_VERSION, BuildResult, code_hash, hash_config, run_stage
+from ambagai.data.paths import LABEL_SETTINGS_FILE, MANIFEST_FILE, DataPaths
 from ambagai.data.relabel import relabel
+from ambagai.data.report import ReportError, report, station_tiers
 from ambagai.data.splits import TARGET_SPLITS, assign_split, is_target
 from ambagai.data.window import apply_window, months_between
 
-MANIFEST_FILE = "data/lrd-manifest.json"
-LABEL_SETTINGS_FILE = "label_settings.json"
-STAGE_VERSION = "m1-1"
-
-
-@dataclass(frozen=True)
-class DataPaths:
-    """Every path the data stages read or write, anchored at the repository root.
-
-    Attributes:
-        root: Repository root; every relative path in the config is read against it.
-        raw: Folder that holds the partner workbooks (``data.raw_dir``).
-    """
-
-    root: Path
-    raw: Path
-
-    @classmethod
-    def from_config(cls, config: ResolvedConfig, root: Path) -> DataPaths:
-        """Build the paths for ``config``, resolving a relative ``data.raw_dir`` under ``root``.
-
-        Args:
-            config: Resolved run config; only ``data.raw_dir`` is read here.
-            root: Repository root.
-
-        Returns:
-            The paths object for this build or report.
-        """
-        raw = Path(config.data.raw_dir)
-        return cls(root=root, raw=raw if raw.is_absolute() else root / raw)
-
-    @property
-    def interim(self) -> Path:
-        """``data/interim``: outputs of ingest, clean and window."""
-        return self.root / "data" / "interim"
-
-    @property
-    def processed(self) -> Path:
-        """``data/processed``: labels, features, clients and the cleaning log."""
-        return self.root / "data" / "processed"
-
-    @property
-    def clients(self) -> Path:
-        """``data/processed/clients``: one folder per station plus the pooled sets."""
-        return self.processed / "clients"
-
-    @property
-    def tables(self) -> Path:
-        """``results/tables``: where ``data report`` writes T-data-1 to T-data-3."""
-        return self.root / "results" / "tables"
-
-    def groups_file(self, config: ResolvedConfig) -> Path:
-        """Path of ``medicine_groups.csv`` (``data.medicine_groups_file``), relative to ``root``.
-
-        Args:
-            config: Resolved run config.
-
-        Returns:
-            The configured path, joined to ``root`` when it is relative.
-        """
-        path = Path(config.data.medicine_groups_file)
-        return path if path.is_absolute() else self.root / path
-
-
-@dataclass
-class BuildResult:
-    """What ``data build`` did.
-
-    Attributes:
-        ran: Stages that were computed, in chain order.
-        skipped: Stages whose manifest showed nothing changed, in chain order.
-        log: Every check and info line written to the cleaning log.
-        feature_hash: Short hash that names the feature files of this config.
-        outputs: Main output paths (cleaning log, flat features, clients folder).
-    """
-
-    ran: list[str] = field(default_factory=list)
-    skipped: list[str] = field(default_factory=list)
-    log: checks.CheckLog = field(default_factory=checks.CheckLog)
-    feature_hash: str = ""
-    outputs: dict[str, Path] = field(default_factory=dict)
+# The names this module offers; the ones defined elsewhere are re-exported for older imports
+# (the CLI, the tests and the EDA notebook import them from here).
+__all__ = [
+    "LABEL_SETTINGS_FILE",
+    "MANIFEST_FILE",
+    "STAGE_VERSION",
+    "BuildResult",
+    "DataPaths",
+    "ReportError",
+    "build",
+    "code_hash",
+    "feature_hash",
+    "load_groups",
+    "report",
+]
 
 
 @dataclass(frozen=True)
@@ -181,59 +125,26 @@ class _StageOutputs:
     client_manifest: dict[str, object]
 
 
-# --- hashing and manifests -----------------------------------------------------------------------
+# --- small shared helpers ------------------------------------------------------------------------
 
 
-def code_hash() -> str:
-    """Hash of the data package's source files (and the tier code it uses).
+def _require_listed_workbooks(paths: DataPaths, files: list[RawFile]) -> None:
+    """Stop early, naming each file, when the workbooks differ from ``data/lrd-manifest.json``.
 
-    Every ``*.py`` file of ``ambagai.data`` (sorted by name) plus ``availability/tiers.py`` is fed
-    into one SHA-256, file name then bytes, so any code change gives a new hash and every stage
-    rebuilds.
-
-    Returns:
-        The hex digest.
-    """
-    package = Path(__file__).resolve().parent
-    files = [*sorted(package.glob("*.py")), package.parent / "availability" / "tiers.py"]
-    digest = hashlib.sha256()
-    for path in files:
-        digest.update(path.name.encode())
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
-def _config_hash(*parts: object) -> str:
-    """Hash of a stage's config parts, salted with the stage version and the code hash.
-
-    The hashed text is::
-
-        "<STAGE_VERSION>:<code_hash()>:<parts as JSON with sorted keys>"
-
-    so a stage reruns when its config, the data package code or ``STAGE_VERSION`` changes.
-    ``code_hash`` is looked up at call time on purpose: the tests monkeypatch the module-level
-    name to fake a code change.
+    Without this, one missing workbook would surface only as dozens of failed totals in the
+    cleaning log. A clone with no manifest file skips the comparison (the count checks still
+    run).
 
     Args:
-        *parts: JSON-serialisable config pieces (other values go through ``str``).
+        paths: Data paths (the manifest sits at ``<root>/data/lrd-manifest.json``).
+        files: The workbooks found under the raw directory.
 
-    Returns:
-        The hex digest.
+    Raises:
+        IngestError: When a listed workbook is missing or an unlisted one is present.
     """
-    text = json.dumps(parts, sort_keys=True, default=str)
-    return hashlib.sha256(f"{STAGE_VERSION}:{code_hash()}:{text}".encode()).hexdigest()
-
-
-def _manifest_path(output: Path) -> Path:
-    """``<output>.manifest.json`` beside a stage's first output.
-
-    Args:
-        output: The stage's first output path.
-
-    Returns:
-        The manifest path.
-    """
-    return output.with_name(f"{output.name}.manifest.json")
+    manifest_file = paths.root / MANIFEST_FILE
+    if manifest_file.is_file():
+        require_manifest_workbooks(files, json.loads(manifest_file.read_text()))
 
 
 def _require_filename_medicines(config: ResolvedConfig) -> None:
@@ -256,100 +167,6 @@ def _require_filename_medicines(config: ResolvedConfig) -> None:
         )
 
 
-def _output_key(output: Path, first: Path) -> str:
-    """Name an output in the manifest by its path relative to the first output's folder.
-
-    Outputs in the same folder keep their bare file name (``clean.parquet``); the client files
-    get ``BHS01/train.parquet`` and so on, so the 47 ``train.parquet`` files do not collide.
-
-    Args:
-        output: One output path.
-        first: The stage's first output, whose folder holds the manifest.
-
-    Returns:
-        The manifest key for ``output``.
-    """
-    return output.relative_to(first.parent).as_posix()
-
-
-def _fresh(outputs: list[Path], config_hash: str, inputs: dict[str, str]) -> bool:
-    """Whether a stage can be skipped because nothing it depends on changed.
-
-    A stage is fresh when its manifest and every output exist, the stored config hash and input
-    hashes equal the current ones, and every output file still has the hash stored for it
-    (folders, such as the clients folder, are not hashed).
-
-    Args:
-        outputs: The stage's outputs; the first one carries the manifest.
-        config_hash: Current config hash of the stage.
-        inputs: Current input name to SHA-256.
-
-    Returns:
-        True when the stage is up to date.
-    """
-    manifest = _manifest_path(outputs[0])
-    if not manifest.is_file() or not all(p.exists() for p in outputs):
-        return False
-    stored = json.loads(manifest.read_text())
-    if stored.get("config_hash") != config_hash or stored.get("inputs") != inputs:
-        return False
-    hashes = stored.get("outputs", {})
-    return all(
-        hashes.get(_output_key(p, outputs[0])) == sha256_of(p) for p in outputs if p.is_file()
-    )
-
-
-def _write_manifest(
-    stage: str, outputs: list[Path], config_hash: str, inputs: dict[str, str], rows: int
-) -> None:
-    """Write the stage manifest: stage name, rows, config hash, input and output hashes.
-
-    Args:
-        stage: Stage name as listed in ``BuildResult.ran``.
-        outputs: The stage's outputs; the first one names the manifest file.
-        config_hash: Config hash the stage ran with.
-        inputs: Input name to SHA-256.
-        rows: Row count the stage reported.
-    """
-    payload = {
-        "stage": stage,
-        "rows": rows,
-        "config_hash": config_hash,
-        "inputs": inputs,
-        "outputs": {_output_key(p, outputs[0]): sha256_of(p) for p in outputs if p.is_file()},
-    }
-    _manifest_path(outputs[0]).write_text(json.dumps(payload, indent=2) + "\n")
-
-
-def _run(
-    result: BuildResult,
-    stage: str,
-    outputs: list[Path],
-    config_hash: str,
-    inputs: dict[str, str],
-    force: bool,
-    compute: Callable[[], int],
-) -> None:
-    """Run one stage unless it is fresh, then record it as ran or skipped.
-
-    Args:
-        result: Build result; ``stage`` is appended to ``ran`` or ``skipped``.
-        stage: Stage name.
-        outputs: The stage's outputs; the first one's folder is created before ``compute``.
-        config_hash: Config hash of the stage.
-        inputs: Input name to SHA-256.
-        force: Rerun even when the stage is fresh.
-        compute: Writes the outputs and returns the row count for the manifest.
-    """
-    if not force and _fresh(outputs, config_hash, inputs):
-        result.skipped.append(stage)
-        return
-    outputs[0].parent.mkdir(parents=True, exist_ok=True)
-    rows = compute()
-    _write_manifest(stage, outputs, config_hash, inputs, rows)
-    result.ran.append(stage)
-
-
 def _save(frame: pd.DataFrame, path: Path) -> int:
     """Write ``frame`` as Parquet (no index), creating the folder.
 
@@ -358,7 +175,7 @@ def _save(frame: pd.DataFrame, path: Path) -> int:
         path: Target ``.parquet`` path.
 
     Returns:
-        The row count, which ``_run`` stores in the manifest.
+        The row count, which ``run_stage`` stores in the manifest.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(path, index=False)
@@ -375,19 +192,6 @@ def _read_json(path: Path) -> dict[str, object]:
         The parsed object.
     """
     return json.loads(path.read_text())
-
-
-def _tiers(window: pd.DataFrame, config: ResolvedConfig) -> pd.DataFrame:
-    """Availability tiers by zero-allocation share (Ch3 3.3.4), shared by build and report.
-
-    Args:
-        window: Stage 3 window rows.
-        config: Resolved config; ``tiers.sizes`` gives the station count per tier.
-
-    Returns:
-        One row per station with its zero-allocation share and tier.
-    """
-    return assign_tiers_by_records(zero_allocation_shares(window), config.tiers.sizes)
 
 
 # --- public helpers ------------------------------------------------------------------------------
@@ -432,10 +236,11 @@ def feature_hash(config: ResolvedConfig, groups_sha: str) -> str:
         config.splits.model_dump(),
         groups_sha,
     )
-    return _config_hash(*parts)[:12]
+    # hash_config also salts with the code hash, so a code change renames the feature files.
+    return hash_config(*parts)[:12]
 
 
-# --- build: one helper per stage -----------------------------------------------------------------
+# --- stage 1: ingest -----------------------------------------------------------------------------
 
 
 def _ingest_stage(
@@ -460,11 +265,11 @@ def _ingest_stage(
         The cells read back from disk.
     """
     cells_path = paths.interim / "cells.parquet"
-    _run(
+    run_stage(
         result,
         "ingest",
         [cells_path],
-        _config_hash("ingest", expected_stations),
+        hash_config("ingest", expected_stations),
         file_hashes,
         force,
         lambda: _save(ingest(files, expected_stations), cells_path),
@@ -472,10 +277,29 @@ def _ingest_stage(
     return pd.read_parquet(cells_path)
 
 
-def _clean_cells(
+# --- stage 2: clean and relabel ------------------------------------------------------------------
+
+
+def _cleaned_cells(cells: pd.DataFrame, config: ResolvedConfig, ids: pd.DataFrame) -> pd.DataFrame:
+    """Clean the cells, relabel their years and flag the known artefacts (plan 05 sections 2, 3).
+
+    Args:
+        cells: Stage 1 cells.
+        config: Resolved config (``data`` section).
+        ids: Station name to stable station id, from ``station_ids``.
+
+    Returns:
+        The cleaned and relabelled cells, all years.
+    """
+    # Typed numerics first, then the year relabel table, then the Metformin and Telmisartan
+    # artefact flags, which need the relabelled year and month.
+    return flag_artefacts(relabel(clean(cells, config.data, ids), config.data), config.data)
+
+
+def _write_clean(
     cells: pd.DataFrame, config: ResolvedConfig, clean_path: Path, ids_path: Path
 ) -> int:
-    """Compute stage 2: station ids, then clean, relabel years and flag artefacts.
+    """Compute stage 2: write the station id table, then the cleaned cells.
 
     Args:
         cells: Stage 1 cells.
@@ -486,12 +310,10 @@ def _clean_cells(
     Returns:
         Rows written to ``clean_path``.
     """
+    # The ids are numbered from the distinct trimmed station names; empty name cells are skipped.
     ids = station_ids(cells["station_raw"].dropna())
     ids.to_csv(ids_path, index=False)
-    # Plan 05 sections 2 and 3: typed numerics first, then the year relabel table, then the
-    # Metformin and Telmisartan artefact flags, which need the relabelled year and month.
-    frame = flag_artefacts(relabel(clean(cells, config.data, ids), config.data), config.data)
-    return _save(frame, clean_path)
+    return _save(_cleaned_cells(cells, config, ids), clean_path)
 
 
 def _clean_stage(
@@ -510,17 +332,20 @@ def _clean_stage(
         The relabelled cells and the station ids in ``station_ids.csv`` order.
     """
     clean_path, ids_path = paths.interim / "clean.parquet", paths.interim / "station_ids.csv"
-    _run(
+    run_stage(
         result,
         "clean",
         [clean_path, ids_path],
-        _config_hash(config.data.model_dump()),
+        hash_config(config.data.model_dump()),
         {"cells": sha256_of(paths.interim / "cells.parquet")},
         force,
-        lambda: _clean_cells(cells, config, clean_path, ids_path),
+        lambda: _write_clean(cells, config, clean_path, ids_path),
     )
     ids = pd.read_csv(ids_path, dtype=str)
     return pd.read_parquet(clean_path), ids["station_id"].tolist()
+
+
+# --- stage 3: window -----------------------------------------------------------------------------
 
 
 def _window_stage(
@@ -543,11 +368,11 @@ def _window_stage(
         The window rows read back from disk.
     """
     window_path = paths.interim / "window.parquet"
-    _run(
+    run_stage(
         result,
         "window",
         [window_path],
-        _config_hash(config.data.model_dump()),
+        hash_config(config.data.model_dump()),
         {"clean": sha256_of(paths.interim / "clean.parquet")},
         force,
         lambda: _save(apply_window(relabelled, config.data.window), window_path),
@@ -555,24 +380,24 @@ def _window_stage(
     return pd.read_parquet(window_path)
 
 
-def _label_window(
-    window: pd.DataFrame, config: ResolvedConfig, months: list[str], labelled_path: Path
-) -> int:
-    """Compute stage 4: demand labels (Ch3 Eq 3.1 to 3.4) and the split of each month.
+# --- stage 4: labels and splits ------------------------------------------------------------------
+
+
+def _labelled_rows(window: pd.DataFrame, config: ResolvedConfig, months: list[str]) -> pd.DataFrame:
+    """Demand labels (Ch3 Eq 3.1 to 3.4) and the split of each row's month.
 
     Args:
         window: Stage 3 window rows.
         config: Resolved config (``labels`` and ``splits`` sections).
         months: Every month of the window, in order.
-        labelled_path: Where the labelled rows go.
 
     Returns:
-        Rows written.
+        The window rows with ``y``, ``label_reason`` and ``split``.
     """
     frame = compute_labels(window, config.labels, months)
+    # The split comes from the row's calendar month alone (plan 05 section 6).
     frame["split"] = assign_split(frame["period"], config.splits)
-    _write_label_settings(config, labelled_path.with_name(LABEL_SETTINGS_FILE))
-    return _save(frame, labelled_path)
+    return frame
 
 
 def _write_label_settings(config: ResolvedConfig, path: Path) -> None:
@@ -591,6 +416,30 @@ def _write_label_settings(config: ResolvedConfig, path: Path) -> None:
         "window": list(config.data.window),
     }
     path.write_text(json.dumps(settings, indent=2, default=str) + "\n")
+
+
+def _write_labels(
+    window: pd.DataFrame,
+    config: ResolvedConfig,
+    months: list[str],
+    labelled_path: Path,
+    settings_path: Path,
+) -> int:
+    """Compute stage 4: label the window rows, then write the settings file and the labels.
+
+    Args:
+        window: Stage 3 window rows.
+        config: Resolved config (``labels`` and ``splits`` sections).
+        months: Every month of the window, in order.
+        labelled_path: Where the labelled rows go.
+        settings_path: Where the label settings go.
+
+    Returns:
+        Rows written to ``labelled_path``.
+    """
+    frame = _labelled_rows(window, config, months)
+    _write_label_settings(config, settings_path)
+    return _save(frame, labelled_path)
 
 
 def _labels_stage(
@@ -615,16 +464,20 @@ def _labels_stage(
         The labelled rows read back from disk.
     """
     labelled_path = paths.processed / "labelled.parquet"
-    _run(
+    settings_path = paths.processed / LABEL_SETTINGS_FILE
+    run_stage(
         result,
         "labels",
-        [labelled_path, paths.processed / LABEL_SETTINGS_FILE],
-        _config_hash(config.labels.model_dump(), config.splits.model_dump(), months),
+        [labelled_path, settings_path],
+        hash_config(config.labels.model_dump(), config.splits.model_dump(), months),
         {"window": sha256_of(paths.interim / "window.parquet")},
         force,
-        lambda: _label_window(window, config, months, labelled_path),
+        lambda: _write_labels(window, config, months, labelled_path, settings_path),
     )
     return pd.read_parquet(labelled_path)
+
+
+# --- stage 5: features ---------------------------------------------------------------------------
 
 
 def _feature_spec(config: ResolvedConfig, paths: DataPaths) -> _FeatureSpec:
@@ -658,6 +511,43 @@ def _feature_spec(config: ResolvedConfig, paths: DataPaths) -> _FeatureSpec:
     )
 
 
+def _check_groups_cover(spec: _FeatureSpec, labelled: pd.DataFrame) -> None:
+    """Refuse to build features when a medicine in the data has no therapeutic group.
+
+    Args:
+        spec: Feature spec (the groups, and the groups file name for the message).
+        labelled: Stage 4 labelled rows.
+
+    Raises:
+        ValueError: When a medicine in the data is missing from the groups file.
+    """
+    unknown = sorted(set(labelled["medicine"]) - set(spec.group_map))
+    if unknown:
+        raise ValueError(f"medicines missing from {spec.groups_path.name}: {unknown}")
+
+
+def _feature_set(
+    spec: _FeatureSpec, labelled: pd.DataFrame, config: ResolvedConfig, months: list[str]
+) -> FeatureSet:
+    """Build the flat and sequence views of the target rows (plan 05 section 5).
+
+    Args:
+        spec: Feature spec (the groups).
+        labelled: Stage 4 labelled rows.
+        config: Resolved config (``features`` section).
+        months: Every month of the window, in order.
+
+    Returns:
+        The built feature set.
+    """
+    # The medicine list comes from the groups file, sorted, so the medicine columns keep one
+    # order whatever the data holds.
+    medicines = sorted(spec.group_map)
+    return build_features(
+        labelled, config.features, months, medicines, spec.group_map, is_target(labelled)
+    )
+
+
 def _feature_meta(
     spec: _FeatureSpec, features: FeatureSet, config: ResolvedConfig
 ) -> dict[str, object]:
@@ -683,10 +573,39 @@ def _feature_meta(
     }
 
 
+def _write_sequence(path: Path, features: FeatureSet) -> None:
+    """Write the sequence view (LSTM input) as ``sequence_<hash>.npz``.
+
+    Args:
+        path: Target ``.npz`` path.
+        features: Built feature set.
+    """
+    # row_id ties every sequence row back to its flat row (plan 05 section 5, two views).
+    np.savez_compressed(
+        path,
+        sequence=features.sequence,
+        static=features.static,
+        row_id=features.flat["row_id"].to_numpy(),
+    )
+
+
+def _write_feature_files(spec: _FeatureSpec, features: FeatureSet, config: ResolvedConfig) -> None:
+    """Write the three feature files: flat Parquet, sequence NPZ and metadata JSON.
+
+    Args:
+        spec: Feature spec (output paths and hash).
+        features: Built feature set.
+        config: Resolved config (for the metadata).
+    """
+    features.flat.to_parquet(spec.flat, index=False)
+    _write_sequence(spec.sequence, features)
+    spec.meta.write_text(json.dumps(_feature_meta(spec, features, config), indent=2) + "\n")
+
+
 def _write_features(
     spec: _FeatureSpec, labelled: pd.DataFrame, config: ResolvedConfig, months: list[str]
 ) -> int:
-    """Compute stage 5: build the flat and sequence views and write the three feature files.
+    """Compute stage 5: check the groups, build the features and write the three files.
 
     Args:
         spec: Feature spec (groups and output paths).
@@ -700,22 +619,9 @@ def _write_features(
     Raises:
         ValueError: When a medicine in the data is missing from the groups file.
     """
-    medicines = sorted(spec.group_map)
-    unknown = sorted(set(labelled["medicine"]) - set(medicines))
-    if unknown:
-        raise ValueError(f"medicines missing from {spec.groups_path.name}: {unknown}")
-    features = build_features(
-        labelled, config.features, months, medicines, spec.group_map, is_target(labelled)
-    )
-    features.flat.to_parquet(spec.flat, index=False)
-    # row_id ties every sequence row back to its flat row (plan 05 section 5, two views).
-    np.savez_compressed(
-        spec.sequence,
-        sequence=features.sequence,
-        static=features.static,
-        row_id=features.flat["row_id"].to_numpy(),
-    )
-    spec.meta.write_text(json.dumps(_feature_meta(spec, features, config), indent=2) + "\n")
+    _check_groups_cover(spec, labelled)
+    features = _feature_set(spec, labelled, config, months)
+    _write_feature_files(spec, features, config)
     return len(features.flat)
 
 
@@ -742,7 +648,7 @@ def _features_stage(
     Returns:
         The flat feature rows read back from disk.
     """
-    _run(
+    run_stage(
         result,
         "features",
         spec.outputs,
@@ -752,6 +658,9 @@ def _features_stage(
         lambda: _write_features(spec, labelled, config, months),
     )
     return pd.read_parquet(spec.flat)
+
+
+# --- stage 6: clients ----------------------------------------------------------------------------
 
 
 def _write_client_sets(
@@ -816,7 +725,7 @@ def _clients_stage(
         The clients manifest read back from disk.
     """
     clients_manifest = paths.clients / "manifest.json"
-    _run(
+    run_stage(
         result,
         "clients",
         [clients_manifest, *_client_files(paths.clients, station_list)],
@@ -828,7 +737,7 @@ def _clients_stage(
     return _read_json(clients_manifest)
 
 
-# --- build: checks and the cleaning log ----------------------------------------------------------
+# --- checks and the cleaning log -----------------------------------------------------------------
 
 
 def _run_checks(
@@ -854,7 +763,7 @@ def _run_checks(
     lrd = _read_json(manifest_file) if manifest_file.is_file() else None
     checks.check_raw(log, stages.cells, file_hashes, lrd)
     checks.check_window(log, stages.relabelled, stages.window, config.data)
-    tiers = _tiers(stages.window, config)
+    tiers = station_tiers(stages.window, config)
     checks.check_tiers(log, tiers, tier_summary(tiers), config.data, config.tiers)
     checks.check_labels(log, stages.labelled, config.labels, config.data, stages.station_list)
     checks.check_clients(log, stages.client_manifest, stages.flat)
@@ -901,6 +810,9 @@ def _write_log(log: checks.CheckLog, paths: DataPaths) -> Path:
     return md_path
 
 
+# --- build ---------------------------------------------------------------------------------------
+
+
 def build(
     config: ResolvedConfig,
     root: Path,
@@ -921,13 +833,22 @@ def build(
         Which stages ran or were skipped, the check log, the feature hash and the main outputs.
 
     Raises:
+        IngestError: When ``data.medicine_name_from`` is not ``filename``, the raw folder is
+            missing or holds no workbook, or a block does not list ``expected_stations``
+            stations.
+        RelabelError: When a block header is not ``<Month> <year>`` (clean stage).
+        DuplicateCellError: When the window holds the same cell twice (window stage).
+        ClientError: When a station has no training rows (clients stage).
+        ValueError: When a station name has no id, the groups file lacks a column or misses a
+            medicine, or ``tiers.sizes`` does not cover the stations. ``RelabelError``,
+            ``DuplicateCellError`` and ``ClientError`` are ``ValueError`` subclasses.
         DataCheckError: When ``strict`` and any check failed (the log is written first).
-        ValueError: When the groups file lacks a column or misses a medicine.
     """
     paths = DataPaths.from_config(config, root)
     result = BuildResult()
     _require_filename_medicines(config)
     files = find_workbooks(paths.raw)
+    _require_listed_workbooks(paths, files)
     file_hashes = {f.medicine: f.sha256 for f in files}
     months = months_between(*config.data.window)
 
@@ -962,144 +883,3 @@ def build(
     if strict:
         result.log.raise_if_failed()
     return result
-
-
-# --- report --------------------------------------------------------------------------------------
-
-
-class ReportError(RuntimeError):
-    """``data report`` was run before ``data build``."""
-
-
-def _load_report_inputs(paths: DataPaths) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
-    """Read the labelled rows, the window rows and the label settings of the last build.
-
-    Args:
-        paths: Data paths.
-
-    Returns:
-        ``(labelled, window, settings)``; ``settings`` holds the ``labels`` and ``splits``
-        sections and the ``window`` the build used.
-
-    Raises:
-        ReportError: When a file is missing, that is ``data build`` has not run (or ran before
-            the settings file existed).
-    """
-    labelled_path = paths.processed / "labelled.parquet"
-    window_path = paths.interim / "window.parquet"
-    settings_path = paths.processed / LABEL_SETTINGS_FILE
-    if not all(p.is_file() for p in (labelled_path, window_path, settings_path)):
-        raise ReportError("no processed data yet: run `ambagai data build` first")
-    settings = json.loads(settings_path.read_text())
-    return pd.read_parquet(labelled_path), pd.read_parquet(window_path), settings
-
-
-def _summary_table(
-    settings: dict[str, Any], labelled: pd.DataFrame, window: pd.DataFrame, shares: pd.DataFrame
-) -> pd.DataFrame:
-    """T-data-1: the prepared dataset summary as ``item, value`` rows.
-
-    Args:
-        settings: The build's label settings (window and label rules shown in the table).
-        labelled: Labelled rows.
-        window: Window rows (for the record counts).
-        shares: T-data-2, for the labelled months per split.
-
-    Returns:
-        The summary, every value as text so numbers and strings share one column.
-    """
-    counts = checks.window_counts(window)
-    labels = settings["labels"]
-    summary_rows = [
-        ("Medicines (workbooks)", counts["medicines"]),
-        ("Barangay health stations", counts["stations"]),
-        ("Months in the window", labelled["period"].nunique()),
-        ("Window", f"{settings['window'][0]} to {settings['window'][1]}"),
-        ("Month blocks", counts["window blocks"]),
-        ("Station-medicine-month records", counts["window cells"]),
-        ("Allocation numeric", counts["allocation numeric"]),
-        ("Allocation positive", counts["allocation positive"]),
-        ("Allocation zero", counts["allocation zero"]),
-        ("Distributed numeric", counts["distributed numeric"]),
-        ("Distributed Out of Stock", counts["distributed Out of Stock"]),
-        ("Distributed Refused", counts["distributed Refused"]),
-        ("Registered patients numeric", counts["registered numeric"]),
-        ("Registered patients positive", counts["registered positive"]),
-        ("Registered patients blank", counts["blank or non-numeric registered"]),
-        ("Label series", labels["series"]),
-        ("Positive months needed in the previous 12", labels["min_positive_history"]),
-        ("Cut-offs (lower, upper) x median", f"{labels['lower_ratio']}, {labels['upper_ratio']}"),
-    ]
-    # One "Labelled months" row per split, in the order T-data-2 lists them.
-    for row in shares.itertuples():
-        summary_rows.append((f"Labelled months, {row.split}", row.labelled))
-    summary = pd.DataFrame(summary_rows, columns=["item", "value"])
-    summary["value"] = summary["value"].astype(str)
-    return summary
-
-
-def _characterization_table(
-    config: ResolvedConfig, labelled: pd.DataFrame, window: pd.DataFrame
-) -> pd.DataFrame:
-    """T-data-3: the per-station client characterization with each station's tier (RQ2).
-
-    Args:
-        config: Resolved config (tier sizes).
-        labelled: Labelled rows.
-        window: Window rows (for the zero-allocation shares behind the tiers).
-
-    Returns:
-        One row per station.
-    """
-    return characterize(labelled, _tiers(window, config))
-
-
-def _write_table(tables: Path, name: str, frame: pd.DataFrame, title: str) -> Path:
-    """Write one table as ``<name>.csv`` and ``<name>.md`` (titled, floats to 3 places).
-
-    Args:
-        tables: Output folder (must exist).
-        name: File stem.
-        frame: Table to write.
-        title: Markdown heading.
-
-    Returns:
-        The Markdown path.
-    """
-    frame.to_csv(tables / f"{name}.csv", index=False)
-    md_path = tables / f"{name}.md"
-    md_path.write_text(f"# {title}\n\n{frame.to_markdown(index=False, floatfmt='.3f')}\n")
-    return md_path
-
-
-def report(config: ResolvedConfig, root: Path) -> dict[str, Path]:
-    """Write T-data-1, T-data-2 and T-data-3 as CSV and Markdown; return their paths.
-
-    Args:
-        config: Resolved run config.
-        root: Repository root.
-
-    Returns:
-        Table name to its Markdown path, in table order.
-
-    Raises:
-        ReportError: When ``data build`` has not produced the processed data yet.
-    """
-    paths = DataPaths.from_config(config, root)
-    labelled, window, settings = _load_report_inputs(paths)
-    shares = class_shares(labelled)
-    tables = (
-        (
-            "t_data_1_dataset_summary",
-            _summary_table(settings, labelled, window, shares),
-            "T-data-1 Prepared dataset summary",
-        ),
-        ("t_data_2_class_shares", shares, "T-data-2 Class shares and excluded months per split"),
-        (
-            "client_characterization",
-            _characterization_table(config, labelled, window),
-            "T-data-3 Client characterization (47 stations)",
-        ),
-    )
-    paths.tables.mkdir(parents=True, exist_ok=True)
-    return {name: _write_table(paths.tables, name, frame, title) for name, frame, title in tables}

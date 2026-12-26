@@ -9,6 +9,16 @@ only when the ``data`` config is the default one (another relabel choice changes
 label counts are asserted only for the label variants that have a reference row in
 ``docs/plan/reference/ch3_labels_now_output.txt``. A skipped assertion is logged as skipped.
 
+The work is split across three modules by job:
+
+* ``ambagai.data.checklog``: the log itself (``Check``, ``CheckLog``, the statuses,
+  ``DataCheckError`` and the Markdown and JSON writers);
+* ``ambagai.data.expected``: the reference values from plan 05 and Ch3;
+* this module: the check functions, which compare a build against those values.
+
+Their public names are re-exported here, so ``from ambagai.data.checks import CheckLog`` and the
+like keep working.
+
 Each public ``check_*`` function covers one stage of the build and only decides which checks run
 and in which order. The private helpers under it each record one check or one small group of
 checks that share their inputs, so the order of the cleaning log can be read off the stage
@@ -17,239 +27,75 @@ function from top to bottom.
 
 from __future__ import annotations
 
-import json
-from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
 from statistics import median
 from typing import cast
 
 import pandas as pd
 
 from ambagai.config.schema import DataConfig, LabelsConfig, TiersConfig
+from ambagai.data.checklog import FAIL, INFO, PASS, SKIP, Check, CheckLog, DataCheckError
+from ambagai.data.expected import (
+    ALLOCATION_POSITIVE_SHARE,
+    AMLODIPINE_FIRST_MONTH,
+    APPENDIX,
+    ASPIRIN_LAST_MONTH,
+    DEFAULT_2025_EXCLUSIONS,
+    DEFAULT_LABEL_KEY,
+    DEFAULT_LOOKBACK_MONTHS,
+    DEFAULT_LOWER_RATIO,
+    DEFAULT_TIER_SIZES,
+    DEFAULT_UPPER_RATIO,
+    LABEL_REFERENCES,
+    N_MEDICINES,
+    N_STATIONS,
+    RAW_BLOCKS,
+    RAW_BY_HEADER_YEAR,
+    RAW_CELLS,
+    REFERENCE_CH1,
+    REFERENCE_LABELS,
+    STATIONS_FEW_BELOW_USUAL,
+    STATIONS_NO_BELOW_USUAL,
+    TELMISARTAN_BLANK_CELLS,
+    TIER_RANGES,
+    TIER_SUPPLIED,
+    WINDOW,
+    ZERO_ALLOCATION_RECORDS_SPREAD,
+    ZERO_SHARE_SPREAD,
+    LabelReference,
+)
 from ambagai.data.labels import CLASS_NAMES
 
-PASS, FAIL, INFO, SKIP = "pass", "fail", "info", "skipped"
-
-
-class DataCheckError(RuntimeError):
-    """At least one expected count did not match; the message lists every failure."""
-
-
-@dataclass
-class Check:
-    """One check: what was looked for, what was expected and what was found.
-
-    Attributes:
-        stage: Build stage the check belongs to (``ingest``, ``window``, ``labels`` and so on).
-        name: Short description of what was counted or compared.
-        expected: Reference value, or None for a finding that is only recorded.
-        found: Value computed from this build, or None for a skipped assertion.
-        status: One of ``PASS``, ``FAIL``, ``INFO`` or ``SKIP``.
-        source: Where the expected value comes from (plan section, Ch3 table, reference file).
-        note: Free-text remark, or the reason an assertion was skipped.
-    """
-
-    stage: str
-    name: str
-    expected: object
-    found: object
-    status: str
-    source: str = ""
-    note: str = ""
-
-
-@dataclass
-class CheckLog:
-    """The cleaning log: every check of a build, in order.
-
-    Attributes:
-        checks: The recorded checks in the order they ran.
-    """
-
-    checks: list[Check] = field(default_factory=list)
-
-    def expect(
-        self,
-        stage: str,
-        name: str,
-        expected: object,
-        found: object,
-        source: str = "",
-        compare: Callable[[object, object], bool] | None = None,
-        note: str = "",
-    ) -> Check:
-        """Record an assertion that passes when ``found`` matches ``expected``.
-
-        Args:
-            stage: Build stage of the check.
-            name: What was counted or compared.
-            expected: Reference value.
-            found: Value from this build.
-            source: Where the reference value comes from.
-            compare: ``compare(expected, found)`` returns True on a match; equality when None.
-            note: Free-text remark.
-
-        Returns:
-            The recorded check, with status ``PASS`` or ``FAIL``.
-        """
-        same = compare(expected, found) if compare else expected == found
-        check = Check(stage, name, expected, found, PASS if same else FAIL, source, note)
-        self.checks.append(check)
-        return check
-
-    def info(self, stage: str, name: str, found: object, note: str = "") -> Check:
-        """Record a finding with no expected value (it still appears when it is empty).
-
-        Args:
-            stage: Build stage of the finding.
-            name: What was looked at.
-            found: What was found (an empty list or dict when nothing was found).
-            note: Free-text remark.
-
-        Returns:
-            The recorded check, with status ``INFO``.
-        """
-        check = Check(stage, name, None, found, INFO, "", note)
-        self.checks.append(check)
-        return check
-
-    def skip(self, stage: str, name: str, expected: object, why: str, source: str = "") -> Check:
-        """Record an assertion that does not apply to this config.
-
-        Args:
-            stage: Build stage of the check.
-            name: What would have been compared.
-            expected: The reference value that was not checked.
-            why: Reason the assertion does not apply (stored as the note).
-            source: Where the reference value comes from.
-
-        Returns:
-            The recorded check, with status ``SKIP`` and no found value.
-        """
-        check = Check(stage, name, expected, None, SKIP, source, why)
-        self.checks.append(check)
-        return check
-
-    @property
-    def failures(self) -> list[Check]:
-        """The failed assertions, in the order they were recorded."""
-        return [c for c in self.checks if c.status == FAIL]
-
-    def raise_if_failed(self) -> None:
-        """Stop the build when any assertion failed.
-
-        Raises:
-            DataCheckError: At least one check failed; the message gives the number of failures
-                and one line per failure with its stage, name, expected and found value.
-        """
-        if self.failures:
-            lines = [_failure_line(c) for c in self.failures]
-            raise DataCheckError(
-                f"{len(lines)} data check(s) failed (see the cleaning log):\n" + "\n".join(lines)
-            )
-
-    def counts(self) -> dict[str, int]:
-        """Number of checks per status.
-
-        Returns:
-            A dict with the keys ``PASS``, ``FAIL``, ``INFO`` and ``SKIP`` (always all four, in
-            that order, so the JSON log has a fixed shape).
-        """
-        out = {PASS: 0, FAIL: 0, INFO: 0, SKIP: 0}
-        for check in self.checks:
-            out[check.status] += 1
-        return out
-
-    def to_json(self, path: Path) -> None:
-        """Write the log as JSON: the status counts and every check as a dict.
-
-        Tuples become lists, and values that JSON cannot hold (numpy scalars, for example) are
-        written through ``str``.
-
-        Args:
-            path: File to write (``cleaning_log.json``).
-        """
-        payload = {"counts": self.counts(), "checks": [asdict(c) for c in self.checks]}
-        path.write_text(json.dumps(payload, indent=2, default=str) + "\n")
-
-    def to_markdown(self, path: Path) -> None:
-        """Write the log as a Markdown page: a one-line summary and a table of every check.
-
-        Args:
-            path: File to write (``cleaning_log.md``).
-        """
-        lines = [*_markdown_header(self.counts()), *(_markdown_row(c) for c in self.checks)]
-        path.write_text("\n".join(lines) + "\n")
-
-
-def _failure_line(check: Check) -> str:
-    """One line of the failure message: ``stage: name: expected X, found Y``."""
-    return f"{check.stage}: {check.name}: expected {check.expected}, found {check.found}"
-
-
-def _markdown_header(counts: dict[str, int]) -> list[str]:
-    """Title, summary sentence and table header of the Markdown log.
-
-    Args:
-        counts: Number of checks per status, from ``CheckLog.counts``.
-
-    Returns:
-        The lines that come before the first table row.
-    """
-    return [
-        "# Data build cleaning log",
-        "",
-        f"{counts[PASS]} checks passed, {counts[FAIL]} failed, {counts[INFO]} findings "
-        f"recorded and {counts[SKIP]} skipped. Every check is listed, including the ones "
-        "that found nothing.",
-        "",
-        "| stage | check | expected | found | status | source | note |",
-        "|---|---|---|---|---|---|---|",
-    ]
-
-
-def _markdown_row(check: Check) -> str:
-    """One table row of the Markdown log.
-
-    A ``|`` inside a cell would end the cell early, so it is written as ``/``.
-
-    Args:
-        check: The check to show.
-
-    Returns:
-        The row, starting and ending with ``|``.
-    """
-    cells = [
-        check.stage,
-        check.name,
-        _fmt(check.expected),
-        _fmt(check.found),
-        check.status,
-        check.source,
-        check.note,
-    ]
-    return "| " + " | ".join(cell.replace("|", "/") for cell in cells) + " |"
-
-
-def _fmt(value: object) -> str:
-    """Format a value for a Markdown cell.
-
-    None becomes an empty cell. A float is written with at most four decimals and no trailing
-    zeros, so 0.878 stays ``0.878``, 71.1 is ``71.1`` and 2.0 is ``2``. Anything else goes
-    through ``str``.
-
-    Args:
-        value: The expected or found value of a check.
-
-    Returns:
-        The cell text.
-    """
-    if value is None:
-        return ""
-    if isinstance(value, float):
-        return f"{value:.4f}".rstrip("0").rstrip(".")
-    return str(value)
+# every public name this module had before the split, so existing imports keep working
+__all__ = [
+    "APPENDIX",
+    "DEFAULT_2025_EXCLUSIONS",
+    "FAIL",
+    "INFO",
+    "LABEL_REFERENCES",
+    "N_MEDICINES",
+    "N_STATIONS",
+    "PASS",
+    "RAW_BLOCKS",
+    "RAW_BY_HEADER_YEAR",
+    "RAW_CELLS",
+    "REFERENCE_CH1",
+    "REFERENCE_LABELS",
+    "SKIP",
+    "TIER_RANGES",
+    "TIER_SUPPLIED",
+    "WINDOW",
+    "Check",
+    "CheckLog",
+    "DataCheckError",
+    "LabelReference",
+    "check_clients",
+    "check_labels",
+    "check_raw",
+    "check_tiers",
+    "check_window",
+    "default_data_rules",
+    "window_counts",
+]
 
 
 def _round1(value: float) -> float:
@@ -288,15 +134,7 @@ def default_data_rules(data: DataConfig) -> bool:
     return data.model_dump(exclude=_PATH_FIELDS) == DataConfig().model_dump(exclude=_PATH_FIELDS)
 
 
-APPENDIX = "App A"
-REFERENCE_LABELS = "reference/ch3_labels_now_output.txt"
-REFERENCE_CH1 = "reference/data-check-outputs/ch1_class_shares.txt"
-
 # --------------------------------------------------------------------------------- raw stage
-RAW_BLOCKS, RAW_CELLS = 753, 35_391
-RAW_BY_HEADER_YEAR = {2024: 18_048, 2025: 16_215, 2026: 1_128}
-N_MEDICINES, N_STATIONS = 31, 47
-
 _INGEST = "ingest"
 _BLOCK_KEYS = ["medicine", "sheet", "band", "position", "row0", "col0"]
 
@@ -395,26 +233,6 @@ def _check_manifest(
 
 
 # ------------------------------------------------------------------------------ window stage
-WINDOW = {
-    "window blocks": 729,
-    "window cells": 34_263,
-    "stations": N_STATIONS,
-    "medicines": N_MEDICINES,
-    "distributed numeric": 31_934,
-    "distributed Out of Stock": 2_326,
-    "distributed Refused": 3,
-    "Out of Stock with positive allocation": 2_323,
-    "allocation numeric": 34_263,
-    "allocation positive": 24_350,
-    "distributed equals allocation (both numeric)": 31_888,
-    "both numeric (distributed, allocation)": 31_934,
-    "registered zero where allocation zero": 9_880,
-    "allocation zero": 9_913,
-    "registered numeric": 34_213,
-    "registered positive": 24_317,
-    "blank or non-numeric registered": 50,
-}
-
 _RELABEL, _WINDOW = "relabel", "window"
 
 
@@ -544,7 +362,7 @@ def _check_allocation_share(log: CheckLog, found: dict[str, int]) -> None:
         found: The counts from ``window_counts``.
     """
     share = _round1(found["allocation positive"] / max(found["window cells"], 1))
-    log.expect(_WINDOW, "allocation positive share (%)", 71.1, share, APPENDIX)
+    log.expect(_WINDOW, "allocation positive share (%)", ALLOCATION_POSITIVE_SHARE, share, APPENDIX)
 
 
 def _check_month_coverage(log: CheckLog, window: pd.DataFrame) -> None:
@@ -562,14 +380,14 @@ def _check_month_coverage(log: CheckLog, window: pd.DataFrame) -> None:
     log.expect(
         _WINDOW,
         "Aspirin 80mg last month",
-        "2025-09",
+        ASPIRIN_LAST_MONTH,
         aspirin.max() if len(aspirin) else None,
         "Ch3 Table 3.1",
     )
     log.expect(
         _WINDOW,
         "Amlodipine 10mg first month",
-        "2025-01",
+        AMLODIPINE_FIRST_MONTH,
         amlo.min() if len(amlo) else None,
         "Ch3 Table 3.1",
     )
@@ -604,7 +422,7 @@ def _check_telmisartan_blank(log: CheckLog, window: pd.DataFrame) -> None:
     log.expect(
         _WINDOW,
         "Telmisartan 40mg 2025-10 flagged cells with blank registered",
-        47,
+        TELMISARTAN_BLANK_CELLS,
         int(telmisartan["registered"].isna().sum()),
         "05",
     )
@@ -631,9 +449,6 @@ def _record_metformin_copy(log: CheckLog, window: pd.DataFrame) -> None:
 
 
 # ------------------------------------------------------------------------------- tier stage
-TIER_RANGES = {"high": (6.4, 18.0, 16), "medium": (18.2, 25.4, 15), "low": (27.7, 91.6, 16)}
-TIER_SUPPLIED = {"high": 0.878, "medium": 0.791, "low": 0.469}
-
 _TIERS = "tiers"
 
 
@@ -662,7 +477,7 @@ def check_tiers(
 
 def _default_tiers(data: DataConfig, tier_config: TiersConfig) -> bool:
     """True when the tier references apply: Ch3 data rules and tier sizes 16 / 15 / 16."""
-    return default_data_rules(data) and tier_config.sizes == [16, 15, 16]
+    return default_data_rules(data) and tuple(tier_config.sizes) == DEFAULT_TIER_SIZES
 
 
 def _check_tier_rows(log: CheckLog, summary: pd.DataFrame) -> None:
@@ -706,7 +521,7 @@ def _check_zero_share_spread(log: CheckLog, tiers: pd.DataFrame) -> None:
     log.expect(
         _TIERS,
         "station zero-allocation share min/median/max (%)",
-        (6.4, 20.3, 91.6),
+        ZERO_SHARE_SPREAD,
         (_round1(shares.min()), _round1(shares.median()), _round1(shares.max())),
         "App A, noniid.txt",
     )
@@ -714,55 +529,16 @@ def _check_zero_share_spread(log: CheckLog, tiers: pd.DataFrame) -> None:
     log.expect(
         _TIERS,
         "fewest / most records with no allocation (of 729)",
-        (47, 668),
+        ZERO_ALLOCATION_RECORDS_SPREAD,
         (int(records.min()), int(records.max())),
         "Ch1 1.2",
     )
 
 
 # ------------------------------------------------------------------------------ label stage
-@dataclass(frozen=True)
-class LabelReference:
-    """A reference row: labelled targets per split and n(s) min/median/max.
-
-    Attributes:
-        train: Labelled training months.
-        val: Labelled validation months.
-        test: Labelled test months.
-        history: Labelled 2024 history months, or None when the reference gives none.
-        n_train: Training rows per station as (min, median, max).
-        train_shares: Training class shares below usual, usual and surge in percent, or None.
-    """
-
-    train: int
-    val: int
-    test: int
-    history: int | None
-    n_train: tuple[int, float, int]
-    train_shares: tuple[float, float, float] | None = None  # below, usual, surge (%)
-
-
-# keyed by (labels.series, labels.min_positive_history, labels.zero_current)
-LABEL_REFERENCES: dict[tuple[str, int, str], LabelReference] = {
-    ("registered", 6, "exclude"): LabelReference(
-        8_009, 2_058, 2_066, 5_459, (18, 191, 231), (1.5, 84.8, 13.7)
-    ),
-    ("allocation", 6, "exclude"): LabelReference(
-        8_013, 2_094, 2_068, 5_453, (18, 192, 231), (1.1, 90.0, 8.8)
-    ),
-    ("registered", 1, "exclude"): LabelReference(
-        8_508, 2_120, 2_115, 10_425, (23, 201, 237), (1.6, 85.2, 13.2)
-    ),
-    ("registered", 1, "label"): LabelReference(
-        8_762, 2_171, 2_171, 10_494, (31, 205, 239), (4.4, 82.7, 12.9)
-    ),
-}
-DEFAULT_2025_EXCLUSIONS = {"zero_excluded": 4_428, "no_history": 733, "blank_current": 49}
-
 _LABELS = "labels"
 _SPLITS = ("history", "train", "val", "test")
 _TARGET_SPLITS = ["train", "val", "test"]  # the 2025 months that carry targets
-_DEFAULT_LABEL_KEY = ("registered", 6, "exclude")
 
 
 def check_labels(
@@ -803,10 +579,12 @@ def check_labels(
         return
     _check_split_counts(log, reference, split_counts)
     _check_training_rows_per_station(log, lab, reference, station_ids)
-    default_ratios = labels.lower_ratio == 0.7 and labels.upper_ratio == 1.5
+    default_ratios = (
+        labels.lower_ratio == DEFAULT_LOWER_RATIO and labels.upper_ratio == DEFAULT_UPPER_RATIO
+    )
     if reference.train_shares is not None and default_ratios:
         _check_train_shares(log, lab, reference.train_shares)
-    if key == _DEFAULT_LABEL_KEY and default_ratios:
+    if key == DEFAULT_LABEL_KEY and default_ratios:
         _check_default_exclusions(log, reasons)
         _check_below_usual_months(log, lab, station_ids)
 
@@ -869,7 +647,7 @@ def _usable_reference(labels: LabelsConfig, data: DataConfig) -> LabelReference 
         The reference row for the label variant when the data rules are the Ch3 default and the
         lookback is 12 months; None otherwise or when the variant has no row.
     """
-    if not default_data_rules(data) or labels.lookback_months != 12:
+    if not default_data_rules(data) or labels.lookback_months != DEFAULT_LOOKBACK_MONTHS:
         return None
     return LABEL_REFERENCES.get(_label_key(labels))
 
@@ -988,14 +766,14 @@ def _check_below_usual_months(log: CheckLog, lab: pd.DataFrame, station_ids: lis
     log.expect(
         _LABELS,
         "stations with no below-usual month: 2025 / training months",
-        (10, 14),
+        STATIONS_NO_BELOW_USUAL,
         (int((below_all == 0).sum()), int((below_train == 0).sum())),
         REFERENCE_CH1,
     )
     log.expect(
         _LABELS,
         "stations with fewer than five below-usual months in 2025",
-        31,
+        STATIONS_FEW_BELOW_USUAL,
         int((below_all < 5).sum()),
         REFERENCE_CH1,
     )
@@ -1016,6 +794,23 @@ def check_clients(log: CheckLog, manifest: dict[str, object], flat: pd.DataFrame
     Raises:
         AssertionError: ``n_train`` in the manifest is not a dict.
     """
+    _check_client_datasets(log, manifest)
+    _check_feature_rows(log, flat)
+
+
+def _check_client_datasets(log: CheckLog, manifest: dict[str, object]) -> None:
+    """Assert one client dataset per station and that every client has a training row.
+
+    Plan 05 sections 6 to 8: each of the 47 stations is one client, and its training row count
+    n(s) enters Eq 3.6, 3.7 and 3.15, so no station may have n(s) = 0.
+
+    Args:
+        log: The cleaning log to add to.
+        manifest: The parsed client manifest with ``n_clients`` and ``n_train`` per client.
+
+    Raises:
+        AssertionError: ``n_train`` in the manifest is not a dict.
+    """
     n_train = manifest["n_train"]
     assert isinstance(n_train, dict)
     n_clients = int(cast(int, manifest["n_clients"]))
@@ -1027,6 +822,19 @@ def check_clients(log: CheckLog, manifest: dict[str, object], flat: pd.DataFrame
         sum(1 for v in n_train.values() if v == 0),
         "05",
     )
+
+
+def _check_feature_rows(log: CheckLog, flat: pd.DataFrame) -> None:
+    """Assert that every pooled feature row keeps its station_id and sits in a 2025 split.
+
+    The pooled validation and test sets keep ``station_id`` so per-station and per-tier metrics
+    can be computed (plan 05 sections 6 to 8), and only the train, val and test months carry
+    targets, so no 2024 history row may reach them.
+
+    Args:
+        log: The cleaning log to add to.
+        flat: The pooled flat feature table with ``station_id`` and ``split``.
+    """
     log.expect(
         _CLIENTS, "feature rows without station_id", 0, int(flat["station_id"].isna().sum()), "05"
     )
