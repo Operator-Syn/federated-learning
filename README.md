@@ -98,6 +98,10 @@ clean builds give byte-identical tables. Without the workbooks, `make check` sti
 six tests that need them are skipped, as in CI) and `data build` exits with status 3 and says what
 is missing.
 
+Every `ambagai data` command leaves a log of what it did under `data/processed/logs/` or
+`results/tables/logs/`: `log.txt` to read and `events.jsonl` to analyse. Add `--verbose` to `data build`
+or `data report` to follow it on the screen.
+
 ### Milestone commands
 
 The CLI verbs below already exist (`ambagai --help`); a command that is not built yet exits 1 and
