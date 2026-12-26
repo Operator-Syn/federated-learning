@@ -262,7 +262,7 @@ def test_a_code_change_rebuilds_every_stage(
     """
     root, overrides = workspace
     build(config(overrides), root, strict=False)
-    monkeypatch.setattr("ambagai.data.pipeline.code_hash", lambda: "different code")
+    monkeypatch.setattr("ambagai.data.manifests.code_hash", lambda: "different code")
     assert len(build(config(overrides), root, strict=False).ran) == 6
 
 
