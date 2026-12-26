@@ -156,7 +156,7 @@ exp:
     averaged_rounds: 10              # rounds 141 to 150 ...
     rounds_apart: 15                 # ... against rounds 126 to 135
     min_rise: 0.005                  # raise T when the first mean is higher by more than this
-    rounds_to_try: [150, 200, 300, 400, 500]
+    rounds_to_try: [150, 200, 300]   # values of T; still rising at the last one: ask Yash
 
 exp2:
   scenario: S2
