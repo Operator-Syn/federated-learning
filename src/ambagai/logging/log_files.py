@@ -62,7 +62,7 @@ class LogFiles:
         """
         self.folder = folder
         self.level = level
-        self._outputs: list[logging.FileHandler] = []
+        self._outputs: list[logging.Handler] = []
 
     def open(self) -> None:
         """Start writing. A file that is there already is continued.
@@ -82,7 +82,7 @@ class LogFiles:
         for output in self._outputs:
             attach(output)
         if not is_shown_somewhere():
-            show_on_screen()
+            self._outputs.append(show_on_screen())
 
     def close(self) -> None:
         """Stop writing and close the files. Safe to call twice."""
