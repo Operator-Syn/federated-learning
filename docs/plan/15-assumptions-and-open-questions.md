@@ -229,3 +229,8 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-26 Starting weights are PyTorch's default initialization, drawn from the `model_init` stream. Dropout, off by default, draws from a child of the station's `local(s, t)` stream, so turning it on does not change the order of the batches.
 - 2026-12-26 Centralized trainer: its batches are shuffled with `streams.local(47, 0)`, one position after the last station, so no new stream was needed. Default used: as stated.
 - 2026-12-26 Balanced accuracy with a missing class: Eq 3.18 averages three recalls, so the overall score stops when a class never occurs in the records. The average over the classes present (Ch3 3.5.2) has to be asked for and is meant for single stations. Default used: as stated.
+- 2026-12-26 Averaging: when the returned stations have no training row between them, N(t) in Eq 3.6 is 0 and the global model is kept, the same as in a round where nobody returned. Default used: as stated.
+- 2026-12-26 Rejected updates: Ch3 does not say what happens to a returned model with NaN or infinite values. It is left out of the average and listed in `rejected`, and the round does not count towards that station's participation. Default used: as stated.
+- 2026-12-26 Baseline order: the drawn stations are kept in ascending order, and the average adds them in that order, so neither depends on the order of the draw.
+- 2026-12-26 Run records: `log.round_level: summary` has no definition in chapter 04. It writes `rounds.parquet` and leaves out the two larger tables. Default used: `full`.
+- 2026-12-26 Run records: `host` in `provenance.json` is a code made from the computer's name instead of the name, which often holds a person's name.
