@@ -4,7 +4,8 @@ Every engine plays a round in the same three steps:
 
 1. :func:`open_round` lets the mechanism select and works out who answers and how long it takes;
 2. the engine trains the stations in ``OpenRound.returned``, in whatever way it does that;
-3. :func:`close_round` checks the updates, averages, scores and describes the round for the log.
+3. :func:`close_round` leaves out the stations that failed, checks the updates, averages, scores
+   and describes the round for the log.
 
 The steps never ask which engine, mechanism, scenario or model they serve. An offline or late
 station is dropped in step 1, so no engine ever trains it.
@@ -14,11 +15,12 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from numpy.typing import NDArray
 
+from ambagai.engine.attempts import StationTraining
 from ambagai.engine.evaluate import score_validation
 from ambagai.engine.rounds import (
     RoundOutcome,
@@ -29,11 +31,11 @@ from ambagai.engine.rounds import (
     settle_round,
 )
 from ambagai.engine.simulation import Simulation
-from ambagai.engine.updates import check_updates
+from ambagai.engine.updates import check_updates, skipped_stations
 from ambagai.logging.round_record import RoundRecord, ValidationScores
 from ambagai.logging.runlog import RunLog
+from ambagai.logging.training_failures import warn_failures
 from ambagai.models.params import Params, set_params
-from ambagai.training.local import LocalUpdate
 
 _LOG = logging.getLogger(__name__)
 
@@ -151,11 +153,40 @@ def score_round(simulation: Simulation, round_number: int, params: Params) -> Va
     return score_validation(simulation.model, simulation.data.validation)
 
 
+def without_failed(simulation: Simulation, opened: OpenRound, failed: list[int]) -> OpenRound:
+    """Settle a round again after some of its stations failed.
+
+    To the server a station that failed looks like one that is offline: no answer comes, so it
+    waits until the deadline (``ASSUMPTION``, plan chapter 09).
+
+    Args:
+        simulation: the run.
+        opened: the round as it was opened.
+        failed: the stations that have nothing to send.
+
+    Returns:
+        The round without them among the returned stations. The same round when none failed.
+    """
+    if not failed:
+        return opened
+    conditions = simulation.conditions
+    answering = conditions.online_in_round(opened.number).copy()
+    answering[failed] = False
+    outcome = settle_round(
+        opened.selected,
+        answering,
+        opened.round_times,
+        conditions.timing.deadline,
+        simulation.config.timing,
+    )
+    return replace(opened, outcome=outcome)
+
+
 def close_round(
     simulation: Simulation,
     opened: OpenRound,
     params: Params,
-    returned_updates: Mapping[int, LocalUpdate],
+    trainings: Mapping[int, StationTraining],
 ) -> tuple[Params, RoundRecord]:
     """Average the updates of a round, score the new model and describe the round.
 
@@ -163,25 +194,28 @@ def close_round(
         simulation: the run.
         opened: the round.
         params: w(t); not changed.
-        returned_updates: the update of every station in ``opened.returned``. Their order in the
-            mapping does not matter: they are read in the order the stations were selected, so an
-            engine may collect them as they come in.
+        trainings: what became of the training of every station in ``opened.returned``. Their
+            order in the mapping does not matter: they are read in the order the stations were
+            selected, so an engine may collect them as they come in.
 
     Returns:
         w(t + 1) and what the log keeps about the round.
 
     Raises:
-        KeyError: when a returning station has no update.
+        KeyError: when a station that had to train is missing.
         SelectionError: when the mechanism's averaging breaks a rule.
     """
     selector = simulation.selector
-    updates = check_updates({station: returned_updates[station] for station in opened.returned})
+    in_order = {station: trainings[station] for station in opened.returned}
+    failed = skipped_stations(in_order)
+    opened = without_failed(simulation, opened, failed)
+    updates = check_updates({s: t.update for s, t in in_order.items() if t.update is not None})
     # Only usable updates are averaged. With none, the mechanism keeps w(t) (fl.empty_round_policy).
     new_params = selector.aggregate(params, updates.accepted, opened.selected, updates.aggregated)
-    # The mechanism learns who answered; a station with a broken update did answer.
+    # The mechanism learns who answered: a station with a broken update did, a failed one did not.
     selector.observe(opened.number, opened.selected, opened.returned)
     state = selector.state_for_log()
-    check_weights(state.get("weights", {}), updates.rejected, opened.number)
+    check_weights(state.get("weights", {}), [*updates.rejected, *failed], opened.number)
     record = RoundRecord(
         round=opened.number,
         available=opened.checked_in,
@@ -190,6 +224,8 @@ def close_round(
         duration=opened.outcome.duration,
         round_times=opened.round_times,
         rejected=updates.rejected,
+        failures={station: t.failures for station, t in in_order.items() if t.failures},
+        failed=failed,
         train_loss=updates.train_loss,
         state=state,
         validation=score_round(simulation, opened.number, new_params),
@@ -245,5 +281,6 @@ class RoundBook:
             RoundRecordError: when its facts contradict each other or the run.
         """
         self.rounds.add(record)
+        warn_failures(self._log, record.round, record.failures, record.failed)
         warn_rejected(record, self._log)
         self.counts[list(record.selected)] += 1

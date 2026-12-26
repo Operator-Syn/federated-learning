@@ -21,18 +21,18 @@ from flwr.app import ArrayRecord, ConfigRecord, Message, MessageType, MetricReco
 from flwr.serverapp import Grid
 from flwr.serverapp.strategy import Strategy
 
+from ambagai.engine.attempts import StationTraining
 from ambagai.engine.flower.messages import (
     StationFailedError,
     open_reply,
     pack_task,
     unpack_identity,
-    unpack_update,
+    unpack_training,
 )
 from ambagai.engine.round_steps import OpenRound, RoundBook, close_round, open_round
 from ambagai.engine.simulation import Simulation
 from ambagai.logging.runlog import RunLog
 from ambagai.models.params import Params
-from ambagai.training.local import LocalUpdate
 
 
 def call_the_roll(grid: Grid, n_stations: int) -> list[int]:
@@ -106,10 +106,10 @@ class SharedStepsStrategy(Strategy):
         params = arrays.to_numpy_ndarrays()
         opened = open_round(self._simulation, server_round, self.book.counts)
         self._open = opened, params
-        task = pack_task(params, server_round)
+        stations = self._simulation.data.train
         return [
             Message(
-                task,
+                pack_task(params, server_round, stations[station].n_rows),
                 dst_node_id=self._nodes[station],
                 message_type=MessageType.TRAIN,
                 group_id=str(server_round),
@@ -117,9 +117,9 @@ class SharedStepsStrategy(Strategy):
             for station in opened.returned
         ]
 
-    def _read_updates(
+    def _read_trainings(
         self, server_round: int, replies: Iterable[Message]
-    ) -> dict[int, LocalUpdate]:
+    ) -> dict[int, StationTraining]:
         """Read the replies of a round.
 
         Args:
@@ -127,24 +127,17 @@ class SharedStepsStrategy(Strategy):
             replies: the replies, in the order they came in.
 
         Returns:
-            Each station's update by position.
+            What became of each station's training, by position.
 
         Raises:
-            StationFailedError: when a station failed or trained on another number of rows than the
-                server counted, which means that the prepared data changed during the run.
+            StationFailedError: when the program around a station's training is broken.
         """
-        updates: dict[int, LocalUpdate] = {}
+        trainings: dict[int, StationTraining] = {}
         for reply in replies:
             station = self._station_of[reply.metadata.src_node_id]
             sender = f"round {server_round}: station {station}"
-            updates[station] = unpack_update(open_reply(reply, sender))
-            expected = self._simulation.data.train[station].n_rows
-            if updates[station].n_rows != expected:
-                raise StationFailedError(
-                    f"{sender} trained on {updates[station].n_rows} rows instead of {expected}; "
-                    "the prepared data changed during the run"
-                )
-        return updates
+            trainings[station] = unpack_training(open_reply(reply, sender))
+        return trainings
 
     def aggregate_train(
         self, server_round: int, replies: Iterable[Message]
@@ -160,8 +153,8 @@ class SharedStepsStrategy(Strategy):
         """
         assert self._open is not None, "Flower asks for the average only after the selection"
         opened, params = self._open
-        updates = self._read_updates(server_round, replies)
-        new_params, record = close_round(self._simulation, opened, params, updates)
+        trainings = self._read_trainings(server_round, replies)
+        new_params, record = close_round(self._simulation, opened, params, trainings)
         self.book.add(record)
         return ArrayRecord(new_params), None
 
