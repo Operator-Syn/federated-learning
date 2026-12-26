@@ -29,6 +29,7 @@ from numpy.typing import NDArray
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.timing.draws import StationSpeeds, TimingError
+from ambagai.timing.events import log_round_times
 from ambagai.timing.round_time import slower_than_deadline, station_round_times
 from ambagai.timing.run_timing import RunTiming
 
@@ -147,4 +148,6 @@ def draw_round_times(
         times = station_round_times(n_train, config.train.local_epochs, speeds, timing.model_size)
         # One table serves the whole run, so a change made in one round must not reach the next.
         times.setflags(write=False)
-    return RoundTimes(level=level, times=times, deadline=timing.deadline)
+    round_times = RoundTimes(level=level, times=times, deadline=timing.deadline)
+    log_round_times(round_times)
+    return round_times

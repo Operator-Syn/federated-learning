@@ -28,6 +28,7 @@ from scipy.stats import norm
 
 from ambagai.config import registry as reg
 from ambagai.config.schema import TimingConfig
+from ambagai.timing.events import log_speeds
 
 # Columns a trace file must have: one row per measured device.
 TRACE_COLUMNS = ("time_per_sample", "bandwidth")
@@ -54,6 +55,10 @@ class TimingModel(Protocol):
 
     def draw(self, rng: np.random.Generator) -> StationSpeeds:
         """Draw one (u, b) pair per station from the seed's timing stream."""
+        ...
+
+    def origin(self, speeds: StationSpeeds) -> dict[str, object]:
+        """Say for the log where the drawn pairs came from."""
         ...
 
 
@@ -145,6 +150,26 @@ def clipped_lognormal(
     return np.clip(lognormal_draws(median, config.sigma, n_stations, rng), low, high)
 
 
+def clipped_stations(
+    values: np.ndarray, median: float, config: TimingConfig
+) -> dict[str, np.ndarray]:
+    """Name the stations whose draw was moved onto a bound.
+
+    A clipped value equals the bound exactly, and a draw that hits a bound by itself practically
+    never happens.
+
+    Args:
+        values: one drawn value per station, from :func:`clipped_lognormal`.
+        median: the middle value it was drawn around.
+        config: the ``timing`` section.
+
+    Returns:
+        The positions at the low and at the high bound.
+    """
+    low, high = lognormal_bounds(median, config.sigma, config.clip_percentiles)
+    return {"low": np.flatnonzero(values == low), "high": np.flatnonzero(values == high)}
+
+
 @dataclass(frozen=True)
 class LognormalTiming:
     """Log-normal speeds and bandwidths (registry ``lognormal``, the default).
@@ -186,6 +211,29 @@ class LognormalTiming:
         )
         check_positive("bandwidth", speeds.bandwidth, "timing.median_bandwidth and timing.sigma")
         return speeds
+
+    def origin(self, speeds: StationSpeeds) -> dict[str, object]:
+        """Describe the distribution and name the stations it clipped.
+
+        Args:
+            speeds: what :meth:`draw` returned.
+
+        Returns:
+            The settings, and the positions of the stations whose value was moved onto a bound.
+        """
+        config = self.config
+        return {
+            "median_time_per_sample": config.median_time_per_sample,
+            "median_bandwidth": config.median_bandwidth,
+            "sigma": config.sigma,
+            "clip_percentiles": config.clip_percentiles,
+            "clipped": {
+                "time_per_sample": clipped_stations(
+                    speeds.time_per_sample, config.median_time_per_sample, config
+                ),
+                "bandwidth": clipped_stations(speeds.bandwidth, config.median_bandwidth, config),
+            },
+        }
 
 
 def read_trace(path: Path) -> pd.DataFrame:
@@ -270,6 +318,17 @@ class TraceTiming:
             bandwidth=picked["bandwidth"].to_numpy(dtype=float),
         )
 
+    def origin(self, speeds: StationSpeeds) -> dict[str, object]:
+        """Name the file the pairs were measured in.
+
+        Args:
+            speeds: what :meth:`draw` returned; not used.
+
+        Returns:
+            The file as the config names it.
+        """
+        return {"trace_file": self.config.trace_file}
+
 
 def draw_station_speeds(
     config: TimingConfig, n_stations: int, rng: np.random.Generator
@@ -285,4 +344,6 @@ def draw_station_speeds(
         One (u, b) pair per station.
     """
     model: TimingModel = reg.TIMING_OPTIONS.get_entry(config.option).resolve()(config, n_stations)
-    return model.draw(rng)
+    speeds = model.draw(rng)
+    log_speeds(speeds, config.option, model.origin(speeds))
+    return speeds
