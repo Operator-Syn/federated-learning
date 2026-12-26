@@ -20,9 +20,15 @@ def fingerprint(*arrays: np.ndarray) -> str:
 
     Returns:
         Twelve hexadecimal characters.
+
+    Raises:
+        TypeError: for an array of Python objects, such as a text column of pandas. It holds places
+            in memory instead of values, so its code would be another one every time.
     """
     digest = hashlib.sha256()
     for array in arrays:
+        if array.dtype.hasobject:
+            raise TypeError("an array of Python objects has no fingerprint; pass numbers instead")
         digest.update(f"{array.dtype.str}{array.shape}".encode())
         digest.update(np.ascontiguousarray(array).tobytes())
     return digest.hexdigest()[:_LENGTH]
