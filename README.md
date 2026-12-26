@@ -41,7 +41,7 @@ make spec                # build the technical specification PDF
 | `docs/plan/` | the implementation plan copied into the repository (00 to 16, README, reference); the thesis chapters remain the source of truth |
 | `docs/decisions.md` | dated record of decisions, who made each one and the supporting runs |
 | `docs/mechanism_review.md` | Objective 1 record: the five criteria against F3AST, RBCS-F and E3CS; filled in M5 |
-| `src/fl_thesis/` | reusable logic behind the notebooks, organised by concern: `workspace` (paths), `runtime` (environment), `data` (generators), `viz` (figures). The simulation package lives in `src/ambagai/` |
+| `src/fl_thesis/` | reusable logic behind the notebooks, organised by concern: `workspace` (paths), `runtime` (environment), `data` (generators), `viz` (figures), `eda` (the exploratory analysis). The simulation package lives in `src/ambagai/` |
 | `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, and `data/` (`ambagai data build`, `ambagai data report`) at M1; the availability, timing, models, training, selection, engine, metrics, stats, experiments, logging and reporting modules are documented stubs until their milestones. Default engine: `flower`, with `native` and `nvflare` selectable through `engine.name` |
 | `configs/` | simulation configuration: `base.yaml` holds every default, with scenario, mechanism, model and experiment overlays alongside it |
 | `tests/` | pytest suite: config schema, loader, derived values, registry, CLI and `.gitignore` coverage |
