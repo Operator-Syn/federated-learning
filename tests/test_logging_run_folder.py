@@ -1,0 +1,279 @@
+"""A run folder is complete or it does not have its name (plan chapter 12, T-LOG-01)."""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from ambagai.config.loader import load_resolved_config
+from ambagai.config.schema import ResolvedConfig
+from ambagai.logging import run_folder
+from ambagai.logging.final_model import read_final_model
+from ambagai.logging.provenance import ProvenanceError
+from ambagai.logging.run_folder import (
+    RunFolderError,
+    expected_files,
+    missing_files,
+    run_folder_path,
+    start_run,
+)
+from tests.made_up_run import baseline_config, do_run, fill_folder, noisy_config
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def names(folder: Path) -> list[str]:
+    """The names in a folder, sorted."""
+    return sorted(path.name for path in folder.iterdir())
+
+
+def snapshot(folder: Path) -> dict[str, bytes]:
+    """Every file of a folder with its bytes."""
+    return {path.name: path.read_bytes() for path in folder.iterdir()}
+
+
+# ------------------------------------------------------------------------------ a complete run
+def test_a_finished_run_has_every_file_of_the_plan(tmp_path: Path) -> None:
+    """The list of plan chapter 12, and nothing else beside the folder."""
+    out_dir = tmp_path / "seed_0"
+    config = baseline_config()
+    assert do_run(out_dir, config) == out_dir
+    assert names(tmp_path) == ["seed_0"]
+    assert names(out_dir) == [
+        "availability.npy", "config.resolved.yaml", "final_model.pt", "log.txt",
+        "mechanism_state.parquet", "provenance.json", "rounds.parquet", "station_rounds.parquet",
+        "summary.json", "tiers.json", "timing.json",
+    ]  # fmt: skip
+    assert load_resolved_config(out_dir / "config.resolved.yaml") == config
+    # The hash leaves the model size out, so the folder has to show it: 7,555 x 4 bytes.
+    assert json.loads((out_dir / "timing.json").read_text())["B"] == 30_220
+    assert set(read_final_model(out_dir)) == {"0", "1"}
+    log = (out_dir / "log.txt").read_text()
+    assert "INFO started baseline_fedavg_S2_K10_" in log and "finished 12 rounds" in log
+
+
+def test_a_noise_run_also_has_the_noise_files(tmp_path: Path) -> None:
+    """They are expected exactly when the noise is on."""
+    folder = do_run(tmp_path / "seed_0", noisy_config(0.2))
+    assert {"round_times.npy", "round_noise.json"} <= set(names(folder))
+    assert "round_times.npy" not in expected_files(baseline_config())
+
+
+def test_two_runs_differ_only_in_their_times(tmp_path: Path) -> None:
+    """The same seed gives the same bytes in every file but the provenance and the log."""
+    first, second = (snapshot(do_run(tmp_path / name, baseline_config())) for name in "ab")
+    different = {name for name in first if first[name] != second[name]}
+    assert different <= {"provenance.json", "log.txt"}
+
+
+def test_switched_off_files_are_not_expected() -> None:
+    """``log.save_final_model: false`` and ``log.round_level: summary``."""
+    data = baseline_config().to_dict()
+    data["log"] |= {"save_final_model": False, "round_level": "summary"}
+    files = expected_files(ResolvedConfig.model_validate(data))
+    assert not {"final_model.pt", "station_rounds.parquet", "mechanism_state.parquet"} & set(files)
+    assert "rounds.parquet" in files
+
+
+# --------------------------------------------------------------------------------- stopped runs
+@pytest.mark.parametrize("error", [ValueError("no more"), KeyboardInterrupt()])
+def test_a_stopped_run_does_not_get_the_final_name(tmp_path: Path, error: BaseException) -> None:
+    """The folder stays unfinished, its log says why, and the error goes on."""
+    with pytest.raises(type(error)), start_run(tmp_path / "seed_0", baseline_config(), 0, {}):
+        raise error
+    assert names(tmp_path) == ["unfinished_seed_0"]
+    log = (tmp_path / "unfinished_seed_0" / "log.txt").read_text()
+    assert f"ERROR stopped: {type(error).__name__}" in log
+
+
+def test_a_restarted_run_keeps_nothing_of_the_stopped_one(tmp_path: Path) -> None:
+    """A stopped run with other settings in the same place leaves no file in the new run."""
+    out_dir = tmp_path / "seed_0"
+    with pytest.raises(ValueError), start_run(out_dir, noisy_config(0.5), 7, {}) as run:
+        fill_folder(run, noisy_config(0.5), 7)
+        raise ValueError("stopped after everything but the summary")
+    do_run(out_dir, baseline_config())
+    clean = do_run(tmp_path / "other" / "seed_0", baseline_config())
+    assert names(out_dir) == names(clean)
+    timed = ("provenance.json", "log.txt")
+    assert all(
+        (out_dir / n).read_bytes() == (clean / n).read_bytes()
+        for n in names(clean)
+        if n not in timed
+    )
+    assert "unfinished_seed_0" not in names(tmp_path)
+
+
+def test_a_killed_process_leaves_an_unfinished_run_that_can_restart(tmp_path: Path) -> None:
+    """SIGKILL gives the program no chance to clean up. The lock goes with the process."""
+    code = (
+        "import os, signal, sys; from pathlib import Path;"
+        "from ambagai.logging.run_folder import start_run;"
+        "from tests.made_up_run import baseline_config, fill_folder;"
+        "run = start_run(Path(sys.argv[1]), baseline_config(), 0, {});"
+        "fill_folder(run, baseline_config(), 0);"
+        "os.kill(os.getpid(), signal.SIGKILL)"
+    )
+    out_dir = tmp_path / "seed_0"
+    done = subprocess.run([sys.executable, "-c", code, str(out_dir)], cwd=ROOT, check=False)
+    assert done.returncode == -signal.SIGKILL
+    assert names(tmp_path) == ["unfinished_seed_0"]
+    do_run(out_dir, baseline_config())
+    assert names(tmp_path) == ["seed_0"]
+
+
+def test_a_stop_at_the_very_last_step_is_still_unfinished(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every file is there, but the folder never got its name."""
+
+    def stop(*_: object) -> None:
+        """Stand in for a computer that switches off before the rename."""
+        raise OSError("stopped")
+
+    monkeypatch.setattr(run_folder.os, "rename", stop)
+    with pytest.raises(RunFolderError, match="could not move"):
+        do_run(tmp_path / "seed_0", baseline_config())
+    assert names(tmp_path) == ["unfinished_seed_0"]
+
+
+# ---------------------------------------------------------------------------- the same place twice
+@pytest.mark.parametrize("second", [baseline_config(), baseline_config(K=5)])
+def test_a_finished_run_is_never_overwritten(tmp_path: Path, second: ResolvedConfig) -> None:
+    """Neither by the same settings nor by others; not one byte changes."""
+    out_dir = do_run(tmp_path / "seed_0", baseline_config())
+    before = snapshot(out_dir)
+    with pytest.raises(RunFolderError, match="never overwritten"):
+        start_run(out_dir, second, 0, {})
+    assert snapshot(out_dir) == before
+    assert names(tmp_path) == ["seed_0"]
+
+
+def test_a_folder_with_other_content_is_left_alone(tmp_path: Path) -> None:
+    """Something else in the final place is not this program's to remove."""
+    (tmp_path / "seed_0").mkdir()
+    (tmp_path / "seed_0" / "notes.txt").write_text("mine")
+    with pytest.raises(RunFolderError):
+        start_run(tmp_path / "seed_0", baseline_config(), 0, {})
+    assert names(tmp_path / "seed_0") == ["notes.txt"]
+
+
+def test_two_runs_cannot_work_in_one_folder(tmp_path: Path) -> None:
+    """The second start is refused while the first is at work, and the first can finish."""
+    config, out_dir = baseline_config(), tmp_path / "seed_0"
+    with start_run(out_dir, config, 0, {}) as run:
+        with pytest.raises(RunFolderError, match="another process"):
+            start_run(out_dir, config, 0, {})
+        run.finish(fill_folder(run, config, 0))
+    assert missing_files(out_dir, config) == []
+
+
+# ------------------------------------------------------------------------------- incomplete runs
+@pytest.mark.parametrize("name", ["rounds.parquet", "timing.json", "final_model.pt"])
+@pytest.mark.parametrize("how", ["missing", "empty"])
+def test_a_run_without_one_of_its_files_cannot_finish(tmp_path: Path, name: str, how: str) -> None:
+    """The message names the file."""
+    config = baseline_config()
+    with (
+        pytest.raises(RunFolderError, match=f"incomplete, missing: {name}"),
+        start_run(tmp_path / "seed_0", config, 0, {}) as run,
+    ):
+        summary = fill_folder(run, config, 0)
+        (run.path / name).unlink()
+        if how == "empty":
+            (run.path / name).touch()
+        run.finish(summary)
+    assert names(tmp_path) == ["unfinished_seed_0"]
+
+
+@pytest.mark.parametrize("change", [{"seed": 1}, {"T": 11}, {"config_hash": "0" * 64}])
+def test_the_summary_of_another_run_is_refused(tmp_path: Path, change: dict[str, object]) -> None:
+    """Seed, rounds and settings must be this run's."""
+    config = baseline_config()
+    with (
+        pytest.raises(RunFolderError, match="do not match the run"),
+        start_run(tmp_path / "seed_0", config, 0, {}) as run,
+    ):
+        run.finish(replace(fill_folder(run, config, 0), **change))  # type: ignore[arg-type]
+    assert "summary.json" not in names(tmp_path / "unfinished_seed_0")
+
+
+def test_forgetting_to_finish_is_an_error(tmp_path: Path) -> None:
+    """Otherwise a loop that returns early would look like a success."""
+    with (
+        pytest.raises(RunFolderError, match="without finish"),
+        start_run(tmp_path / "seed_0", baseline_config(), 0, {}),
+    ):
+        pass
+
+
+def test_a_missing_data_manifest_stops_the_run_before_it_starts(tmp_path: Path) -> None:
+    """Nothing is created."""
+    with pytest.raises(ProvenanceError, match="clients"):
+        start_run(
+            tmp_path / "seed_0", baseline_config(), 0, {"clients": tmp_path / "manifest.json"}
+        )
+    assert names(tmp_path) == []
+
+
+# ----------------------------------------------------------------------------------------- paths
+def test_the_path_names_the_experiment_the_condition_and_the_seed(tmp_path: Path) -> None:
+    """``<runs>/<experiment>/<condition_id>/seed_<k>``, before and after the model is built."""
+    config = ResolvedConfig()
+    path = run_folder_path(tmp_path, "exp1", config, 3)
+    assert path == tmp_path / "exp1" / config.condition_id() / "seed_3"
+    assert run_folder_path(tmp_path, "exp1", config.with_model_size(7_555), 3) == path
+
+
+@pytest.mark.parametrize("experiment", ["", "../elsewhere", "a/b", ".hidden", "name with space"])
+def test_an_experiment_name_cannot_lead_elsewhere(tmp_path: Path, experiment: str) -> None:
+    """Only simple names are accepted."""
+    with pytest.raises(RunFolderError, match="experiment name"):
+        run_folder_path(tmp_path, experiment, ResolvedConfig(), 0)
+
+
+def test_a_negative_seed_is_refused(tmp_path: Path) -> None:
+    """It could not have made streams either."""
+    with pytest.raises(RunFolderError, match="seed"):
+        run_folder_path(tmp_path, "exp1", ResolvedConfig(), -1)
+
+
+def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every file is flushed first, so a power cut cannot leave the name on empty files."""
+    events: list[str] = []
+    real_flush, real_rename = run_folder._flush_to_disk, os.rename
+
+    def flush(path: Path) -> None:
+        """Note the flush and do it."""
+        events.append(path.name)
+        real_flush(path)
+
+    def rename(source: Path, target: Path) -> None:
+        """Note the rename and do it."""
+        events.append("rename")
+        real_rename(source, target)
+
+    monkeypatch.setattr(run_folder, "_flush_to_disk", flush)
+    monkeypatch.setattr(run_folder.os, "rename", rename)
+    folder = do_run(tmp_path / "seed_0", baseline_config())
+    assert set(names(folder)) <= set(events[: events.index("rename")])
+
+
+def test_provenance_in_the_folder_has_both_times(tmp_path: Path) -> None:
+    """The end time is there once the run is finished, and was empty while it ran."""
+    config = baseline_config()
+    with start_run(tmp_path / "seed_0", config, 0, {}) as run:
+        started = json.loads((run.path / "provenance.json").read_text())
+        folder = run.finish(fill_folder(run, config, 0))
+    ended = json.loads((folder / "provenance.json").read_text())
+    assert started["ended_at"] is None and ended["ended_at"] >= ended["started_at"]
+    assert {**ended, "ended_at": None} == started

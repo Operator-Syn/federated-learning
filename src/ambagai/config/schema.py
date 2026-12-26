@@ -759,9 +759,14 @@ class ResolvedConfig(_Section):
         return self.model_dump(mode="json")
 
     def canonical_json(self) -> str:
-        """Canonical JSON: sorted keys, no whitespace, baseline rho normalised to 0."""
+        """Canonical JSON: sorted keys, no whitespace, baseline rho normalised to 0.
+
+        ``timing.model_size`` is left empty. It follows from the model and the features, which are
+        in the config, so a run has one hash before and after its model is built.
+        """
         payload = self.to_dict()
         payload["selection"]["floor"]["rho"] = self.effective_rho
+        payload["timing"]["model_size"] = None
         return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
     def config_hash(self) -> str:

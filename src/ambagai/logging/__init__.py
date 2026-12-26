@@ -1,1 +1,1 @@
-"""Run logs and provenance (M4)."""
+"""Run records: the run folder, its per-round tables, summary and provenance (M3)."""

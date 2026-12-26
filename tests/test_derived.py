@@ -105,6 +105,15 @@ def test_model_size_resolved_from_parameter_count() -> None:
     assert ResolvedConfig.model_validate(sized.to_dict()) == sized
 
 
+def test_the_hash_is_the_same_before_and_after_the_model_is_built() -> None:
+    """The size follows from settings that are hashed, so it adds nothing to the identity."""
+    cfg = ResolvedConfig()
+    sized = cfg.with_model_size(7_555)
+    assert (sized.config_hash(), sized.condition_id()) == (cfg.config_hash(), cfg.condition_id())
+    wider = ResolvedConfig.model_validate({"model": {"mlp": {"hidden": [128, 64]}}})
+    assert wider.config_hash() != cfg.config_hash()
+
+
 def test_model_size_is_not_user_input() -> None:
     with pytest.raises(ConfigError, match="model_size"):
         load_config(overrides=["timing.model_size=100"])
