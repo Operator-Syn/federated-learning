@@ -4,7 +4,8 @@
 message    server to station            station to server
 ========== ============================ ==============================================
 roll call  nothing                      which station it is, as a position
-training   w(t) and the round number t  w(s, t), its row count n(s) and its mean loss
+training   w(t), the round number t and w(s, t), its row count n(s) and its mean loss;
+           the row count n(s)           the tries that failed, when there were any
 ========== ============================ ==============================================
 
 No record of a patient or a medicine count is ever in a message. Numbers travel as their exact
@@ -13,48 +14,60 @@ bytes, so a model arrives bit for bit as it was sent.
 
 from __future__ import annotations
 
+import json
+from dataclasses import asdict
 from typing import cast
 
 from flwr.app import ArrayRecord, ConfigRecord, Message, MetricRecord, RecordDict
 
+from ambagai.engine.attempts import StationTraining
+from ambagai.logging.training_failures import FailedAttempt
 from ambagai.models.params import Params
 from ambagai.training.local import LocalUpdate
 
 _MODEL, _TASK, _RESULT, _IDENTITY = "model", "task", "result", "identity"
+_FAILURES = "failures"
 
 
 class StationFailedError(RuntimeError):
-    """A station that should have answered did not. The message names the station and the reason."""
+    """The stations cannot be reached or their program is broken, so no round can be played.
+
+    What goes wrong in a station's training is not raised but reported, see
+    :mod:`ambagai.engine.attempts`.
+    """
 
 
-def pack_task(params: Params, round_number: int) -> RecordDict:
+def pack_task(params: Params, round_number: int, n_rows: int) -> RecordDict:
     """Write the order to train.
 
     Args:
         params: w(t).
         round_number: t.
+        n_rows: n(s), the rows the station has to train on.
 
     Returns:
-        The message content, the same for every station of the round.
+        The message content.
     """
-    return RecordDict({_MODEL: ArrayRecord(params), _TASK: ConfigRecord({"round": round_number})})
+    task = ConfigRecord({"round": round_number, "n_rows": n_rows})
+    return RecordDict({_MODEL: ArrayRecord(params), _TASK: task})
 
 
-def unpack_task(content: RecordDict) -> tuple[Params, int]:
+def unpack_task(content: RecordDict) -> tuple[Params, int, int]:
     """Read the order to train.
 
     Args:
         content: what :func:`pack_task` wrote.
 
     Returns:
-        w(t) and t.
+        w(t), t and n(s).
     """
+    task = content.config_records[_TASK]
     params = content.array_records[_MODEL].to_numpy_ndarrays()
-    return params, cast(int, content.config_records[_TASK]["round"])
+    return params, cast(int, task["round"]), cast(int, task["n_rows"])
 
 
-def pack_update(update: LocalUpdate) -> RecordDict:
-    """Write a station's result.
+def _pack_update(update: LocalUpdate) -> RecordDict:
+    """Write a station's update.
 
     Args:
         update: what local training returned. Values that are not finite are sent as they are, so
@@ -67,11 +80,11 @@ def pack_update(update: LocalUpdate) -> RecordDict:
     return RecordDict({_MODEL: ArrayRecord(update.params), _RESULT: result})
 
 
-def unpack_update(content: RecordDict) -> LocalUpdate:
-    """Read a station's result.
+def _unpack_update(content: RecordDict) -> LocalUpdate:
+    """Read a station's update.
 
     Args:
-        content: what :func:`pack_update` wrote.
+        content: what :func:`_pack_update` wrote.
 
     Returns:
         The update.
@@ -81,6 +94,40 @@ def unpack_update(content: RecordDict) -> LocalUpdate:
         params=content.array_records[_MODEL].to_numpy_ndarrays(),
         n_rows=cast(int, result["n_rows"]),
         mean_loss=cast(float, result["mean_loss"]),
+    )
+
+
+def pack_training(training: StationTraining) -> RecordDict:
+    """Write what became of a station's training.
+
+    Args:
+        training: the update, the tries that failed, or both.
+
+    Returns:
+        The message content.
+    """
+    content = RecordDict() if training.update is None else _pack_update(training.update)
+    if training.failures:
+        failures = json.dumps([asdict(failure) for failure in training.failures])
+        content[_FAILURES] = ConfigRecord({_FAILURES: failures})
+    return content
+
+
+def unpack_training(content: RecordDict) -> StationTraining:
+    """Read what became of a station's training.
+
+    Args:
+        content: what :func:`pack_training` wrote.
+
+    Returns:
+        The training.
+    """
+    failures: list[dict] = []
+    if _FAILURES in content:
+        failures = json.loads(cast(str, content.config_records[_FAILURES][_FAILURES]))
+    return StationTraining(
+        update=_unpack_update(content) if _RESULT in content else None,
+        failures=tuple(FailedAttempt(**failure) for failure in failures),
     )
 
 
@@ -109,11 +156,12 @@ def unpack_identity(content: RecordDict) -> int:
 
 
 def open_reply(reply: Message, sender: str) -> RecordDict:
-    """Return what a reply holds, or stop when it reports a failure.
+    """Return what a reply holds, or stop when it reports an error.
 
-    Flower turns an error in a station's code into a reply with a reason instead of raising it.
-    Taking such a station for one that did not return would quietly change who took part, so the
-    run stops here.
+    A station reports a failed training in its answer, also when a worker process died during it. An
+    error that comes instead of an answer is one of the program around the training, such as a full
+    disk, a config the station cannot read or a Ray that crashed. No later round would work either.
+    Flower turns it into a reply with a reason, and the run stops here.
 
     Args:
         reply: the reply.
