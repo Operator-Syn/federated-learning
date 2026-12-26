@@ -143,8 +143,18 @@ slow in most rounds, and the noise does not wipe out the differences between sta
 - Training and upload take equal time at a typical station (Yash, Dec 26; Q7 in
   `docs/plan/15-assumptions-and-open-questions.md`).
 
-The numbers describe the timing model, not the real health stations. They will move a little when the model and
-E are chosen (M4), so measure them again before they go into the thesis.
+The numbers describe the timing model, not the real health stations. They stay the same when the model and E are
+chosen (M4). The bandwidth is set so that a typical station uploads for as long as it trains, so a change in the
+training time changes the upload time by the same factor.
+
+```
+twice the epochs:  training 382 -> 764,  upload 382 -> 764,  every d(s, t) and D x 2
+```
+
+In plain arithmetic: 191 samples x 2 epochs x 1 per sample is 382, and 4 epochs give 764. When every station time
+and the deadline double, a time that was over the deadline is still over it, so the shares do not move. A larger
+model changes nothing at all, because the bandwidth grows with it. Only the size of the times changes, never how
+often a station is late.
 
 The range in the second column is the factor formula with draws of -1.645 and 1.645, because 9 in 10 draws of a
 standard normal distribution fall between those two:
@@ -258,8 +268,8 @@ uv run python scripts/measure_round_noise.py
 ```
 
 The last command prints the table under "The two levels" within seconds. It prints totals only, never the figures
-of one station. After M4, pass the chosen model's size with `--parameters`; the bandwidth for equal training and
-upload time follows from it.
+of one station. A different model size, given with `--parameters`, prints the same table, because the bandwidth
+follows from it. The shares move only when training and upload no longer take equal time, which `--bandwidth` sets.
 
 To see the settings of the runs themselves:
 
