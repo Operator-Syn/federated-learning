@@ -248,8 +248,8 @@ This log records each decision with the date, what was decided, who decided it, 
 ## 2026-12-26: Analysis package renamed to ambagai_eda
 
 - **Date:** 2026-12-26
-- **Decision:** The package behind the notebooks moves from `src/fl_thesis/` to `src/ambagai_eda/`, so it carries the project's name. Only the name changes: the functions, the notebook results and the `ambagai` package stay the same. Earlier entries in this log keep the old path, which means this package. The notebook kernel stays `fl-thesis`, so a clone that already registered it needs no new setup.
-- **Decided by:** Yash (Dec 26: "Lets rename src/fl_thesis into src/ambagai_eda")
+- **Decision:** The package behind the notebooks moves from `src/fl_thesis/` to `src/ambagai_eda/`, so it carries the project's name. Only the name changes: the functions, the notebook results and the `ambagai` package stay the same. Earlier entries in this log keep the old path, which means this package. The notebook kernel gets the name too: `ambagai`, shown as "Python (AmbagAI)", instead of `fl-thesis`. A clone that registered the old one runs the install line in `notebooks/README.md` once more.
+- **Decided by:** Yash (Dec 26: "Lets rename src/fl_thesis into src/ambagai_eda"; for the kernel: "Yes, rename it")
 - **Supporting runs:** `make check`, and both notebooks run before and after the rename with the same results
 
 Entries for later milestones are added in the same format when decisions are made.
