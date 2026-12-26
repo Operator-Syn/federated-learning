@@ -44,6 +44,74 @@ and of the manifest with the hash of every client file.
 `final_model_hash` (SHA-256 of the final global model's parameters), then every metric field of chapter 10.
 A field that was not computed is null.
 
+## Event log: the rules for every module and command
+
+Decided on December 26, 2026 (Yash: "the logging is the most important aspect of this thesis since we need to
+understand it"). The tables below say *what* a run decided. The event log says *how* it got there, and it is
+the only record of a run that did not finish. These rules hold for M4 and every later milestone too.
+
+**Two files, one story.** A command writes both beside the output they explain, with the same events in the
+same order:
+
+- `log.txt`: one line per event, for a reader. An error adds its traceback below the line.
+- `events.jsonl`: one JSON object per line, for an analysis: `pandas.read_json(path, lines=True)`.
+
+| Field | Meaning |
+|---|---|
+| `time` | UTC, to the millisecond |
+| `level` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
+| `source` | the module that logged it |
+| `event` | what happened, in `snake_case`; the name to filter on |
+| `message` | the line in `log.txt` |
+| `data` | the values behind it |
+| `clock` | only when an event has something of this computer or moment: seconds, memory, the computer itself |
+| `error` | only with an error: `type`, `message`, `traceback` |
+
+**How to log.** One logger per module, one function, no set-up in the module:
+
+```python
+_LOG = logging.getLogger(__name__)
+log_event(_LOG, "deadline_set", f"deadline {deadline:.1f}", deadline=deadline)
+```
+
+The command line or the engine opens the files once with `ambagai.logging.log_files.LogFiles`. Nothing else
+adds an output, and nothing in the package uses `print`.
+
+**What to log.** Someone who sees a strange number has to find its cause in the log. So each part logs:
+
+1. what went in: which files, their hashes and their row counts;
+2. what was left out, how many and why;
+3. the settings it used, where they decide the outcome;
+4. each random draw: which stream, and the fingerprint of the result (`ambagai.logging.fingerprint`);
+5. each decision about a station: selected, online, answered, rejected, failed, and why;
+6. what came out: counts, weights, losses, scores;
+7. how long it took, under `clock`;
+8. anything odd, as a `WARNING`, even when the work goes on.
+
+**Levels.** `DEBUG` is detail for finding a mistake in the code. `INFO` is what happened. `WARNING` is
+something that can affect a result or needs a look. `ERROR` is what stopped the command. `log.level` sets the
+lowest level both files keep (default `INFO`). The screen shows warnings and errors.
+
+**Rules that keep the results safe.**
+
+- Logging never changes a result. It draws no random number, and it changes no array.
+- Everything that differs between two equal runs stands in `time` or `clock`, never in `message` or `data`.
+  `ambagai.logging.read_events.without_clock` leaves the two out, and what remains is equal for equal runs.
+- The files with results are compared byte for byte, so times and facts about the computer never go in them.
+- A line is written at once. A log whose last event is neither the command's own end nor `stopped` is from a
+  process that was killed or a computer that went off.
+- A line that cannot be written is reported on the screen and never stops a run.
+
+**Rules that keep people's data safe.**
+
+- Log files stay in folders that git ignores: `runs/`, `data/`, `results/tables/`.
+- A run names stations by position (0 to 46), never by id or name. A log of a data command may name a station's
+  id where the event is about that station. No log holds a station's name, except in the text of an error
+  about a workbook cell.
+- The home folder is written as `~`, because its name is often a person's name.
+
+**Size.** One event per thing that happened, not per station or per row: a round is one event with lists in it.
+
 ## `rounds.parquet` schema
 
 Stations are positions 0 to 46 in the order of `tiers.json`, and every list is in ascending order. A
