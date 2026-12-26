@@ -30,10 +30,7 @@ jobs:
           powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','User')"
           powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine')"
           ls "$LOCALAPPDATA/Microsoft/WinGet/Links" "$LOCALAPPDATA/Microsoft/WinGet/Packages"
-      - name: Clone without the setting
-        run: |
-          mkdir -p ~/plain && cd ~/plain
-          git clone -q https://github.com/Operator-Syn/federated-learning.git; echo "exit $?"
-          cd federated-learning && git status --short | head
+      - name: Turn the long-path switch of Windows off, as on a new computer
+        run: reg add 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem' //v LongPathsEnabled //t REG_DWORD //d 0 //f
       - name: The guide
         run: bash "$GITHUB_WORKSPACE/.github/try/guide.sh"
