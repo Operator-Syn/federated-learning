@@ -1,0 +1,39 @@
+name: Try the Windows guide
+on:
+  push:
+    branches: [try-windows-guide-mb6u8y]
+permissions:
+  contents: read
+jobs:
+  guide:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash --noprofile --norc {0}
+    env:
+      PYTHONUTF8: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/try
+      - name: What the computer has
+        run: |
+          git --version; git config --show-origin --get-all core.autocrlf; git config --get core.longpaths
+          which -a python3 python uv make winget; echo "$PATH" | tr ':' '\n'
+          reg query 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem' //v LongPathsEnabled
+          winget --version
+      - name: Install uv with winget
+        run: |
+          winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements --no-upgrade; echo "git exit $?"
+          winget install --id astral-sh.uv -e --source winget --accept-source-agreements --accept-package-agreements; echo "uv exit $?"
+          powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','User')"
+          powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine')"
+          ls "$LOCALAPPDATA/Microsoft/WinGet/Links" "$LOCALAPPDATA/Microsoft/WinGet/Packages"
+      - name: Clone without the setting
+        run: |
+          mkdir -p ~/plain && cd ~/plain
+          git clone -q https://github.com/Operator-Syn/federated-learning.git; echo "exit $?"
+          cd federated-learning && git status --short | head
+      - name: The guide
+        run: bash "$GITHUB_WORKSPACE/.github/try/guide.sh"
