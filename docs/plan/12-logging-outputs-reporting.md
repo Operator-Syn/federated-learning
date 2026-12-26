@@ -23,9 +23,10 @@ runs/<experiment>/<condition_id>/seed_<k>/
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
-`f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out `timing.model_size`: it follows from the model and
+`f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out two keys. `timing.model_size` follows from the model and
 the features, which are hashed, so a run has the same id before and after its model is built. The size
-itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`.
+itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`. `engine.workers` changes
+the speed of a run and none of its results, so a condition has one id on every computer.
 
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
