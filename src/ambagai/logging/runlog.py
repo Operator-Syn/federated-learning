@@ -1,4 +1,4 @@
-"""Collect a run's rounds and write them as the three per-round tables (plan chapter 12).
+"""Collect a run's rounds and write them as the four per-round tables (plan chapter 12).
 
 A round loop creates one :class:`RunLog`, calls :meth:`RunLog.add` after every round and
 :meth:`RunLog.write` once at the end.
@@ -14,28 +14,31 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from ambagai.logging.round_record import RoundRecord, RoundRecordError, RunFacts, check_round
-from ambagai.logging.round_rows import Row, round_row, state_rows, station_rows
-from ambagai.logging.schemas import MECHANISM_STATE, ROUNDS, STATION_ROUNDS
+from ambagai.logging.round_rows import Row, failure_rows, round_row, state_rows, station_rows
+from ambagai.logging.schemas import MECHANISM_STATE, ROUNDS, STATION_ROUNDS, TRAINING_FAILURES
+from ambagai.logging.training_failures import FailureCounts
 from ambagai.logging.whole_files import write_whole
 
 ROUNDS_FILE = "rounds.parquet"
 STATION_ROUNDS_FILE = "station_rounds.parquet"
 MECHANISM_STATE_FILE = "mechanism_state.parquet"
+TRAINING_FAILURES_FILE = "training_failures.parquet"
 
 
 def round_files(level: Literal["full", "summary"]) -> list[str]:
     """Name the tables a run writes under ``log.round_level``.
 
     Args:
-        level: ``full`` for all three; ``summary`` for ``rounds.parquet`` alone, which holds enough
-            to compute every participation and duration metric.
+        level: ``full`` for all four; ``summary`` for ``rounds.parquet``, which holds enough to
+            compute every participation and duration metric, and the failures, which are never
+            left out.
 
     Returns:
         The file names.
     """
     if level == "summary":
-        return [ROUNDS_FILE]
-    return [ROUNDS_FILE, STATION_ROUNDS_FILE, MECHANISM_STATE_FILE]
+        return [ROUNDS_FILE, TRAINING_FAILURES_FILE]
+    return [ROUNDS_FILE, STATION_ROUNDS_FILE, MECHANISM_STATE_FILE, TRAINING_FAILURES_FILE]
 
 
 def table_bytes(rows: list[Row], schema: pa.Schema) -> bytes:
@@ -74,11 +77,23 @@ class RunLog:
         self._rounds: list[Row] = []
         self._stations: list[Row] = []
         self._states: list[Row] = []
+        self._failures: list[Row] = []
+        self._n_trainings_failed = 0
+        self._n_skipped = 0
 
     @property
     def n_rounds(self) -> int:
         """How many rounds were added."""
         return len(self._rounds)
+
+    @property
+    def failure_counts(self) -> FailureCounts:
+        """How often stations failed so far."""
+        return FailureCounts(
+            attempts=len(self._failures),
+            recovered=self._n_trainings_failed - self._n_skipped,
+            skipped=self._n_skipped,
+        )
 
     def _check_order(self, record: RoundRecord) -> None:
         """Check that the rounds arrive as 1, 2, ..., T.
@@ -108,6 +123,9 @@ class RunLog:
         self._rounds.append(round_row(record, self.facts, self.total_time))
         self._stations.extend(station_rows(record))
         self._states.extend(state_rows(record, self.facts))
+        self._failures.extend(failure_rows(record))
+        self._n_trainings_failed += len(record.failures)
+        self._n_skipped += len(record.failed)
 
     def write(self, run_dir: Path, level: Literal["full", "summary"] = "full") -> list[Path]:
         """Write the tables of a finished run.
@@ -131,6 +149,7 @@ class RunLog:
             ROUNDS_FILE: (self._rounds, ROUNDS),
             STATION_ROUNDS_FILE: (self._stations, STATION_ROUNDS),
             MECHANISM_STATE_FILE: (self._states, MECHANISM_STATE),
+            TRAINING_FAILURES_FILE: (self._failures, TRAINING_FAILURES),
         }
         paths = [run_dir / name for name in round_files(level)]
         for path in paths:

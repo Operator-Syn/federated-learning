@@ -1,74 +1,74 @@
 file,category,publisher,doi,evidence
-Bakas2026 - Federated Learning in Healthcare: From Research to Real-World Deployment.pdf,applications,Annual Reviews,10.1146/annurev-bioeng-080125-,DOI prefix 10.1146
-Bapatla2023 - FortiRx 2.0: Smart Privacy-Preserved Demand Forecasting of Prescription Drugs in Healthcare-CPS.pdf,applications,IEEE,10.1109/ocit59427.2023.10430944,DOI prefix 10.1109
+Bakas2026 - Federated Learning in Healthcare - From Research to Real-World Deployment.pdf,applications,Annual Reviews,10.1146/annurev-bioeng-080125-,DOI prefix 10.1146
+Bapatla2023 - FortiRx 2.0 - Smart Privacy-Preserved Demand Forecasting of Prescription Drugs in Healthcare-CPS.pdf,applications,IEEE,10.1109/ocit59427.2023.10430944,DOI prefix 10.1109
 Chaddad2024 - Federated Learning for Healthcare Applications.pdf,applications,IEEE,10.1109/jiot.2023.3325822,DOI prefix 10.1109
 Crowson2022 - A systematic review of federated learning applications for biomedical data.pdf,applications,PLOS,10.1371/journal,DOI prefix 10.1371
 "Joshi2022 - Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges.pdf",applications,ACM,10.1145/3533708,DOI prefix 10.1145
-Li2025 - From challenges and pitfalls to recommendations and opportunities: Implementing federated learning in healthcare.pdf,applications,arXiv,,page text: 'arxiv:'
+Li2025 - From challenges and pitfalls to recommendations and opportunities - Implementing federated learning in healthcare.pdf,applications,arXiv,,page text: 'arxiv:'
 Mirugwe2026 - Secure and Efficient Federated Learning for Predictive Modeling in Resource-Constrained Healthcare Systems.pdf,applications,Bon View Publishing,10.47852/bonviewmedin52027621,DOI prefix 10.47852
-"Nasajpour2025 - Federated Learning in Smart Healthcare: A Survey of Applications, Challenges, and Future Directions.pdf",applications,MDPI,10.3390/electronics14091750,DOI prefix 10.3390
-"Shah2025 - Federated Learning in Public Health: A Systematic Review of Decentralized, Equitable, and Secure Disease Prevention Approaches.pdf",applications,MDPI,10.3390/healthcare13212760,DOI prefix 10.3390
+"Nasajpour2025 - Federated Learning in Smart Healthcare - A Survey of Applications, Challenges, and Future Directions.pdf",applications,MDPI,10.3390/electronics14091750,DOI prefix 10.3390
+"Shah2025 - Federated Learning in Public Health - A Systematic Review of Decentralized, Equitable, and Secure Disease Prevention Approaches.pdf",applications,MDPI,10.3390/healthcare13212760,DOI prefix 10.3390
 Ghosh2020 - An Efficient Framework for Clustered Federated Learning.pdf,clustering,arXiv,,page text: 'arxiv:'
 Marfoq2021 - Federated Multi-Task Learning under a Mixture of Distributions.pdf,clustering,arXiv,,page text: 'arxiv:'
-Morafah2022 - FLIS: Clustered Federated Learning via Inference Similarity for Non-IID Data Distribution.pdf,clustering,arXiv,,page text: 'arxiv:'
-Sattler2019 - Clustered Federated Learning: Model-Agnostic Distributed Multi-Task Optimization under Privacy Constraints.pdf,clustering,arXiv,,page text: 'arxiv:'
-Caldas2018 - LEAF: A Benchmark for Federated Settings.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
-"Chukwu2022 - Electricity, Computing Hardware, and Internet Infrastructures in Health Facilities in Sierra Leone: Field Mapping Study.pdf",connectivity-and-offline,JMIR Publications,10.2196/30040,DOI prefix 10.2196
-Kenny2020 - Design and implementation of a mobile health electronic data capture platform that functions in fully-disconnected settings: a pilot study in rural Liberia.pdf,connectivity-and-offline,Springer,10.1186/s12911-020-1059-6,DOI prefix 10.1186
-King2014 - Electronic data capture in a rural African setting: evaluating experiences with different systems in Malawi.pdf,connectivity-and-offline,Taylor & Francis,10.3402/gha.v7.25878,DOI prefix 10.3402
-Lai2022 - FedScale: Benchmarking Model and System Performance of Federated Learning at Scale.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
+Morafah2022 - FLIS - Clustered Federated Learning via Inference Similarity for Non-IID Data Distribution.pdf,clustering,arXiv,,page text: 'arxiv:'
+Sattler2019 - Clustered Federated Learning - Model-Agnostic Distributed Multi-Task Optimization under Privacy Constraints.pdf,clustering,arXiv,,page text: 'arxiv:'
+Caldas2018 - LEAF - A Benchmark for Federated Settings.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
+"Chukwu2022 - Electricity, Computing Hardware, and Internet Infrastructures in Health Facilities in Sierra Leone - Field Mapping Study.pdf",connectivity-and-offline,JMIR Publications,10.2196/30040,DOI prefix 10.2196
+Kenny2020 - Design and implementation of a mobile health electronic data capture platform that functions in fully-disconnected settings - a pilot study in rural Liberia.pdf,connectivity-and-offline,Springer,10.1186/s12911-020-1059-6,DOI prefix 10.1186
+King2014 - Electronic data capture in a rural African setting - evaluating experiences with different systems in Malawi.pdf,connectivity-and-offline,Taylor & Francis,10.3402/gha.v7.25878,DOI prefix 10.3402
+Lai2022 - FedScale - Benchmarking Model and System Performance of Federated Learning at Scale.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
 Liu2022 - Modeling and Analysis of Intermittent Federated Learning Over Cellular-Connected UAV Networks.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
 Parasnis2023 - Connectivity-Aware Semi-Decentralized Federated Learning over Time-Varying D2D Networks.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
-Scherr2020 - Evaluating Network Readiness for mHealth Interventions Using the Beacon Mobile Phone App: Application Development and Validation Study.pdf,connectivity-and-offline,JMIR Publications,10.2196/18413,DOI prefix 10.2196
-Shin2022 - FedBalancer: Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf,connectivity-and-offline,ACM,10.1145/3498361,DOI prefix 10.1145
+Scherr2020 - Evaluating Network Readiness for mHealth Interventions Using the Beacon Mobile Phone App - Application Development and Validation Study.pdf,connectivity-and-offline,JMIR Publications,10.2196/18413,DOI prefix 10.2196
+Shin2022 - FedBalancer - Data and Pace Control for Efficient Federated Learning on Heterogeneous Clients.pdf,connectivity-and-offline,ACM,10.1145/3498361,DOI prefix 10.1145
 Siedner2012 - Optimizing Network Connectivity for Mobile Health Technologies in sub-Saharan Africa.pdf,connectivity-and-offline,PLOS,10.1371/journal.pone.0045643,DOI prefix 10.1371
-Yang2024 - FLASH: Heterogeneity-Aware Federated Learning at Scale.pdf,connectivity-and-offline,IEEE,10.1109/tmc.2022.3214234,DOI prefix 10.1109
-Yemini2022 - Robust Federated Learning with Connectivity Failures: A Semi-Decentralized Framework with Collaborative Relaying.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
-Chouldechova2017 - Fair prediction with disparate impact: A study of bias in recidivism prediction instruments.pdf,fairness-and-equity,arXiv,,page text: 'arxiv:'
+Yang2024 - FLASH - Heterogeneity-Aware Federated Learning at Scale.pdf,connectivity-and-offline,IEEE,10.1109/tmc.2022.3214234,DOI prefix 10.1109
+Yemini2022 - Robust Federated Learning with Connectivity Failures - A Semi-Decentralized Framework with Collaborative Relaying.pdf,connectivity-and-offline,arXiv,,page text: 'arxiv:'
+Chouldechova2017 - Fair prediction with disparate impact - A study of bias in recidivism prediction instruments.pdf,fairness-and-equity,arXiv,,page text: 'arxiv:'
 Obermeyer2019 - Dissecting racial bias in an algorithm used to manage the health of populations.pdf,fairness-and-equity,AAAS (Science),10.1126/science.aax2342,DOI prefix 10.1126
 Verma2018 - Fairness Definitions Explained.pdf,fairness-and-equity,ACM,10.1145/3194770.3194776,DOI prefix 10.1145
 Kairouz2021 - Advances and Open Problems in Federated Learning.pdf,foundations,arXiv,,page text: 'arxiv:'
-Konečný2016 - Federated Learning: Strategies for Improving Communication Efficiency.pdf,foundations,arXiv,,page text: 'arxiv:'
+Konečný2016 - Federated Learning - Strategies for Improving Communication Efficiency.pdf,foundations,arXiv,,page text: 'arxiv:'
 McMahan2017 - Communication-Efficient Learning of Deep Networks from Decentralized Data.pdf,foundations,arXiv,,page text: 'arxiv:'
 Gao2022 - A Survey on Heterogeneous Federated Learning.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
 Hsu2019 - Measuring the Effects of Non-Identical Data Distribution for Federated Visual Classification.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
-Karimireddy2020 - SCAFFOLD: Stochastic Controlled Averaging for Federated Learning.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
+Karimireddy2020 - SCAFFOLD - Stochastic Controlled Averaging for Federated Learning.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
 Li2020 - Federated Optimization in Heterogeneous Networks.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
-Mu2023 - FedProc: Prototypical Contrastive Federated Learning on Non-IID data.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
+Mu2023 - FedProc - Prototypical Contrastive Federated Learning on Non-IID data.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
 Zhao2018 - Federated Learning with Non-IID Data.pdf,heterogeneous-fl,arXiv,,page text: 'arxiv:'
-Huang2022 - Cross-Silo Federated Learning: Challenges and Opportunities.pdf,horizontal-fl,arXiv,,page text: 'arxiv:'
-"Li2020 - Federated Learning: Challenges, Methods, and Future Directions.pdf",horizontal-fl,arXiv,,page text: 'arxiv:'
-Liu2022 - From Distributed Machine Learning to Federated Learning: A Survey.pdf,horizontal-fl,arXiv,,page text: 'arxiv:'
-Ogier du Terrail2023 - FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf,horizontal-fl,arXiv,,page text: 'arxiv:'
+Huang2022 - Cross-Silo Federated Learning - Challenges and Opportunities.pdf,horizontal-fl,arXiv,,page text: 'arxiv:'
+"Li2020 - Federated Learning - Challenges, Methods, and Future Directions.pdf",horizontal-fl,arXiv,,page text: 'arxiv:'
+Liu2022 - From Distributed Machine Learning to Federated Learning - A Survey.pdf,horizontal-fl,arXiv,,page text: 'arxiv:'
+Ogier du Terrail2023 - FLamby - Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings.pdf,horizontal-fl,arXiv,,page text: 'arxiv:'
 Achituve2021 - Personalized Federated Learning with Gaussian Processes.pdf,low-volume-clients,arXiv,,page text: 'arxiv:'
 Hauschild2022 - Federated Random Forests can improve local performance of predictive models for various healthcare applications.pdf,low-volume-clients,Oxford University Press,10.1093/bioinformatics/btac065,DOI prefix 10.1093
-Li2022 - Federated Learning on Non-IID Data Silos: An Experimental Study.pdf,low-volume-clients,arXiv,,page text: 'arxiv:'
-Zhuang2023 - Optimizing Performance of Federated Person Re-identification: Benchmarking and Analysis.pdf,low-volume-clients,ACM,10.1145/3531013,DOI prefix 10.1145
+Li2022 - Federated Learning on Non-IID Data Silos - An Experimental Study.pdf,low-volume-clients,arXiv,,page text: 'arxiv:'
+Zhuang2023 - Optimizing Performance of Federated Person Re-identification - Benchmarking and Analysis.pdf,low-volume-clients,ACM,10.1145/3531013,DOI prefix 10.1145
 Nguyen2022 - Federated Learning with Buffered Asynchronous Aggregation.pdf,optimization,arXiv,,page text: 'arxiv:'
 Reddi2021 - Adaptive Federated Optimization.pdf,optimization,arXiv,,page text: 'arxiv:'
 Wang2020 - Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization.pdf,optimization,arXiv,,page text: 'arxiv:'
 Wang2021 - A Field Guide to Federated Optimization.pdf,optimization,arXiv,,page text: 'arxiv:'
 Dinh2020 - Personalized Federated Learning with Moreau Envelopes.pdf,personalization,arXiv,,page text: 'arxiv:'
-Fallah2020 - Personalized Federated Learning: A Meta-Learning Approach.pdf,personalization,arXiv,,page text: 'arxiv:'
+Fallah2020 - Personalized Federated Learning - A Meta-Learning Approach.pdf,personalization,arXiv,,page text: 'arxiv:'
 Jiang2019 - Improving Federated Learning Personalization via Model Agnostic Meta Learning.pdf,personalization,arXiv,,page text: 'arxiv:'
-Li2021 - Ditto: Fair and Robust Federated Learning Through Personalization.pdf,personalization,arXiv,,page text: 'arxiv:'
-Li2021 - FedBN: Federated Learning on Non-IID Features via Local Batch Normalization.pdf,personalization,arXiv,,page text: 'arxiv:'
-Beutel2022 - Flower: A Friendly Federated Learning Framework.pdf,platforms,arXiv,,page text: 'arxiv:'
-Bonawitz2019 - Towards Federated Learning at Scale: System Design.pdf,platforms,arXiv,,page text: 'arxiv:'
-Hidalgo-Izquierdo2026 - Semi-asynchronous Federated Learning in Flower: Framework Extension and Performance Assessment.pdf,platforms,arXiv,,page text: 'arxiv:'
-McMurry2024 - Cumulus: A federated EHR-based learning system powered by FHIR and AI.pdf,platforms,medRxiv,10.1101/2024.02.02.24301940,DOI prefix 10.1101
-Mullie2024 - CODA: an open-source platform for federated analysis and machine learning on distributed healthcare data.pdf,platforms,Oxford University Press,10.1093/jamia/ocad235,DOI prefix 10.1093
+Li2021 - Ditto - Fair and Robust Federated Learning Through Personalization.pdf,personalization,arXiv,,page text: 'arxiv:'
+Li2021 - FedBN - Federated Learning on Non-IID Features via Local Batch Normalization.pdf,personalization,arXiv,,page text: 'arxiv:'
+Beutel2022 - Flower - A Friendly Federated Learning Framework.pdf,platforms,arXiv,,page text: 'arxiv:'
+Bonawitz2019 - Towards Federated Learning at Scale - System Design.pdf,platforms,arXiv,,page text: 'arxiv:'
+Hidalgo-Izquierdo2026 - Semi-asynchronous Federated Learning in Flower - Framework Extension and Performance Assessment.pdf,platforms,arXiv,,page text: 'arxiv:'
+McMurry2024 - Cumulus - A federated EHR-based learning system powered by FHIR and AI.pdf,platforms,medRxiv,10.1101/2024.02.02.24301940,DOI prefix 10.1101
+Mullie2024 - CODA - an open-source platform for federated analysis and machine learning on distributed healthcare data.pdf,platforms,Oxford University Press,10.1093/jamia/ocad235,DOI prefix 10.1093
 Abadi2016 - Deep Learning with Differential Privacy.pdf,privacy-and-security,ACM,10.1145/2976749.2978318,DOI prefix 10.1145
 Bagdasaryan2019 - How To Backdoor Federated Learning.pdf,privacy-and-security,arXiv,,page text: 'arxiv:'
 Bonawitz2017 - Practical Secure Aggregation for Federated Learning on User-Held Data.pdf,privacy-and-security,arXiv,,page text: 'arxiv:'
 Behfar2026 - Cumulative Utility Parity for Fair Federated Learning under Intermittent Client Participation.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
-Chai2020 - TiFL: A Tier-based Federated Learning System.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
-Cho2020 - Client Selection in Federated Learning: Convergence Analysis and Power-of-Choice Selection Strategies.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
-"Fu2023 - Client Selection in Federated Learning: Principles, Challenges, and Opportunities.pdf",selection-and-inclusion,arXiv,,page text: 'arxiv:'
+Chai2020 - TiFL - A Tier-based Federated Learning System.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
+Cho2020 - Client Selection in Federated Learning - Convergence Analysis and Power-of-Choice Selection Strategies.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
+"Fu2023 - Client Selection in Federated Learning - Principles, Challenges, and Opportunities.pdf",selection-and-inclusion,arXiv,,page text: 'arxiv:'
 Gu2021 - Fast Federated Learning in the Presence of Arbitrary Device Unavailability.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
 Huang2021 - An Efficiency-boosting Client Selection Scheme for Federated Learning with Fairness Guarantee.pdf,selection-and-inclusion,IEEE,10.1109/tpds.2020.3040887,DOI prefix 10.1109
 Huang2022 - Stochastic Client Selection for Federated Learning With Volatile Clients.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
-Lai2021 - Oort: Efficient Federated Learning via Guided Participant Selection.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
+Lai2021 - Oort - Efficient Federated Learning via Guided Participant Selection.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
 Li2020 - Fair Resource Allocation in Federated Learning.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
 Mohri2019 - Agnostic Federated Learning.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
 Nishio2019 - Client Selection for Federated Learning with Heterogeneous Resources in Mobile Edge.pdf,selection-and-inclusion,arXiv,,page text: 'arxiv:'
@@ -82,8 +82,8 @@ Zhu2023a - Online Client Selection for Asynchronous Federated Learning With Fair
 Akhmetov2025 - Enhancing healthcare data privacy and interoperability with federated learning.pdf,interoperability,PeerJ,10.7717/peerj-cs.2870,DOI prefix 10.7717
 Antonio2025 - Free Wi-Fi project extends to more upland barangays in Iligan.pdf,interoperability,Philippine Information Agency,,page text: 'philippine information agency'
 Bagumbaran2025 - Medical mission brings health services to remote Iligan barangays.pdf,interoperability,Philippine Information Agency,,page text: 'philippine information agency'
-Evio2024 - Formative Evaluation of the Implementation of eHealth in the Philippines: A Qualitative Study.pdf,interoperability,World Health Organization,10.47895/amp.v58i12.9289,page text: 'world health organization'
-Mandl2020 - Push Button Population Health: The SMART-HL7 FHIR Bulk Data Access Application Programming Interface.pdf,interoperability,Nature,10.1038/s41746-020-00358-4,DOI prefix 10.1038
+Evio2024 - Formative Evaluation of the Implementation of eHealth in the Philippines - A Qualitative Study.pdf,interoperability,World Health Organization,10.47895/amp.v58i12.9289,page text: 'world health organization'
+Mandl2020 - Push Button Population Health - The SMART-HL7 FHIR Bulk Data Access Application Programming Interface.pdf,interoperability,Nature,10.1038/s41746-020-00358-4,DOI prefix 10.1038
 PSA2025 - Percentage of Households with Internet Connection Increased to 48.8 percent in 2024.pdf,interoperability,Philippine Statistics Authority,,page text: 'philippine statistics authority'
 PhilHealth2016 - Electronic Medical Record System.pdf,interoperability,Philippine Health Insurance Corporation,,page text: 'philhealth'
 PhilHealth2022 - National Health Data Repository Framework.pdf,interoperability,University repository,,page text: 'repository'
@@ -95,34 +95,34 @@ Zuniga2026 - Development and implementation of an interoperable local health inf
 Bertsimas2020 - From Predictive to Prescriptive Analytics.pdf,methods,arXiv,,page text: 'arxiv:'
 Croston1972 - Forecasting and Stock Control for Intermittent Demands.pdf,methods,JSTOR,,page text: 'jstor'
 "Elmachtoub2022 - Smart “Predict, then Optimize”.pdf",methods,arXiv,,page text: 'arxiv:'
-Hewamalage2023 - Forecast Evaluation for Data Scientists: Common Pitfalls and Best Practices.pdf,methods,arXiv,,page text: 'arxiv:'
-Huber2019 - A data-driven newsvendor problem: From data to decision.pdf,methods,Elsevier,10.1016/j.ejor.2019.04.043,DOI prefix 10.1016
+Hewamalage2023 - Forecast Evaluation for Data Scientists - Common Pitfalls and Best Practices.pdf,methods,arXiv,,page text: 'arxiv:'
+Huber2019 - A data-driven newsvendor problem - From data to decision.pdf,methods,Elsevier,10.1016/j.ejor.2019.04.043,DOI prefix 10.1016
 Hyndman2006 - Another look at measures of forecast accuracy.pdf,methods,Monash University working paper,,page text: 'monash university'
 Hyndman2011 - Optimal combination forecasts for hierarchical time series.pdf,methods,Monash University working paper,,page text: 'monash university'
 Hyndman2016 - Fast computation of reconciled forecasts for hierarchical and grouped time series.pdf,methods,Monash University working paper,,page text: 'monash university'
-"Makridakis2022 - M5 accuracy competition: Results, findings, and conclusions.pdf",methods,Elsevier,10.1016/j.ijforecast.2021.11.013,DOI prefix 10.1016
-Panagiotelis2021 - Forecast reconciliation: A geometric view with new insights on bias correction.pdf,methods,Monash University working paper,,page text: 'monash university'
-Qin2011 - The Newsvendor Problem: Review and Directions for Future Research.pdf,methods,Elsevier,10.1016/j.ejor.2010.11.024,DOI prefix 10.1016
-Quick2015 - Zeros and ones: a case for suppressing zeros in sensitive count data with an application to stroke mortality.pdf,methods,Wiley,10.1002/sta4.92,DOI prefix 10.1002
+"Makridakis2022 - M5 accuracy competition - Results, findings, and conclusions.pdf",methods,Elsevier,10.1016/j.ijforecast.2021.11.013,DOI prefix 10.1016
+Panagiotelis2021 - Forecast reconciliation - A geometric view with new insights on bias correction.pdf,methods,Monash University working paper,,page text: 'monash university'
+Qin2011 - The Newsvendor Problem - Review and Directions for Future Research.pdf,methods,Elsevier,10.1016/j.ejor.2010.11.024,DOI prefix 10.1016
+Quick2015 - Zeros and ones - a case for suppressing zeros in sensitive count data with an application to stroke mortality.pdf,methods,Wiley,10.1002/sta4.92,DOI prefix 10.1002
 Syntetos2005 - On the categorization of demand patterns.pdf,methods,Palgrave Macmillan,10.1057/palgrave.jors.2601841,DOI prefix 10.1057
 Syntetos2005 - The accuracy of intermittent demand estimates.pdf,methods,Elsevier,10.1016/j.ijforecast.2004.10.001,DOI prefix 10.1016
-Teunter2011 - Intermittent demand: Linking forecasting to inventory obsolescence.pdf,methods,Elsevier,10.1016/j.ejor.2011.05.018,DOI prefix 10.1016
+Teunter2011 - Intermittent demand - Linking forecasting to inventory obsolescence.pdf,methods,Elsevier,10.1016/j.ejor.2011.05.018,DOI prefix 10.1016
 Wickramasuriya2019 - Optimal forecast reconciliation for hierarchical and grouped time series through trace minimization.pdf,methods,Monash University working paper,,page text: 'monash university'
 Willemain2004 - A new approach to forecasting intermittent demand for service parts inventories.pdf,methods,Elsevier,10.1016/s0169-2070(03)00013-x,DOI prefix 10.1016
-"Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care: a scoping review.pdf",literature,Taylor & Francis,10.1080/20523211.2026.2659077,DOI prefix 10.1080
+"Aryani2026 - Determinants, Models, performances, and strategies of supply chain to address medicine stockouts in primary health care - a scoping review.pdf",literature,Taylor & Francis,10.1080/20523211.2026.2659077,DOI prefix 10.1080
 Biadigilign2026 - The prediction of essential medicine demand using machine learning and traditional methods on EPSS Gondar hub 2018–2022 data.pdf,literature,Elsevier,10.1016/j.rcsop.2026.100801,DOI prefix 10.1016
 Islam2026 - Implementation of a Predictive-Analytics Framework for Pharmaceutical Demand Forecasting and Supply-Chain Resilience in U.S. Healthcare Markets.pdf,literature,"Other, DOI registered",10.63125/zjpe3a17,DOI 10.63125/zjpe3a17 with no recognised prefix
-"Johnson2026 - Triple A: How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf",literature,MDPI,10.3390/logistics10050103,DOI prefix 10.3390
-Karimi2021 - Managing Commodity Stock-outs in Public Health Supply Chains in Developing Countries: An Empirical Analysis.pdf,literature,Wiley,10.1111/poms.13420,DOI prefix 10.1111
+"Johnson2026 - Triple A - How Analytics, AI, and Algorithms Are Improving Inventory Management in Healthcare.pdf",literature,MDPI,10.3390/logistics10050103,DOI prefix 10.3390
+Karimi2021 - Managing Commodity Stock-outs in Public Health Supply Chains in Developing Countries - An Empirical Analysis.pdf,literature,Wiley,10.1111/poms.13420,DOI prefix 10.1111
 Lim2022 - Barangay Integrated Management System with Mobile Support.pdf,literature,IJCSMC,10.47760/ijcsmc.2022.v11i07.011,DOI prefix 10.47760
-"Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression: a single-centre, retrospective study.pdf",literature,BMJ,10.1136/bmjopen-2026-119366,DOI prefix 10.1136
-Luciano2023 - Medicine Management System: Its Design and Development.pdf,literature,MECS Press,10.5815/ijeme.2023.03.02,DOI prefix 10.5815
-Mousa2023 - Predicting medicine demand using deep learning techniques: A review.pdf,literature,De Gruyter,10.1515/jisys-2022-0297,DOI prefix 10.1515
-"Olaniran2022 - Stock-outs of essential medicines among community health workers (CHWs) in low- and middle-income countries (LMICs): a systematic literature review of the extent, reasons, and consequences.pdf",literature,Springer,10.1186/s12960-022-00755-8,DOI prefix 10.1186
+"Liu2026 - Optimising hospital pharmacy inventory for high-value, intermittent-demand drugs using a machine-learning approach with LightGBM-Tweedie regression - a single-centre, retrospective study.pdf",literature,BMJ,10.1136/bmjopen-2026-119366,DOI prefix 10.1136
+Luciano2023 - Medicine Management System - Its Design and Development.pdf,literature,MECS Press,10.5815/ijeme.2023.03.02,DOI prefix 10.5815
+Mousa2023 - Predicting medicine demand using deep learning techniques - A review.pdf,literature,De Gruyter,10.1515/jisys-2022-0297,DOI prefix 10.1515
+"Olaniran2022 - Stock-outs of essential medicines among community health workers (CHWs) in low- and middle-income countries (LMICs) - a systematic literature review of the extent, reasons, and consequences.pdf",literature,Springer,10.1186/s12960-022-00755-8,DOI prefix 10.1186
 Pall2023 - Predicting drug shortages using pharmacy data and machine learning.pdf,literature,Springer,10.1007/s10729-022-09627-y,DOI prefix 10.1007
 Priyadharshini2025 - Optimizing Pharmaceutical Supply Chains using a Hybrid CNN-LSTM Model for Accurate Medicine Demand Forecasting.pdf,literature,IEEE,10.1109/icssas66150.2025.11080811,DOI prefix 10.1109
-Ramadhan2026 - Machine Learning Approaches for Pharmaceutical Demand Forecasting: A Bibliometric and Systematic Review of Methods and Research Trends.pdf,literature,IIETA,10.18280/isi.310117,DOI prefix 10.18280
-Roe2026 - Drug shortage in South Korea: machine learning-based prediction models and analysis of duration and causal factors.pdf,literature,Frontiers,10.3389/fphar.2025.1608843,DOI prefix 10.3389
-Wei2023 - Federated Blood Supply Chain Demand Forecasting: A Case Study.pdf,literature,ACM,,page text: 'association for computing machinery'
+Ramadhan2026 - Machine Learning Approaches for Pharmaceutical Demand Forecasting - A Bibliometric and Systematic Review of Methods and Research Trends.pdf,literature,IIETA,10.18280/isi.310117,DOI prefix 10.18280
+Roe2026 - Drug shortage in South Korea - machine learning-based prediction models and analysis of duration and causal factors.pdf,literature,Frontiers,10.3389/fphar.2025.1608843,DOI prefix 10.3389
+Wei2023 - Federated Blood Supply Chain Demand Forecasting - A Case Study.pdf,literature,ACM,,page text: 'association for computing machinery'
 Yanto2023 - Prediction of Drug Demand Based on Deep Learning Approach and Classification Model.pdf,literature,IJASEIT,,page text: '2088-5334'
 csc198-topic-brief.pdf,docs,"Course material, not a source",,filename

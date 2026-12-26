@@ -93,25 +93,25 @@ def check_selection(
         )
 
 
-def check_weights(weights: Mapping[int, float], rejected: Sequence[int], round_number: int) -> None:
-    """Stop when a mechanism gave a rejected update a share of the average.
+def check_weights(weights: Mapping[int, float], left_out: Sequence[int], round_number: int) -> None:
+    """Stop when a mechanism gave a station without a usable update a share of the average.
 
-    The mechanism is never handed a rejected model, so a weight for one is a mistake in the
-    mechanism. The run records would accept it and show an average that never happened.
+    The mechanism is never handed a model from such a station, so a weight for one is a mistake in
+    the mechanism. The run records would accept it and show an average that never happened.
 
     Args:
         weights: the aggregation weight per station that the mechanism reports.
-        rejected: stations whose update was left out.
+        left_out: stations whose update was rejected and stations that failed.
         round_number: t, for the message.
 
     Raises:
         SelectionError: naming the stations.
     """
-    wrong = sorted(set(weights) & set(rejected))
+    wrong = sorted(set(weights) & set(left_out))
     if wrong:
         raise SelectionError(
-            f"round {round_number}: stations {wrong} have an averaging weight, but their updates "
-            "were rejected"
+            f"round {round_number}: stations {wrong} have an averaging weight, but they failed or "
+            "their updates were rejected"
         )
 
 

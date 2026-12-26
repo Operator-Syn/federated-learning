@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import logging
 import shutil
 from pathlib import Path
+from typing import Any
 
+import numpy as np
 import pandas as pd
 import pytest
 from typer.testing import CliRunner
@@ -12,10 +16,12 @@ from typer.testing import CliRunner
 from ambagai.cli import app
 from ambagai.config.changes import changed_settings
 from ambagai.config.loader import load_config
+from ambagai.data import manifests, stage_events
 from ambagai.data.ingest import sha256_of
 from ambagai.data.pipeline import build
-from ambagai.logging.command_log import new_log_folder
+from ambagai.logging.command_log import LogFolderError, new_log_folder
 from ambagai.logging.log_files import EVENTS_FILE, LOG_FILE, LogFiles
+from ambagai.logging.outputs import PACKAGE_LOGGER, ScreenHandler, detach
 from ambagai.logging.read_events import Event, read_events, without_clock
 from tests.small_dataset import MEDICINES, data_overrides, small_config
 from tests.synthetic_workbooks import fake_stations
@@ -47,6 +53,11 @@ def data_of(events: list[Event], name: str) -> Event:
     """The values of the one event with this name."""
     [event] = [event for event in events if event["event"] == name]
     return event["data"]
+
+
+def values_of(record: logging.LogRecord) -> dict[str, Any]:
+    """The values of an event that was not written to a file."""
+    return record.event_data  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def command(root: Path, *arguments: str) -> tuple[int, str]:
@@ -85,6 +96,101 @@ def test_the_log_accounts_for_every_row(root: Path) -> None:
     assert [sum(column) for column in zip(*per_station, strict=True)] == [
         stations["rows_by_split"][name] for name in ("train", "val", "test")
     ]
+
+
+def test_the_levels_in_the_log_are_those_of_the_tables(root: Path) -> None:
+    """Counted here from the tables with the codes written out, so swapped names are noticed."""
+    events = logged_build(root, force=True)
+    labelled = pd.read_parquet(root / "data/processed/labelled.parquet")
+    codes = {"below_usual": 0, "usual": 1, "surge": 2}
+    logged = data_of(events, "months_labelled")["levels_by_split"]
+    for split in ("train", "val", "test"):
+        rows = labelled[labelled["split"] == split]
+        assert logged[split] == {name: (rows["y"] == code).sum() for name, code in codes.items()}
+    # The three counts differ, or a swap would go unseen.
+    assert len(set(logged["train"].values())) == 3
+    train = labelled[(labelled["split"] == "train") & labelled["y"].notna()]
+    lacking = data_of(events, "stations_written")["without_all_levels_in_training"]
+    for name, code in codes.items():
+        have = set(train.loc[train["y"] == code, "station_id"])
+        assert lacking[name] == len(set(train["station_id"]) - have)
+    assert sum(lacking.values()) > 0
+
+
+def test_the_log_says_why_a_station_or_a_medicine_has_few_rows(root: Path) -> None:
+    """One count per reason, which add up to the months of that station or medicine."""
+    events = logged_build(root, force=True)
+    why = data_of(events, "labels_by_station_and_medicine")
+    labelled = pd.read_parquet(root / "data/processed/labelled.parquet")
+    rows_by_station = data_of(events, "stations_written")["rows_by_station"]
+    assert why["reasons"][0] == "labelled"
+    for place, split in enumerate(("train", "val", "test")):
+        rows = labelled[labelled["split"] == split]
+        for column, logged in (("station_id", "by_station"), ("medicine", "by_medicine")):
+            assert set(why[logged][split]) == set(rows[column])
+            for value, counts in why[logged][split].items():
+                found = rows.loc[rows[column] == value, "label_reason"]
+                assert counts == [(found == reason).sum() for reason in why["reasons"]]
+        assert {station: counts[0] for station, counts in why["by_station"][split].items()} == {
+            station: counts[place] for station, counts in rows_by_station.items()
+        }
+
+
+def test_the_reasons_keep_their_names(caplog: pytest.LogCaptureFixture) -> None:
+    """A hand-made station with 1 labelled, 2 empty, 3 not supplied and 4 new months, whatever the
+    order of the rows."""
+    reasons = ["no_history"] * 4 + ["blank_current"] * 2 + ["labelled"] + ["zero_excluded"] * 3
+    rows = pd.DataFrame(
+        {"station_id": "BHS01", "medicine": "A", "label_reason": reasons, "split": "val"}
+    )
+    rows["y"] = pd.array([1 if reason == "labelled" else None for reason in reasons], "Int64")
+    with caplog.at_level(logging.INFO):
+        stage_events.log_labels(rows, load_config())
+    why = values_of(caplog.records[-1])
+    order = ["labelled", "blank_current", "zero_excluded", "no_history"]
+    assert dict(zip(why["reasons"], why["by_station"]["val"]["BHS01"], strict=True)) == dict(
+        zip(order, [1, 2, 3, 4], strict=True)
+    )
+    assert why["by_medicine"]["val"]["A"] == why["by_station"]["val"]["BHS01"]
+
+
+def test_blanks_words_and_zeros_are_told_apart(caplog: pytest.LogCaptureFixture) -> None:
+    """Hand-made cells with another number of each kind in every field."""
+    fields = ("allocation", "distributed", "registered", "stock_balance")
+    rows = pd.DataFrame({"medicine": ["A"] * 20, "year_relabelled": [True] * 3 + [False] * 17})
+    expected = {}
+    for step, field in enumerate(fields):
+        expected[field] = {"blank": 1 + step, "text": 5 + step, "zero": 9 + step}
+        for kind, count in expected[field].items():
+            rows[f"is_{kind}_{field}"] = np.arange(20) < count
+    marks = {
+        "out_of_stock": 1,
+        "refused": 2,
+        "header_misspelled": 3,
+        "month_header_mismatch": 4,
+        "artefact_distributed_copy": 5,
+        "artefact_registered_blank": 6,
+    }
+    for mark, count in marks.items():
+        rows[mark] = np.arange(20) < count
+    with caplog.at_level(logging.INFO):
+        stage_events.log_cleaned(rows)
+    logged = values_of(caplog.records[-1])
+    assert logged["readings"] == expected and logged["marks"] == marks
+    assert logged["years_changed_by_medicine"] == {"A": 3}
+
+
+def test_every_filled_in_input_is_counted(root: Path, caplog: pytest.LogCaptureFixture) -> None:
+    """Each mark of the real list of inputs gets another count, so a lost or swapped one shows."""
+    [path] = (root / "data/processed").glob("features_????????????.json")
+    meta = json.loads(path.read_text())
+    marks = [name for name in meta["flat_features"] if name.startswith("missing_")]
+    flat = pd.DataFrame({name: np.arange(20) < count for count, name in enumerate(marks, start=1)})
+    with caplog.at_level(logging.INFO):
+        stage_events.log_features(pd.DataFrame(index=range(50)), flat, meta)
+    logged = values_of(caplog.records[-1])
+    assert logged["filled_in"] == {name: count for count, name in enumerate(marks, start=1)}
+    assert len(marks) == 7 and (logged["rows_in"], logged["rows"]) == (50, 20)
 
 
 def test_rows_outside_the_window_are_counted_by_year(root: Path) -> None:
@@ -179,6 +285,42 @@ def test_a_failed_build_leaves_a_log_that_says_why(
     assert len(failed) == data_of(events, "build_finished")["failed_checks"] > 0
     assert events[0]["event"] == "command_started" and events[-1]["event"] == "stopped"
     assert events[-1]["error"]["type"] == "DataCheckError"
+    assert not [event for event in events if event["event"] == "command_finished"]
+
+
+def test_verbose_shows_the_stages_on_the_screen(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without it the screen has only the result and the warnings."""
+    monkeypatch.chdir(root)
+    _, quiet = command(root, "report")
+    _, verbose = command(root, "report", "--verbose")
+    for handler in list(logging.getLogger(PACKAGE_LOGGER).handlers):
+        if isinstance(handler, ScreenHandler):
+            detach(handler)
+    assert "ambagai: started data-report" in verbose
+    assert "ambagai: started data-report" not in quiet
+
+
+def test_an_output_folder_that_is_not_there_stops_the_command(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Such as a link to a drive that is not connected. It must say so and not wait for ever."""
+    monkeypatch.chdir(root)
+    shutil.rmtree(root / "data/processed")
+    try:
+        (root / "data/processed").symlink_to(root / "drive that is away")
+    except OSError:
+        pytest.skip("this computer does not let the test make a link")
+    code, output = command(root, "build")
+    assert code == DATA_ERROR and "cannot make the folder for the log" in output
+
+
+def test_a_file_in_the_place_of_the_logs_stops_the_command(tmp_path: Path) -> None:
+    """The next number would not help either."""
+    (tmp_path / "logs").write_text("not a folder")
+    with pytest.raises(LogFolderError, match="logs"):
+        new_log_folder(tmp_path, "data-build")
 
 
 def test_the_start_says_what_was_asked_for(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -215,6 +357,7 @@ def test_an_overwritten_decision_stays_in_the_log(
     assert decision["replaced"]["note"] == "first letter"
     build(small_config(root), root, strict=False)
     applied = data_of(logged_build(root), "corrections_applied")
+    assert ".xlsx" not in str(applied) and applied["decisions"][0]["medicine"] in MEDICINES
     assert applied["cells_changed"] == 1 and applied["decisions"][0]["cell"] == "G4"
 
 
@@ -230,3 +373,21 @@ def test_only_changed_settings_are_listed() -> None:
     changed = changed_settings(load_config(overrides=["fl.K=5", "model.mlp.hidden=[8]"]))
     assert changed["fl.K"] == {"base": 10, "used": 5}
     assert changed["model.mlp.hidden"]["used"] == [8] and "fl.T" not in changed
+
+
+def test_a_change_to_the_log_texts_builds_nothing_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The module that only writes the log is not part of the data code; the others are."""
+    read: list[str] = []
+    real_read = Path.read_bytes
+
+    def note(path: Path) -> bytes:
+        """Note which files are read."""
+        read.append(path.name)
+        return real_read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", note)
+    manifests.code_hash()
+    assert "stage_events.py" not in read
+    assert {"pipeline.py", "labels.py", "features.py", "tiers.py"} <= set(read)

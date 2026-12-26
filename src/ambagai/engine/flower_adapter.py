@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 from importlib.util import find_spec
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.flower.runtime import simulate
@@ -67,22 +68,25 @@ class FlowerEngine:
             PreparedDataError: when ``data build`` has to run first.
             RunFolderError: when ``out_dir`` already holds a run.
             NotImplementedError: when the mechanism or the floor is not built yet.
-            StationFailedError: when a station that should answer fails or stays silent.
+            StationFailedError: when the stations cannot be reached or their program is broken. A
+                station whose training fails does not stop the run (plan chapter 09).
             ValueError: when a setting or a value cannot be used (the message says which).
         """
         # A missing GPU is said here in one line, not later by every worker.
         training_device(config.train)
         simulation = load_simulation(config, seed, self.root)
-        job = StationJob(find_prepared_data(config, self.root), config.canonical_json(), seed)
-        clients = build_client_app(job, self._train)
+        files = find_prepared_data(config, self.root)
 
         def play(simulation: Simulation, log: logging.Logger) -> tuple[Params, RunLog]:
             """Play the rounds with Flower."""
-            return simulate(
-                config,
-                clients,
-                simulation.n_stations,
-                lambda grid: play_rounds(grid, simulation, log),
-            )
+            with TemporaryDirectory(prefix="attempts-", ignore_cleanup_errors=True) as folder:
+                job = StationJob(files, config.canonical_json(), seed, Path(folder))
+                return simulate(
+                    config,
+                    build_client_app(job, self._train),
+                    simulation.n_stations,
+                    lambda grid: play_rounds(grid, simulation, log),
+                    job.attempts,
+                )
 
         return run_simulation(simulation, seed, out_dir, data_manifests(self.root), play)

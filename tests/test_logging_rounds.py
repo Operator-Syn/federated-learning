@@ -14,7 +14,8 @@ from ambagai.logging.round_record import (
     ValidationScores,
     check_round,
 )
-from ambagai.logging.round_rows import round_row, state_rows, station_rows
+from ambagai.logging.round_rows import failure_rows, round_row, state_rows, station_rows
+from ambagai.logging.training_failures import FailedAttempt
 
 FACTS = RunFacts(
     n_stations=6, n_rounds=3, deadline=12.0, sees_availability=False, timeout_reachable=False
@@ -85,6 +86,25 @@ def test_a_dropped_and_a_rejected_station_have_their_own_reason() -> None:
     assert (rows[2]["reason"], rows[2]["returned"], rows[2]["weight"]) == ("rejected", True, 0.0)
 
 
+def test_a_failed_and_a_recovered_station_are_told_apart() -> None:
+    """Station 2 failed twice and is skipped. Station 1 failed once and counts like any other."""
+    first, second = (FailedAttempt(n, "error", "made up", error="ValueError") for n in (1, 2))
+    record = replace(
+        ROUND,
+        returned=[1, 3],
+        failures={2: (first, second), 1: (first,)},
+        failed=[2],
+        state={"weights": {1: 0.5, 3: 0.5}},
+    )
+    check_round(record, FACTS)
+    row = round_row(record, FACTS, cum_time=0.0)
+    assert (row["failed"], row["returned"], row["unreachable"]) == ([2], [1, 3], [4])
+    reasons = {row["station"]: row["reason"] for row in station_rows(record)}
+    assert reasons == {1: "ok", 2: "failed", 3: "ok", 4: "unavailable"}
+    rows = [(row["station"], row["attempt"], row["outcome"]) for row in failure_rows(record)]
+    assert rows == [(1, 1, "recovered"), (2, 1, "skipped"), (2, 2, "skipped")]
+
+
 def test_mechanism_state_has_a_row_for_every_station() -> None:
     """What the mechanism reports is filled in; the rest, and a NaN score, is null."""
     rate, score = np.linspace(0.1, 0.6, 6), np.array([np.nan, 1, 2, 3, 4, 5])
@@ -129,6 +149,9 @@ def test_a_consistent_round_passes() -> None:
         ({"returned": [1, 2, 3, 4]}, "recorded as returned"),
         ({"returned": [0, 1, 2, 3]}, "recorded as returned"),
         ({"rejected": [4]}, "did not all return"),
+        ({"failed": [2], "returned": [1, 3]}, "skipped without a failed try"),
+        ({"failures": {4: ()}}, "not all of them trained"),
+        ({"failures": {2: ()}, "failed": [2]}, "recorded as returned"),
         ({"state": {"weights": {0: 1.0}}}, "not selected has an aggregation weight"),
         ({"state": {"floor_picks": [5]}}, "floor pick was not selected"),
         ({"state": {"rate": np.ones(5)}}, "rate needs one value for each of 6"),

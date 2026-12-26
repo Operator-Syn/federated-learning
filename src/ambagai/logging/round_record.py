@@ -15,6 +15,7 @@ from typing import NoReturn
 import numpy as np
 
 from ambagai.logging.schemas import STATE_COLUMNS
+from ambagai.logging.training_failures import FailedAttempt
 from ambagai.selection.base import SelectorState
 from ambagai.timing.round_time import slower_than_deadline
 
@@ -77,6 +78,9 @@ class RoundRecord:
         round_times: d(s, t) of every station.
         rejected: returned stations whose model held a value that is not a finite number, and was
             therefore left out of the average. Empty in a normal round.
+        failures: the failed tries of every station that had one, in the order they happened.
+        failed: stations that should have answered and were skipped, because every try failed. A
+            station in ``failures`` and not here recovered. Empty in a normal round.
         train_loss: mean training loss per station that trained. NaN is allowed and stored as
             missing: a station without training rows has no loss.
         state: what the mechanism reported (``Selector.state_for_log``).
@@ -90,6 +94,8 @@ class RoundRecord:
     duration: float
     round_times: np.ndarray
     rejected: Sequence[int] = ()
+    failures: Mapping[int, Sequence[FailedAttempt]] = field(default_factory=dict)
+    failed: Sequence[int] = ()
     train_loss: Mapping[int, float] = field(default_factory=dict)
     state: SelectorState = field(default_factory=SelectorState)
     validation: ValidationScores = field(default_factory=ValidationScores)
@@ -133,6 +139,8 @@ def _check_stations(record: RoundRecord, facts: RunFacts) -> None:
         "selected": record.selected,
         "returned": record.returned,
         "rejected": record.rejected,
+        "failures": list(record.failures),
+        "failed": record.failed,
         "train_loss": list(record.train_loss),
         "weights": list(record.state.get("weights", {})),
         "floor_picks": record.state.get("floor_picks", ()),
@@ -145,14 +153,19 @@ def _check_stations(record: RoundRecord, facts: RunFacts) -> None:
 
 
 def _check_who_answered(record: RoundRecord, facts: RunFacts) -> None:
-    """Check returned and rejected against who was selected, online and late.
+    """Check returned, failed and rejected against who was selected, online and late.
 
     A station answers when it was selected and online, except that a late one does not when late
-    updates are dropped (Ch3 3.4.1).
+    updates are dropped (Ch3 3.4.1), and one whose training failed does not either.
     """
     answering = set(record.selected) & set(record.available)
     if facts.timeout_reachable:
         answering -= set(late_stations(record, facts))
+    if not set(record.failures) <= answering:
+        _refuse(record, f"stations {sorted(record.failures)} failed, but not all of them trained")
+    if not set(record.failed) <= set(record.failures):
+        _refuse(record, f"stations {sorted(record.failed)} were skipped without a failed try")
+    answering -= set(record.failed)
     if set(record.returned) != answering:
         _refuse(
             record,

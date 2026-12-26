@@ -22,8 +22,9 @@ stages can skip work when nothing changed. `ambagai data build` runs the chain.
 
 Each build also writes a log (chapter 12, "Event log"): why each stage ran or was reused, how many rows went in,
 how many were left out and for which reason, down to the training rows per station. The numbers add up from the
-workbooks to the station files. A reused stage is described from its files, so the log of any build explains the
-data on the disk. The cleaning log stays the list of checks.
+workbooks to the station files. `labels_by_station_and_medicine` says why a station or a medicine has few rows.
+A reused stage is described from its files, so the log of any build explains the data on the disk. The cleaning
+log stays the list of checks. A change to `data/stage_events.py`, which only writes the log, builds nothing again.
 
 Superseded reference outputs: `reference/data-check-outputs/tiers.txt`, `station_zero_share.txt`,
 `demand_levels.txt`, `surge.txt` and `label_rules.txt` come from older windows or label rules (for example
