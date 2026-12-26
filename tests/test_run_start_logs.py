@@ -32,6 +32,7 @@ START_EVENTS = [
     "prepared_data_checked",
     "model_built",
     "run_data_loaded",
+    "class_weights_set",
     "mechanism_built",
     "availability_drawn",
     "speeds_drawn",
