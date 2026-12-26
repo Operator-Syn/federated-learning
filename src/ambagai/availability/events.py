@@ -14,6 +14,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ambagai.availability.tiers import TIER_NAMES
+from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.events import log_event
 from ambagai.logging.fingerprint import fingerprint
 from ambagai.logging.summaries import spread
@@ -92,11 +93,13 @@ def _warn_nobody_online(empty: NDArray[np.int64]) -> None:
         )
 
 
-def log_availability(run: RunAvailability) -> None:
+def log_availability(run: RunAvailability, config: ResolvedConfig) -> None:
     """Log the whole draw in one event, with a warning for what no mechanism could make up for.
 
     Args:
         run: the run's availability. It is only read.
+        config: the resolved config; the ``availability`` and ``tiers`` sections are logged, such as
+            how sticky an outage is in S3.
     """
     outages = longest_outages(run.online)
     n_rounds, n_stations = run.online.shape
@@ -107,6 +110,10 @@ def log_availability(run: RunAvailability) -> None:
         f"station rounds ({n_rounds} rounds, {n_stations} stations)",
         scenario=run.scenario,
         tier_assignment=run.assignment,
+        settings={
+            "availability": config.availability.model_dump(),
+            "tiers": config.tiers.model_dump(),
+        },
         stream="availability",
         rounds=n_rounds,
         stations=n_stations,
