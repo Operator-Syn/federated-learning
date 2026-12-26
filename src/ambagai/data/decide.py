@@ -1,0 +1,135 @@
+"""Record one confirmed decision about a workbook cell (``ambagai data correct`` / ``accept``).
+
+The build never changes a value on its own. When the quality report flags a cell, the person
+who checked the paper record runs one of two commands:
+
+* ``ambagai data correct WORKBOOK CELL VALUE --note ...`` when the cell holds a typing slip;
+* ``ambagai data accept WORKBOOK CELL --note ...`` when the value is right as typed.
+
+Either command writes one entry to the corrections file inside the dataset folder (found by its
+config name, ``data.quality.corrections_file_name``, and created at the top of the folder when
+there is none yet). The entry keeps the cell's original text, so the build can stop if the
+workbook changes later. The next ``data build`` applies the entry and reruns the stages after it.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from ambagai.config.schema import ResolvedConfig
+from ambagai.data.corrections import (
+    Correction,
+    CorrectionError,
+    cell_text,
+    find_corrections_file,
+    record_correction,
+    today,
+)
+from ambagai.data.paths import DataPaths
+
+CELLS_FILE = "cells.parquet"
+
+
+def load_raw_cells(paths: DataPaths) -> pd.DataFrame:
+    """Read the cell table written by the ingest stage (the text as typed, before corrections).
+
+    Args:
+        paths: Data paths of the repository.
+
+    Returns:
+        The cell table from ``data/interim/cells.parquet``.
+
+    Raises:
+        CorrectionError: When ``data build`` has not been run yet, so there is no cell table.
+    """
+    path = paths.interim / CELLS_FILE
+    if not path.is_file():
+        raise CorrectionError(f"{path} is missing; run `ambagai data build` first")
+    return pd.read_parquet(path)
+
+
+def pick_sheet(cells: pd.DataFrame, workbook: str, sheet: str | None) -> str:
+    """The sheet a decision is about: the one given, or the workbook's only sheet.
+
+    Args:
+        cells: The cell table.
+        workbook: Workbook file name, as the quality report shows it.
+        sheet: Sheet name from ``--sheet``, or None.
+
+    Returns:
+        The sheet name.
+
+    Raises:
+        CorrectionError: When the workbook is unknown, or it has several sheets and none was given.
+    """
+    sheets = sorted(cells.loc[cells["file"] == workbook, "sheet"].unique())
+    if not sheets:
+        raise CorrectionError(f"{workbook}: no such workbook in the dataset folder")
+    if sheet is not None:
+        return sheet
+    if len(sheets) > 1:
+        raise CorrectionError(f"{workbook} has several sheets ({', '.join(sheets)}); pass --sheet")
+    return str(sheets[0])
+
+
+def corrections_path(config: ResolvedConfig, paths: DataPaths) -> Path:
+    """Where decisions are written: the existing corrections file, or a new one in the folder.
+
+    Args:
+        config: Resolved config (``data.quality.corrections_file_name``).
+        paths: Data paths (the dataset folder is ``paths.raw``).
+
+    Returns:
+        The corrections file path.
+    """
+    name = config.data.quality.corrections_file_name
+    return find_corrections_file(paths.raw, name) or paths.raw / name
+
+
+def record_decision(
+    config: ResolvedConfig,
+    root: Path,
+    workbook: str,
+    cell: str,
+    *,
+    value: str | None,
+    note: str,
+    sheet: str | None = None,
+) -> tuple[Path, Correction]:
+    """Write one ``correct`` (value given) or ``accept`` (no value) decision for a cell.
+
+    Args:
+        config: Resolved config.
+        root: Repository root.
+        workbook: Workbook file name, as the quality report shows it.
+        cell: Cell address such as ``P6``.
+        value: The corrected text, or None to accept the cell as typed.
+        note: Why the decision was made (for example "checked the paper logbook").
+        sheet: Sheet name, needed only when the workbook has more than one.
+
+    Returns:
+        The corrections file written and the decision recorded.
+
+    Raises:
+        CorrectionError: When there is no cell table yet, or the workbook or cell is unknown.
+    """
+    paths = DataPaths.from_config(config, root)
+    cells = load_raw_cells(paths)
+    chosen_sheet = pick_sheet(cells, workbook, sheet)
+    # The original text comes from the workbook itself, never from what was typed on the command.
+    original = cell_text(cells, workbook, chosen_sheet, cell)
+    decision = Correction(
+        workbook=workbook,
+        sheet=chosen_sheet,
+        cell=cell.upper(),
+        original=original,
+        action="accept" if value is None else "correct",
+        confirmed_on=today(),
+        value=value,
+        note=note,
+    )
+    path = corrections_path(config, paths)
+    record_correction(path, decision)
+    return path, decision
