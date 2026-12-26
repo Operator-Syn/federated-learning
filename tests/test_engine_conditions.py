@@ -101,7 +101,7 @@ def test_records_of_other_stations_stop_the_run() -> None:
     """The records list a station that the training data does not have, and the reverse."""
     config = ResolvedConfig().with_model_size(1000)
     shares = made_up_shares([*STATIONS[:-1], "S99"])
-    with pytest.raises(StationOrderError, match="S46.*S99"):
+    with pytest.raises(StationOrderError, match=r"training data: \[46\].*records: \[46\]"):
         draw_conditions(config, shares, STATIONS, N_TRAIN, derive_streams(0))
 
 
