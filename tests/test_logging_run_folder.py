@@ -164,6 +164,15 @@ def test_a_finished_run_is_never_overwritten(tmp_path: Path, second: ResolvedCon
     assert names(tmp_path) == ["seed_0"]
 
 
+def test_an_empty_output_folder_can_be_used(tmp_path: Path) -> None:
+    """Someone may make the folder first. Windows does not rename onto it, even when empty."""
+    out_dir = tmp_path / "seed_0"
+    out_dir.mkdir()
+    assert do_run(out_dir, baseline_config()) == out_dir
+    assert missing_files(out_dir, baseline_config()) == []
+    assert names(tmp_path) == ["seed_0"]
+
+
 def test_a_folder_with_other_content_is_left_alone(tmp_path: Path) -> None:
     """Something else in the final place is not this program's to remove."""
     (tmp_path / "seed_0").mkdir()
