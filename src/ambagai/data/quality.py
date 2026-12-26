@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import math
 import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
@@ -293,16 +294,29 @@ def repeated_stations(cells: pd.DataFrame, quality: QualityConfig) -> list[Flag]
     return flags
 
 
-def _is_readable_count(value: str, field: str, data: DataConfig) -> bool:
-    """True when ``value`` is blank, a number, or (distributed only) "Out of Stock" or "Refused"."""
-    text = value.strip()
-    if text == "":
-        return True
+def is_finite_number(text: str) -> bool:
+    """True when ``text`` reads as an ordinary number ("12", "2.5"); "inf" and "nan" do not count."""
     try:
-        float(text)
+        return math.isfinite(float(text))
+    except ValueError:
+        return False
+
+
+def _reads_as_number(text: str) -> bool:
+    """True when Python can read ``text`` as a number at all, "inf" and "nan" included."""
+    try:
+        float(text.strip())
         return True
     except ValueError:
-        pass
+        return False
+
+
+def _is_readable_count(value: str, field: str, data: DataConfig) -> bool:
+    """True when ``value`` is blank, a finite number, or (distributed only) "Out of Stock" or
+    "Refused"."""
+    text = value.strip()
+    if text == "" or is_finite_number(text):
+        return True
     if field != "distributed_raw":
         return False
     folded = text.casefold()
@@ -342,7 +356,11 @@ def _correction_problem(
         known = known_station_names(cells, data.quality.station_min_block_share)
         return "" if value.strip() in known else "the new station name is not a known station"
     if field in COUNT_COLUMNS and not _is_readable_count(value, field, data):
-        return "the new value is not a number"
+        return (
+            "the new value is not a finite number"
+            if _reads_as_number(value)
+            else ("the new value is not a number")
+        )
     return ""
 
 
