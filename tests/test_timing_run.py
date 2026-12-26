@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from ambagai.config import registry as reg
-from ambagai.config.loader import load_config
+from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.timing.draws import TimingError
 from ambagai.timing.run_timing import RunTiming, build_run_timing
@@ -75,6 +75,39 @@ def test_model_size_is_required() -> None:
     """Without a model there is no upload time, and the message says what to do."""
     with pytest.raises(TimingError, match="with_model_size"):
         build_run_timing(ResolvedConfig(), N_TRAIN, np.random.default_rng(0))
+
+
+@pytest.mark.parametrize("rows", [N_TRAIN[:-1], np.append(N_TRAIN, 100)])
+def test_every_station_needs_a_row_count(rows: np.ndarray) -> None:
+    """46 or 48 counts stop the run and say how many were expected."""
+    config = ResolvedConfig().with_model_size(N_PARAMETERS)
+    with pytest.raises(TimingError, match=rf"for {len(rows)} stations, but fl\.n_clients is 47"):
+        build_run_timing(config, rows, np.random.default_rng(0))
+
+
+@pytest.mark.parametrize("value", [".inf", ".nan"])
+@pytest.mark.parametrize(
+    "key",
+    [
+        "sigma",
+        "median_time_per_sample",
+        "median_bandwidth",
+        "deadline_multiplier",
+        "deadline_percentile",
+        "deadline_scale",
+        "per_round_jitter",
+    ],
+)
+def test_infinite_settings_are_refused(key: str, value: str) -> None:
+    """Every timing number must be finite, and the message names the setting."""
+    with pytest.raises(ConfigError, match=rf"timing\.{key}: .*finite number"):
+        load_config(overrides=[f"timing.{key}={value}"])
+
+
+def test_infinite_clip_percentile_is_refused() -> None:
+    """The pair of percentiles is checked value by value."""
+    with pytest.raises(ConfigError, match=r"timing\.clip_percentiles\.1: .*finite number"):
+        load_config(overrides=["timing.clip_percentiles=[5, .inf]"])
 
 
 def test_timing_file_holds_every_field(tmp_path: Path) -> None:
