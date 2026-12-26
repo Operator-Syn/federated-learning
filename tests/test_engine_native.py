@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import logging
 import subprocess
 import sys
 from pathlib import Path
@@ -34,7 +33,6 @@ from tests.small_dataset import small_config
 from tests.stand_in_selector import registered_stand_in
 
 BASELINE = ("engine.name=native", "selection.mechanism=baseline_fedavg")
-LOG = logging.getLogger("test")
 
 
 def baseline_config(root: Path, *overrides: str) -> ResolvedConfig:
@@ -146,7 +144,7 @@ def test_same_seed_same_rounds_and_model(small_dataset: Path, tmp_path: Path) ->
 def test_another_seed_gives_another_run(small_dataset: Path) -> None:
     """The repeat test would pass on a run that ignores its seed; this one does not."""
     config = baseline_config(small_dataset)
-    finals = [run_rounds(prepared(small_dataset, config, seed), LOG)[0] for seed in (0, 1)]
+    finals = [run_rounds(prepared(small_dataset, config, seed))[0] for seed in (0, 1)]
     assert params_hash(finals[0]) != params_hash(finals[1])
 
 
@@ -222,7 +220,7 @@ def test_a_mechanism_that_sees_nobody_selects_nobody(small_dataset: Path) -> Non
         )
         simulation = prepared(small_dataset, config)
         nobody_online(simulation, 1)
-        _, rounds = run_rounds(simulation, LOG)
+        _, rounds = run_rounds(simulation)
     assert rounds.n_rounds == 2
 
 
@@ -242,7 +240,7 @@ def test_the_counts_are_selections_and_not_answers(
         return new_params, record
 
     monkeypatch.setattr(native, "play_round", watched)
-    run_rounds(prepared(small_dataset, baseline_config(small_dataset)), LOG)
+    run_rounds(prepared(small_dataset, baseline_config(small_dataset)))
     expected = np.zeros(47, dtype=np.int64)
     for given, record in seen:
         np.testing.assert_array_equal(given, expected)
@@ -328,7 +326,7 @@ def test_only_broken_updates_carry_the_model_over(
     """With every update broken the model stays as it was, and the run says so and goes on."""
     simulation = prepared(small_dataset, baseline_config(small_dataset))
     break_stations(monkeypatch, None)
-    final, rounds = run_rounds(simulation, LOG)
+    final, rounds = run_rounds(simulation)
     assert params_hash(final) == params_hash(simulation.first_params)
     assert rounds.n_rounds == 4 and "round 4: left out" in caplog.text
 
@@ -342,7 +340,7 @@ def test_a_weight_for_a_rejected_station_stops_the_run(
     break_stations(monkeypatch, {"BHS05"})
     monkeypatch.setattr(simulation.selector, "state_for_log", lambda: {"weights": {3: 0.5, 4: 0.5}})
     with pytest.raises(SelectionError, match=r"round 1: stations \[4\] have an averaging weight"):
-        run_rounds(simulation, LOG)
+        run_rounds(simulation)
 
 
 # ------------------------------------------------------------------------------------- the scores
@@ -370,7 +368,7 @@ def test_a_round_is_scored_on_the_validation_months(small_dataset: Path) -> None
 def test_the_summary_keeps_validation_and_test_apart(small_dataset: Path) -> None:
     """Each final score is that of the final model on the months it is named after."""
     simulation = prepared(small_dataset, baseline_config(small_dataset))
-    final, rounds = run_rounds(simulation, LOG)
+    final, rounds = run_rounds(simulation)
     scores = summarize(simulation, 0, final, rounds).metrics
     set_params(simulation.model, final)
     on_validation = score_validation(simulation.model, simulation.data.validation).ba
@@ -394,7 +392,7 @@ def test_the_test_months_are_scored_once_after_the_last_round(
 def test_scoring_does_not_change_the_training(small_dataset: Path) -> None:
     """A run scored every round and one scored only at the end finish with the same model."""
     finals = [
-        run_rounds(prepared(small_dataset, baseline_config(small_dataset, step)), LOG)[0]
+        run_rounds(prepared(small_dataset, baseline_config(small_dataset, step)))[0]
         for step in ("metrics.eval_every=1", "metrics.eval_every=4")
     ]
     assert params_hash(finals[0]) == params_hash(finals[1])
@@ -404,5 +402,5 @@ def test_the_first_model_is_not_changed_by_the_run(small_dataset: Path) -> None:
     """The paired comparison reads it after the run."""
     simulation = prepared(small_dataset, baseline_config(small_dataset))
     before = params_hash(get_params(simulation.model))
-    run_rounds(simulation, LOG)
+    run_rounds(simulation)
     assert params_hash(simulation.first_params) == before

@@ -7,7 +7,7 @@ message naming the milestone that implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
-cannot use).
+cannot use), 130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -34,6 +34,7 @@ from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.command_log import LogFolderError, command_log
 from ambagai.logging.outputs import show_on_screen
+from ambagai.stop_signal import stops_in_good_order
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
@@ -44,6 +45,8 @@ app = typer.Typer(
     help="Inclusion-aware federated learning simulation: data, runs, experiments and results.",
     no_args_is_help=True,
     add_completion=False,
+    # After a crash Typer would print every local value, and those can hold the stations' ids.
+    pretty_exceptions_show_locals=False,
 )
 config_app = typer.Typer(help="Inspect the layered configuration.", no_args_is_help=True)
 data_app = typer.Typer(help="Build and report on the prepared dataset.", no_args_is_help=True)
@@ -51,6 +54,19 @@ results_app = typer.Typer(
     help="Check, collect and report experiment results.", no_args_is_help=True
 )
 validate_app = typer.Typer(help="Validation checks 1 to 4 (Ch3 3.5.5).", no_args_is_help=True)
+
+
+@app.callback()
+def every_command(ctx: typer.Context) -> None:
+    """Have the computer's stop signal end every command in good order, with the reason in its log.
+
+    Args:
+        ctx: what Typer knows about this use of the program. It closes what is given to it when the
+            command ends, however that happens.
+    """
+    ctx.with_resource(stops_in_good_order())
+
+
 app.add_typer(config_app, name="config")
 app.add_typer(data_app, name="data")
 app.add_typer(results_app, name="results")
@@ -444,6 +460,7 @@ def run(
             "--out-dir", help="Run folder. Default: runs/<config name>/<condition>/seed_<seed>."
         ),
     ] = None,
+    verbose: VerboseOption = False,
 ) -> None:
     """Run one federated simulation for a config and seed.
 
@@ -455,6 +472,7 @@ def run(
         seed: the seed for this run (``--seed``).
         set_: ``key=value`` overrides (``--set``).
         out_dir: the run folder (``--out-dir``).
+        verbose: also show the log on the screen as the run goes on (``--verbose``).
 
     Raises:
         typer.Exit: with ``EXIT_USAGE`` when a setting or the run folder cannot be used,
@@ -481,21 +499,47 @@ def run(
         EvaluationError,
         ProvenanceError,
     )
-    setting_errors = (RunFolderError, ScenarioError, TimingError, TrainingError)
+    setting_errors = (ScenarioError, TimingError, TrainingError)
 
     resolved = _resolve(None, config, set_)
     root = Path.cwd()
+    if verbose:
+        show_on_screen(logging.INFO)
     try:
         engine = build_engine(resolved, root)
         folder = choose_run_folder(resolved, seed, config.stem, root, out_dir)
-        summary = engine.run(resolved, seed, folder)
     except NotImplementedError as error:
         _fail(str(error), EXIT_NOT_IMPLEMENTED)
-    except data_errors as error:
-        _fail(str(error), EXIT_DATA)
-    except setting_errors as error:
+    except RunFolderError as error:
         _fail(str(error), EXIT_USAGE)
+    try:
+        summary = engine.run(resolved, seed, folder)
+    except RunFolderError as error:
+        # Said without a log, because the folder may be another run's.
+        _fail(str(error), EXIT_USAGE)
+    except NotImplementedError as error:
+        _fail(_with_log(error, folder), EXIT_NOT_IMPLEMENTED)
+    except data_errors as error:
+        _fail(_with_log(error, folder), EXIT_DATA)
+    except setting_errors as error:
+        _fail(_with_log(error, folder), EXIT_USAGE)
     _echo_run_summary(summary, folder)
+
+
+def _with_log(error: Exception, folder: Path) -> str:
+    """Add to an error's message where the log of the stopped run is.
+
+    Args:
+        error: what stopped the run.
+        folder: the run's final folder.
+
+    Returns:
+        The message, with a second line when there is a log.
+    """
+    from ambagai.logging.run_folder import log_of_stopped_run
+
+    log = log_of_stopped_run(folder)
+    return str(error) if log is None else f"{error}\nlog: {log}"
 
 
 def _echo_run_summary(summary: RunSummary, folder: Path) -> None:

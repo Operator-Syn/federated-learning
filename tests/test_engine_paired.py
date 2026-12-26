@@ -16,12 +16,14 @@ import pytest
 from ambagai.config.registry import MECHANISMS
 from ambagai.engine.native import NativeEngine
 from ambagai.logging.final_model import read_final_model
+from ambagai.logging.log_files import EVENTS_FILE
+from ambagai.logging.read_events import read_events
 from tests.small_dataset import small_config
 from tests.stand_in_selector import STAND_IN, registered_stand_in
 
 BASELINE = "baseline_fedavg"
 SHARED_FILES = ("availability.npy", "tiers.json", "timing.json", "round_times.npy")
-FIRST_MODEL = "first model "
+FIRST_MODEL = "first_weights_sha256"
 ADAPTED = [name for name in MECHANISMS if name != BASELINE]
 
 
@@ -34,8 +36,8 @@ def stand_in() -> Iterator[None]:
 
 def first_model(folder: Path) -> str:
     """Read the hash of the first global model from a run's log."""
-    lines = (folder / "log.txt").read_text().splitlines()
-    return next(line.split(FIRST_MODEL)[1] for line in lines if FIRST_MODEL in line)
+    [built] = [e for e in read_events(folder / EVENTS_FILE) if e["event"] == "model_built"]
+    return built["data"][FIRST_MODEL]
 
 
 def differences(a: Path, b: Path) -> list[str]:
@@ -82,7 +84,7 @@ def test_the_baseline_and_an_adapted_run_share_everything_drawn(
     assert not np.array_equal(finals[0], finals[1])
 
 
-@pytest.mark.parametrize("name", [*SHARED_FILES, "log.txt"])
+@pytest.mark.parametrize("name", [*SHARED_FILES, EVENTS_FILE])
 def test_the_comparison_notices_each_single_difference(
     small_dataset: Path, tmp_path: Path, name: str
 ) -> None:
@@ -90,13 +92,14 @@ def test_the_comparison_notices_each_single_difference(
     baseline = run(small_dataset, tmp_path / "baseline", BASELINE)
     adapted = run(small_dataset, tmp_path / "adapted", STAND_IN)
     changed = adapted / name
-    if name == "log.txt":
-        changed.write_text(changed.read_text().replace(FIRST_MODEL, f"{FIRST_MODEL}x"))
+    if name == EVENTS_FILE:
+        start = f'"{FIRST_MODEL}": "'
+        changed.write_text(changed.read_text().replace(start, f"{start}x"))
     else:
         content = bytearray(changed.read_bytes())
         content[-2] ^= 1
         changed.write_bytes(bytes(content))
-    expected = "first model" if name == "log.txt" else name
+    expected = "first model" if name == EVENTS_FILE else name
     assert differences(baseline, adapted) == [expected]
 
 

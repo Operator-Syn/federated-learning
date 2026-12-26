@@ -146,3 +146,26 @@ def test_console_script_module_entry() -> None:
     )
     assert done.returncode == 0, done.stderr
     assert yaml.safe_load(done.stdout)["selection"]["mechanism"] == "baseline_fedavg"
+
+
+# The id is put together while it runs, so that it is in no line of the program itself.
+CRASH = """
+from ambagai import cli
+
+def crash(*_):
+    station = "BHS" + str(13)
+    raise RuntimeError("nobody planned for this")
+
+cli._resolve = crash
+cli.main()
+"""
+
+
+def test_a_crash_shows_where_it_happened_but_no_values() -> None:
+    """A bug keeps its traceback. The values around it can hold the stations' ids."""
+    done = subprocess.run(
+        [sys.executable, "-c", CRASH, "config", "show"], capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 1
+    assert "nobody planned for this" in done.stderr and "crash" in done.stderr
+    assert "BHS13" not in done.stdout + done.stderr

@@ -11,9 +11,11 @@ import logging
 import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from traceback import format_exception
 from typing import Literal
+
+from ambagai.logging.events import log_event
+from ambagai.logging.plain_values import hide_home
 
 _LOG = logging.getLogger(__name__)
 
@@ -67,19 +69,6 @@ _FOLDERS = re.compile(
 )
 
 
-def _home_spellings() -> tuple[str, ...]:
-    """List the ways a message can write the home folder.
-
-    Windows writes a path with backslashes, a program may write it with forward slashes, and an
-    error message in quotes doubles each backslash. Elsewhere all three are the same.
-
-    Returns:
-        The spellings.
-    """
-    home = Path.home()
-    return (str(home).replace("\\", "\\\\"), str(home), home.as_posix())
-
-
 def without_folders(text: str) -> str:
     """Cut every file path in a text down to the file's name.
 
@@ -92,9 +81,7 @@ def without_folders(text: str) -> str:
         The text with ``/home/someone/data/x.parquet`` as ``x.parquet``. The home folder itself,
         which ends in a person's name, becomes ``~``.
     """
-    for home in _home_spellings():
-        text = text.replace(home, "~")
-    return _FOLDERS.sub("", text)
+    return _FOLDERS.sub("", hide_home(text))
 
 
 def describe_error(attempt: int, error: Exception) -> FailedAttempt:
@@ -118,17 +105,15 @@ def describe_error(attempt: int, error: Exception) -> FailedAttempt:
 
 # ------------------------------------------------------------------------------- what the log says
 def warn_failures(
-    log: logging.Logger,
     round_number: int,
     failures: Mapping[int, Sequence[FailedAttempt]],
     skipped: Collection[int],
 ) -> None:
-    """Say in the run's log and on the screen what failed in a round and what followed.
+    """Warn about every try that failed in a round, and say what followed.
 
-    The log also gets the details, so that the cause can be found after the run.
+    The log also gets the traceback, so that the cause can be found after the run.
 
     Args:
-        log: the run's own log.
         round_number: t.
         failures: the failed tries by station position.
         skipped: the stations whose tries all failed.
@@ -138,27 +123,38 @@ def warn_failures(
         ends = ["trying again"] * (len(failures[station]) - 1) + [last]
         for failure, end in zip(failures[station], ends, strict=True):
             reason = ": ".join(filter(None, [failure.error, failure.message]))
-            line = (
+            log_event(
+                _LOG,
+                "training_failed",
                 f"round {round_number}: station {station}, try {failure.attempt} failed "
-                f"({reason}); {end}"
+                f"({reason}); {end}",
+                level=logging.WARNING,
+                round=round_number,
+                station=station,
+                attempt=failure.attempt,
+                kind=failure.kind,
+                error_type=failure.error,
+                followed_by=end,
+                details=failure.details,
             )
-            log.warning("%s", "\n".join(filter(None, [line, failure.details.rstrip()])))
-            _LOG.warning("%s", line)
 
 
-def warn_skipped(log: logging.Logger, counts: FailureCounts) -> None:
-    """Say at the end of a run that stations were skipped, in its log and on the screen.
+def warn_skipped(counts: FailureCounts) -> None:
+    """Warn at the end of a run that stations were skipped.
 
     Args:
-        log: the run's own log.
         counts: how often stations failed.
     """
     if counts.skipped == 0:
         return
-    line = (
+    log_event(
+        _LOG,
+        "stations_were_skipped",
         f"{counts.skipped} times a round went on without a station whose training failed twice "
         "(see training_failures.parquet); find the cause and repeat this run before its numbers "
-        "are used"
+        "are used",
+        level=logging.WARNING,
+        failed_attempts=counts.attempts,
+        recovered=counts.recovered,
+        skipped=counts.skipped,
     )
-    log.warning(line)
-    _LOG.warning(line)

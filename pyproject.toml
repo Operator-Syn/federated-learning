@@ -27,6 +27,9 @@ dependencies = [
     # Renders DataFrames as markdown tables so the PDF snapshot carries tables rather than
     # monospaced text; pandas needs it for DataFrame.to_markdown.
     "tabulate>=0.9",
+    # Says how many threads and which instructions NumPy's linear algebra uses
+    # (src/ambagai/logging/arithmetic.py). scikit-learn installs it anyway.
+    "threadpoolctl>=3.5",
     "torch>=2.5",
     "typer>=0.12",
 ]

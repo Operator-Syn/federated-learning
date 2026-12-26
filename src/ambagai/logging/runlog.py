@@ -8,13 +8,20 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 from ambagai.logging.round_record import RoundRecord, RoundRecordError, RunFacts, check_round
-from ambagai.logging.round_rows import Row, failure_rows, round_row, state_rows, station_rows
+from ambagai.logging.round_rows import (
+    REASONS,
+    Row,
+    failure_rows,
+    round_row,
+    state_rows,
+    station_rows,
+)
 from ambagai.logging.schemas import MECHANISM_STATE, ROUNDS, STATION_ROUNDS, TRAINING_FAILURES
 from ambagai.logging.training_failures import FailureCounts
 from ambagai.logging.whole_files import write_whole
@@ -94,6 +101,18 @@ class RunLog:
             recovered=self._n_trainings_failed - self._n_skipped,
             skipped=self._n_skipped,
         )
+
+    def reasons_by_station(self) -> dict[str, list[int]]:
+        """Count, for every station, how often each outcome followed its selection.
+
+        Returns:
+            Outcome (:data:`ambagai.logging.round_rows.REASONS`) to one count per station. A
+            station's counts add up to how often it was selected.
+        """
+        counts = {reason: [0] * self.facts.n_stations for reason in REASONS}
+        for row in self._stations:
+            counts[str(row["reason"])][cast(int, row["station"])] += 1
+        return counts
 
     def _check_order(self, record: RoundRecord) -> None:
         """Check that the rounds arrive as 1, 2, ..., T.

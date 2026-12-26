@@ -82,7 +82,7 @@ not finish in time, or it reports another number of training rows than the serve
 2. **Skip.** After two failed tries the round goes on without the station. To the server and the mechanism it
    looks like a station that did not answer: not in `returned`, no averaging weight, not counted as taking part
    (Eq 3.17). When every station fails, the global model carries over as in an empty round.
-3. **Log.** Every failed try is in `training_failures.parquet` and in `log.txt`, a skipped station is in the
+3. **Log.** Every failed try is in `training_failures.parquet` and in the event log, a skipped station is in the
    round's `failed` list, and `summary.json` has the counts (chapter 12). A run that skipped a station says so
    at the end, so that it can be repeated before its numbers are used: if the error hit one approach and not the
    other, the two runs of a pair no longer faced the same conditions.
@@ -107,7 +107,7 @@ another number than K (or than all candidates when there are fewer than K).
 | Module | Job |
 |---|---|
 | `engine/flower/__init__.py` | switches off the usage reports of Flower and Ray before either loads |
-| `engine/flower/messages.py` | what the server and a station send each other: the model and the round, and the trained model, n(s) and loss back |
+| `engine/flower/messages.py` | what the server and a station send each other: the model and the round, and the trained model, n(s) and the losses back |
 | `engine/flower/station.py` | the station's side: reads its own rows and trains with `training/local.py` |
 | `engine/flower/strategy.py` | the server's side: a Flower `Strategy` around the shared round steps |
 | `engine/flower/attempt_files.py` | keeps note of a station's tries in files, so that they are still known after a worker process died |
@@ -119,10 +119,10 @@ another number than K (or than all candidates when there are fewer than K).
   the order the stations were selected, and each station's shuffling comes from `local(s, t)`, so neither the
   order nor the number of workers changes a result. A run folder differs from the native one only in
   `config.resolved.yaml` (the engine's name), `summary.json` (config hash and condition id), `provenance.json`
-  and `log.txt`.
+  and the times and first event of the log.
 - **Nothing of Flower's own choosing.** Its sampling of clients, its minimum number of clients, its scoring of
   the first model as round 0 and its scoring at the stations are not used.
-- **Data stays at the station.** Messages hold model parameters, the round number, n(s) and a loss, never rows.
+- **Data stays at the station.** Messages hold model parameters, the round number, n(s) and the losses, never rows.
 - **Failures.** A worker process that dies is started again and its station gets its second try. When no reply
   comes for 10 minutes, the workers that are still busy are killed, which ends that try in the same way. See
   "When a station fails" above.

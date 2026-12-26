@@ -14,7 +14,10 @@ import tempfile
 import time
 from collections.abc import Callable, Iterator
 from contextlib import suppress
+from functools import partial
 from pathlib import Path
+from threading import Event
+from typing import TYPE_CHECKING
 
 import pandas as pd
 import psutil
@@ -23,6 +26,7 @@ import pytest
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine import updates
 from ambagai.engine.flower import ending, runtime
+from ambagai.engine.flower.grid import WaitingGrid
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.native import NativeEngine
 from tests.engine_faults import (
@@ -36,9 +40,19 @@ from tests.needs_ray import WITHOUT_RAY
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
 
+if TYPE_CHECKING:
+    # Imported for real only after ambagai.engine.flower, which switches off Flower's usage reports.
+    from flwr.serverapp import Grid
+
 ray = pytest.importorskip("ray", reason=WITHOUT_RAY, exc_type=ModuleNotFoundError)
 
-ENGINE_FILES = {"config.resolved.yaml", "log.txt", "provenance.json", "summary.json"}
+ENGINE_FILES = {
+    "config.resolved.yaml",
+    "events.jsonl",
+    "log.txt",
+    "provenance.json",
+    "summary.json",
+}
 FAILURES_FILE = "training_failures.parquet"
 
 
@@ -104,6 +118,55 @@ def test_flower_equals_native_with_any_number_of_workers_and_after_a_kill(
     ]
 
 
+class ShortOfPatienceAtTheEnd(WaitingGrid):
+    """Waits for as long as a real run does, except for the one station that never comes back.
+
+    With a short limit for everything, a new worker that starts slowly on a busy computer would be
+    taken for a station that hangs.
+    """
+
+    def __init__(
+        self,
+        hanging: Path,
+        grid: Grid,
+        stopped: Event,
+        patience_s: float,
+        replace_workers: Callable[[], None],
+    ) -> None:
+        """Wrap Flower's grid as the engine does.
+
+        Args:
+            hanging: the file that the station creates when it starts to hang.
+            grid: see :class:`WaitingGrid`, like the others.
+            stopped: see there.
+            patience_s: see there.
+            replace_workers: see there.
+        """
+
+        def replace_and_forget() -> None:
+            """Replace the workers. A new one says again when the station hangs in it."""
+            hanging.unlink(missing_ok=True)
+            replace_workers()
+
+        super().__init__(grid, stopped, patience_s, replace_and_forget)
+        self._hanging = hanging
+        self._usual_patience_s = patience_s
+
+    def _keep_looking(
+        self, look: Callable[[], bool], waiting_for: Callable[[], str], replacements: int
+    ) -> None:
+        """Wait as usual, but only two seconds once nobody but the hanging station is left."""
+
+        def watched() -> str:
+            """Say what is missing, and set the patience for it."""
+            missing = waiting_for()
+            is_alone = missing == "the replies of 1 stations" and self._hanging.exists()
+            self._patience_s = 2.0 if is_alone else self._usual_patience_s
+            return missing
+
+        super()._keep_looking(look, watched, replacements)
+
+
 def test_a_station_whose_process_dies_or_never_ends_is_skipped(
     small_dataset: Path,
     tmp_path: Path,
@@ -117,7 +180,9 @@ def test_a_station_whose_process_dies_or_never_ends_is_skipped(
     native, flower = tmp_path / "native", tmp_path / "flower"
     config = ten_rounds(small_dataset, *everyone, "engine.name=native")
     NativeEngine(small_dataset).run(config, 0, native)
-    monkeypatch.setattr(runtime, "_PATIENCE_S", 15.0)
+    hanging = tmp_path / "hanging"
+    monkeypatch.setenv(TRAINING_VARIABLE, str(hanging))
+    monkeypatch.setattr(runtime, "WaitingGrid", partial(ShortOfPatienceAtTheEnd, hanging))
     engine = FlowerEngine(small_dataset, train=dies_at_bhs05_and_hangs_at_bhs06)
     engine.run(ten_rounds(small_dataset, *everyone), 0, flower)
     assert differing_files(native, flower) <= {*ENGINE_FILES, FAILURES_FILE}
@@ -135,6 +200,7 @@ RUN_ALONE = """
 import sys
 from pathlib import Path
 from ambagai.engine.flower import ending, runtime
+from ambagai.engine.flower.grid import WaitingGrid
 from ambagai.engine.flower_adapter import FlowerEngine
 from tests import engine_faults
 from tests.test_engine_flower_processes import everyone_online
@@ -218,5 +284,5 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     assert not [path for path in scratch.iterdir() if path.name.startswith(("ray-", "attempts-"))]
     assert not out.exists()
     [log] = tmp_path.rglob("log.txt")
-    reason = "KeyboardInterrupt" if sent == signal.SIGINT else "SystemExit"
+    reason = "KeyboardInterrupt" if sent == signal.SIGINT else "StopSignal"
     assert f"stopped: {reason}" in log.read_text()

@@ -129,6 +129,7 @@ def summary_of(
 
 def fill_folder(run: RunFolder, config: ResolvedConfig, seed: int) -> RunSummary:
     """Do the run and write every file except the ones ``finish`` writes."""
+    run.describe(config, {})
     streams = derive_streams(seed)
     availability, timing, times = draw_run(config, streams)
     write_availability(run.path, availability)
@@ -142,5 +143,5 @@ def fill_folder(run: RunFolder, config: ResolvedConfig, seed: int) -> RunSummary
 
 def do_run(out_dir: Path, config: ResolvedConfig, seed: int = 0) -> Path:
     """One complete made-up run."""
-    with start_run(out_dir, config, seed, {}) as run:
+    with start_run(out_dir, config, seed) as run:
         return run.finish(fill_folder(run, config, seed))

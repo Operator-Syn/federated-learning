@@ -36,8 +36,8 @@ def switch_off_usage_reports() -> None:
 def leave_the_stop_signal_alone() -> None:
     """Tell Ray, in this process and those it starts, to put no signal handler of its own in place.
 
-    ``ending`` decides what the stop signal does. Ray's handler would also print where a worker was
-    when it crashed; the run records such a crash as ``worker_died``.
+    ``ambagai.stop_signal`` decides what the stop signal does. Ray's handler would also print
+    where a worker was when it crashed; the run records such a crash as ``worker_died``.
     """
     os.environ["RAY_DISABLE_FAILURE_SIGNAL_HANDLER"] = "1"
 
