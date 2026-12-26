@@ -116,7 +116,10 @@ def main() -> int:
 
     settings = {
         f"filter.{CLEAN_FILTER}.clean": command_value(interpreter, script),
-        # no smudge command: git passes content through untouched when it is unset
+        # The way back out of git changes nothing. Git needs a command for it all the same: a filter
+        # that is required and has none stops every pull that brings a changed notebook. Git for
+        # Windows brings its own `cat`.
+        f"filter.{CLEAN_FILTER}.smudge": "cat",
         f"filter.{CLEAN_FILTER}.required": "true",
         f"diff.{DIFF_DRIVER}.textconv": command_value(interpreter, script, "--quiet", "-t"),
     }
