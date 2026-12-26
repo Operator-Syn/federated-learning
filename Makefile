@@ -43,7 +43,7 @@ lint: ## Ruff errors only — the same scope the pre-commit hook blocks on
 typecheck: ## Type-check src and scripts with basedpyright (scope set in pyproject.toml)
 	$(UV) run basedpyright
 
-test: ## Run the pytest suite (fast: no torch, no partner data)
+test: ## Run the pytest suite (made-up data, no partner data)
 	$(UV) run pytest -q
 
 format: ## Apply ruff formatting to Python sources
