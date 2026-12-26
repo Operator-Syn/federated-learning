@@ -76,17 +76,15 @@ uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/
 make check                    # lint, types and tests; the workbook tests run too
 ```
 
-On Windows, get the code in Git Bash with these lines in place of the first two. The names of many
-papers under `docs/` hold a colon, which Windows does not allow, so they are left out:
+On Windows, use Git Bash and this line in place of the first one. Three papers have such long names that
+their full path passes the 260 characters Windows allows by default, and the setting lifts that limit for
+this clone:
 
 ```bash
-git clone --no-checkout -c core.protectNTFS=false https://github.com/Operator-Syn/federated-learning.git
-cd federated-learning
-git sparse-checkout set --no-cone '/*' '!*.pdf'
-git checkout main
+git clone -c core.longpaths=true https://github.com/Operator-Syn/federated-learning.git
 ```
 
-The setting holds for this clone only. Windows has no `make`; `uv run pytest` runs the tests.
+Windows has no `make`; `uv run pytest` runs the tests.
 Add `--set engine.name=native` to `ambagai run`: Flower runs its simulation on Ray, which has no
 Windows version for Python 3.13.
 
