@@ -20,7 +20,6 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.data.ingest import sha256_of
 from ambagai.data.paths import DataPaths
 from ambagai.data.pipeline import feature_hash
-from ambagai.training.events import log_prepared_data
 
 _REBUILD = "run `ambagai data build` with the same --config and --set data settings as this run"
 
@@ -214,5 +213,4 @@ def find_prepared_data(config: ResolvedConfig, root: Path) -> PreparedFiles:
     for earlier, later in zip(files.stage_manifests, files.stage_manifests[1:], strict=False):
         _check_linked(earlier, later)
     _check_passed(paths.processed / "cleaning_log.json")
-    log_prepared_data(files)
     return files
