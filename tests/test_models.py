@@ -12,7 +12,7 @@ from ambagai.engine.seeds import derive_streams
 from ambagai.models.build import build_model
 from ambagai.models.inputs import InputShape
 from ambagai.models.params import count_parameters, get_params, mlp_parameter_count, params_hash
-from ambagai.training.predict import predict
+from ambagai.training.predict import class_scores, predict
 from tests.training_fixtures import SHAPE, flat_examples, sequence_examples
 
 # The sizes the real feature build gives with a 3-month window.
@@ -121,13 +121,16 @@ def test_prediction_ignores_dropout_and_names_the_highest_score() -> None:
         assert first.tolist() == predict(model, examples).tolist()
         scores = model(*(torch.from_numpy(values) for values in examples.inputs))
         assert first.tolist() == scores.argmax(dim=1).tolist()
+        assert np.array_equal(class_scores(model, examples), scores.detach().numpy())
 
 
 @pytest.mark.parametrize("name", ["mlp", "lstm"])
 def test_prediction_of_no_rows_is_empty(name: str) -> None:
     """A station without records gives an empty answer, not an error."""
     examples = flat_examples(0) if name == "mlp" else sequence_examples(0)
-    assert predict(build_model(config(name=name), SHAPE, init()), examples).shape == (0,)
+    model = build_model(config(name=name), SHAPE, init())
+    assert predict(model, examples).shape == (0,)
+    assert class_scores(model, examples).shape == (0, 3)
 
 
 def test_input_sizes_come_from_the_feature_metadata() -> None:
