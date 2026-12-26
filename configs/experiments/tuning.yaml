@@ -1,4 +1,10 @@
 # Baseline tuning (plan 11): baseline, S0, K=10, tuning seeds; grid in exp.tuning_grid.
+# The settings below are the starting values of Chapter 3 (Table 3.3). They are written out because the
+# tuning changes configs/base.yaml: its runs must keep their settings, and so their folders, after that.
 extends: [mechanisms/baseline, scenarios/S0]
 fl: {K: 10, T: 150}
 exp: {seeds: [0, 1, 2]}
+features: {input_window: 3}
+model: {name: mlp, mlp: {hidden: [64, 32]}, lstm: {hidden_size: 32}}
+train: {local_epochs: 2, lr: 0.01}
+timing: {median_bandwidth: 1.0}   # changes round times only, and the choice does not look at those
