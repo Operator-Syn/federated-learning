@@ -27,6 +27,13 @@ gap g to sign(g) * log(1 + |g|), so a count of 9 becomes log(10), about 2.30, an
 becomes about -2.30; it uses no statistics at all. ``client_zscore`` subtracts each station's own
 training mean and divides by its own training standard deviation; ``global_zscore`` does the same
 with statistics pooled over all stations' training rows and is flagged as such in the manifest.
+
+The leakage guarantee (no input of target month t reads month t or later) holds for every
+scaling, but only ``log1p`` is free of fitted statistics. The two z-score options fit a mean and a
+standard deviation on the training rows, so changing one month's value moves those statistics
+and, with them, the scaled features of earlier targets too: every target at that station under
+``client_zscore``, every target anywhere under ``global_zscore``. The leakage tests therefore use
+``log1p``.
 """
 
 from __future__ import annotations
