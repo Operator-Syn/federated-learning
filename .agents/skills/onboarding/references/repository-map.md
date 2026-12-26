@@ -105,8 +105,8 @@ is left behind, and prints the phrase the method record needs when a count moved
 What it cannot cover is eligibility — it proves the record is consistent, not that the work belongs
 in the review.
 
-**A notebook change before a commit.** `make eda` writes a timestamped render under
-the git-ignored `runs/eda-snapshots/`, `make notebooks` judges the form git would store, and
+**A notebook change before a commit.** `make eda` replaces the one render,
+`runs/eda-snapshots/01-lrd-eda.pdf` (git-ignored), `make notebooks` judges the form git would store, and
 `.github/workflows/notebooks.yml` repeats that check on a push. What it cannot cover: whether the
 numbers in the run are right, only that the committed file has no outputs.
 
