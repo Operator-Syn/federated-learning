@@ -18,7 +18,6 @@ from threading import Event
 import numpy as np
 import pandas as pd
 import pytest
-from flwr.clientapp import ClientApp
 
 from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import ResolvedConfig
@@ -539,7 +538,7 @@ def test_a_run_keeps_what_flower_reports(
 
     monkeypatch.setattr(runtime, "run_to_the_end", reports_an_error)
     with caplog.at_level(logging.INFO, "ambagai"), pytest.raises(IndexError):
-        runtime.simulate(ResolvedConfig(), ClientApp(), 47, lambda grid: None, tmp_path)
+        runtime.simulate(ResolvedConfig(), runtime.ClientApp(), 47, lambda grid: None, tmp_path)
     assert "the superlink is gone" in [
         record.getMessage() for record in caplog.records if record.name.startswith("ambagai")
     ]
