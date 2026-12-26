@@ -20,6 +20,7 @@ from ambagai.cli import app
 from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.data.checks import FAIL, PASS, SKIP, CheckLog, DataCheckError
+from ambagai.data.ingest import IngestError
 from ambagai.data.pipeline import ReportError, build, report
 from tests.synthetic_workbooks import write_workbook
 
@@ -263,3 +264,44 @@ def test_a_code_change_rebuilds_every_stage(
     build(config(overrides), root, strict=False)
     monkeypatch.setattr("ambagai.data.pipeline.code_hash", lambda: "different code")
     assert len(build(config(overrides), root, strict=False).ran) == 6
+
+
+def test_a_lost_or_changed_client_file_is_rebuilt(workspace: Workspace) -> None:
+    """A deleted station file or pooled set makes the clients stage stale (T-DATA-16, 19).
+
+    The clients stage lists every station file and both pooled sets as outputs, so the next
+    build notices the missing or edited file and writes the clients again.
+    """
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    clients = root / "data/processed/clients"
+    (clients / "BHS01" / "train.parquet").unlink()
+    (clients / "pooled_val.parquet").unlink()
+    rebuilt = build(config(overrides), root, strict=False)
+    assert rebuilt.ran == ["clients"]
+    assert (clients / "BHS01" / "train.parquet").is_file()
+    assert (clients / "pooled_val.parquet").is_file()
+    (clients / "BHS02" / "test.parquet").write_bytes(b"damaged")
+    assert build(config(overrides), root, strict=False).ran == ["clients"]
+    assert build(config(overrides), root, strict=False).ran == []
+
+
+def test_report_describes_the_build_it_reads(workspace: Workspace) -> None:
+    """``data report`` takes the label settings from the build on disk (T-DATA-18).
+
+    After an allocation build, a report run with the default (registered) options must still
+    say allocation, because the tables it writes hold allocation labels.
+    """
+    root, overrides = workspace
+    build(config([*overrides, "labels.series=allocation"]), root, strict=False)
+    report(config(overrides), root)
+    summary = pd.read_csv(root / "results/tables/t_data_1_dataset_summary.csv")
+    values = dict(zip(summary["item"], summary["value"], strict=True))
+    assert values["Label series"] == "allocation"
+
+
+def test_block_label_medicine_names_are_refused(workspace: Workspace) -> None:
+    """``data.medicine_name_from: block_label`` is not implemented, so the build says so."""
+    root, overrides = workspace
+    with pytest.raises(IngestError, match="block_label is not implemented"):
+        build(config([*overrides, "data.medicine_name_from=block_label"]), root, strict=False)
