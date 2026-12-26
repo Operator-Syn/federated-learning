@@ -10,6 +10,9 @@ Every invocation is a new run and therefore a new file. The target name carries 
 timestamp down to the second, and the file is created exclusively, so a second run can
 never overwrite the first — two runs an hour apart are two records, which is the point.
 
+The PDF is written under ``runs/``, which git ignores, because a rendered run shows values and
+station names from the partner's records.
+
 Usage:
     export_eda_snapshot.py [--notebook PATH] [--out-dir PATH] [--no-execute]
 """
@@ -27,7 +30,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_NOTEBOOK = REPO_ROOT / "notebooks" / "01-lrd-eda.ipynb"
-DEFAULT_OUT_DIR = REPO_ROOT / "notebooks" / "snapshots"
+# runs/ is git-ignored: a render shows values from the partner's records, so it stays local.
+DEFAULT_OUT_DIR = REPO_ROOT / "runs" / "eda-snapshots"
 
 
 def snapshot_path(out_dir: Path, notebook: Path, when: datetime) -> Path:
