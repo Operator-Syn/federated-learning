@@ -55,6 +55,9 @@ Project notes from Dec 14 recorded Flower plus PyTorch; Ch3 now lists six option
 
 **Q14. Therapeutic groups.** Confirm the five-group mapping in `05-data-pipeline.md` (Carvedilol and
 Metoprolol are placed with antihypertensives; "Clonidine 150mg" is likely 150 mcg).
+Answered Dec 26, 2026 (Yash): the five groups are right, and "Clonidine 150mg" is a typo for
+150 mcg. `medicine_groups.csv` shows it as "Clonidine 150mcg"; the file-name spelling stays the
+medicine key.
 
 **Q15. F3AST details to check against Ribero et al. (2023).** Whether the rate update counts selection or
 successful return (Ch3 writes selection), and whether the unnormalized weights p/r need any safeguard.
