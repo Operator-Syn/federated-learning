@@ -762,12 +762,15 @@ class ResolvedConfig(_Section):
     def canonical_json(self) -> str:
         """Canonical JSON: sorted keys, no whitespace, baseline rho normalised to 0.
 
-        ``timing.model_size`` is left empty. It follows from the model and the features, which are
-        in the config, so a run has one hash before and after its model is built.
+        Two keys are left empty, because they say nothing new about the condition.
+        ``timing.model_size`` follows from the model and the features, which are in the config, so
+        a run has one hash before and after its model is built. ``engine.workers`` changes how
+        long a run takes and none of its results, so a condition has one hash on every computer.
         """
         payload = self.to_dict()
         payload["selection"]["floor"]["rho"] = self.effective_rho
         payload["timing"]["model_size"] = None
+        payload["engine"]["workers"] = None
         return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
     def config_hash(self) -> str:
