@@ -374,6 +374,29 @@ def test_a_different_medicine_label_is_flagged_unless_listed_as_an_alias(
     assert flags_of(root, "medicine_label") == []
 
 
+def test_a_new_label_is_reported_but_the_file_name_keeps_the_medicine(
+    workspace: Workspace,
+) -> None:
+    """One workbook holds one medicine: a new label is a note, never a stop or a rename."""
+    root, overrides = workspace
+    workbook = root / "data" / "raw" / f"{MEDICINES[0]} V2.xlsx"
+    edit_cell(workbook, "J2", "Medicine Z 99mg")
+    result = build(config(overrides), root, strict=False)
+    assert result.ran
+    [flag] = flags_of(root, "medicine_label")
+    assert (flag["medicine"], flag["value"], flag["cell"]) == (
+        MEDICINES[0],
+        "Medicine Z 99mg",
+        "J2",
+    )
+    assert "nothing changes" in flag["suggestion"]
+    window = pd.read_parquet(root / "data" / "interim" / "window.parquet")
+    assert set(window["medicine"]) == set(MEDICINES)
+    assert len(window[window["medicine"] == MEDICINES[0]]) == len(
+        window[window["medicine"] == MEDICINES[1]]
+    )
+
+
 def test_text_and_odd_numbers_in_count_cells_are_flagged_and_kept(workspace: Workspace) -> None:
     """Text or a fraction where a count belongs is reported; the build still runs."""
     root, overrides = workspace
