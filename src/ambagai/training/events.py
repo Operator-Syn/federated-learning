@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from ambagai.config import registry as reg
 from ambagai.config.schema import TrainConfig
 from ambagai.data.labels import CLASS_NAMES
 from ambagai.logging.events import log_event
@@ -116,6 +117,31 @@ def log_run_data(data: RunData, input_kind: InputKind) -> None:
         },
     )
     _warn_without_rows(data.n_train)
+
+
+def log_class_weights(data: RunData, config: TrainConfig) -> None:
+    """Log how much each demand level counts in the loss of every station.
+
+    A station works its weights out by itself while it trains, from its own labels. They are worked
+    out here once more, the same way, because a very large weight explains a jumpy station.
+
+    Args:
+        data: the run's data. It is only read.
+        config: the ``train`` section.
+    """
+    weigh = reg.CLASS_WEIGHTINGS[config.class_weights].resolve()
+    weights = np.array([weigh(station.labels) for station in data.train])
+    largest = np.unravel_index(weights.argmax(), weights.shape)
+    log_event(
+        _LOG,
+        "class_weights_set",
+        f"class weights ({config.class_weights}); the largest is {weights[largest]:.1f}, for "
+        f"{CLASS_NAMES[int(largest[1])]} at station {largest[0]}",
+        option=config.class_weights,
+        loss_divided_by=config.loss_reduction,
+        level_names=CLASS_NAMES,
+        weights_by_station=weights,
+    )
 
 
 # --------------------------------------------------------------------------------- pooled training
