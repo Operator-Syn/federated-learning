@@ -24,6 +24,8 @@ def in_git_repo() -> bool:
     "path",
     [
         "data/raw/workbook.xlsx",
+        "runs/eda-snapshots/01-lrd-eda.pdf",
+        "notebooks/snapshots/01-lrd-eda.pdf",
         "data/raw/anything",
         "data/raw/records.csv",
         "data/interim/cells.parquet",

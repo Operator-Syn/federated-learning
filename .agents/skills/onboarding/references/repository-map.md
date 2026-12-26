@@ -107,7 +107,7 @@ What it cannot cover is eligibility — it proves the record is consistent, not 
 in the review.
 
 **A notebook change before a commit.** `make eda` writes a timestamped render under
-`notebooks/snapshots/`, `make notebooks` judges the form git would store, and
+the git-ignored `runs/eda-snapshots/`, `make notebooks` judges the form git would store, and
 `.github/workflows/notebooks.yml` repeats that check on a push. What it cannot cover: whether the
 numbers in the run are right, only that the committed file has no outputs.
 
