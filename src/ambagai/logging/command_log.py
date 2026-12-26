@@ -11,24 +11,18 @@ A run has its log inside its own run folder instead (:mod:`ambagai.logging.run_f
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from itertools import count
 from pathlib import Path
 
-from ambagai.config.changes import changed_settings
 from ambagai.config.schema import ResolvedConfig
-from ambagai.logging.events import log_event
+from ambagai.logging.command_events import log_command_end, log_command_start
 from ambagai.logging.log_files import LogFiles
-from ambagai.logging.machine import used_so_far
-from ambagai.logging.provenance import code_version, host_record, library_versions
 from ambagai.logging.stopwatch import Stopwatch
 
 LOGS_FOLDER = "logs"
-
-_LOG = logging.getLogger(__name__)
 
 
 def new_log_folder(output: Path, command: str) -> Path:
@@ -53,21 +47,6 @@ def new_log_folder(output: Path, command: str) -> Path:
     raise AssertionError("count never ends")
 
 
-def _log_start(command: str, config: ResolvedConfig, options: Mapping[str, object]) -> None:
-    """Log what was asked for, and with which code, packages and computer."""
-    log_event(
-        _LOG,
-        "command_started",
-        f"started {command}",
-        command=command,
-        options=dict(options),
-        changed_settings=changed_settings(config),
-        git=code_version(Path(__file__).resolve()),
-        versions=library_versions(),
-        clock={"host": host_record()},
-    )
-
-
 @contextmanager
 def command_log(
     output: Path, command: str, config: ResolvedConfig, options: Mapping[str, object]
@@ -85,6 +64,6 @@ def command_log(
     """
     folder, watch = new_log_folder(output, command), Stopwatch()
     with LogFiles(folder, config.log.level):
-        _log_start(command, config, options)
+        log_command_start(command, config, options)
         yield folder
-        log_event(_LOG, "command_finished", f"finished {command}", clock=used_so_far(watch))
+        log_command_end(command, watch)
