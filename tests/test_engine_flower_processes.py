@@ -37,7 +37,13 @@ from tests.small_dataset import small_config
 
 ray = pytest.importorskip("ray", reason=WITHOUT_RAY, exc_type=ModuleNotFoundError)
 
-ENGINE_FILES = {"config.resolved.yaml", "log.txt", "provenance.json", "summary.json"}
+ENGINE_FILES = {
+    "config.resolved.yaml",
+    "events.jsonl",
+    "log.txt",
+    "provenance.json",
+    "summary.json",
+}
 FAILURES_FILE = "training_failures.parquet"
 
 
