@@ -79,7 +79,7 @@ sudo apt install pandoc texlive-xetex texlive-latex-recommended texlive-latex-ex
 ```
 
 The HTML copy, the PDF and the figures land in `runs/`, which is ignored: their values come from the partner's
-records, so they stay out of commits. The analysis functions are in `src/fl_thesis/eda/` and are
+records, so they stay out of commits. The analysis functions are in `src/ambagai_eda/eda/` and are
 tested by `tests/test_eda.py` on made-up tables.
 
 ## Git filter (one-time, per clone)
@@ -114,7 +114,7 @@ working file, so the notebook on disk keeps its outputs until something strips i
 - **One notebook per question**, numbered in the order you expect to run them (`01-…`, `02-…`).
   Later notebooks may assume the artifacts of earlier ones; say so in a markdown cell.
 - **Cells hold configuration and calls, nothing else.** Imports, seeds, paths and knobs go in one
-  config cell; everything after it is a call into `src/fl_thesis/`. A cell that computes is a source
+  config cell; everything after it is a call into `src/ambagai_eda/`. A cell that computes is a source
   file that escaped — it cannot be imported, tested or diffed.
 - **The package is organised by concern, not by convenience.** `workspace/` (paths, run layout),
   `runtime/` (interpreter and library introspection), `data/` (loaders, generators, splits),
