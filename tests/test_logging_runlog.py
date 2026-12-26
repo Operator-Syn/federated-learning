@@ -13,7 +13,7 @@ import pytest
 from ambagai.engine.seeds import derive_streams
 from ambagai.logging.round_record import RoundRecord, RoundRecordError, RunFacts
 from ambagai.logging.runlog import RunLog, round_files, table_bytes
-from ambagai.logging.schemas import MECHANISM_STATE, ROUNDS, STATION_ROUNDS
+from ambagai.logging.schemas import MECHANISM_STATE, ROUNDS, STATION_ROUNDS, TRAINING_FAILURES
 from tests.made_up_run import STATIONS, baseline_config, draw_run, noisy_config, play_rounds
 
 FACTS = RunFacts(
@@ -38,15 +38,18 @@ def test_the_schemas_have_the_columns_of_the_plan() -> None:
     """Every column named in plan chapter 12."""
     assert ROUNDS.names == [
         "round", "n_checked_in", "checked_in", "available_all", "selected", "floor_set_size",
-        "floor_picks", "returned", "rejected", "aggregated", "timeouts", "unreachable", "duration",
-        "cum_time", "val_ba", "val_recall_below", "val_recall_usual", "val_recall_surge",
-        "val_loss", "val_loss_weighted", "h_r", "weight_sum",
+        "floor_picks", "returned", "rejected", "aggregated", "timeouts", "unreachable", "failed",
+        "duration", "cum_time", "val_ba", "val_recall_below", "val_recall_usual",
+        "val_recall_surge", "val_loss", "val_loss_weighted", "h_r", "weight_sum",
     ]  # fmt: skip
     assert STATION_ROUNDS.names == [
         "round", "station", "returned", "reason", "round_time", "train_loss", "weight",
     ]  # fmt: skip
     assert MECHANISM_STATE.names == [
         "round", "station", "rate", "queue", "probability", "score", "weight_sum",
+    ]  # fmt: skip
+    assert TRAINING_FAILURES.names == [
+        "round", "station", "attempt", "kind", "error", "message", "outcome",
     ]  # fmt: skip
 
 
@@ -56,7 +59,10 @@ def test_a_run_gives_t_rounds_and_a_row_per_selection(tmp_path: Path) -> None:
     availability, _, times = draw_run(config, streams)
     log, _ = play_rounds(config, streams, availability.online, times)
     log.write(tmp_path)
-    rounds, stations, states = (pq.read_table(tmp_path / name) for name in round_files("full"))
+    rounds, stations, states, failures = (
+        pq.read_table(tmp_path / name) for name in round_files("full")
+    )
+    assert failures.num_rows == 0 and failures.schema == TRAINING_FAILURES
     assert (rounds.num_rows, stations.num_rows, states.num_rows) == (12, 120, 564)
     assert (rounds.schema, stations.schema, states.schema) == (
         ROUNDS, STATION_ROUNDS, MECHANISM_STATE,
@@ -93,7 +99,7 @@ def test_dropped_late_stations_are_timeouts_in_both_tables(tmp_path: Path) -> No
     config, streams = noisy_config(0.5), derive_streams(0)
     availability, _, times = draw_run(config, streams)
     play_rounds(config, streams, availability.online, times)[0].write(tmp_path)
-    rounds, stations, _ = (pq.read_table(tmp_path / name) for name in round_files("full"))
+    rounds, stations, *_ = (pq.read_table(tmp_path / name) for name in round_files("full"))
     late = {(r["round"], s) for r in rounds.to_pylist() for s in r["timeouts"]}
     dropped = [row for row in stations.to_pylist() if row["reason"] == "timeout"]
     assert late and late == {(row["round"], row["station"]) for row in dropped}
@@ -112,12 +118,15 @@ def test_k_47_under_s0_records_every_station_as_returned(tmp_path: Path) -> None
         assert row["unreachable"] == []
 
 
-def test_the_summary_level_writes_the_round_table_only(tmp_path: Path) -> None:
+def test_the_summary_level_writes_the_rounds_and_the_failures_only(tmp_path: Path) -> None:
     """``log.round_level: summary``."""
     log = RunLog(replace(FACTS, n_rounds=1))
     log.add(simple_round(1))
     log.write(tmp_path, "summary")
-    assert [path.name for path in tmp_path.iterdir()] == ["rounds.parquet"]
+    assert {path.name for path in tmp_path.iterdir()} == {
+        "rounds.parquet",
+        "training_failures.parquet",
+    }
 
 
 @pytest.mark.parametrize("rounds", [[2], [1, 1], [1, 3], [1, 2, 3]])
