@@ -32,7 +32,7 @@ import typer
 
 from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import ResolvedConfig
-from ambagai.logging.command_log import command_log
+from ambagai.logging.command_log import LogFolderError, command_log
 from ambagai.logging.outputs import show_on_screen
 
 if TYPE_CHECKING:
@@ -145,7 +145,7 @@ def _logged(
         Nothing; the command runs inside the block.
 
     Raises:
-        typer.Exit: with ``EXIT_DATA`` on a data error.
+        typer.Exit: with ``EXIT_DATA`` on a data error, or when the log has no place to go.
     """
     if verbose:
         show_on_screen(logging.INFO)
@@ -153,6 +153,8 @@ def _logged(
     try:
         with command_log(output, command, config, options) as folder:
             yield
+    except LogFolderError as error:
+        _fail(str(error), EXIT_DATA)
     except data_errors as error:
         _fail(f"{error}\nlog: {folder}", EXIT_DATA)
     typer.echo(f"log: {folder}")
@@ -411,12 +413,15 @@ def _record(
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.data.corrections import CorrectionError
     from ambagai.data.decide import record_decision
+    from ambagai.data.ingest import medicine_from_filename
     from ambagai.data.paths import DataPaths
 
     resolved = _resolve(None, config, set_)
     output = DataPaths.from_config(resolved, Path.cwd()).processed
     command = "data-accept" if value is None else "data-correct"
-    options = {"sheet": sheet, "cell": cell, "value": value, "note": note}
+    # By its medicine, because the file name can hold the name of the person who sent it.
+    medicine = medicine_from_filename(Path(workbook))
+    options = {"medicine": medicine, "sheet": sheet, "cell": cell, "value": value, "note": note}
     with _logged(output, command, resolved, options, (CorrectionError,)):
         path, decision = record_decision(
             resolved, Path.cwd(), workbook, cell, value=value, note=note, sheet=sheet
