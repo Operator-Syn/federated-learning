@@ -38,6 +38,7 @@ make spec                # build the technical specification PDF
 | `docs/` | the source library, its index, and the generated bibliography |
 | `docs/spec/` | **technical specification** — entities, selection policies, metric formulas, parameters, conformance. Not the paper: the paper cites its section numbers |
 | `docs/plan/` | the implementation plan copied into the repository (00 to 16, README, reference); the thesis chapters remain the source of truth |
+| `docs/windows-setup.md` | from nothing to a first run on Windows |
 | `docs/decisions.md` | dated record of decisions, who made each one and the supporting runs |
 | `docs/thesis-additions/` | explanations and draft text for work that may be added to the thesis |
 | `docs/mechanism_review.md` | Objective 1 record: the five criteria against F3AST, RBCS-F and E3CS; filled in M5 |
@@ -76,17 +77,12 @@ uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/
 make check                    # lint, types and tests; the workbook tests run too
 ```
 
-On Windows, use Git Bash and this line in place of the first one. Three papers have such long names that
-their full path passes the 260 characters Windows allows by default, and the setting lifts that limit for
-this clone:
+On Windows, clone with this line instead and follow [Setting up on Windows](docs/windows-setup.md), which
+replaces the steps above:
 
 ```bash
 git clone -c core.longpaths=true https://github.com/Operator-Syn/federated-learning.git
 ```
-
-Windows has no `make`; `uv run pytest` runs the tests.
-Add `--set engine.name=native` to `ambagai run`: Flower runs its simulation on Ray, which has no
-Windows version for Python 3.13.
 
 The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
 (a month header it cannot read, a station name it does not know, text where a count belongs, a
@@ -132,8 +128,8 @@ names its milestone. `make check` and `make test` are real from M0.
 `--set engine.name=native` trains them one after another in one process instead. Both write the same
 rounds, scores and final model, byte for byte. The native engine is faster for one run (about 15
 seconds against 35 for 150 rounds of the baseline on 4 cores), because Flower first has to start its
-workers. Flower's simulation needs Linux or macOS; on Windows use the native engine or WSL. Nothing
-is reported to the makers of Flower or Ray: the engine switches their usage reports off.
+workers. Flower's simulation needs Linux or macOS. Nothing is reported to the makers of Flower or Ray:
+the engine switches their usage reports off.
 
 Prerequisites are `git`, `make`, `uv` (which fetches Python 3.13) and, for the specification, a
 LaTeX distribution with `latexmk`. Without
