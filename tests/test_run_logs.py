@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +49,7 @@ def test_the_log_and_the_tables_tell_the_same_rounds(small_dataset: Path, tmp_pa
     stations = pd.read_parquet(tmp_path / "run/station_rounds.parquet")
     assert [event["round"] for event in events] == rounds["round"].tolist() == [1, 2, 3, 4]
     for event, (_, row) in zip(events, rounds.iterrows(), strict=True):
+        assert event["online"] == list(row["available_all"])
         assert event["selected"] == list(row["selected"])
         assert event["offline"] == list(row["unreachable"])
         assert event["averaged"] == list(row["aggregated"])
@@ -63,6 +65,34 @@ def test_the_log_and_the_tables_tell_the_same_rounds(small_dataset: Path, tmp_pa
             assert event["mechanism"]["weights"][str(station)] == pytest.approx(
                 own.loc[station, "weight"]
             )
+
+
+def test_a_line_names_the_stations_of_a_round(small_dataset: Path, tmp_path: Path) -> None:
+    """So a station can be followed in ``log.txt`` alone."""
+    events = finished_run(small_dataset, tmp_path / "run")
+    for event in [event for event in events if event["event"] == "round_finished"]:
+        now = event["data"]
+        for outcome in ("averaged", "offline"):
+            names = f"{outcome} {', '.join(map(str, now[outcome]))}"
+            assert (names in event["message"]) == bool(now[outcome])
+        assert "failed" not in event["message"] and "rejected" not in event["message"]
+
+
+def test_losses_and_distances_are_the_trainings_own(small_dataset: Path, tmp_path: Path) -> None:
+    """Checked against a run with one epoch, which starts the same way, and against the models."""
+    [two] = of_kind(finished_run(small_dataset, tmp_path / "2", "fl.T=1"), "round_finished")
+    one_epoch = ("fl.T=1", "train.local_epochs=1")
+    [one] = of_kind(finished_run(small_dataset, tmp_path / "1", *one_epoch), "round_finished")
+    assert two["averaged"] == one["averaged"] != []
+    for station, (first, second) in two["epoch_losses"].items():
+        assert one["epoch_losses"][station] == [first] and second != first
+    simulation = load_simulation(config_of(small_dataset, "fl.T=1"), 0, small_dataset)
+    last = run_rounds(simulation)[0]
+    start = simulation.first_params
+    squares = sum(
+        float(((a.astype(float) - b) ** 2).sum()) for a, b in zip(last, start, strict=True)
+    )
+    assert two["model_change"] == pytest.approx(squares**0.5) and squares > 0
 
 
 def test_a_station_has_one_loss_per_local_epoch(small_dataset: Path, tmp_path: Path) -> None:
@@ -100,6 +130,8 @@ def test_the_end_counts_what_happened_to_every_station(small_dataset: Path, tmp_
     [scores] = of_kind(events, "final_model_scored")
     summary = pd.read_json(tmp_path / "run/summary.json", typ="series")
     assert scores["test_ba"] == pytest.approx(summary["overall_test_ba"])
+    assert scores["test_ba_by_station"] == summary["station_test_ba"]
+    assert len([ba for ba in scores["test_ba_by_station"] if ba is not None]) > 0
 
 
 # ----------------------------------------------------------------------------- the log as a whole
@@ -160,6 +192,41 @@ def test_a_run_names_no_station(small_dataset: Path, tmp_path: Path) -> None:
     assert not [station for station in ids if station in text]
 
 
+@pytest.mark.parametrize("damage", ["missing", "changed"])
+def test_a_problem_with_one_station_names_its_position(
+    small_dataset: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    """Its id is in the path of its file, but not in the message and the log."""
+    root = tmp_path / "project"
+    shutil.copytree(small_dataset, root)
+    monkeypatch.chdir(root)
+    file = root / "data/processed/clients/BHS13/train.parquet"
+    file.unlink() if damage == "missing" else file.write_bytes(b"cut off")
+    # The settings of the first dataset, because the copy was built with those.
+    code, output = run_command(small_dataset, tmp_path / "seed_0")
+    assert code == EXIT_DATA and "station 12 " in output and "BHS" not in output
+    folder = tmp_path / "unfinished_seed_0"
+    text = "".join((folder / name).read_text() for name in (LOG_FILE, EVENTS_FILE))
+    assert "stopped: PreparedDataError" in text and "station 12 " in text and "BHS" not in text
+
+
+def test_the_recipe_for_one_station_works(
+    small_dataset: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The program in chapter 12 is run as it stands there, on another run and station."""
+    [event, *_] = of_kind(finished_run(small_dataset, tmp_path / "run"), "round_finished")
+    chapter = Path(__file__).parents[1] / "docs/plan/12-logging-outputs-reporting.md"
+    text = chapter.read_text(encoding="utf-8").split("**Following one station.**")[1]
+    recipe = text.split("```python\n")[1].split("```")[0]
+    station = event["averaged"][0]
+    recipe = recipe.replace("runs/exp1/CONDITION/seed_0", (tmp_path / "run").as_posix())
+    recipe = recipe.replace("STATION = 12", f"STATION = {station}")
+    exec(compile(recipe, str(chapter), "exec"), {})  # noqa: S102 (the project's own text)
+    lines = capsys.readouterr().out.splitlines()
+    losses = event["epoch_losses"][str(station)]
+    assert len(lines) == 4 and lines[0].startswith(f"1 online averaged losses {losses} moved")
+
+
 def test_class_weights_are_those_the_stations_use(small_dataset: Path, tmp_path: Path) -> None:
     """A level that a station lacks has weight 0; the others weigh the station's rows in total."""
     [event] = of_kind(finished_run(small_dataset, tmp_path / "run"), "class_weights_set")
@@ -171,7 +238,7 @@ def test_class_weights_are_those_the_stations_use(small_dataset: Path, tmp_path:
 
 # ------------------------------------------------------------------------------- the command line
 def run_command(root: Path, out: Path, *arguments: str) -> tuple[int, str]:
-    """Run ``ambagai run`` on the made-up dataset, whose folder is the current one."""
+    """Run ``ambagai run`` in the current folder with the settings of ``root``."""
     config = root / "run.yaml"
     config.write_text("fl: {T: 2}\n")
     sets = [part for item in (*data_overrides(root), *BASELINE[:2]) for part in ("--set", item)]
