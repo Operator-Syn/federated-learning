@@ -110,4 +110,11 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "Put it in M1 instead"; "It should be part of the system itself to make it robus"; "assume this will be deployed and used in real world")
 - **Supporting runs:** `tests/test_data_quality.py`; the default build with no corrections file gives the same outputs as before
 
+## 2026-12-26: One workbook holds one medicine, named by its file
+
+- **Date:** 2026-12-26
+- **Decision:** Each workbook holds one medicine, and its file name says which. A medicine label inside a workbook that differs from the file name never changes the medicine and never stops the build; the quality report lists it as a note until it is added to `label_aliases` in `data/reference/medicine_groups.csv`. The labels found in the dataset are added there: "Clonidine 75mcg" and "Clonidine 75mg" for Clonidine 75mcg tab (it stays 75 mcg), "Gliclazide 60mg" for Glicla 60mg, "Isosorbide Mononitrate 30mg" and its misspelling "Isosorbide Mononitrite 30mg" for ISMN 30mg, and "Losartan 50mg + HCTZ 12.5mg" for Losartan + HCTZ 50 12.5mg.
+- **Decided by:** Yash (Dec 26: "One sheet is one medicine")
+- **Supporting runs:** `tests/test_data_quality.py`; the default build's data outputs are unchanged
+
 Entries for later milestones are added in the same format when decisions are made.
