@@ -321,7 +321,14 @@ availability and timing hashes. Analysis refuses to run until this passes.
   (serif font, 300 dpi, colour-blind safe palette, tiers in a fixed colour order).
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
-  in the thesis can be traced back to its runs.
+  in the thesis can be traced back to its runs. It has `title`, `trial`, `why_trial`, `code` (git commit and
+  whether files differed from it) and, for each run, its condition, seed, config hash and model hash.
+- The CSV keeps every digit; the three decimals are for the Markdown file.
+- A table or figure whose numbers are not results is marked `TRIAL, NOT A RESULT` in its title, in the first
+  column of its CSV and in its `.meta.json`, with the reasons.
+- Everything that comes after the runs reads them with `ambagai.logging.finished_run`: `open_run(folder)` for one
+  run, `find_runs("runs/exp1")` for all of an experiment. Runs that are not finished are left out and named in the
+  log; a finished folder with a damaged or incomplete summary stops the reading.
 
 ## Decision and change logs
 
