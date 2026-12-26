@@ -22,9 +22,7 @@ from typing import Protocol, TypedDict
 import numpy as np
 
 from ambagai.engine.seeds import SeedStreams
-
-# A model as a list of arrays, one per layer weight or bias (plan chapter 08, models/params.py).
-Params = list[np.ndarray]
+from ambagai.models.params import Params
 
 
 class SelectionError(ValueError):
