@@ -4,8 +4,8 @@
 message    server to station            station to server
 ========== ============================ ==============================================
 roll call  nothing                      which station it is, as a position
-training   w(t), the round number t and w(s, t), its row count n(s) and its mean loss;
-           the row count n(s)           the tries that failed, when there were any
+training   w(t), the round number t and w(s, t), its row count n(s), its mean loss and
+           the row count n(s)           that of each epoch; the tries that failed, if any
 ========== ============================ ==============================================
 
 No record of a patient or a medicine count is ever in a message. Numbers travel as their exact
@@ -76,7 +76,13 @@ def _pack_update(update: LocalUpdate) -> RecordDict:
     Returns:
         The message content.
     """
-    result = MetricRecord({"n_rows": update.n_rows, "mean_loss": update.mean_loss})
+    result = MetricRecord(
+        {
+            "n_rows": update.n_rows,
+            "mean_loss": update.mean_loss,
+            "epoch_losses": list(update.epoch_losses),
+        }
+    )
     return RecordDict({_MODEL: ArrayRecord(update.params), _RESULT: result})
 
 
@@ -94,6 +100,7 @@ def _unpack_update(content: RecordDict) -> LocalUpdate:
         params=content.array_records[_MODEL].to_numpy_ndarrays(),
         n_rows=cast(int, result["n_rows"]),
         mean_loss=cast(float, result["mean_loss"]),
+        epoch_losses=tuple(cast(list[float], result["epoch_losses"])),
     )
 
 
