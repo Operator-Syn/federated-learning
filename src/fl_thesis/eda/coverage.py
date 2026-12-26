@@ -15,53 +15,86 @@ COUNT_FIELDS = ("allocation", "distributed", "registered")
 MONTHS_PER_BAND = 12
 
 
-def window_steps(
-    raw_by_year: Mapping[str, int], labelled: pd.DataFrame, stations: int
-) -> pd.DataFrame:
+def describe_scope(labelled: pd.DataFrame) -> dict[str, object]:
+    """Count what the table covers, so the text never has to state it."""
+    return {
+        "records": len(labelled),
+        "stations": labelled["station_id"].nunique(),
+        "medicines": labelled["medicine"].nunique(),
+        "months": labelled["period"].nunique(),
+        "first month": labelled["period"].min(),
+        "last month": labelled["period"].max(),
+    }
+
+
+def window_steps(raw_by_year: Mapping[str, int], labelled: pd.DataFrame) -> pd.DataFrame:
     """Show how the raw cells become the study window.
 
     Args:
         raw_by_year: raw cells per heading year, from the cleaning log.
         labelled: the window table.
-        stations: stations listed in every month block.
 
     Returns:
-        One row per step with its blocks and cells. The last row is the reading that is not used:
-        the Amlodipine 10mg band headed 2026 taken as 2024, which adds one 12-month band.
+        One row per step with its cells and month blocks. A block lists every station once, so
+        blocks are cells divided by stations.
     """
     raw = sum(raw_by_year.values())
-    outside = raw - len(labelled)
-    alternative = len(labelled) + MONTHS_PER_BAND * stations
-    steps = [
-        ("all month blocks, headings as written", raw),
-        ("minus blocks dated outside January 2024 to December 2025", -outside),
-        ("study window", len(labelled)),
-        ("not used: Amlodipine 10mg 2026 band read as 2024", alternative),
-    ]
+    steps = {
+        "all month blocks in the workbooks": raw,
+        "minus blocks dated outside the window": len(labelled) - raw,
+        "study window": len(labelled),
+    }
+    stations = labelled["station_id"].nunique()
     return pd.DataFrame(
-        [{"step": name, "blocks": cells // stations, "cells": cells} for name, cells in steps]
+        [{"step": n, "blocks": int(c / stations), "cells": c} for n, c in steps.items()]
     )
 
 
-def compare_years(labelled: pd.DataFrame, medicine: str) -> dict[str, object]:
-    """Compare the 2024 and 2025 records of one medicine, station-month by station-month.
+def unused_reading(labelled: pd.DataFrame, band_year: int) -> pd.DataFrame:
+    """Size of the window if the band dated ``band_year`` were read as a year inside it.
 
-    This is the evidence for reading a second band headed 2024 as 2025: two copies of one year
-    would be identical in every field.
+    The config keeps the Amlodipine 10mg band at the year written in the workbook. When that year
+    is outside the window, this shows what the other reading would add: one band of 12 months. The
+    table is empty when the band is inside the window, because nothing is left out then.
+    """
+    years = set(labelled["year"])
+    columns = ["reading", "blocks", "cells"]
+    if band_year in years:
+        return pd.DataFrame(columns=columns)
+    stations = labelled["station_id"].nunique()
+    cells = len(labelled) + MONTHS_PER_BAND * stations
+    reading = f"Amlodipine 10mg band headed {band_year} read as {min(years)}"
+    return pd.DataFrame([[reading, int(cells / stations), cells]], columns=columns)
+
+
+def compare_bands(labelled: pd.DataFrame, medicine: str) -> dict[str, object]:
+    """Compare a relabelled band with the band that has the same heading year.
+
+    This is the evidence for the relabelling: two copies of one year would be identical in every
+    field, station-month by station-month.
     """
     fields = ["allocation_raw", "distributed_raw", "registered_raw"]
     rows = labelled[labelled["medicine"] == medicine].set_index(["station_id", "month"])
-    first = rows[rows["year"] == 2024]
-    second = rows[rows["year"] == 2025].reindex(first.index)
+    second = rows[rows["year_relabelled"]]
+    heading_year = second["header_year"].iloc[0]
+    first = rows[~rows["year_relabelled"] & (rows["header_year"] == heading_year)]
+    second = second.reindex(first.index)
     differs = first[fields].fillna("") != second[fields].fillna("")
     allocation_gap = (second["allocation"] - first["allocation"]).abs()
     return {
         "medicine": medicine,
+        "both headed": str(heading_year),  # text, so it is not shown as 2,024
         "station-months compared": len(first),
         "differ in any field": int(differs.any(axis=1).sum()),
         "differ in allocation": int((allocation_gap > 0).sum()),
         "largest allocation difference (boxes)": float(allocation_gap.max()),
     }
+
+
+def relabelled_bands(labelled: pd.DataFrame) -> pd.DataFrame:
+    """Compare every relabelled band in the data; empty when no band was relabelled."""
+    names = sorted(labelled.loc[labelled["year_relabelled"], "medicine"].unique())
+    return pd.DataFrame([compare_bands(labelled, name) for name in names])
 
 
 def parse_heading(heading: str, *, fuzzy: bool) -> str:
@@ -156,6 +189,13 @@ def medicine_coverage(labelled: pd.DataFrame) -> pd.DataFrame:
         registered_median=("registered", "median"),
     )
     return table.reset_index()
+
+
+def incomplete_medicines(coverage: pd.DataFrame) -> pd.DataFrame:
+    """Medicines that miss months or stations, from the :func:`medicine_coverage` table."""
+    full_months, full_stations = coverage["months"].max(), coverage["stations"].max()
+    short = (coverage["months"] < full_months) | (coverage["stations"] < full_stations)
+    return coverage.loc[short, ["medicine", "first", "last", "months", "stations"]]
 
 
 def group_summary(labelled: pd.DataFrame) -> pd.DataFrame:
