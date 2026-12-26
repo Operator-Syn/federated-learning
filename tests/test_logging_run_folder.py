@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import signal
 import subprocess
 import sys
 from dataclasses import replace
@@ -112,19 +111,26 @@ def test_a_restarted_run_keeps_nothing_of_the_stopped_one(tmp_path: Path) -> Non
 
 
 def test_a_killed_process_leaves_an_unfinished_run_that_can_restart(tmp_path: Path) -> None:
-    """SIGKILL gives the program no chance to clean up. The lock goes with the process."""
+    """A kill gives the program no chance to clean up. The lock goes with the process."""
     code = (
-        "import os, signal, sys; from pathlib import Path;"
+        "import sys, time; from pathlib import Path;"
         "from ambagai.logging.run_folder import start_run;"
         "from tests.made_up_run import baseline_config, fill_folder;"
         "run = start_run(Path(sys.argv[1]), baseline_config(), 0, {});"
         "fill_folder(run, baseline_config(), 0);"
-        "os.kill(os.getpid(), signal.SIGKILL)"
+        "print('at work', flush=True); time.sleep(60)"
     )
     out_dir = tmp_path / "seed_0"
-    done = subprocess.run([sys.executable, "-c", code, str(out_dir)], cwd=ROOT, check=False)
-    assert done.returncode == -signal.SIGKILL
-    assert names(tmp_path) == ["unfinished_seed_0"]
+    command = [sys.executable, "-c", code, str(out_dir)]
+    with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, text=True) as process:
+        assert process.stdout is not None
+        assert process.stdout.readline() == "at work\n"
+        # The lock works between processes too, not only inside this one.
+        with pytest.raises(RunFolderError, match="another process"):
+            start_run(out_dir, baseline_config(), 0, {})
+        process.kill()
+    assert process.returncode != 0
+    assert names(tmp_path) == ["unfinished_seed_0", "unfinished_seed_0.lock"]
     do_run(out_dir, baseline_config())
     assert names(tmp_path) == ["seed_0"]
 
@@ -142,6 +148,8 @@ def test_a_stop_at_the_very_last_step_is_still_unfinished(
     with pytest.raises(RunFolderError, match="could not move"):
         do_run(tmp_path / "seed_0", baseline_config())
     assert names(tmp_path) == ["unfinished_seed_0"]
+    # The log is closed before the rename, and still has to say why the run ended.
+    assert "ERROR stopped: RunFolderError" in (tmp_path / "unfinished_seed_0/log.txt").read_text()
 
 
 # ---------------------------------------------------------------------------- the same place twice
@@ -250,7 +258,7 @@ def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
 ) -> None:
     """Every file is flushed first, so a power cut cannot leave the name on empty files."""
     events: list[str] = []
-    real_flush, real_rename = run_folder._flush_to_disk, os.rename
+    real_flush, real_rename = run_folder._flush_file, os.rename
 
     def flush(path: Path) -> None:
         """Note the flush and do it."""
@@ -262,7 +270,7 @@ def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
         events.append("rename")
         real_rename(source, target)
 
-    monkeypatch.setattr(run_folder, "_flush_to_disk", flush)
+    monkeypatch.setattr(run_folder, "_flush_file", flush)
     monkeypatch.setattr(run_folder.os, "rename", rename)
     folder = do_run(tmp_path / "seed_0", baseline_config())
     assert set(names(folder)) <= set(events[: events.index("rename")])
