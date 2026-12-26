@@ -200,9 +200,11 @@ def _normalise(text: str) -> str:
 def medicine_label_flags(cells: pd.DataFrame, groups: pd.DataFrame) -> list[Flag]:
     """Block labels that match neither the file's medicine nor its committed names.
 
-    Known names for a medicine are its file-name spelling, its ``display_name`` and any
-    ``label_aliases`` (separated by ``;``) in ``medicine_groups.csv``. One flag per (workbook,
-    label text), at the first block that shows it.
+    One workbook holds one medicine and its file name says which (Yash, Dec 26), so a flag here
+    is only a note: the medicine is never changed and the build never stops for it. Known names
+    for a medicine are its file-name spelling, its ``display_name`` and any ``label_aliases``
+    (separated by ``;``) in ``medicine_groups.csv``. One flag per (workbook, label text), at the
+    first block that shows it.
     """
     known: dict[str, set[str]] = {}
     for row in groups.to_dict("records"):
@@ -227,9 +229,9 @@ def medicine_label_flags(cells: pd.DataFrame, groups: pd.DataFrame) -> list[Flag
                 value=str(label),
                 message=f"the label inside the workbook differs from {medicine!r} "
                 f"({len(part)} block(s))",
-                suggestion="if both name the same medicine and strength, add the label to "
-                "label_aliases in data/reference/medicine_groups.csv (a general fix); if the "
-                "unit or strength differs, check which one is right",
+                suggestion="nothing changes: one workbook holds one medicine and its file "
+                "name says which; to stop this note, add the label to label_aliases in "
+                "data/reference/medicine_groups.csv (a general fix, committed)",
                 medicine=str(medicine),
             )
         )
