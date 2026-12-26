@@ -12,6 +12,7 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.launch import build_engine, choose_run_folder
 from ambagai.engine.native import NativeEngine
+from tests.needs_ray import needs_ray
 from tests.small_dataset import data_overrides
 
 EXP1 = Path("configs/experiments/exp1.yaml").resolve()
@@ -68,6 +69,7 @@ def test_expected_problems_end_as_one_message(
     assert not list(tmp_path.glob("exp1/*/seed_2"))
 
 
+@needs_ray
 def test_the_engine_comes_from_the_config(tmp_path: Path) -> None:
     """Flower without any setting, ``native`` on request, and a message for one not built yet."""
     by_name = {
@@ -87,6 +89,8 @@ def test_a_chosen_folder_wins_and_log_dir_may_be_absolute(tmp_path: Path) -> Non
     assert choose_run_folder(config, 1, "exp1", tmp_path, chosen) == chosen
     standard = choose_run_folder(config, 1, "exp1", tmp_path, None)
     assert standard == tmp_path / "runs/exp1" / config.condition_id() / "seed_1"
-    elsewhere = ResolvedConfig.model_validate({"log": {"dir": "/data/out"}})
-    path = choose_run_folder(elsewhere, 1, "exp1", tmp_path, None)
-    assert path.is_relative_to("/data/out/exp1")
+    # A real absolute path of this system: "/data" is not absolute on Windows.
+    elsewhere = tmp_path / "elsewhere"
+    config = ResolvedConfig.model_validate({"log": {"dir": str(elsewhere)}})
+    path = choose_run_folder(config, 1, "exp1", tmp_path / "root", None)
+    assert path.is_relative_to(elsewhere / "exp1")

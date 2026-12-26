@@ -37,6 +37,7 @@ from ambagai.training.examples import Examples
 from ambagai.training.local import LocalUpdate, local_train
 from tests.engine_faults import breaks_at_bhs05, crashes, trains_badly
 from tests.in_process_grid import InProcessGrid, InProcessSimulation
+from tests.needs_ray import RAY_IS_MISSING, WITHOUT_RAY, needs_ray
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
 from tests.stand_in_selector import STAND_IN, registered_stand_in
@@ -47,7 +48,12 @@ ENGINE_FILES = {"config.resolved.yaml", "log.txt", "provenance.json", "summary.j
 
 @pytest.fixture
 def in_process(monkeypatch: pytest.MonkeyPatch) -> InProcessSimulation:
-    """Let the Flower engine run its clients in this process."""
+    """Let the Flower engine run its clients in this process.
+
+    The engine checks for Ray before it starts, so every test with this fixture needs it.
+    """
+    if RAY_IS_MISSING:
+        pytest.skip(WITHOUT_RAY)
     simulation = InProcessSimulation()
     monkeypatch.setattr(flower_adapter, "simulate", simulation)
     return simulation
@@ -273,6 +279,7 @@ def test_waiting_ends_when_a_station_stays_silent_or_the_simulation_is_over() ->
 
 
 # --------------------------------------------------------------------------------- the settings
+@needs_ray
 def test_usage_reports_are_off_even_when_the_computer_turns_them_on() -> None:
     """Flower and Ray both report their use by default; the adapter alone switches that off."""
     script = (
@@ -305,6 +312,11 @@ def test_the_number_of_workers(monkeypatch: pytest.MonkeyPatch) -> None:
     assert count_workers(with_values(2, 10)) == 2
     monkeypatch.setattr(os, "process_cpu_count", lambda: 1)
     assert count_workers(with_values(None, 10)) == 1
+
+
+def test_ray_is_missing_only_on_windows() -> None:
+    """Elsewhere the tests that need it must run, so a missing Ray is a failure and not a skip."""
+    assert sys.platform == "win32" or not RAY_IS_MISSING
 
 
 def test_a_missing_ray_is_explained(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

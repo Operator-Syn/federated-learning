@@ -17,7 +17,6 @@ from pathlib import Path
 
 import psutil
 import pytest
-import ray
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.flower import ending, runtime
@@ -30,8 +29,11 @@ from tests.engine_faults import (
     crashes_beside_a_slow_one,
     is_killed_once,
 )
+from tests.needs_ray import WITHOUT_RAY
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
+
+ray = pytest.importorskip("ray", reason=WITHOUT_RAY, exc_type=ModuleNotFoundError)
 
 ENGINE_FILES = {"config.resolved.yaml", "log.txt", "provenance.json", "summary.json"}
 
