@@ -144,9 +144,10 @@ face the same conditions must show the same fingerprints here:
 | `model_built` | which model, how many parameters, and the hash of the first weights |
 | `run_data_loaded` | rows and demand levels of every station, which stations lack a level, and the fingerprint of each set |
 | `mechanism_built` | which mechanism selects, how many stations, whether it sees who is online, and its random stream |
-| `availability_drawn` | per tier the assigned chance beside the share that was drawn, per station the rounds online and the longest outage |
-| `speeds_drawn` | the spread of the speeds, and which stations were moved onto a bound |
-| `deadline_set` | the deadline and its settings, the share of a round spent on the upload, and who is usually too slow |
+| `availability_drawn` | per tier the assigned chance beside the share that was drawn, per station the rounds online and the longest outage, and the settings of the scenario, such as how sticky an outage is in S3 |
+| `speeds_drawn` | the speeds of every station, the medians they were drawn around, and which stations were moved onto a bound |
+| `deadline_set` | the deadline and its settings, what every station needs for training and for the upload, and who is usually too slow |
+| `bandwidth_is_a_placeholder` | a warning until M4 sets `timing.median_bandwidth`: uploads still take nearly all the time, so the round times mean nothing yet |
 | `round_times_fixed` | whether the times change every round, and then how often each station is late |
 
 Warnings: `rounds_with_nobody_online`, `stations_never_online`, `stations_without_training_rows`. The pooled
