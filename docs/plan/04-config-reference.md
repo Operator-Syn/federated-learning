@@ -191,7 +191,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | Key | Default | Allowed | Source |
 |---|---|---|---|
 | `engine.name` | `flower` | `flower`, `native`, `nvflare` | Ch3 3.4.8; default decided by Yash (2026-12-25, `docs/decisions.md`) |
-| `engine.workers` | `cpu_count - 1` | int | n/a |
+| `engine.workers` | `cpu_count - 1`, at most K | int; worker processes that train the stations of one Flower run. Changes the speed only | n/a |
 | `engine.deterministic` | `true` (`torch.use_deterministic_algorithms(True)`) | bool | n/a |
 | `log.dir` | `runs/` | path | n/a |
 | `log.round_level` | `full` | `full`, `summary` | Ch3 3.4.1 |
@@ -218,5 +218,5 @@ fl: {n_clients: 47, K: 10, T: 150}
 selection: {mechanism: f3ast, floor: {rho: 0.10}}
 exp: {seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
 exp2: {participation_target: 0.10, participation_target_fallback: 0.05, feasible_if: all_seeds}
-engine: {name: native}
+engine: {name: flower}
 ```
