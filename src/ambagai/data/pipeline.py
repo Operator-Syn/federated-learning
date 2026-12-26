@@ -902,8 +902,9 @@ def build(
             ``DuplicateCellError`` and ``ClientError`` are ``ValueError`` subclasses.
         CorrectionError: When the corrections file is malformed or a correction no longer
             matches the text of its cell.
-        QualityError: When a header or station name cannot be read and no recorded correction
-            covers it.
+        QualityError: When a header or station name cannot be read, a header names the wrong
+            month, a station is listed twice in a block, or a correction's new value would
+            itself be a slip.
         DataCheckError: When ``strict`` and any check failed (the log is written first).
     """
     paths = DataPaths.from_config(config, root)
@@ -939,7 +940,7 @@ def build(
         client_manifest=client_manifest,
     )
     _run_checks(result.log, config, paths, stages, file_hashes)
-    relax_reference_checks(result.log, prepared.changed_values)
+    relax_reference_checks(result.log, prepared)
     _log_features(result.log, spec.meta)
     groups = load_groups(paths.groups_file(config))
     summary = report_quality(prepared, window, groups, station_tiers(window, config), config, paths)
