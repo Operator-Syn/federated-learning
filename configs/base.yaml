@@ -103,8 +103,12 @@ timing:
 
 model:
   name: mlp                          # mlp | lstm
-  mlp: {hidden: [64, 32], activation: relu}
-  lstm: {hidden_size: 32, num_layers: 1}
+  mlp:
+    hidden: [64, 32]
+    activation: relu
+  lstm:
+    hidden_size: 32
+    num_layers: 1
   dropout: 0.0
   n_classes: 3
 
@@ -146,7 +150,13 @@ exp:
     local_epochs: [1, 2, 5]
     lr: [0.1, 0.01, 0.001]
     mlp_hidden: [[32, 16], [64, 32], [128, 64]]
+    lstm_hidden: [16, 32, 64]        # ASSUMPTION: as many sizes as the MLP gets
     input_window: [3, 6]
+  pilot_rule:                        # ASSUMPTION: "still rising" at the last round (Ch3 3.4.10)
+    averaged_rounds: 10              # rounds 141 to 150 ...
+    rounds_apart: 15                 # ... against rounds 126 to 135
+    min_rise: 0.005                  # raise T when the first mean is higher by more than this
+    rounds_to_try: [150, 200, 300, 400, 500]
 
 exp2:
   scenario: S2
