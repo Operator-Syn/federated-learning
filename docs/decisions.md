@@ -293,6 +293,16 @@ Examples of the hand-made rounds, with a deadline D of 100:
 - **Decided by:** Yash (Dec 26: "Keep Flower"; "We should've built flower at this point")
 - **Supporting runs:** `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py` on made-up data. On the real data, both engines: the baseline under S2 (K = 10, 150 rounds, seed 0, and once more on Flower), the LSTM for 30 rounds, the high noise level with late updates dropped for 150 rounds, and K = 47 under S0 for 15 rounds.
 
+## 2026-12-26: A station that fails is tried again, then skipped, and always logged
+
+- **Date:** 2026-12-26
+- **Decision:** an error at a station no longer stops a run, on either engine. The station trains once more in the same round from the same starting point. If that fails too, the round goes on without it. Every failed try is recorded with its error, and a run that skipped a station is marked and says so at the end.
+- **Replaces:** the rule of the Flower engine that a station's error stops the run.
+- **Other ways looked at:** skip at once (a brief problem costs a station its turn), stop the run (blocks progress), and reuse the station's last update (mixes in old updates, which changes the averaging of Chapter 3).
+- **Assumed:** how a skipped station counts and how long its round lasts; see the entry on failing stations under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash (Dec 26: "retry once then skip then log"; "the logging is the most important aspect of this thesis since we need to understand it")
+- **Supporting runs:** `tests/test_engine_attempts.py`, and the parts on failing stations in `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py`. On the real data, planned failures of 15%, 60% and all trainings of the baseline end at the final models that a separate check had worked out before
+
 Entries for later milestones are added in the same format when decisions are made.
 
 ## 2026-12-26: One event log for every command
