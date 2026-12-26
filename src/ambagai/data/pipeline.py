@@ -5,7 +5,7 @@ Stages and outputs (all git-ignored)::
     1 ingest    data/interim/cells.parquet
     2 clean     data/interim/clean.parquet, data/interim/station_ids.csv  (clean + relabel)
     3 window    data/interim/window.parquet
-    4 labels    data/processed/labelled.parquet                           (labels + split)
+    4 labels    data/processed/labelled.parquet, label_settings.json      (labels + split)
     5 features  data/processed/features_<hash>.parquet, sequence_<hash>.npz, features_<hash>.json
     6 clients   data/processed/clients/                                   (47 folders + pooled)
     checks      data/processed/cleaning_log.md and cleaning_log.json
@@ -18,13 +18,15 @@ stages included, so the cleaning log always describes the files on disk.
 
 ``data report`` reads the processed data and writes T-data-1, T-data-2 and T-data-3 (the client
 characterization) as CSV and Markdown under ``results/tables/``, which is git-ignored because every
-table there is derived from partner records.
+table there is derived from partner records. It takes the label settings from the build it
+describes (``label_settings.json``), not from its own config options.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+from typing import Any
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,13 +41,14 @@ from ambagai.data.characterize import characterize, class_shares
 from ambagai.data.clean import clean, flag_artefacts, station_ids
 from ambagai.data.clients import write_clients
 from ambagai.data.features import SEQ_STEP_FIELDS, FeatureSet, build_features
-from ambagai.data.ingest import RawFile, find_workbooks, ingest, sha256_of
+from ambagai.data.ingest import IngestError, RawFile, find_workbooks, ingest, sha256_of
 from ambagai.data.labels import compute_labels
 from ambagai.data.relabel import relabel
-from ambagai.data.splits import assign_split, is_target
+from ambagai.data.splits import TARGET_SPLITS, assign_split, is_target
 from ambagai.data.window import apply_window, months_between
 
 MANIFEST_FILE = "data/lrd-manifest.json"
+LABEL_SETTINGS_FILE = "label_settings.json"
 STAGE_VERSION = "m1-1"
 
 
@@ -233,6 +236,42 @@ def _manifest_path(output: Path) -> Path:
     return output.with_name(f"{output.name}.manifest.json")
 
 
+def _require_filename_medicines(config: ResolvedConfig) -> None:
+    """Refuse ``data.medicine_name_from: block_label``, which the pipeline does not implement.
+
+    Plan 05 names each medicine from its file name; the block labels disagree with the file
+    names in places (a block reads "Captopril 25mg" in the file named "Captorpil 25mg"), so a
+    silent switch would change medicine names without anyone noticing.
+
+    Args:
+        config: Resolved config.
+
+    Raises:
+        IngestError: When the config asks for block-label names.
+    """
+    if config.data.medicine_name_from != "filename":
+        raise IngestError(
+            "data.medicine_name_from: block_label is not implemented; medicines are named from "
+            "their file names (plan 05), so set it to filename"
+        )
+
+
+def _output_key(output: Path, first: Path) -> str:
+    """Name an output in the manifest by its path relative to the first output's folder.
+
+    Outputs in the same folder keep their bare file name (``clean.parquet``); the client files
+    get ``BHS01/train.parquet`` and so on, so the 47 ``train.parquet`` files do not collide.
+
+    Args:
+        output: One output path.
+        first: The stage's first output, whose folder holds the manifest.
+
+    Returns:
+        The manifest key for ``output``.
+    """
+    return output.relative_to(first.parent).as_posix()
+
+
 def _fresh(outputs: list[Path], config_hash: str, inputs: dict[str, str]) -> bool:
     """Whether a stage can be skipped because nothing it depends on changed.
 
@@ -255,7 +294,9 @@ def _fresh(outputs: list[Path], config_hash: str, inputs: dict[str, str]) -> boo
     if stored.get("config_hash") != config_hash or stored.get("inputs") != inputs:
         return False
     hashes = stored.get("outputs", {})
-    return all(hashes.get(p.name) == sha256_of(p) for p in outputs if p.is_file())
+    return all(
+        hashes.get(_output_key(p, outputs[0])) == sha256_of(p) for p in outputs if p.is_file()
+    )
 
 
 def _write_manifest(
@@ -275,7 +316,7 @@ def _write_manifest(
         "rows": rows,
         "config_hash": config_hash,
         "inputs": inputs,
-        "outputs": {p.name: sha256_of(p) for p in outputs if p.is_file()},
+        "outputs": {_output_key(p, outputs[0]): sha256_of(p) for p in outputs if p.is_file()},
     }
     _manifest_path(outputs[0]).write_text(json.dumps(payload, indent=2) + "\n")
 
@@ -530,7 +571,26 @@ def _label_window(
     """
     frame = compute_labels(window, config.labels, months)
     frame["split"] = assign_split(frame["period"], config.splits)
+    _write_label_settings(config, labelled_path.with_name(LABEL_SETTINGS_FILE))
     return _save(frame, labelled_path)
+
+
+def _write_label_settings(config: ResolvedConfig, path: Path) -> None:
+    """Record the label, split and window settings a build used, for ``data report``.
+
+    The report describes the build on disk, so it reads these settings back instead of taking
+    them from its own config options (a report after an allocation build must say allocation).
+
+    Args:
+        config: Resolved config the labels were computed with.
+        path: Where the JSON goes (``data/processed/label_settings.json``).
+    """
+    settings = {
+        "labels": config.labels.model_dump(),
+        "splits": config.splits.model_dump(),
+        "window": list(config.data.window),
+    }
+    path.write_text(json.dumps(settings, indent=2, default=str) + "\n")
 
 
 def _labels_stage(
@@ -558,7 +618,7 @@ def _labels_stage(
     _run(
         result,
         "labels",
-        [labelled_path],
+        [labelled_path, paths.processed / LABEL_SETTINGS_FILE],
         _config_hash(config.labels.model_dump(), config.splits.model_dump(), months),
         {"window": sha256_of(paths.interim / "window.parquet")},
         force,
@@ -712,6 +772,28 @@ def _write_client_sets(
     return int(manifest["n_clients"])  # type: ignore[arg-type]
 
 
+def _client_files(clients: Path, station_list: list[str]) -> list[Path]:
+    """Every file the clients stage writes besides its manifest.
+
+    Listing them as stage outputs means a deleted or edited client file makes the stage stale,
+    so the next build rewrites it (T-DATA-16, T-DATA-19).
+
+    Args:
+        clients: The clients folder.
+        station_list: Station ids.
+
+    Returns:
+        ``<station>/{train,val,test}.parquet`` for every station, then the two pooled sets.
+    """
+    station_files = [
+        clients / station / f"{split}.parquet"
+        for station in station_list
+        for split in TARGET_SPLITS
+    ]
+    pooled = [clients / f"pooled_{split}.parquet" for split in ("val", "test")]
+    return [*station_files, *pooled]
+
+
 def _clients_stage(
     result: BuildResult,
     paths: DataPaths,
@@ -737,7 +819,7 @@ def _clients_stage(
     _run(
         result,
         "clients",
-        [clients_manifest],
+        [clients_manifest, *_client_files(paths.clients, station_list)],
         spec.fhash,
         {"features": sha256_of(spec.flat)},
         force,
@@ -844,6 +926,7 @@ def build(
     """
     paths = DataPaths.from_config(config, root)
     result = BuildResult()
+    _require_filename_medicines(config)
     files = find_workbooks(paths.raw)
     file_hashes = {f.medicine: f.sha256 for f in files}
     months = months_between(*config.data.window)
@@ -888,32 +971,36 @@ class ReportError(RuntimeError):
     """``data report`` was run before ``data build``."""
 
 
-def _load_report_inputs(paths: DataPaths) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Read the labelled rows and the window rows that the report tables use.
+def _load_report_inputs(paths: DataPaths) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    """Read the labelled rows, the window rows and the label settings of the last build.
 
     Args:
         paths: Data paths.
 
     Returns:
-        ``(labelled, window)``.
+        ``(labelled, window, settings)``; ``settings`` holds the ``labels`` and ``splits``
+        sections and the ``window`` the build used.
 
     Raises:
-        ReportError: When either file is missing, that is ``data build`` has not run.
+        ReportError: When a file is missing, that is ``data build`` has not run (or ran before
+            the settings file existed).
     """
     labelled_path = paths.processed / "labelled.parquet"
     window_path = paths.interim / "window.parquet"
-    if not labelled_path.is_file() or not window_path.is_file():
+    settings_path = paths.processed / LABEL_SETTINGS_FILE
+    if not all(p.is_file() for p in (labelled_path, window_path, settings_path)):
         raise ReportError("no processed data yet: run `ambagai data build` first")
-    return pd.read_parquet(labelled_path), pd.read_parquet(window_path)
+    settings = json.loads(settings_path.read_text())
+    return pd.read_parquet(labelled_path), pd.read_parquet(window_path), settings
 
 
 def _summary_table(
-    config: ResolvedConfig, labelled: pd.DataFrame, window: pd.DataFrame, shares: pd.DataFrame
+    settings: dict[str, Any], labelled: pd.DataFrame, window: pd.DataFrame, shares: pd.DataFrame
 ) -> pd.DataFrame:
     """T-data-1: the prepared dataset summary as ``item, value`` rows.
 
     Args:
-        config: Resolved config (window and label rules shown in the table).
+        settings: The build's label settings (window and label rules shown in the table).
         labelled: Labelled rows.
         window: Window rows (for the record counts).
         shares: T-data-2, for the labelled months per split.
@@ -922,11 +1009,12 @@ def _summary_table(
         The summary, every value as text so numbers and strings share one column.
     """
     counts = checks.window_counts(window)
+    labels = settings["labels"]
     summary_rows = [
         ("Medicines (workbooks)", counts["medicines"]),
         ("Barangay health stations", counts["stations"]),
         ("Months in the window", labelled["period"].nunique()),
-        ("Window", f"{config.data.window[0]} to {config.data.window[1]}"),
+        ("Window", f"{settings['window'][0]} to {settings['window'][1]}"),
         ("Month blocks", counts["window blocks"]),
         ("Station-medicine-month records", counts["window cells"]),
         ("Allocation numeric", counts["allocation numeric"]),
@@ -938,12 +1026,9 @@ def _summary_table(
         ("Registered patients numeric", counts["registered numeric"]),
         ("Registered patients positive", counts["registered positive"]),
         ("Registered patients blank", counts["blank or non-numeric registered"]),
-        ("Label series", config.labels.series),
-        ("Positive months needed in the previous 12", config.labels.min_positive_history),
-        (
-            "Cut-offs (lower, upper) x median",
-            f"{config.labels.lower_ratio}, {config.labels.upper_ratio}",
-        ),
+        ("Label series", labels["series"]),
+        ("Positive months needed in the previous 12", labels["min_positive_history"]),
+        ("Cut-offs (lower, upper) x median", f"{labels['lower_ratio']}, {labels['upper_ratio']}"),
     ]
     # One "Labelled months" row per split, in the order T-data-2 lists them.
     for row in shares.itertuples():
@@ -1001,12 +1086,12 @@ def report(config: ResolvedConfig, root: Path) -> dict[str, Path]:
         ReportError: When ``data build`` has not produced the processed data yet.
     """
     paths = DataPaths.from_config(config, root)
-    labelled, window = _load_report_inputs(paths)
+    labelled, window, settings = _load_report_inputs(paths)
     shares = class_shares(labelled)
     tables = (
         (
             "t_data_1_dataset_summary",
-            _summary_table(config, labelled, window, shares),
+            _summary_table(settings, labelled, window, shares),
             "T-data-1 Prepared dataset summary",
         ),
         ("t_data_2_class_shares", shares, "T-data-2 Class shares and excluded months per split"),
