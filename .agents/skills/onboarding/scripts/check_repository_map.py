@@ -53,9 +53,9 @@ IGNORED_OK = ("docs/.obsidian/", "docs/spec/technical-spec.")
 # Paths the map names because they are absent. The map's boundary section depends on that, so the
 # check is inverted: if one of these appears, the boundary is stale and the map must be updated.
 ABSENT_ON_PURPOSE = (
-    "src/fl_thesis/federation/",
-    "src/fl_thesis/evaluation/",
-    "src/fl_thesis/figures.py",
+    "src/ambagai_eda/federation/",
+    "src/ambagai_eda/evaluation/",
+    "src/ambagai_eda/figures.py",
 )
 # Makefiles whose targets a map may name.
 MAKE_TARGET_SOURCES = ("Makefile", "docs/spec/Makefile")

@@ -47,7 +47,7 @@ def add_surge_label(
     allocated the item at all that month carries no supply information rather than a zero.
 
     Args:
-        frame: tidy station-month table from :func:`fl_thesis.data.lrd.load_lrd`.
+        frame: tidy station-month table from :func:`ambagai_eda.data.lrd.load_lrd`.
         k: multiple of the trailing median that counts as a surge.
         window: number of prior eligible months forming the baseline.
         min_history: eligible months required before a label can be produced.
