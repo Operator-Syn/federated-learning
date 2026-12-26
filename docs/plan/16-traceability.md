@@ -28,7 +28,7 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 | 3.15, 3.16 | station round time and deadline | `timing/round_time.py` |
 | 3.17 | participation rate | `metrics/participation.py` |
 | 3.18 | balanced accuracy | `metrics/balanced_accuracy.py` |
-| 3.19 | threshold tau | `metrics/threshold.py` |
+| 3.19 | threshold tau | `metrics/threshold.py`, stored by `metrics/tau_file.py` |
 | 3.20 | round duration | `timing/round_time.py`, `metrics/duration.py` |
 
 ## Tables in Ch3 to config or output
