@@ -190,7 +190,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
-| `engine.name` | `native` | `native`, `flower` | Ch3 3.4.8 (`ASSUMPTION`: native first) |
+| `engine.name` | `flower` | `flower`, `native`, `nvflare` | Ch3 3.4.8; default decided by Yash (2026-12-25, `docs/decisions.md`) |
 | `engine.workers` | `cpu_count - 1` | int | n/a |
 | `engine.deterministic` | `true` (`torch.use_deterministic_algorithms(True)`) | bool | n/a |
 | `log.dir` | `runs/` | path | n/a |

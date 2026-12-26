@@ -26,7 +26,7 @@ make help      # list every target, generated from the Makefile's own comments
 | `make eda` | runs `notebooks/01-lrd-eda.ipynb` and renders that run to `runs/eda-snapshots/01-lrd-eda.pdf`. There is one PDF and each run replaces it; the run date and the commit are printed under the title. A run that fails leaves the old PDF as it was. It needs `pandoc` and `xelatex`. The folder is git-ignored, because a render shows values from the partner's records | after changing the notebook, to read the latest run as a PDF |
 | `make lint` | ruff errors only — the tier the pre-commit hook blocks on | before committing |
 | `make typecheck` | basedpyright over `src` and `scripts`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
-| `make test` | runs the pytest suite under `tests/` (config, derived values, registry, CLI, `.gitignore`); no torch, no partner data | before committing Python, and in `make check` |
+| `make test` | runs the pytest suite under `tests/`, from the config to whole training runs on a small made-up dataset; no partner data | before committing Python, and in `make check` |
 | `make format` | applies `ruff format` to `src`, `scripts` and `tests` | when the hook warns about formatting drift |
 | `make notebooks` | notebook storage check, judging the form git would commit | before committing a notebook |
 | `make literature` | runs the literature searches and rebuilds `02-search-log.csv` and `03-screening-log.csv`; needs network access | when the searches are re-run |
