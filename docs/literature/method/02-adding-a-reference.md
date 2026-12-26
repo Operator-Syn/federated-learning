@@ -46,7 +46,8 @@ entry typed into the `.bib` by hand is overwritten by the next export, and then 
 ### 2. File the PDF
 
 `docs/literature/<category>/pdf/SurnameYear - Full Title.pdf`, following the naming rule and the
-category list in `docs/README.md`. A compound surname keeps its spaces. Update that index in the same
+category list in `docs/README.md`. A compound surname keeps its spaces, and a colon in the title
+becomes ` - ` in the file name, because Windows cannot store it. Update that index in the same
 pass: the total in the prose, the row in the category table and the bullet in the section all move
 together, and changing only the bullets leaves two numbers that contradict the list underneath them.
 
@@ -107,7 +108,8 @@ uv run python scripts/literature_screening.py
 ```
 
 This rewrites `03-screening-log.csv` with one row per PDF in `docs/`, saying for each whether the
-review relies on it and, where it does not, why not. A work that is held and not cited gets a row
+review relies on it and, where it does not, why not. A new row takes its title from the file name.
+When the title has a colon, write it back in the `title` column; later runs keep it. A work that is held and not cited gets a row
 saying exactly that. The script does not decide eligibility, and the distinction matters: a paper
 read for background was not screened out for failing a criterion.
 
