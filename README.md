@@ -113,8 +113,9 @@ six tests that need them are skipped, as in CI) and `data build` exits with stat
 is missing.
 
 Every `ambagai data` command leaves a log of what it did under `data/processed/logs/` or
-`results/tables/logs/`: `log.txt` to read and `events.jsonl` to analyse. Add `--verbose` to `data build`
-or `data report` to follow it on the screen.
+`results/tables/logs/`: `log.txt` to read and `events.jsonl` to analyse. A run has the same two files in
+its run folder, also when it was stopped. Add `--verbose` to `data build`, `data report` or `run` to
+follow it on the screen.
 
 ### Milestone commands
 
