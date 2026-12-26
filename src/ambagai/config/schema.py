@@ -674,6 +674,9 @@ class LogConfig(_Section):
     dir: str = "runs/"
     round_level: Literal["full", "summary"] = "full"
     save_final_model: bool = True
+    level: Literal["DEBUG", "INFO", "WARNING"] = Field(
+        default="INFO", description="the lowest level kept in log.txt and events.jsonl"
+    )
 
 
 # ----------------------------------------------------------------------------------- root
@@ -762,15 +765,18 @@ class ResolvedConfig(_Section):
     def canonical_json(self) -> str:
         """Canonical JSON: sorted keys, no whitespace, baseline rho normalised to 0.
 
-        Two keys are left empty, because they say nothing new about the condition.
+        Three keys do not count, because they say nothing new about the condition.
         ``timing.model_size`` follows from the model and the features, which are in the config, so
         a run has one hash before and after its model is built. ``engine.workers`` changes how
         long a run takes and none of its results, so a condition has one hash on every computer.
+        ``log.level`` changes how much a run tells about itself. It is left out instead of emptied,
+        so that ids from before it existed stay the same.
         """
         payload = self.to_dict()
         payload["selection"]["floor"]["rho"] = self.effective_rho
         payload["timing"]["model_size"] = None
         payload["engine"]["workers"] = None
+        del payload["log"]["level"]
         return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
     def config_hash(self) -> str:
