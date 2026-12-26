@@ -181,7 +181,9 @@ This log records each decision with the date, what was decided, who decided it, 
 ## 2026-12-26: Evidence for checkpoint CP2 (M2, issue #111)
 
 - **Date:** 2026-12-26
-- **Result:** all four acceptance points are met on main at 5342a21, checked from a clean clone with the 31 workbooks. Issue #111 stays open until Yash gives the go-ahead to close it.
+- **Result:** all four acceptance points are met on main at 5342a21, checked from a clean clone with the 31 workbooks. Yash looked at the results on Dec 26 and agreed, with one concern: the same seed gives the same stations online and the same times under all four mechanisms.
+- **Added before closing:** the shared draws stay in the main runs, because the comparison needs equal conditions for both approaches. Yash asked for real-world noise on top of them, so the noise switch went into M2 first, off by default (#153, merged at 308fcf9). The entry "An extra sensitivity run with real-world noise" has the details.
+- **Decided by:** Yash (Dec 26: "I agree"; on the noise: "Yes, build it")
 - **Checked by:** a separate check of the merged availability and timing code
 
 | Point | Result | Where it is proved |
@@ -193,6 +195,7 @@ This log records each decision with the date, what was decided, who decided it, 
 | Same seed, same matrices; the mechanism does not change them | `availability.npy`, `tiers.json` and `timing.json` are the same bytes under all four mechanisms, and in a new process | `tests/test_availability_draw.py`, `tests/test_timing_run.py` |
 
 - **Supporting runs:** the clean-clone install, `make check` (488 tests) and data build; the M1 data is unchanged
+- **Last look, with the noise switch in:** all four points are met on main at 308fcf9, from a clean clone. All 528 tests pass, plus the 6 that need the workbooks and the 48 data checks. The availability, timing and random draws of 200 settings are the same bytes as at 0b6f9df, before the switch, and the M1 data is unchanged.
 
 ## 2026-12-26: An extra sensitivity run with real-world noise
 
