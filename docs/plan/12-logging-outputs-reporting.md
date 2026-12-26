@@ -30,7 +30,9 @@ itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
 leaves only the `unfinished_` folder, and starting it again begins from an empty one. A finished folder is
-never overwritten, whatever the settings, and two processes cannot work in the same one.
+never overwritten, whatever the settings, and two processes cannot work in the same one: the running one
+holds `unfinished_seed_<k>.lock` beside it. A killed run can leave that file behind; it blocks nobody. All of
+this works on Linux, macOS and Windows.
 
 With `log.round_level: summary` a run writes `rounds.parquet` and leaves out the other two tables.
 
