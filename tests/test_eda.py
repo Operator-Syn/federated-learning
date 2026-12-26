@@ -295,6 +295,20 @@ def test_markdown_table_formats_and_clamps() -> None:
 
 
 @pytest.mark.parametrize(
+    ("value", "text"),
+    [
+        ({"in_stock": 1200, "out": 3}, "in stock: 1,200, out: 3"),
+        ({"high": {"flagged": 2}}, "high: (flagged: 2)"),
+        ([["name", "Janaury"], ["other", "Otober"]], "(name, Janaury), (other, Otober)"),
+        ([], "none"),
+        ({}, "none"),
+    ],
+)
+def test_nested_log_values_read_as_words(value: object, text: str) -> None:
+    assert render.format_value(value) == text
+
+
+@pytest.mark.parametrize(
     ("name", "cells", "width"),
     [
         ("zero_allocation_share", ["0.5"], len("allocation_")),  # the name breaks at underscores
