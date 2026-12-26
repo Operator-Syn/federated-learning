@@ -13,6 +13,7 @@ import pandas as pd
 
 from ambagai.config.schema import LabelsConfig
 from ambagai.data.labels import BELOW_USUAL, SURGE, USUAL
+from ambagai.data.splits import TARGET_SPLITS
 from fl_thesis.eda.levels import balanced_accuracy, labelled_only, series_matrix
 
 LEVEL_WORDS = {BELOW_USUAL: "below usual", USUAL: "usual", SURGE: "surge"}
@@ -58,19 +59,29 @@ def key_values(values: Mapping[str, object], decimals: int = 2) -> str:
 
 
 # -------------------------------------------------------------------------- example records
+def first_row(frame: pd.DataFrame) -> pd.Series | None:
+    """The first row of a selection, or None when nothing was selected."""
+    return None if frame.empty else frame.iloc[0]
+
+
+def no_example(what: str) -> str:
+    """Say that the data holds no record for an example, so the run can go on without it."""
+    return f"**Worked example.** The data has no {what}, so there is nothing to work out here."
+
+
 def describe_record(row: pd.Series) -> str:
     """Name a record without naming the station: medicine, station id and month."""
     return f"{row['medicine']} at {row['station_id']} in {row['period']}"
 
 
-def level_example(frame: pd.DataFrame, level: int) -> pd.Series:
-    """Pick the first labelled record of a level whose median is a whole number of 10 or more.
+def level_example(frame: pd.DataFrame, level: int) -> pd.Series | None:
+    """Pick the first record of a level, with a whole-number median of 10 or more if there is one.
 
     A whole median of that size keeps the division easy to follow by hand.
     """
-    lab = labelled_only(frame)
-    easy = (lab["m12"] >= 10) & (lab["m12"] % 1 == 0)
-    return lab[(lab["y"] == level) & easy].iloc[0]
+    of_level = frame[frame["y"] == level]
+    easy = (of_level["m12"] >= 10) & (of_level["m12"] % 1 == 0)
+    return first_row(of_level[easy] if easy.any() else of_level)
 
 
 def earlier_months(frame: pd.DataFrame, row: pd.Series, lookback: int) -> list[float]:
@@ -82,10 +93,29 @@ def earlier_months(frame: pd.DataFrame, row: pd.Series, lookback: int) -> list[f
     return values[max(0, position - lookback) : position]
 
 
+def median_example(frame: pd.DataFrame, lookback: int) -> tuple[pd.Series, list[float]] | None:
+    """Pick a labelled record with a zero among its earlier months, and return those months.
+
+    Records with a missing month are passed over, so the example shows a zero being left out and
+    nothing else.
+    """
+    lab = labelled_only(frame)
+    # A median of 10 or more keeps the earlier values from being all ones and twos.
+    candidates = lab[(lab["n_positive"] < lookback) & (lab["m12"] >= 10)]
+    for _, row in candidates.iterrows():
+        past = earlier_months(frame, row, lookback)
+        if len(past) == lookback and 0 in past and not pd.isna(past).any():
+            return row, past
+    return None
+
+
 # -------------------------------------------------------------------------- worked examples
 def example_gap(frame: pd.DataFrame) -> str:
     """Equations 3.1 and 3.2 on the first record whose allocation is below the patient count."""
-    row = frame[(frame["allocation"] > 0) & (frame["registered"] > frame["allocation"])].iloc[0]
+    short = (frame["allocation"] > 0) & (frame["registered"] > frame["allocation"])
+    row = first_row(frame[short])
+    if row is None:
+        return no_example("supplied record with fewer boxes than patients")
     patients, boxes = row["registered"], row["allocation"]
     return (
         f"**Worked example.** {describe_record(row)}: {patients:.0f} patients are registered, so "
@@ -94,42 +124,44 @@ def example_gap(frame: pd.DataFrame) -> str:
     )
 
 
-def example_median(frame: pd.DataFrame, labels: LabelsConfig) -> str:
-    """Equation 3.3 on the first labelled record with a zero among its previous 12 months."""
-    lab = labelled_only(frame)
-    full_year = lab["period"] >= sorted(frame["period"].unique())[labels.lookback_months]
-    # A median of 10 or more keeps the twelve values from being all ones and twos.
-    candidates = lab[full_year & (lab["n_positive"] < labels.lookback_months) & (lab["m12"] >= 10)]
-    for _, row in candidates.iterrows():
-        past = earlier_months(frame, row, labels.lookback_months)
-        # Skip pairs with missing months, so the example shows a zero being left out and no more.
-        if 0 in past and not pd.isna(past).any():
-            break
-    else:
-        raise ValueError("no labelled record has a zero among 12 complete previous months")
-    kept = sorted(value for value in past if value > 0)
+def median_step(kept: list[float], median: float) -> str:
+    """Say how the middle of the sorted values ``kept`` gives ``median``."""
     middle = len(kept) // 2
-    # An even number of values has two middle ones, and the median is their average.
     if len(kept) % 2:
-        step = f"There are {len(kept)} values, so the middle one is number {middle + 1}: "
-        step += f"M = {row['m12']:g}."
-    else:
-        low, high = kept[middle - 1], kept[middle]
-        step = f"There are {len(kept)} values, so take the two middle ones and average them: "
-        step += f"({low:g} + {high:g}) / 2 = {row['m12']:g}."
+        return (
+            f"There are {len(kept)} values, so the middle one is number {middle + 1}: "
+            f"M = {median:g}."
+        )
+    # An even number of values has two middle ones, and the median is their average.
+    low, high = kept[middle - 1], kept[middle]
+    return (
+        f"There are {len(kept)} values, so take the two middle ones and average them: "
+        f"({low:g} + {high:g}) / 2 = {median:g}."
+    )
+
+
+def example_median(frame: pd.DataFrame, labels: LabelsConfig) -> str:
+    """Equation 3.3 on a labelled record with a zero among its earlier months."""
+    found = median_example(frame, labels.lookback_months)
+    if found is None:
+        return no_example("labelled month with a zero in a complete set of earlier months")
+    row, past = found
+    kept = sorted(value for value in past if value > 0)
     return (
         f"**Worked example.** {describe_record(row)}.\n\n"
-        f"1. The 12 months before it hold: {_join(past)}.\n"
+        f"1. The {len(past)} months before it hold: {_join(past)}.\n"
         f"2. Leave out every month that is zero, and sort the rest: {_join(kept)}.\n"
-        f"3. {step}"
+        f"3. {median_step(kept, row['m12'])}"
     )
 
 
 def example_history(frame: pd.DataFrame, labels: LabelsConfig) -> str:
     """The minimum-history check on one month that passes and one that fails."""
     needed = labels.min_positive_history
-    passes = labelled_only(frame).iloc[0]
-    fails = frame[(frame["label_reason"] == "no_history") & (frame["n_positive"] > 0)].iloc[0]
+    short = (frame["label_reason"] == "no_history") & (frame["n_positive"] > 0)
+    passes, fails = first_row(labelled_only(frame)), first_row(frame[short])
+    if passes is None or fails is None:
+        return no_example("pair of months where one has enough history and one does not")
     return (
         f"**Worked example.** {describe_record(passes)} has {passes['n_positive']} earlier months "
         f"above zero. {passes['n_positive']} is at least {needed}, so it gets a level.\n\n"
@@ -138,16 +170,20 @@ def example_history(frame: pd.DataFrame, labels: LabelsConfig) -> str:
     )
 
 
+def level_line(row: pd.Series, level: int, labels: LabelsConfig) -> str:
+    """Work out one record's ratio and level on one line."""
+    return (
+        f"- {describe_record(row)}: {row['x']:g} / {row['m12']:g} = {row['x'] / row['m12']:.2f}, "
+        f"{_ratio_verdict(level, labels)}, so the month is **{LEVEL_WORDS[level]}**."
+    )
+
+
 def example_levels(frame: pd.DataFrame, labels: LabelsConfig) -> str:
-    """Equation 3.4 on one record of each level."""
-    lines = []
-    for level in (SURGE, USUAL, BELOW_USUAL):
-        row = level_example(frame, level)
-        ratio = row["x"] / row["m12"]
-        lines.append(
-            f"- {describe_record(row)}: {row['x']:g} / {row['m12']:g} = {ratio:.2f}, "
-            f"{_ratio_verdict(level, labels)}, so the month is **{LEVEL_WORDS[level]}**."
-        )
+    """Equation 3.4 on one record of each level that occurs in the data."""
+    picks = {level: level_example(frame, level) for level in (SURGE, USUAL, BELOW_USUAL)}
+    lines = [level_line(row, level, labels) for level, row in picks.items() if row is not None]
+    if not lines:
+        return no_example("month with a level")
     return "**Worked example.** Divide the count by its median, then compare.\n\n" + "\n".join(
         lines
     )
@@ -155,6 +191,8 @@ def example_levels(frame: pd.DataFrame, labels: LabelsConfig) -> str:
 
 def example_share(name: str, part: float, whole: float, decimals: int = 1) -> str:
     """One share worked by hand: part divided by whole, then times 100."""
+    if not whole:
+        return no_example(f"record to count for this share ({name})")
     share = part / whole
     return (
         f"**Worked example.** {name}: {part:,.0f} / {whole:,.0f} = {share:.3f}, and "
@@ -163,7 +201,13 @@ def example_share(name: str, part: float, whole: float, decimals: int = 1) -> st
 
 
 def example_balanced_accuracy(recalls: pd.DataFrame, split: str) -> str:
-    """Recall of each level and their average, worked by hand."""
+    """Recall of each level and their average, worked by hand.
+
+    A level that never occurs in the split has no recall, so it is left out of the average.
+    """
+    recalls = recalls[recalls["months"] > 0]
+    if recalls.empty:
+        return no_example(f"month in {split} whose previous month has a level")
     lines = [
         f"- {row['level'].replace('_', ' ')}: {row['correct']:,} / {row['months']:,} = "
         f"{row['recall']:.3f}"
@@ -186,9 +230,9 @@ def finding_stations(tiers: pd.DataFrame) -> str:
     """Q1: the spread of the zero-allocation share."""
     share = 100 * tiers["zero_share"]
     return (
-        f"Stations differ widely in how often they get nothing: from {share.min():.1f} to "
-        f"{share.max():.1f} percent of records, with a median of {share.median():.1f} "
-        "(section 5, Figure 1)."
+        f"**Q1, supply.** The share of records with no allocation runs from {share.min():.1f} "
+        f"percent at the best supplied station to {share.max():.1f} percent at the least supplied "
+        f"one, with a median of {share.median():.1f} (Section 5, Figure 1)."
     )
 
 
@@ -196,20 +240,20 @@ def finding_small_counts(distribution: pd.DataFrame) -> str:
     """Q2: how many positive counts are 1 or 2."""
     small = distribution.set_index("field")["1 or 2 (%)"]
     return (
-        f"{small['allocation']:.1f} percent of the allocations above zero are 1 or 2 boxes, and "
-        f"{small['registered']:.1f} percent of the patient counts above zero are 1 or 2 "
-        "(section 6, Figure 2)."
+        f"**Q2, small counts.** {small['allocation']:.1f} percent of the allocations above zero "
+        f"are 1 or 2 boxes, and {small['registered']:.1f} percent of the patient counts above "
+        "zero are 1 or 2 (Section 6, Figure 2)."
     )
 
 
 def finding_splits(shares: pd.DataFrame) -> str:
     """Q3: the surge and below-usual shares across the target splits."""
-    targets = shares[shares["split"] != "history"]
+    targets = shares[shares["split"].isin(TARGET_SPLITS)]
     surge, below = 100 * targets["surge_share"], 100 * targets["below_usual_share"]
     return (
-        f"The levels are spread evenly over train, val and test: surge is {surge.min():.1f} to "
-        f"{surge.max():.1f} percent and below usual is {below.min():.1f} to {below.max():.1f} "
-        "percent (section 8, Figure 4)."
+        f"**Q3, splits.** Across train, val and test, the surge share runs from {surge.min():.1f} "
+        f"to {surge.max():.1f} percent and the below-usual share from {below.min():.1f} to "
+        f"{below.max():.1f} percent (Section 8, Figure 4)."
     )
 
 
@@ -217,28 +261,29 @@ def finding_missing_levels(missing: pd.DataFrame) -> str:
     """Q4: stations with no surge or no below-usual month in the test split."""
     test = missing[missing["split"] == "test"].set_index("level")["stations without it"]
     return (
-        f"In the test months, {test['surge']} stations have no surge and {test['below_usual']} "
-        "have no below-usual month (section 11)."
+        f"**Q4, missing levels.** In the test months, the number of stations without a surge is "
+        f"{test['surge']} and the number without a below-usual month is {test['below_usual']} "
+        "(Section 11)."
     )
 
 
 def finding_persistence(persistence: Mapping[str, float], together: pd.Series) -> str:
     """Q5: whether surges last, and how many stations share them."""
     return (
-        f"Surges are mostly lasting step-ups: in {100 * persistence['share']:.0f} percent of them "
-        f"the next month is still above the surge line. In a medicine and month with a surge, the "
-        f"median number of stations surging is {together.median():g} and the most is "
-        f"{together.max()} (section 10, Figure 6)."
+        f"**Q5, shape of surges.** In {100 * persistence['share']:.0f} percent of the surges with "
+        "a next month to look at, that month is still above the surge line. Where a medicine has a "
+        f"surge in a month, the median number of stations in surge is {together.median():g} and "
+        f"the most is {together.max():g} (Section 10, Figure 6)."
     )
 
 
 def finding_medians(bins: pd.DataFrame) -> str:
-    """Q5: how much of the surge class sits on very small medians."""
-    first = bins.iloc[0]
-    share = 100 * first["surge"] / bins["surge"].sum()
+    """Q5: how much of the surge class sits on the smallest medians."""
+    smallest = bins.iloc[0]
+    share = 100 * smallest["surge"] / bins["surge"].sum()
     return (
-        f"{share:.1f} percent of all surges are judged against a 12-month median of 2 patients or "
-        "fewer, where one or two patients decide the level (section 9, Figure 5)."
+        f"**Q5, small medians.** {share:.1f} percent of all surges are compared with a 12-month "
+        f"median of {smallest['12-month median']} patients (Section 9, Figure 5)."
     )
 
 
@@ -248,7 +293,8 @@ def finding_reference(references: Mapping[str, pd.DataFrame]) -> str:
         f"{balanced_accuracy(recalls):.3f} on {split}" for split, recalls in references.items()
     )
     return (
-        f"Repeating the previous month's level gives a balanced accuracy of {scores} (section 12)."
+        "**Q6, previous month.** Repeating the previous month's level gives a balanced accuracy of "
+        f"{scores} (Section 12)."
     )
 
 
