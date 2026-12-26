@@ -12,7 +12,8 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import suppress
 from pathlib import Path
 
 import pandas as pd
@@ -145,46 +146,77 @@ FlowerEngine(root, train=train).run(everyone_online(root), 0, out)
 """
 
 
+def wait_for(ready: Callable[[], bool], program: subprocess.Popen[bytes]) -> None:
+    """Wait until a program that is still running has come to a certain point."""
+    give_up = time.monotonic() + 90
+    while not ready():
+        assert program.poll() is None and time.monotonic() < give_up, "never came to this point"
+        time.sleep(0.01)
+
+
+def stop_again_and_again(program: subprocess.Popen[bytes]) -> int:
+    """Send the system's stop signal until the program has ended, and return its status."""
+    give_up = time.monotonic() + 60
+    while program.poll() is None:
+        assert time.monotonic() < give_up, "the program did not end"
+        program.send_signal(signal.SIGTERM)
+        time.sleep(0.05)
+    return program.returncode
+
+
+def is_starting_ray(program: subprocess.Popen[bytes]) -> bool:
+    """Say whether Ray is just starting its own processes, which come before the workers."""
+    with suppress(psutil.Error):
+        children = psutil.Process(program.pid).children(recursive=True)
+        return any("gcs_server" in "".join(child.cmdline()[:1]) for child in children)
+    return False
+
+
 @pytest.mark.parametrize(
-    ("sent", "train", "grace", "status"),
+    ("sent", "moment", "train", "grace"),
     [
-        (signal.SIGINT, "takes_three_seconds", "30", -signal.SIGINT),
-        (signal.SIGTERM, "never_ends", "2", 128 + signal.SIGTERM),
+        (signal.SIGINT, "training", "takes_three_seconds", "30"),
+        (signal.SIGTERM, "training", "never_ends", "2"),
+        (signal.SIGTERM, "start", "never_ends", "2"),
     ],
-    ids=["ctrl_c", "stop_signal_and_a_stuck_station"],
+    ids=["ctrl_c", "stop_signal_and_a_stuck_station", "stop_signal_while_ray_starts"],
 )
-def test_a_run_stopped_during_training_ends_and_leaves_nothing_behind(
+def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     small_dataset: Path,
     tmp_path: Path,
     scratch: Path,
     sent: signal.Signals,
+    moment: str,
     train: str,
     grace: str,
-    status: int,
 ) -> None:
-    """The stop comes while two stations are training. The program ends by itself with the usual
-    status, even when a station would train forever. None of its processes is left at that moment,
-    nor its scratch folder."""
+    """The stop comes while two stations are training, or while Ray starts and has not let Python
+    run for some seconds. The program ends by itself with the usual status, even when a station
+    would train forever, and when the stop signal is repeated until the end. Its log says why. None
+    of its processes is left at that moment, nor one of its temporary folders."""
     training, out = tmp_path / "training", tmp_path / "run"
     program = subprocess.Popen(
         [sys.executable, "-c", RUN_ALONE, str(small_dataset), str(out), train, grace, str(scratch)],
-        env={**os.environ, TRAINING_VARIABLE: str(training)},
+        env={**os.environ, TRAINING_VARIABLE: str(training), "TMPDIR": str(scratch)},
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
     try:
-        give_up = time.monotonic() + 90
-        while not training.exists():
-            assert program.poll() is None and time.monotonic() < give_up, "no station trained"
-            time.sleep(0.1)
+        if moment == "training":
+            wait_for(training.exists, program)
+        else:
+            wait_for(lambda: is_starting_ray(program), program)
         started = psutil.Process(program.pid).children(recursive=True)
-        program.send_signal(sent)
         if sent == signal.SIGTERM:
-            # Some programs, such as timeout, send it twice.
+            assert stop_again_and_again(program) == 128 + signal.SIGTERM
+        else:
             program.send_signal(sent)
-        assert program.wait(timeout=60) == status
+            assert program.wait(timeout=60) == -sent
     finally:
         program.kill()
     assert started and not any(ending._is_running(process) for process in started)
-    assert not list(scratch.iterdir())
+    assert not [path for path in scratch.iterdir() if path.name.startswith(("ray-", "attempts-"))]
     assert not out.exists()
+    [log] = tmp_path.rglob("log.txt")
+    reason = "KeyboardInterrupt" if sent == signal.SIGINT else "SystemExit"
+    assert f"stopped: {reason}" in log.read_text()
