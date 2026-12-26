@@ -56,6 +56,12 @@ CELL_COLUMNS = [
 ]
 
 
+WHERE_WORKBOOKS_GO = (
+    "Run ambagai from the repository root, and copy the dataset folder (the 31 workbooks listed "
+    "in data/lrd-manifest.json; ask the repository owner for it) into data/raw/."
+)
+
+
 class IngestError(RuntimeError):
     """The raw workbooks do not have the layout the pipeline expects."""
 
@@ -139,7 +145,7 @@ def find_workbooks(raw_dir: Path) -> list[RawFile]:
             same medicine name.
     """
     if not raw_dir.is_dir():
-        raise IngestError(f"raw data directory {raw_dir} does not exist")
+        raise IngestError(f"raw data directory {raw_dir} does not exist. {WHERE_WORKBOOKS_GO}")
     files = [p for p in sorted(raw_dir.rglob("*.xlsx")) if not p.name.startswith("~$")]
     found: dict[str, RawFile] = {}
     for path in files:
@@ -150,7 +156,7 @@ def find_workbooks(raw_dir: Path) -> list[RawFile]:
             )
         found[medicine] = RawFile(path, medicine, sha256_of(path), path.stat().st_size)
     if not found:
-        raise IngestError(f"no .xlsx workbooks found under {raw_dir}")
+        raise IngestError(f"no .xlsx workbooks found under {raw_dir}. {WHERE_WORKBOOKS_GO}")
     return [found[name] for name in sorted(found)]
 
 
@@ -388,3 +394,55 @@ def block_table(cells: pd.DataFrame) -> pd.DataFrame:
     """
     keys = ["medicine", "sheet", "band", "position", "row0", "col0"]
     return cells.groupby(keys, sort=True).size().rename("n_rows").reset_index()
+
+
+def compare_with_manifest(
+    files: list[RawFile], manifest: dict[str, object]
+) -> tuple[list[str], list[str]]:
+    """Name the manifest workbooks that are missing and the workbooks the manifest does not list.
+
+    Files are matched by SHA-256, so a renamed copy still matches and an edited copy does not.
+
+    Args:
+        files: The workbooks found under the raw directory.
+        manifest: ``data/lrd-manifest.json`` as read from disk.
+
+    Returns:
+        ``(missing, unknown)``: manifest file names with no matching workbook, and the paths of
+        workbooks whose hash the manifest does not list, both sorted.
+    """
+    listed = manifest.get("files", [])
+    assert isinstance(listed, list)
+    by_hash = {str(entry["sha256"]): str(entry["filename"]) for entry in listed}
+    found = {raw.sha256 for raw in files}
+    missing = sorted(name for sha, name in by_hash.items() if sha not in found)
+    unknown = sorted(str(raw.path) for raw in files if raw.sha256 not in by_hash)
+    return missing, unknown
+
+
+def require_manifest_workbooks(files: list[RawFile], manifest: dict[str, object]) -> None:
+    """Stop before any reading when the workbooks are not exactly the ones the manifest lists.
+
+    Args:
+        files: The workbooks found under the raw directory.
+        manifest: ``data/lrd-manifest.json`` as read from disk.
+
+    Raises:
+        IngestError: Naming every missing workbook and every unlisted or changed one, with what
+            to do about each.
+    """
+    missing, unknown = compare_with_manifest(files, manifest)
+    if not missing and not unknown:
+        return
+    lines = []
+    if missing:
+        lines.append(f"{len(missing)} workbook(s) listed in data/lrd-manifest.json are missing:")
+        lines.extend(f"  - {name}" for name in missing)
+    if unknown:
+        lines.append(
+            f"{len(unknown)} workbook(s) are not in data/lrd-manifest.json (a different or "
+            "edited copy, or a new file):"
+        )
+        lines.extend(f"  - {path}" for path in unknown)
+    lines.append(WHERE_WORKBOOKS_GO)
+    raise IngestError("\n".join(lines))
