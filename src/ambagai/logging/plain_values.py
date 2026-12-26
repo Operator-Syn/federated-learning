@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-import os
+import re
 from collections.abc import Mapping, Set
 from functools import cache
 from pathlib import Path, PurePath
@@ -14,15 +14,32 @@ import numpy as np
 _DIGITS = 8
 
 
-@cache
-def _home() -> str | None:
+def _home() -> PurePath | None:
     """Return this user's home folder, or None when there is none to hide."""
     try:
         home = Path.home()
     except RuntimeError:
         return None
     # A home of "/" would match the start of every path.
-    return None if home == Path(home.anchor) else str(home)
+    return None if home == Path(home.anchor) else home
+
+
+@cache
+def _pattern(home: PurePath) -> re.Pattern[str]:
+    """Build the search for a home folder.
+
+    Args:
+        home: the folder.
+
+    Returns:
+        A pattern for each way a text can write it: as it is, with forward slashes, and with the
+        doubled backslashes that Python puts into error texts on Windows. A longer name that only
+        starts alike, such as ``/home/anna`` for ``/home/ann``, does not match.
+    """
+    plainly = str(home)
+    forms = {plainly, home.as_posix(), plainly.replace("\\", "\\\\")}
+    longest_first = sorted(forms, key=len, reverse=True)
+    return re.compile(rf"(?:{'|'.join(map(re.escape, longest_first))})(?![\w-]|\.\w)")
 
 
 def hide_home(text: str) -> str:
@@ -36,10 +53,7 @@ def hide_home(text: str) -> str:
         becomes ``~/repo/a.py``.
     """
     home = _home()
-    if home is None:
-        return text
-    # With the separator, so that /home/ann does not match inside /home/anna.
-    return text.replace(home + os.sep, "~" + os.sep)
+    return text if home is None else _pattern(home).sub("~", text)
 
 
 def _plain_number(value: float) -> float | str:
@@ -77,6 +91,7 @@ def plain(value: object) -> object:
         return sorted((plain(item) for item in value), key=str)
     if isinstance(value, list | tuple):
         return [plain(item) for item in value]
-    if isinstance(value, str | PurePath):
-        return hide_home(str(value))
+    if isinstance(value, PurePath):
+        # Written the same way on every system.
+        return hide_home(value.as_posix())
     return hide_home(str(value))

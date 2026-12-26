@@ -15,6 +15,7 @@ One process writes one command's log at a time. Runs side by side are separate p
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from types import TracebackType
 
@@ -28,6 +29,20 @@ EVENTS_FILE = "events.jsonl"
 _LOG = logging.getLogger(__name__)
 
 
+def _finish_last_line(path: Path) -> None:
+    """Add the line break that a power cut can leave out, so the next event gets its own line.
+
+    Args:
+        path: a log file, which need not exist.
+    """
+    if not path.is_file() or path.stat().st_size == 0:
+        return
+    with path.open("rb+") as stream:
+        stream.seek(-1, os.SEEK_END)
+        if stream.read(1) != b"\n":
+            stream.write(b"\n")
+
+
 def _file_output(path: Path, level: str, form: logging.Formatter) -> logging.FileHandler:
     """Open one log file, adding to it when it exists.
 
@@ -39,7 +54,9 @@ def _file_output(path: Path, level: str, form: logging.Formatter) -> logging.Fil
     Returns:
         The open output, not connected yet.
     """
-    handler = logging.FileHandler(path, encoding="utf-8")
+    _finish_last_line(path)
+    # A character that UTF-8 cannot hold is written as its code instead of losing the line.
+    handler = logging.FileHandler(path, encoding="utf-8", errors="backslashreplace")
     handler.setLevel(level)
     handler.setFormatter(form)
     return handler
@@ -70,7 +87,8 @@ class LogFiles:
         Warnings also stay visible on the screen, unless something shows them there already.
 
         Raises:
-            OSError: when a file cannot be opened; a command without a log must not start.
+            OSError: when a file cannot be opened. A command does not start without a log, because
+                what it does could not be explained afterwards.
         """
         text = _file_output(self.folder / LOG_FILE, self.level, TextFormat())
         try:

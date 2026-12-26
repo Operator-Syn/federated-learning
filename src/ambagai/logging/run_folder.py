@@ -6,8 +6,10 @@ folder named ``seed_<k>`` is always a complete run, and a run that was stopped a
 only an ``unfinished_`` folder. Starting that run again begins from an empty folder.
 
 A finished run is never overwritten: starting it again stops with a message, whatever the settings.
-Two processes cannot work in one folder either: the first one holds a lock on ``log.txt``, which the
-system releases by itself when the process ends for any reason.
+Two processes cannot work in one folder either: the first one holds ``unfinished_seed_<k>.lock``,
+beside the folder. The run gives the lock up when it ends, and the system does it when the process
+is killed. The lock file is outside the folder because Windows does not rename a folder with an open
+file in it; for the same reason ``log.txt`` is closed just before the rename.
 
 Use it as a context manager::
 
@@ -19,20 +21,20 @@ Use it as a context manager::
 
 from __future__ import annotations
 
-import fcntl
 import logging
 import os
 import re
 import shutil
+import sys
 import time
 from collections.abc import Mapping
 from pathlib import Path
 from types import TracebackType
-from typing import TextIO, cast
 
 from ambagai.availability.files import AVAILABILITY_FILE, TIERS_FILE
 from ambagai.config.loader import RESOLVED_FILENAME, save_resolved_config
 from ambagai.config.schema import ResolvedConfig
+from ambagai.logging.file_lock import FileLock, LockTakenError
 from ambagai.logging.final_model import FINAL_MODEL_FILE
 from ambagai.logging.provenance import (
     PROVENANCE_FILE,
@@ -47,6 +49,7 @@ from ambagai.timing.timing_file import TIMING_FILENAME
 
 LOG_FILE = "log.txt"
 UNFINISHED_PREFIX = "unfinished_"
+LOCK_SUFFIX = ".lock"
 _EXPERIMENT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
 
@@ -131,47 +134,81 @@ def _refuse_existing(final: Path) -> None:
         )
 
 
-def _in_use(working: Path) -> bool:
-    """Whether a running process holds the lock on a working folder's ``log.txt``."""
-    log_file = working / LOG_FILE
-    if not log_file.is_file():
-        return False
-    with log_file.open("rb") as stream:
-        try:
-            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return True
-    return False
+def _remove_empty_folder(folder: Path) -> None:
+    """Remove a folder with nothing in it, if there is one.
 
-
-def _empty_working_folder(final: Path) -> Path:
-    """Create the folder a run works in, clearing what a stopped run left there.
-
-    Args:
-        final: the run's final folder.
-
-    Returns:
-        ``unfinished_<name>`` beside it, empty.
+    Windows does not rename a folder onto an existing one, even when that one is empty.
 
     Raises:
-        RunFolderError: when another process is working in it.
+        OSError: when the folder has something in it; the system never removes such a folder here.
     """
-    working = final.with_name(UNFINISHED_PREFIX + final.name)
-    busy = RunFolderError(f"another process is running this run in {working}")
-    if working.exists():
-        if _in_use(working):
-            raise busy
-        shutil.rmtree(working)
+    if folder.is_dir():
+        folder.rmdir()
+
+
+def _working_folder(final: Path) -> Path:
+    """Return the folder a run works in, ``unfinished_<name>`` beside its final folder."""
+    return final.with_name(UNFINISHED_PREFIX + final.name)
+
+
+def _lock_working_folder(working: Path) -> FileLock:
+    """Reserve a working folder for this process.
+
+    Args:
+        working: the ``unfinished_`` folder; it does not have to exist yet.
+
+    Returns:
+        The lock, held until it is released or the process ends.
+
+    Raises:
+        RunFolderError: when another process is working in the folder.
+    """
+    working.parent.mkdir(parents=True, exist_ok=True)
     try:
-        working.mkdir(parents=True)
-    except FileExistsError as error:  # another process was faster
-        raise busy from error
-    return working
+        return FileLock(working.with_name(working.name + LOCK_SUFFIX))
+    except LockTakenError as error:
+        raise RunFolderError(f"another process is running this run in {working}") from error
 
 
-def _flush_to_disk(path: Path) -> None:
-    """Make the system write a file or folder to the disk now instead of some seconds later."""
-    descriptor = os.open(path, os.O_RDONLY)
+def _empty_folder(folder: Path) -> None:
+    """Create a folder, clearing what a stopped run left there.
+
+    Args:
+        folder: the working folder, already locked by this process.
+
+    Raises:
+        RunFolderError: when the old content cannot be removed, for example because a file is open
+            in another program on Windows.
+    """
+    try:
+        if folder.exists():
+            shutil.rmtree(folder)
+        folder.mkdir()
+    except OSError as error:
+        raise RunFolderError(
+            f"could not clear {folder}, left by a stopped run; close any program that has a file "
+            f"of it open: {error}"
+        ) from error
+
+
+def _flush_file(path: Path) -> None:
+    """Make the system write a file to the disk now instead of some seconds later."""
+    # Opened for writing too, because Windows only flushes a file that can be written.
+    descriptor = os.open(path, os.O_RDWR)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _flush_names(folder: Path) -> None:
+    """Make the system write a folder's list of names to the disk now.
+
+    Windows cannot open a folder for this and looks after the list itself, so nothing is done there.
+    """
+    if sys.platform == "win32":
+        return
+    descriptor = os.open(folder, os.O_RDONLY)
     try:
         os.fsync(descriptor)
     finally:
@@ -184,19 +221,14 @@ def _flush_folder(folder: Path) -> None:
     Without it a power cut just after the last step could leave the final name on empty files.
     """
     for path in sorted(folder.iterdir()):
-        _flush_to_disk(path)
-    _flush_to_disk(folder)
+        _flush_file(path)
+    _flush_names(folder)
 
 
 # ---------------------------------------------------------------------------------------- log.txt
 def _open_log(folder: Path) -> logging.Logger:
-    """Return a logger that writes to ``log.txt`` and nowhere else, with times in UTC.
-
-    The file stays locked until :func:`_close_log`, which marks the folder as in use.
-    """
+    """Return a logger that adds to ``log.txt`` and writes nowhere else, with times in UTC."""
     handler = logging.FileHandler(folder / LOG_FILE, encoding="utf-8")
-    # The handler opened its file just now, so the stream is there.
-    fcntl.flock(cast(TextIO, handler.stream), fcntl.LOCK_EX | fcntl.LOCK_NB)
     formatter = logging.Formatter("%(asctime)sZ %(levelname)s %(message)s", "%Y-%m-%dT%H:%M:%S")
     formatter.converter = time.gmtime
     handler.setFormatter(formatter)
@@ -223,18 +255,23 @@ class RunFolder:
     """
 
     def __init__(
-        self, working: Path, final: Path, config: ResolvedConfig, record: dict[str, object]
+        self,
+        final: Path,
+        config: ResolvedConfig,
+        record: dict[str, object],
+        lock: FileLock,
     ) -> None:
         """Wrap a prepared working folder.
 
         Args:
-            working: the ``unfinished_`` folder.
-            final: the final folder.
+            final: the final folder; its ``unfinished_`` folder exists and is empty.
             config: the run's config.
             record: the run's provenance so far.
+            lock: the lock on the working folder, released when the run ends.
         """
-        self.path = working
-        self.log = _open_log(working)
+        self.path = _working_folder(final)
+        self.log = _open_log(self.path)
+        self._lock = lock
         self._final = final
         self._config = config
         self._provenance = record
@@ -266,7 +303,7 @@ class RunFolder:
         if missing:
             raise RunFolderError(f"the run folder is incomplete, missing: {', '.join(missing)}")
         self._take_final_name()
-        _close_log(self.log)
+        self._lock.release()
         return self.path
 
     def _check_summary(self, summary: RunSummary) -> None:
@@ -286,15 +323,21 @@ class RunFolder:
         """Rename the working folder, after its content is safely on the disk.
 
         Raises:
-            RunFolderError: when the final place was filled in the meantime.
+            RunFolderError: when the final place was filled in the meantime, or the system refuses.
         """
-        _flush_folder(self.path)
         _refuse_existing(self._final)
+        # Closed first: its last line has to be flushed, and Windows keeps a folder with an open
+        # file where it is.
+        _close_log(self.log)
         try:
+            _flush_folder(self.path)
+            _remove_empty_folder(self._final)
             os.rename(self.path, self._final)
         except OSError as error:
+            # The run stays unfinished, and its log has to say why.
+            self.log = _open_log(self.path)
             raise RunFolderError(f"could not move the run to {self._final}: {error}") from error
-        _flush_to_disk(self._final.parent)
+        _flush_names(self._final.parent)
         self.path = self._final
 
     def __enter__(self) -> RunFolder:
@@ -307,7 +350,7 @@ class RunFolder:
         error: BaseException | None,
         trace: TracebackType | None,
     ) -> None:
-        """Note in ``log.txt`` why an unfinished run ended, and close the log.
+        """Note in ``log.txt`` why an unfinished run ended, close the log and give up the lock.
 
         Args:
             kind: the type of the error that stopped the run, or None.
@@ -320,6 +363,7 @@ class RunFolder:
         if kind is not None and not self.finished:
             self.log.error("stopped: %s: %s", kind.__name__, error)
         _close_log(self.log)
+        self._lock.release()
         if kind is None and not self.finished:
             raise RunFolderError(f"the run ended without finish(); it stays in {self.path}")
 
@@ -340,14 +384,24 @@ def start_run(
         The folder, ready for the run's files.
 
     Raises:
-        RunFolderError: when ``out_dir`` already holds a run.
+        RunFolderError: when ``out_dir`` already holds a run or another process is running it.
         ProvenanceError: when a data manifest is missing. Nothing is created then.
     """
     _refuse_existing(out_dir)
     record = start_provenance(config, seed, manifests)
-    working = _empty_working_folder(out_dir)
-    run = RunFolder(working, out_dir, config, record)
-    save_resolved_config(config, working)
-    write_provenance(working, record)
+    working = _working_folder(out_dir)
+    lock = _lock_working_folder(working)
+    try:
+        # Looked at again under the lock: another process may have finished this run between the
+        # first look and the lock, and the whole run would be done for nothing.
+        _refuse_existing(out_dir)
+        _empty_folder(working)
+        save_resolved_config(config, working)
+        write_provenance(working, record)
+        run = RunFolder(out_dir, config, record, lock)
+    except BaseException:
+        # Nobody has the run yet to close it, so the lock is given up here.
+        lock.release()
+        raise
     run.log.info("started %s, seed %d", record["condition_id"], seed)
     return run

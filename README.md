@@ -42,7 +42,7 @@ make spec                # build the technical specification PDF
 | `docs/thesis-additions/` | explanations and draft text for work that may be added to the thesis |
 | `docs/mechanism_review.md` | Objective 1 record: the five criteria against F3AST, RBCS-F and E3CS; filled in M5 |
 | `src/ambagai_eda/` | reusable logic behind the notebooks, organised by concern: `workspace` (paths), `runtime` (environment), `data` (generators), `viz` (figures), `eda` (the exploratory analysis). The simulation package lives in `src/ambagai/` |
-| `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, `data/` (`ambagai data build`, `ambagai data report`) at M1, and `availability/` (tiers and scenarios S0 to S4) and `timing/` (station speeds, round time, deadline, round duration) at M2, and `models/` (MLP, LSTM), `training/` (one station, and the pooled reference), `selection/` (the interface, the baseline and FedAvg) `logging/` (run folders) and `engine/` (the training rounds and `ambagai run`) at M3; the adapted mechanisms and the remaining metrics, stats, experiments and reporting modules are documented stubs until their milestones. Default engine: `flower`; its adapter follows in its own pull request, and until then runs use `engine.name=native` |
+| `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, `data/` (`ambagai data build`, `ambagai data report`) at M1, and `availability/` (tiers and scenarios S0 to S4) and `timing/` (station speeds, round time, deadline, round duration) at M2, and `models/` (MLP, LSTM), `training/` (one station, and the pooled reference), `selection/` (the interface, the baseline and FedAvg), `logging/` (run folders) and `engine/` (the training rounds and `ambagai run`) at M3; the adapted mechanisms and the remaining metrics, stats, experiments and reporting modules are documented stubs until their milestones. Default engine: `flower`, with `native` selectable through `engine.name` |
 | `configs/` | simulation configuration: `base.yaml` holds every default, with scenario, mechanism, model and experiment overlays alongside it |
 | `tests/` | pytest suite: config schema, loader, derived values, registry, CLI and `.gitignore` coverage |
 | `notebooks/` | workspace; cells hold configuration and calls only, and outputs are stripped before commit |
@@ -75,6 +75,20 @@ uv run ambagai data build     # ends with "checks: 48 passed, 0 failed, ..."
 uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/
 make check                    # lint, types and tests; the workbook tests run too
 ```
+
+On Windows, get the code in Git Bash with these lines in place of the first two. The names of many
+papers under `docs/` hold a colon, which Windows does not allow, so they are left out:
+
+```bash
+git clone --no-checkout -c core.protectNTFS=false https://github.com/Operator-Syn/federated-learning.git
+cd federated-learning
+git sparse-checkout set --no-cone '/*' '!*.pdf'
+git checkout main
+```
+
+The setting holds for this clone only. Windows has no `make`; `uv run pytest` runs the tests.
+Add `--set engine.name=native` to `ambagai run`: Flower runs its simulation on Ray, which has no
+Windows version for Python 3.13.
 
 The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
 (a month header it cannot read, a station name it does not know, text where a count belongs, a
