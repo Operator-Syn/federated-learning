@@ -74,4 +74,25 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "Yes, they're right"; "then it's a typo")
 - **Supporting runs:** none (reference data)
 
+## 2026-12-26: Station ids stay local (#18) and year relabels stay in the config (#20)
+
+- **Date:** 2026-12-26
+- **Decision:** Two accepted deviations from the M1 issue wording. #18: the station id map stays local in the git-ignored `data/interim/station_ids.csv` instead of a committed `data/reference/station_ids.csv`, because the repository is public and station names stay off GitHub; the build recreates the same map from the workbooks alone. #20: the band year relabels and month misspellings are read from the config (`data.year_relabel`, `data.amlodipine10_band2_year`, `data.month_misspellings`, plan chapter 04), the one source; `data/reference/year_rules.yaml` records the same rules with their reasons, and `tests/test_data_reference.py` keeps the two equal.
+- **Decided by:** Yash (Dec 26: "Yes to all three", answering whether to keep station ids off GitHub, show Operator-Syn as the commit author, and keep the year relabels in the config)
+- **Supporting runs:** `tests/test_data_reference.py`; clean-clone test of 03b1575 (two fresh clones gave byte-identical outputs)
+
+## 2026-12-26: M1 commits carry the repository owner as author
+
+- **Date:** 2026-12-26
+- **Decision:** The M1 branch commits show Operator-Syn (the noreply identity main's commits already use) as author and committer. The branch history was rewritten once for this, before any pull request merged; the files are unchanged and every commit still holds one file. Nothing on main was rewritten.
+- **Decided by:** Yash (Dec 26: "Yes to all three")
+- **Supporting runs:** none (history only)
+
+## 2026-12-26: The repository stays public
+
+- **Date:** 2026-12-26
+- **Decision:** The repository stays public. Partner records and anything that names a station (the workbooks, the station id map, per-station tables and any fix to one station's cell) never go into a commit. A clone plus the dataset folder is enough to rebuild every local output with the README steps.
+- **Decided by:** Yash (Dec 26: "Keep it public"; "They just need to clone the repo with the dataset and run it")
+- **Supporting runs:** clean-clone test of 03b1575
+
 Entries for later milestones are added in the same format when decisions are made.
