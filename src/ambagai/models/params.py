@@ -29,6 +29,7 @@ is called.
 from __future__ import annotations
 
 import hashlib
+import math
 from collections.abc import Callable, Iterable, Sequence
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -264,6 +265,32 @@ def scale(params: Params, factor: float) -> Params:
     # A NumPy float64 factor would turn float32 arrays into float64; a Python float does not.
     plain = float(factor)
     return [values * plain for values in params]
+
+
+def distance(left: Params, right: Params) -> float:
+    """Say how far two parameter lists are apart, as one number.
+
+        distance = sqrt( (l1 - r1)^2 + (l2 - r2)^2 + ... )
+
+    With the values 4 and 6 against 1 and 2 the differences are 3 and 4, so the distance is
+    sqrt(9 + 16) = 5. The log uses it for how much a station changed the model it received.
+
+    Args:
+        left: The first list.
+        right: The second list, with the same shapes.
+
+    Returns:
+        The distance; NaN or infinite when a value is.
+
+    Raises:
+        ParamsError: when the lists do not have the same shapes.
+    """
+    # A broken update may hold infinite values. They are meant to show in the result, not to warn.
+    with np.errstate(over="ignore", invalid="ignore"):
+        squares = [
+            float(np.square(values.astype(np.float64)).sum()) for values in subtract(left, right)
+        ]
+    return math.sqrt(sum(squares))
 
 
 # --------------------------------------------------------------------------- fingerprint

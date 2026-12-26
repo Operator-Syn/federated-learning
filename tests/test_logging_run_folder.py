@@ -16,10 +16,14 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.logging import run_folder
 from ambagai.logging.file_lock import FileLock
 from ambagai.logging.final_model import read_final_model
+from ambagai.logging.log_files import LogFiles
 from ambagai.logging.provenance import ProvenanceError
+from ambagai.logging.read_events import read_events, without_clock
 from ambagai.logging.run_folder import (
     RunFolderError,
+    earlier_tries,
     expected_files,
+    log_of_stopped_run,
     missing_files,
     run_folder_path,
     start_run,
@@ -47,7 +51,7 @@ def test_a_finished_run_has_every_file_of_the_plan(tmp_path: Path) -> None:
     assert do_run(out_dir, config) == out_dir
     assert names(tmp_path) == ["seed_0"]
     assert names(out_dir) == [
-        "availability.npy", "config.resolved.yaml", "final_model.pt", "log.txt",
+        "availability.npy", "config.resolved.yaml", "events.jsonl", "final_model.pt", "log.txt",
         "mechanism_state.parquet", "provenance.json", "rounds.parquet", "station_rounds.parquet",
         "summary.json", "tiers.json", "timing.json", "training_failures.parquet",
     ]  # fmt: skip
@@ -56,7 +60,7 @@ def test_a_finished_run_has_every_file_of_the_plan(tmp_path: Path) -> None:
     assert json.loads((out_dir / "timing.json").read_text())["B"] == 30_220
     assert set(read_final_model(out_dir)) == {"0", "1"}
     log = (out_dir / "log.txt").read_text()
-    assert "INFO started baseline_fedavg_S2_K10_" in log and "finished 12 rounds" in log
+    assert "INFO started run baseline_fedavg_S2_K10_" in log and "INFO finished run" in log
 
 
 def test_a_noise_run_also_has_the_noise_files(tmp_path: Path) -> None:
@@ -67,10 +71,14 @@ def test_a_noise_run_also_has_the_noise_files(tmp_path: Path) -> None:
 
 
 def test_two_runs_differ_only_in_their_times(tmp_path: Path) -> None:
-    """The same seed gives the same bytes in every file but the provenance and the log."""
-    first, second = (snapshot(do_run(tmp_path / name, baseline_config())) for name in "ab")
+    """The same seed gives the same bytes in every file but the provenance and the log, and the
+    same events once the times are left out."""
+    folders = [do_run(tmp_path / name, baseline_config()) for name in "ab"]
+    first, second = map(snapshot, folders)
     different = {name for name in first if first[name] != second[name]}
-    assert different <= {"provenance.json", "log.txt"}
+    assert different <= {"provenance.json", "log.txt", "events.jsonl"}
+    events = [without_clock(read_events(folder / "events.jsonl")) for folder in folders]
+    assert events[0] == events[1]
 
 
 def test_switched_off_files_are_not_expected() -> None:
@@ -86,23 +94,26 @@ def test_switched_off_files_are_not_expected() -> None:
 @pytest.mark.parametrize("error", [ValueError("no more"), KeyboardInterrupt()])
 def test_a_stopped_run_does_not_get_the_final_name(tmp_path: Path, error: BaseException) -> None:
     """The folder stays unfinished, its log says why, and the error goes on."""
-    with pytest.raises(type(error)), start_run(tmp_path / "seed_0", baseline_config(), 0, {}):
+    with pytest.raises(type(error)), start_run(tmp_path / "seed_0", baseline_config(), 0):
         raise error
     assert names(tmp_path) == ["unfinished_seed_0"]
     log = (tmp_path / "unfinished_seed_0" / "log.txt").read_text()
     assert f"ERROR stopped: {type(error).__name__}" in log
 
 
-def test_a_restarted_run_keeps_nothing_of_the_stopped_one(tmp_path: Path) -> None:
-    """A stopped run with other settings in the same place leaves no file in the new run."""
+def test_a_restarted_run_keeps_only_the_log_of_the_stopped_one(tmp_path: Path) -> None:
+    """A stopped run with other settings in the same place leaves no result in the new run."""
     out_dir = tmp_path / "seed_0"
-    with pytest.raises(ValueError), start_run(out_dir, noisy_config(0.5), 7, {}) as run:
+    with pytest.raises(ValueError), start_run(out_dir, noisy_config(0.5), 7) as run:
         fill_folder(run, noisy_config(0.5), 7)
         raise ValueError("stopped after everything but the summary")
     do_run(out_dir, baseline_config())
     clean = do_run(tmp_path / "other" / "seed_0", baseline_config())
-    assert names(out_dir) == names(clean)
-    timed = ("provenance.json", "log.txt")
+    assert names(out_dir) == sorted([*names(clean), "earlier_tries"])
+    [earlier] = earlier_tries(out_dir)
+    assert "stopped after everything" in (earlier / "log.txt").read_text()
+    assert "stopped" not in (out_dir / "log.txt").read_text()
+    timed = ("provenance.json", "log.txt", "events.jsonl")
     assert all(
         (out_dir / n).read_bytes() == (clean / n).read_bytes()
         for n in names(clean)
@@ -117,7 +128,7 @@ def test_a_killed_process_leaves_an_unfinished_run_that_can_restart(tmp_path: Pa
         "import sys, time; from pathlib import Path;"
         "from ambagai.logging.run_folder import start_run;"
         "from tests.made_up_run import baseline_config, fill_folder;"
-        "run = start_run(Path(sys.argv[1]), baseline_config(), 0, {});"
+        "run = start_run(Path(sys.argv[1]), baseline_config(), 0);"
         "fill_folder(run, baseline_config(), 0);"
         "print('at work', flush=True); time.sleep(60)"
     )
@@ -128,7 +139,7 @@ def test_a_killed_process_leaves_an_unfinished_run_that_can_restart(tmp_path: Pa
         assert process.stdout.readline() == "at work\n"
         # The lock works between processes too, not only inside this one.
         with pytest.raises(RunFolderError, match="another process"):
-            start_run(out_dir, baseline_config(), 0, {})
+            start_run(out_dir, baseline_config(), 0)
         process.kill()
     assert process.returncode != 0
     assert names(tmp_path) == ["unfinished_seed_0", "unfinished_seed_0.lock"]
@@ -160,7 +171,7 @@ def test_a_finished_run_is_never_overwritten(tmp_path: Path, second: ResolvedCon
     out_dir = do_run(tmp_path / "seed_0", baseline_config())
     before = snapshot(out_dir)
     with pytest.raises(RunFolderError, match="never overwritten"):
-        start_run(out_dir, second, 0, {})
+        start_run(out_dir, second, 0)
     assert snapshot(out_dir) == before
     assert names(tmp_path) == ["seed_0"]
 
@@ -181,7 +192,7 @@ def test_a_start_that_waited_for_the_last_step_of_another_run_is_refused(
 
     monkeypatch.setattr(run_folder, "_lock_working_folder", lock_after_the_other_run)
     with pytest.raises(RunFolderError, match="never overwritten"):
-        start_run(out_dir, config, 0, {})
+        start_run(out_dir, config, 0)
     assert names(tmp_path) == ["seed_0"]
 
 
@@ -209,16 +220,16 @@ def test_a_folder_with_other_content_is_left_alone(tmp_path: Path) -> None:
     (tmp_path / "seed_0").mkdir()
     (tmp_path / "seed_0" / "notes.txt").write_text("mine")
     with pytest.raises(RunFolderError):
-        start_run(tmp_path / "seed_0", baseline_config(), 0, {})
+        start_run(tmp_path / "seed_0", baseline_config(), 0)
     assert names(tmp_path / "seed_0") == ["notes.txt"]
 
 
 def test_two_runs_cannot_work_in_one_folder(tmp_path: Path) -> None:
     """The second start is refused while the first is at work, and the first can finish."""
     config, out_dir = baseline_config(), tmp_path / "seed_0"
-    with start_run(out_dir, config, 0, {}) as run:
+    with start_run(out_dir, config, 0) as run:
         with pytest.raises(RunFolderError, match="another process"):
-            start_run(out_dir, config, 0, {})
+            start_run(out_dir, config, 0)
         run.finish(fill_folder(run, config, 0))
     assert missing_files(out_dir, config) == []
 
@@ -231,7 +242,7 @@ def test_a_run_without_one_of_its_files_cannot_finish(tmp_path: Path, name: str,
     config = baseline_config()
     with (
         pytest.raises(RunFolderError, match=f"incomplete, missing: {name}"),
-        start_run(tmp_path / "seed_0", config, 0, {}) as run,
+        start_run(tmp_path / "seed_0", config, 0) as run,
     ):
         summary = fill_folder(run, config, 0)
         (run.path / name).unlink()
@@ -247,7 +258,7 @@ def test_the_summary_of_another_run_is_refused(tmp_path: Path, change: dict[str,
     config = baseline_config()
     with (
         pytest.raises(RunFolderError, match="do not match the run"),
-        start_run(tmp_path / "seed_0", config, 0, {}) as run,
+        start_run(tmp_path / "seed_0", config, 0) as run,
     ):
         run.finish(replace(fill_folder(run, config, 0), **change))  # type: ignore[arg-type]
     assert "summary.json" not in names(tmp_path / "unfinished_seed_0")
@@ -257,18 +268,62 @@ def test_forgetting_to_finish_is_an_error(tmp_path: Path) -> None:
     """Otherwise a loop that returns early would look like a success."""
     with (
         pytest.raises(RunFolderError, match="without finish"),
-        start_run(tmp_path / "seed_0", baseline_config(), 0, {}),
+        start_run(tmp_path / "seed_0", baseline_config(), 0),
     ):
         pass
 
 
-def test_a_missing_data_manifest_stops_the_run_before_it_starts(tmp_path: Path) -> None:
-    """Nothing is created."""
-    with pytest.raises(ProvenanceError, match="clients"):
-        start_run(
-            tmp_path / "seed_0", baseline_config(), 0, {"clients": tmp_path / "manifest.json"}
-        )
-    assert names(tmp_path) == []
+def test_a_run_that_cannot_start_leaves_a_log_that_says_why(tmp_path: Path) -> None:
+    """Here a data manifest is missing. Without the log only the screen would have said so."""
+    with (
+        pytest.raises(ProvenanceError, match="clients"),
+        start_run(tmp_path / "seed_0", baseline_config(), 0) as run,
+    ):
+        run.describe(baseline_config(), {"clients": tmp_path / "manifest.json"})
+    log = log_of_stopped_run(tmp_path / "seed_0")
+    assert log is not None and "stopped: ProvenanceError" in log.read_text()
+
+
+def test_a_run_without_its_settings_cannot_finish(tmp_path: Path) -> None:
+    """The folder would not say what was run."""
+    config = baseline_config()
+    with (
+        pytest.raises(RunFolderError, match="describe"),
+        start_run(tmp_path / "seed_0", config, 0) as run,
+    ):
+        summary = fill_folder(run, config, 0)
+        run._config = None
+        run.finish(summary)
+
+
+def test_every_stopped_try_keeps_its_own_log(tmp_path: Path) -> None:
+    """In the order they happened, through more tries than one digit can count."""
+    out_dir = tmp_path / "seed_0"
+    for number in range(1, 12):
+        with pytest.raises(ValueError), start_run(out_dir, baseline_config(), 0):
+            raise ValueError(f"try number {number}.")
+    finished = do_run(out_dir, baseline_config())
+    logs = [(folder / "log.txt").read_text() for folder in earlier_tries(finished)]
+    assert len(logs) == 11
+    assert all(f"try number {number}." in log for number, log in enumerate(logs, start=1))
+    [start] = [e for e in read_events(finished / "events.jsonl") if e["event"] == "command_started"]
+    assert start["data"]["options"]["try"] == 12
+
+
+def test_a_run_without_a_log_does_not_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Nobody could explain its results. The place is free again afterwards."""
+
+    def refuse(self: LogFiles) -> None:
+        """The disk is full."""
+        raise OSError("no space left")
+
+    monkeypatch.setattr(LogFiles, "open", refuse)
+    with pytest.raises(RunFolderError, match="could not open the log"):
+        start_run(tmp_path / "seed_0", baseline_config(), 0)
+    monkeypatch.undo()
+    do_run(tmp_path / "seed_0", baseline_config())
 
 
 # ----------------------------------------------------------------------------------------- paths
@@ -319,7 +374,8 @@ def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
 def test_provenance_in_the_folder_has_both_times(tmp_path: Path) -> None:
     """The end time is there once the run is finished, and was empty while it ran."""
     config = baseline_config()
-    with start_run(tmp_path / "seed_0", config, 0, {}) as run:
+    with start_run(tmp_path / "seed_0", config, 0) as run:
+        run.describe(config, {})
         started = json.loads((run.path / "provenance.json").read_text())
         folder = run.finish(fill_folder(run, config, 0))
     ended = json.loads((folder / "provenance.json").read_text())

@@ -24,7 +24,7 @@ from ambagai.config.schema import TrainConfig
 from ambagai.engine.attempts import StationTraining, train_station
 from ambagai.engine.seeds import SeedStreams
 from ambagai.models.base import Classifier
-from ambagai.models.params import Params, is_finite
+from ambagai.models.params import Params, distance, is_finite
 from ambagai.training.examples import Examples
 from ambagai.training.local import LocalUpdate, local_train
 
@@ -37,11 +37,15 @@ class RoundUpdates:
         accepted: the usable models by station position, in the order the stations were selected.
         rejected: returned stations whose model was left out.
         train_loss: mean training loss of every returned station; NaN for one without rows.
+        epoch_losses: the same for each local epoch; empty for a station without rows.
+        update_sizes: how far every returned model is from the one that was sent, w(s, t) - w(t).
     """
 
     accepted: dict[int, Params]
     rejected: list[int]
     train_loss: dict[int, float]
+    epoch_losses: dict[int, tuple[float, ...]]
+    update_sizes: dict[int, float]
 
     @property
     def aggregated(self) -> list[int]:
@@ -99,11 +103,12 @@ def skipped_stations(trainings: Mapping[int, StationTraining]) -> list[int]:
     return [station for station, training in trainings.items() if training.update is None]
 
 
-def check_updates(updates: Mapping[int, LocalUpdate]) -> RoundUpdates:
+def check_updates(updates: Mapping[int, LocalUpdate], sent: Params) -> RoundUpdates:
     """Separate the usable models from the broken ones.
 
     Args:
         updates: every returned update by station position.
+        sent: w(t), the model every station started from.
 
     Returns:
         The checked updates.
@@ -113,4 +118,8 @@ def check_updates(updates: Mapping[int, LocalUpdate]) -> RoundUpdates:
         accepted={station: updates[station].params for station, ok in usable.items() if ok},
         rejected=[station for station, ok in usable.items() if not ok],
         train_loss={station: update.mean_loss for station, update in updates.items()},
+        epoch_losses={station: update.epoch_losses for station, update in updates.items()},
+        update_sizes={
+            station: distance(update.params, sent) for station, update in updates.items()
+        },
     )

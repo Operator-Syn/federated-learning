@@ -17,11 +17,12 @@ from __future__ import annotations
 import signal
 import threading
 import time
-from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager, suppress
-from types import FrameType
+from collections.abc import Callable, Iterable
+from contextlib import suppress
 
 import psutil
+
+from ambagai.stop_signal import in_main_thread, stops_in_good_order
 
 # Seconds Flower gets to end by itself. The stations that are training finish first, which takes
 # milliseconds.
@@ -36,49 +37,6 @@ _LOOK_EVERY_S = 0.2
 _BUSY_WORKER = "ray::ClientAppActor.run"
 # How the names of all workers begin, and those of two helpers without which Ray stops altogether.
 _WORKER_OR_HELPER = "ray::"
-
-
-def _leave(number: int, frame: FrameType | None) -> None:
-    """Exit with the status that shells use for a signal, so that the clean-up runs.
-
-    Args:
-        number: the signal.
-        frame: where the program was; not used.
-
-    Raises:
-        SystemExit: always.
-    """
-    # Some programs send the stop signal again and again. Once is enough.
-    signal.signal(number, signal.SIG_IGN)
-    raise SystemExit(128 + number)
-
-
-def _in_main_thread() -> bool:
-    """Say whether this is the main thread, the only one that may handle signals."""
-    return threading.current_thread() is threading.main_thread()
-
-
-@contextmanager
-def _in_good_order() -> Iterator[None]:
-    """Have the system's stop signal raise ``SystemExit`` instead of ending the program at once.
-
-    After such a signal it stays ignored for good: the program is on its way out, and a second one
-    would cut short what is left to do, such as deleting folders and writing the reason in the log.
-
-    Raises:
-        SystemExit: on the stop signal.
-    """
-    if not _in_main_thread():
-        yield
-        return
-    afterwards = signal.signal(signal.SIGTERM, _leave)
-    try:
-        yield
-    except SystemExit:
-        afterwards = signal.SIG_IGN
-        raise
-    finally:
-        signal.signal(signal.SIGTERM, afterwards)
 
 
 def _started_processes() -> set[psutil.Process]:
@@ -167,7 +125,7 @@ def _end_everything(
         stopped: tells the server to stop.
         others: processes that were there before Flower started.
     """
-    if _in_main_thread():
+    if in_main_thread():
         # The run is ending anyway, and this always comes to an end.
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
     stopped.set()
@@ -202,7 +160,7 @@ def run_to_the_end(simulate: Callable[[], None], stopped: threading.Event) -> No
             stopped.set()
 
     thread = threading.Thread(target=run, name="flower-simulation")
-    with _in_good_order():
+    with stops_in_good_order():
         thread.start()
         try:
             stopped.wait()

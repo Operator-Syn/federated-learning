@@ -178,20 +178,48 @@ def _pooled(name: str, path: Path, station_ids: Sequence[str], view: View) -> Po
     return PooledExamples(_examples(name, rows, view), stations.astype(np.int64))
 
 
-def _station_rows(files: PreparedFiles, view: View, station_id: str) -> Examples:
+def _without_id(error: Exception, station_id: str, position: int) -> str:
+    """Say what is wrong with a station's rows by its position, as everywhere in a run's log.
+
+    Args:
+        error: what went wrong; its text can hold the id, also as a part of a file's path.
+        station_id: the station.
+        position: its place among all stations, counted from 0.
+
+    Returns:
+        The text without the id.
+    """
+    return (
+        f"the training rows of station {position} (counted from 0 in the order of their folders) "
+        f"cannot be used: {str(error).replace(station_id, f'station {position}')}; "
+        "run `ambagai data build --force`"
+    )
+
+
+def _station_rows(
+    files: PreparedFiles, view: View, station_ids: Sequence[str], position: int
+) -> Examples:
     """Read the training rows of one station through a view that is already built.
 
     Args:
         files: the prepared files.
         view: how the model takes its inputs.
-        station_id: the station.
+        station_ids: every station, sorted.
+        position: which of them.
 
     Returns:
         Its training rows.
+
+    Raises:
+        PreparedDataError: when they are missing, damaged or cannot be trained on.
     """
-    return _examples(
-        station_id, pd.read_parquet(files.clients / station_id / "train.parquet"), view
-    )
+    station_id = station_ids[position]
+    try:
+        rows = pd.read_parquet(files.clients / station_id / "train.parquet")
+        return _examples(station_id, rows, view)
+    except (OSError, ValueError) as error:
+        # Without the first error, whose text and traceback name the station's id.
+        raise PreparedDataError(_without_id(error, station_id, position)) from None
 
 
 def read_station_ids(files: PreparedFiles) -> tuple[str, ...]:
@@ -207,22 +235,21 @@ def read_station_ids(files: PreparedFiles) -> tuple[str, ...]:
     return tuple(sorted(read_json(files.client_manifest)["n_train"]))
 
 
-def load_station(files: PreparedFiles, input_kind: InputKind, station_id: str) -> Examples:
+def load_station(files: PreparedFiles, input_kind: InputKind, position: int) -> Examples:
     """Read one station's own training rows and nothing of any other station.
 
     Args:
         files: the prepared files, already checked.
         input_kind: the model's ``input_kind``, ``flat`` or ``sequence``.
-        station_id: the station.
+        position: the station's place among all stations, counted from 0.
 
     Returns:
         Its training rows in the view the model takes.
 
     Raises:
-        PreparedDataError: when the files do not belong together.
-        ValueError: when a value cannot be trained on (from :class:`Examples`).
+        PreparedDataError: when the files do not belong together, or the rows cannot be used.
     """
-    return _station_rows(files, _VIEWS[input_kind](files), station_id)
+    return _station_rows(files, _VIEWS[input_kind](files), read_station_ids(files), position)
 
 
 def load_run_data(files: PreparedFiles, input_kind: InputKind) -> RunData:
@@ -236,12 +263,13 @@ def load_run_data(files: PreparedFiles, input_kind: InputKind) -> RunData:
         The run's data, with the stations in sorted order.
 
     Raises:
-        PreparedDataError: when the files do not belong together.
-        ValueError: when a value cannot be trained on (from :class:`Examples`).
+        PreparedDataError: when the files do not belong together, or the rows of a station cannot be
+            used.
+        ExamplesError: when a pooled validation or test row cannot be used.
     """
     view = _VIEWS[input_kind](files)
     station_ids = read_station_ids(files)
-    train = tuple(_station_rows(files, view, station) for station in station_ids)
+    train = tuple(_station_rows(files, view, station_ids, i) for i in range(len(station_ids)))
     window = pd.read_parquet(files.window, columns=["station_id", "is_zero_allocation"])
     data = RunData(
         station_ids=station_ids,

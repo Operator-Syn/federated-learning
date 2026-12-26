@@ -12,6 +12,7 @@ build's own hash, so changing how a run *reads* the data does not force a rebuil
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -102,6 +103,29 @@ def _check_settings(files: PreparedFiles) -> None:
         )
 
 
+def _for_a_message(manifest: Path, name: str, names: Iterable[str]) -> str:
+    """Name a file of a stage, and a station's own file by the station's position.
+
+    The message ends up in the run's log, where stations are positions and never ids.
+
+    Args:
+        manifest: the stage's manifest.
+        name: the file as the manifest names it, for example ``BHS13/train.parquet``.
+        names: every file of the stage.
+
+    Returns:
+        The path, or ``train.parquet of station 12 in <folder>`` with a word on how to count.
+    """
+    station, _, file = name.rpartition("/")
+    if not station:
+        return str(manifest.parent / name)
+    position = sorted({other.rpartition("/")[0] for other in names} - {""}).index(station)
+    return (
+        f"{file} of station {position} (counted from 0 in the order of the folders) "
+        f"in {manifest.parent}"
+    )
+
+
 def _check_unchanged(manifest: Path) -> None:
     """Stop when a file of one stage is missing or differs from what the build wrote.
 
@@ -111,12 +135,15 @@ def _check_unchanged(manifest: Path) -> None:
     Raises:
         PreparedDataError: naming the first such file.
     """
-    for name, expected in read_json(manifest)["outputs"].items():
+    outputs = read_json(manifest)["outputs"]
+    for name, expected in outputs.items():
         path = manifest.parent / name
         if not path.is_file():
-            raise PreparedDataError(f"prepared data not found: {path} is missing; {_REBUILD}")
+            which = _for_a_message(manifest, name, outputs)
+            raise PreparedDataError(f"prepared data not found: {which} is missing; {_REBUILD}")
         if sha256_of(path) != expected:
-            raise PreparedDataError(f"{path} changed after the build wrote it; {_REBUILD}")
+            which = _for_a_message(manifest, name, outputs)
+            raise PreparedDataError(f"{which} changed after the build wrote it; {_REBUILD}")
 
 
 def _check_linked(earlier: Path, later: Path) -> None:

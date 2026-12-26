@@ -8,7 +8,6 @@ run folder and the scores). Flower results are compared with this engine's.
 
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 
 import numpy as np
@@ -17,9 +16,8 @@ from numpy.typing import NDArray
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.round_steps import RoundBook, close_round, open_round
 from ambagai.engine.run import run_simulation
-from ambagai.engine.simulation import Simulation, load_simulation
+from ambagai.engine.simulation import Simulation
 from ambagai.engine.updates import train_stations
-from ambagai.logging.provenance import data_manifests
 from ambagai.logging.round_record import RoundRecord
 from ambagai.logging.runlog import RunLog
 from ambagai.logging.summary import RunSummary
@@ -53,17 +51,16 @@ def play_round(
     return close_round(simulation, opened, params, updates)
 
 
-def run_rounds(simulation: Simulation, log: logging.Logger) -> tuple[Params, RunLog]:
+def run_rounds(simulation: Simulation) -> tuple[Params, RunLog]:
     """Play rounds 1 to T.
 
     Args:
         simulation: the run, not used before: its random streams move forward.
-        log: the run's own log, for warnings.
 
     Returns:
         The final global model w(T + 1) and the record of every round.
     """
-    params, book = simulation.first_params, RoundBook(simulation, log)
+    params, book = simulation.first_params, RoundBook(simulation)
     for round_number in range(1, simulation.config.fl.T + 1):
         params, record = play_round(simulation, round_number, params, book.counts)
         book.add(record)
@@ -100,5 +97,4 @@ class NativeEngine:
             NotImplementedError: when the mechanism or the floor is not built yet.
             ValueError: when a setting or a value cannot be used (the message says which).
         """
-        simulation = load_simulation(config, seed, self.root)
-        return run_simulation(simulation, seed, out_dir, data_manifests(self.root), run_rounds)
+        return run_simulation(config, seed, self.root, out_dir, run_rounds)

@@ -68,6 +68,14 @@ class RunConditions:
         return self.availability.online[round_number - 1]
 
 
+def _positions_only_in(left: Sequence[str], right: Sequence[str]) -> list[int]:
+    """Return the positions in ``left`` of the stations that ``right`` does not have.
+
+    Positions and not ids, because the message ends up in a run's log.
+    """
+    return [position for position, station in enumerate(left) if station not in right]
+
+
 def check_same_stations(expected: Sequence[str], found: Sequence[str]) -> None:
     """Stop when the training data and the availability draw do not list the same stations.
 
@@ -83,12 +91,11 @@ def check_same_stations(expected: Sequence[str], found: Sequence[str]) -> None:
     """
     if list(expected) == list(found):
         return
-    only_expected = sorted(set(expected) - set(found))
-    only_found = sorted(set(found) - set(expected))
     raise StationOrderError(
         "the training data and the station records list different stations or another order "
-        f"(only in the training data: {only_expected or 'none'}; only in the records: "
-        f"{only_found or 'none'}); run `ambagai data build` again"
+        "(by position, counted from 0: only in the training data: "
+        f"{_positions_only_in(expected, found) or 'none'}; only in the records: "
+        f"{_positions_only_in(found, expected) or 'none'}); run `ambagai data build` again"
     )
 
 

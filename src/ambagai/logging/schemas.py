@@ -60,7 +60,13 @@ _VALIDATION_SCORES = [
     _sometimes("val_loss_weighted"),
 ]
 ROUNDS = pa.schema(
-    [*_ROUND_FACTS, *_VALIDATION_SCORES, _sometimes("h_r"), _always("weight_sum", pa.float64())]
+    [
+        *_ROUND_FACTS,
+        *_VALIDATION_SCORES,
+        _sometimes("h_r"),
+        _always("weight_sum", pa.float64()),
+        _always("model_change", pa.float64()),
+    ]
 )
 
 STATION_ROUNDS = pa.schema(
@@ -71,6 +77,8 @@ STATION_ROUNDS = pa.schema(
         _always("reason", pa.string()),
         _always("round_time", pa.float64()),
         _sometimes("train_loss"),
+        _always("epoch_losses", pa.list_(pa.float64())),
+        _sometimes("update_size"),
         _always("weight", pa.float64()),
     ]
 )

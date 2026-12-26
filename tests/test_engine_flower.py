@@ -7,6 +7,7 @@ Flower's own simulation.
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
@@ -22,7 +23,7 @@ from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine import flower_adapter, updates
 from ambagai.engine.attempts import StationTraining
-from ambagai.engine.flower import attempt_files
+from ambagai.engine.flower import attempt_files, runtime
 from ambagai.engine.flower.grid import SimulationStoppedError, WaitingGrid
 from ambagai.engine.flower.messages import (
     StationFailedError,
@@ -35,6 +36,7 @@ from ambagai.engine.flower.runtime import count_workers
 from ambagai.engine.flower.station import TrainStation, build_client_app
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.native import NativeEngine
+from ambagai.logging.read_events import read_events, without_clock
 from ambagai.logging.training_failures import FailedAttempt
 from ambagai.training import stations
 from ambagai.training.examples import Examples
@@ -54,7 +56,13 @@ from tests.small_dataset import small_config
 from tests.stand_in_selector import STAND_IN, registered_stand_in
 
 # These say which engine ran, when and where, and which config that makes.
-ENGINE_FILES = {"config.resolved.yaml", "log.txt", "provenance.json", "summary.json"}
+ENGINE_FILES = {
+    "config.resolved.yaml",
+    "events.jsonl",
+    "log.txt",
+    "provenance.json",
+    "summary.json",
+}
 COUNTS = [
     "n_failed_attempts",
     "n_recovered_trainings",
@@ -138,7 +146,11 @@ def test_the_order_of_the_replies_does_not_matter(
     for order_seed in (1, 2):
         in_process.order_seed = order_seed
         FlowerEngine(small_dataset).run(config, 0, tmp_path / str(order_seed))
-    assert differing_files(tmp_path / "1", tmp_path / "2") <= {"log.txt", "provenance.json"}
+    timed = {"events.jsonl", "log.txt", "provenance.json"}
+    assert differing_files(tmp_path / "1", tmp_path / "2") <= timed
+    # Even the logs say the same once the times are left out.
+    logs = [without_clock(read_events(tmp_path / name / "events.jsonl")) for name in "12"]
+    assert logs[0] == logs[1]
 
 
 # ------------------------------------------------------------------------------- who trains
@@ -220,10 +232,10 @@ def test_a_station_without_rows_has_no_say_on_either_engine(
     """It answers with the model it got and n(s) = 0, so its weight is 0."""
     real = stations._station_rows
 
-    def without_bhs05(files, view, station_id: str) -> Examples:  # noqa: ANN001
+    def without_bhs05(files, view, station_ids, position: int) -> Examples:  # noqa: ANN001
         """Read the rows, and none for station 4."""
-        rows = real(files, view, station_id)
-        keep = 0 if station_id == "BHS05" else rows.n_rows
+        rows = real(files, view, station_ids, position)
+        keep = 0 if position == 4 else rows.n_rows
         return Examples(rows.name, tuple(part[:keep] for part in rows.inputs), rows.labels[:keep])
 
     monkeypatch.setattr(stations, "_station_rows", without_bhs05)
@@ -334,7 +346,7 @@ def test_a_passing_problem_leaves_every_result_as_it_was(
     assert differing_files(native, flower) <= ENGINE_FILES
     # provenance.json holds the time in whole seconds, so it can be the same for two quick runs.
     different = differing_files(plain, native) - {"provenance.json"}
-    assert different == {"log.txt", "summary.json", FAILURES_FILE}
+    assert different == {"log.txt", "events.jsonl", "summary.json", FAILURES_FILE}
     results = [pd.read_json(f / "summary.json", typ="series") for f in (plain, native)]
     trained = int(pd.read_parquet(plain / "rounds.parquet")["returned"].map(len).sum())
     assert results[0][COUNTS].tolist() == [0, 0, 0, False]
@@ -487,3 +499,46 @@ def test_a_missing_ray_is_explained(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(flower_adapter, "find_spec", lambda name: None)
     with pytest.raises(NotImplementedError, match="uv sync --locked"):
         FlowerEngine(tmp_path)
+
+
+# ---------------------------------------------------------------------------------------- the log
+def test_both_engines_log_the_same_events(
+    small_dataset: Path, tmp_path: Path, in_process: InProcessSimulation
+) -> None:
+    """Only the first event differs, because it says which engine was asked for."""
+    engines = {"native": NativeEngine, "flower": FlowerEngine}
+    logs = []
+    for name, engine in engines.items():
+        engine(small_dataset).run(config_for(small_dataset, name), 0, tmp_path / name)
+        logs.append(without_clock(read_events(tmp_path / name / "events.jsonl")))
+    assert logs[0][1:] == logs[1][1:]
+    assert len([event for event in logs[0] if event["event"] == "round_finished"]) == 10
+
+
+def test_an_error_of_flower_reaches_the_log(caplog: pytest.LogCaptureFixture) -> None:
+    """Its progress lines do not. Afterwards Flower prints by itself again."""
+    flower = logging.getLogger("flwr")
+    before = flower.level, flower.handlers
+    with caplog.at_level(logging.INFO, "ambagai"), runtime._errors_of_flower_in_the_log():
+        flower.info("starting")
+        flower.error("the superlink is gone")
+    [record] = [r for r in caplog.records if r.name.startswith("ambagai")]
+    assert (record.levelname, record.getMessage()) == ("ERROR", "the superlink is gone")
+    assert (flower.level, flower.handlers) == before
+
+
+def test_a_run_keeps_what_flower_reports(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The simulation is started where the log listens."""
+
+    def reports_an_error(*_: object) -> None:
+        """Stand in for a simulation that Flower complains about."""
+        logging.getLogger("flwr").error("the superlink is gone")
+
+    monkeypatch.setattr(runtime, "run_to_the_end", reports_an_error)
+    with caplog.at_level(logging.INFO, "ambagai"), pytest.raises(IndexError):
+        runtime.simulate(ResolvedConfig(), runtime.ClientApp(), 47, lambda grid: None, tmp_path)
+    assert "the superlink is gone" in [
+        record.getMessage() for record in caplog.records if record.name.startswith("ambagai")
+    ]

@@ -32,7 +32,7 @@ from ambagai.models.params import Params
 from ambagai.training.examples import Examples
 from ambagai.training.local import LocalUpdate, local_train
 from ambagai.training.prepared import PreparedFiles
-from ambagai.training.stations import load_station, read_input_shape, read_station_ids
+from ambagai.training.stations import load_station, read_input_shape
 
 # The key under which Flower tells a simulated client which of the clients it is, from 0.
 _POSITION_KEY = "partition-id"
@@ -89,7 +89,7 @@ def _station_rows(job: StationJob, station: int) -> Examples:
         Its rows, in the view the run's model takes.
     """
     _, model = _open_worker(job)
-    return load_station(job.files, model.input_kind, read_station_ids(job.files)[station])
+    return load_station(job.files, model.input_kind, station)
 
 
 def train_at_station(

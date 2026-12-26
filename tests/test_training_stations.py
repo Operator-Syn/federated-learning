@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import traceback
 from dataclasses import replace
 from pathlib import Path
 
@@ -15,7 +16,13 @@ from ambagai.training.prepared import (
     find_prepared_data,
     read_json,
 )
-from ambagai.training.stations import flat_view, load_run_data, read_input_shape, sequence_view
+from ambagai.training.stations import (
+    flat_view,
+    load_run_data,
+    load_station,
+    read_input_shape,
+    sequence_view,
+)
 from tests.small_dataset import small_config
 
 
@@ -95,3 +102,22 @@ def test_a_pooled_row_of_an_unknown_station_is_refused(
         rows.to_parquet(clients / f"pooled_{split}.parquet")
     with pytest.raises(PreparedDataError, match="no training data"):
         load_run_data(replace(files, clients=clients), "flat")
+
+
+@pytest.mark.parametrize("damage", ["not a number", "not a table", "missing"])
+def test_rows_that_cannot_be_used_name_the_position_and_not_the_id(
+    files: PreparedFiles, tmp_path: Path, damage: str
+) -> None:
+    """The message ends up in the log of a run, also when a Flower worker reads the file."""
+    clients = tmp_path / "clients"
+    (clients / "BHS01").mkdir(parents=True)
+    file = clients / "BHS01/train.parquet"
+    if damage == "not a number":
+        rows = pd.read_parquet(files.clients / "BHS01/train.parquet").astype({"y": float})
+        rows.loc[rows.index[0], "y"] = np.nan
+        rows.to_parquet(file)
+    elif damage == "not a table":
+        file.write_bytes(b"cut off")
+    with pytest.raises(PreparedDataError, match="station 0 .*counted from 0") as stopped:
+        load_station(replace(files, clients=clients), "flat", 0)
+    assert "BHS" not in "".join(traceback.format_exception(stopped.value))
