@@ -45,13 +45,30 @@ medians; time per sample stays 1.0 in every option.
 |---|---|---|---|---|---|---|
 | 1. Plan default | 1 | Ch3 3.4.9: only ratios matter, medians are reference values | 1% / 99% | 114,600 | 3.8 | 0.6 (9.9) |
 | 2. Equal halves | 80 | Ch3 3.4.9: stations differ in both their computers and their connections | 50% / 50% | 2,290 | 2.9 | 0.3 (12.7) |
-| 3. FLASH split | 190 | Yang et al. (2024), Section 5.2: 1 to 5 minutes of training with 5 epochs, under 30 seconds to download and upload; 3 minutes against 30 seconds, scaled to E = 2 | 71% / 29% | 1,660 | 3.1 | 0.6 (11.4) |
+| 3. Example from FLASH | 190 | Yang et al. (2024), Section 5.2, p. 491, as an example within its range (see below) | 71% / 29% | 1,660 | 3.1 | 0.6 (11.4) |
 
 Under option 1 a station's number of training rows and E barely affect its time, so tuning E or the sizes of
 the stations cannot show up in round duration. D is in arbitrary units and must not be compared across
-options; its ratio to the middle station's time can be. The FLASH numbers come from phones and a much larger
-model, so option 3 borrows only their proportion. The values are for this E and model size: once set, they
-stay fixed, and a tuned E or model shifts the split. No option is chosen; the code keeps option 1.
+options; its ratio to the middle station's time can be.
+
+Where option 3 comes from: Yang et al. (2024, p. 491) report that most devices download and upload in under
+30 seconds and train for 1 to 5 minutes with 5 epochs. One epoch is then 12 to 60 seconds, and two epochs are
+24 to 120 seconds. Against 30 seconds of transfer, training is between 24 / (24 + 30) = 44% and
+120 / (120 + 30) = 80% of the time. The 71% in the table is one point in that range (3 minutes for 5 epochs,
+so 72 / (72 + 30)), not a figure from the paper. The devices are phones, their model is much larger, and the
+30 seconds is an upper limit that includes the download, while Eq 3.15 counts only the upload. It is an example
+of a proportion, not evidence about health stations.
+
+The shares also depend on the model size and E. Training share of a typical station at E = 2:
+
+| Hidden layers | Parameters | Bandwidth 1 | Bandwidth 80 | Bandwidth 190 |
+|---|---|---|---|---|
+| 32/16 | 3,267 | 3% | 70% | 85% |
+| 64/32 (default) | 7,555 | 1% | 50% | 71% |
+| 128/64 | 19,203 | 0% | 28% | 49% |
+
+To aim for a given split, set the median after M4 has picked the model and E. No option is chosen; the code
+keeps option 1.
 
 **Q9. Holm family and extra tested metrics.** The outperform rule fixes two tests per scenario (minimum
 participation, overall BA). Do station-level BA (low-tier mean), time to threshold and round duration also go
@@ -89,7 +106,8 @@ deadline x0.5 sensitivity run.
 Measured Dec 26 (same 1,000 test seeds, default medians): on average 0.6 of the 47 stations are slower than D
 (none in 70% of the seeds, at most 4), 9.9 with the deadline x0.5 (6 to 18) and none with x1.5. Speeds are
 fixed for the run, so under `true` a slower station never returns in that run: its participation rate is 0
-under both approaches, and that seed cannot meet the participation target.
+under both approaches, and that seed cannot meet the participation target. With `timing.median_bandwidth` at
+190 about 41% of the seeds have such a station instead of 30%, so Q7 and Q18 are best decided together.
 
 **Q17. Test window wording in Ch3 Table 3.5.** The limitations row says "a three-month test window", while
 3.3.3 tests on November to December 2025 (two months). The plan follows 3.3.3. A wording fix for the doc,
@@ -160,3 +178,5 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-26 Timing: the trace option (#47) reads `timing.trace_file` and gives each station a different device, picked once per run with the timing stream; values are used as recorded, with no clipping. The chapter 06 text calls it a stub until a trace is chosen: no trace file is chosen or committed, and the CSV format in chapter 04 is what a chosen trace has to be converted to.
 - 2026-12-26 Timing: u, b, d, D, B and `n_stations_d_gt_D` go in one `timing.json` (chapter 12 and issue #46). Chapters 06 and 09 name separate `u.npy`, `b.npy` and `d.npy` files, which are not written.
 - 2026-12-26 Timing: a station with no training rows is allowed, and its round time is its upload time. The default data has none, but a confirmed correction to the workbooks could make one.
+- 2026-12-26 Timing: a run needs one training-row count per station (`fl.n_clients`, 47), so a missing station stops it, and every number in the `timing` section must be finite. Default used: as stated.
+- 2026-12-26 Validation check 2 (#94, M4), a suggestion and not a decision: the rule in #94, every station inside its own 99% binomial interval, fails correct code (chapter 11 notes a correction for 47 stations but sets no number). Even with independent rounds, all 47 stations are inside only 0.99 x 0.99 x ... (47 times) = 62% of the time. Under S3 it practically never happens, because each round resembles the one before: with stickiness 0.9 the spread of a station's observed rate is the square root of (1 + 0.9) / (1 - 0.9) = 19, about 4.4 times as wide, so about 56% of stations fall outside. Suggested rule: simulate 10,000 rounds; allow each station 3.9 standard errors, where one standard error is the square root of p x (1 - p) / 10,000 (for p = 0.5 that is 0.005, so the limit is 0.0195); under S3 multiply the limit by 4.4 (0.0858); and keep the mean outage length within 10% of L. In simulations of a correct generator, all 47 stations then pass in about 99% of tries, with or without outages. The separate limit of 0.01 on tier averages also fails correct code under S3 in about 1 try in 10 at 10,000 rounds. Question: should M4 use this rule for check 2?
