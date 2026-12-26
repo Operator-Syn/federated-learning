@@ -65,7 +65,7 @@ uv run jupyter nbconvert --to html --execute notebooks/01-lrd-eda.ipynb \
 
 The commands are the same on Windows; put the last one on one line. The run stops with a message when a
 file is missing (it names the command to run first), when one of the pipeline's checks failed, or when a
-count differs from the data report. After a workbook is added or a correction is made, run the same
+count differs from the data report. After a workbook is added or a mistyped name or month is corrected, run the same
 three `uv run` commands again: the counts, tables, examples and figures all come from the data.
 
 For a PDF, run `make eda` in place of the last command. It keeps one file,
