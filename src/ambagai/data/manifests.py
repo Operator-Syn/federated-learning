@@ -45,20 +45,26 @@ class BuildResult:
     outputs: dict[str, Path] = field(default_factory=dict)
 
 
+# The module of the package that no table depends on.
+_ONLY_LOGS = "stage_events.py"
+
+
 def code_hash() -> str:
     """Hash of the data package's source files (and the tier code it uses).
 
     Every ``*.py`` file of ``ambagai.data`` (sorted by name, so this module, ``pipeline.py``,
     ``paths.py``, ``report.py`` and the stage modules alike) plus ``availability/tiers.py`` is fed
     into one SHA-256, file name then bytes, so any code change gives a new hash and every stage
-    rebuilds.
+    rebuilds. Only ``stage_events.py`` is left out: it reads the tables to write the log and cannot
+    change them, so another log text must not make everyone build again.
 
     Returns:
         The hex digest.
     """
     # This file sits in the data package, so its folder is the package folder.
     package = Path(__file__).resolve().parent
-    files = [*sorted(package.glob("*.py")), package.parent / "availability" / "tiers.py"]
+    stages = [path for path in sorted(package.glob("*.py")) if path.name != _ONLY_LOGS]
+    files = [*stages, package.parent / "availability" / "tiers.py"]
     digest = hashlib.sha256()
     for path in files:
         # The name goes in too, so renaming a module also changes the hash.

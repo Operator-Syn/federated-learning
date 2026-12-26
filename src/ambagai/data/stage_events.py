@@ -22,7 +22,7 @@ from ambagai.data.checklog import FAIL, CheckLog
 from ambagai.data.clean import NUMERIC_FIELDS
 from ambagai.data.corrections import Correction
 from ambagai.data.ingest import RawFile, block_table, medicine_from_filename
-from ambagai.data.labels import CLASS_NAMES
+from ambagai.data.labels import CLASS_NAMES, REASONS
 from ambagai.data.splits import SPLITS, TARGET_SPLITS
 from ambagai.logging.events import log_event
 from ambagai.logging.summaries import spread
@@ -182,6 +182,21 @@ def _levels(rows: pd.DataFrame) -> dict[str, int]:
     return {name: int((rows["y"] == code).sum()) for code, name in enumerate(CLASS_NAMES)}
 
 
+def _reasons_by(rows: pd.DataFrame, column: str) -> dict[str, list[int]]:
+    """Count why months have or lack a label, for each value of a column.
+
+    Args:
+        rows: labelled rows of one split.
+        column: ``station_id`` or ``medicine``.
+
+    Returns:
+        Value to one count per reason, in the order of ``REASONS``.
+    """
+    counts = pd.crosstab(rows[column], rows["label_reason"].astype(str))
+    counts = counts.reindex(columns=list(REASONS), fill_value=0)
+    return {str(value): [int(n) for n in row] for value, row in counts.iterrows()}
+
+
 def log_labels(labelled: pd.DataFrame, config: ResolvedConfig) -> None:
     """Log the labels: how many months of each level, and why the others have none.
 
@@ -204,6 +219,26 @@ def log_labels(labelled: pd.DataFrame, config: ResolvedConfig) -> None:
             for name in SPLITS
         },
         outside_every_split=int((split == _NO_SPLIT).sum()),
+    )
+    _log_missing_labels({name: labelled[split == name] for name in TARGET_SPLITS})
+
+
+def _log_missing_labels(rows_of: dict[str, pd.DataFrame]) -> None:
+    """Log why a station or a medicine has few rows to train on or to be scored on.
+
+    With 20 training rows out of 240, the counts [20, 0, 210, 10] say that this is no mistake: the
+    station was not supplied in 210 of the months (``zero_excluded``).
+
+    Args:
+        rows_of: the stage 4 rows of each split that gives a model rows.
+    """
+    log_event(
+        _LOG,
+        "labels_by_station_and_medicine",
+        "counted for every station and medicine why its months have or lack a label",
+        reasons=REASONS,
+        by_station={name: _reasons_by(rows, "station_id") for name, rows in rows_of.items()},
+        by_medicine={name: _reasons_by(rows, "medicine") for name, rows in rows_of.items()},
     )
 
 
@@ -309,7 +344,7 @@ def log_checks(log: CheckLog) -> None:
     log_event(
         _LOG,
         "checks_finished",
-        f"{sum(counts.values())} checks, {counts[FAIL]} failed",
+        f"{sum(counts.values())} checks, {counts[FAIL]} failed; cleaning_log.md lists them all",
         counts=counts,
     )
 

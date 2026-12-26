@@ -88,7 +88,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
-package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 20 kB. Old folders
+package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
 can be deleted; nothing reads them.
 
 **How to log.** One logger per module, one function, no set-up in the module:
@@ -133,8 +133,10 @@ lowest level both files keep (default `INFO`). The screen shows warnings and err
 
 - Git ignores `log.txt` and `events.jsonl` in every folder, wherever an output folder was chosen.
 - A run names stations by position (0 to 46), never by id or name. A log of a data command may name a station's
-  id where the event is about that station. No log holds a station's name, except in the text of an error
-  about a workbook cell.
+  id where the event is about that station. No log holds a station's name, with two exceptions, both in
+  data commands: the text of an error about a workbook cell, and `data correct` or `data accept` on a cell that
+  holds the name. The log keeps those values, because it is the only place where a decision that was replaced
+  later survives.
 - The home folder is written as `~`, because its name is often a person's name.
 
 **What the log says before round 1.** Each part logs one event, in this order. Two runs of one seed that should
@@ -147,9 +149,10 @@ face the same conditions must show the same fingerprints here:
 | `run_data_loaded` | rows and demand levels of every station, which stations lack a level, and the fingerprint of each set |
 | `class_weights_set` | how much each demand level counts in the loss of every station |
 | `mechanism_built` | which mechanism selects, how many stations, whether it sees who is online, and its random stream |
-| `availability_drawn` | per tier the assigned chance beside the share that was drawn, per station the rounds online and the longest outage |
-| `speeds_drawn` | the spread of the speeds, and which stations were moved onto a bound |
-| `deadline_set` | the deadline and its settings, the share of a round spent on the upload, and who is usually too slow |
+| `availability_drawn` | per tier the assigned chance beside the share that was drawn, per station the rounds online and the longest outage, and the settings of the scenario, such as how sticky an outage is in S3 |
+| `speeds_drawn` | the speeds of every station, the medians they were drawn around, and which stations were moved onto a bound |
+| `deadline_set` | the deadline and its settings, what every station needs for training and for the upload, and who is usually too slow |
+| `bandwidth_is_a_placeholder` | a warning until M4 sets `timing.median_bandwidth`: uploads still take nearly all the time, so the round times mean nothing yet |
 | `round_times_fixed` | whether the times change every round, and then how often each station is late |
 
 Warnings: `rounds_with_nobody_online`, `stations_never_online`, `stations_without_training_rows`. The pooled
