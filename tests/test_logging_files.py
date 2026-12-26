@@ -93,6 +93,43 @@ def test_reopening_continues_the_files(tmp_path: Path) -> None:
     assert events_of(tmp_path) == ["before", "after"]
 
 
+@pytest.mark.parametrize("cut", [b'{"event": "half", "da', '{"message": "ñ'.encode()[:-1]])
+def test_a_log_that_was_cut_off_can_be_continued(tmp_path: Path, cut: bytes) -> None:
+    """The next event gets a line of its own, and only the half one is lost."""
+    for name in (LOG_FILE, EVENTS_FILE):
+        (tmp_path / name).write_bytes(cut)
+    with LogFiles(tmp_path):
+        log_event(LOGGER, "first", "one")
+        log_event(LOGGER, "second", "two")
+    assert events_of(tmp_path) == ["first", "second"]
+    assert (tmp_path / LOG_FILE).read_bytes().count(b"\n") == 3
+
+
+@pytest.mark.parametrize("text", ["a\u2028b", "a\x85b", "Niño", "broken \ud800 text"])
+def test_any_text_can_be_logged(tmp_path: Path, text: str) -> None:
+    """Characters that some programs take for a line break, and text that is not valid Unicode."""
+    with LogFiles(tmp_path):
+        log_event(LOGGER, "odd", f"got {text}", text=text)
+        log_event(LOGGER, "next", "next")
+    odd, _ = read_events(tmp_path / EVENTS_FILE)
+    assert odd["data"]["text"] == text and odd["message"] == f"got {text}"
+    assert (tmp_path / LOG_FILE).read_bytes().count(b"\n") == 2
+
+
+@pytest.mark.skipif(not Path("/dev/full").exists(), reason="needs a disk that is always full")
+def test_a_full_disk_does_not_fail_a_finished_command(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Closing writes what is left. The screen says so, and nothing stays connected."""
+    before = list(logging.getLogger(outputs.PACKAGE_LOGGER).handlers)
+    for name in (LOG_FILE, EVENTS_FILE):
+        (tmp_path / name).symlink_to("/dev/full")
+    with LogFiles(tmp_path):
+        log_event(LOGGER, "work", "done")
+    assert capsys.readouterr().err.count("the log is not complete") == 2
+    assert logging.getLogger(outputs.PACKAGE_LOGGER).handlers == before
+
+
 def test_a_value_that_cannot_be_written_does_not_stop_the_command(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
