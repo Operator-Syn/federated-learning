@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -82,6 +82,23 @@ def test_the_home_folder_is_left_out_too(
 ) -> None:
     """A clone in the home folder gives the same words as one anywhere else."""
     monkeypatch.setattr(Path, "home", lambda: Path("/home/some one"))
+    assert without_folders(text) == short
+
+
+@pytest.mark.parametrize(
+    ("text", "short"),
+    [
+        (r"cannot open C:\Users\some one\code\x.csv", "cannot open x.csv"),
+        ("cannot open C:/Users/some one/code/x.csv", "cannot open x.csv"),
+        (r"no room in C:\Users\some one", "no room in ~"),
+        (r"no room in 'C:\\Users\\some one'", "no room in '~'"),
+    ],
+)
+def test_the_home_folder_on_windows_is_left_out_too(
+    text: str, short: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows has three ways to write the same folder, and each one names the person."""
+    monkeypatch.setattr(Path, "home", lambda: PureWindowsPath(r"C:\Users\some one"))
     assert without_folders(text) == short
 
 
