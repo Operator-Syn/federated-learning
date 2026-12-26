@@ -14,6 +14,12 @@ the file directly. Subdirectory notes, drafts, matrices, and snapshots have been
 Research PDFs use `SurnameYear - Full Title.pdf`, with a compound surname keeping its spaces
 (`Ogier du Terrail2023 - …`); the unattributed course handout retains its descriptive name.
 
+## Write-ups for the thesis
+
+[`thesis-additions/`](thesis-additions/README.md) holds explanations and draft text for work that may be added to
+the thesis, such as the [sensitivity run with real-world noise](thesis-additions/noisy-sensitivity-run.md). They
+are notes, not sources, so they are not counted below.
+
 ## Bibliography
 
 `docs/literature/references.bib` is generated, never hand-edited. It is exported from the
