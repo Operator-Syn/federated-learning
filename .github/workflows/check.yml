@@ -34,8 +34,8 @@ jobs:
       - name: Run make check
         run: make check
 
-  # File locks, flushing and renaming work differently on Windows, so the run folder and whole
-  # training runs are tested there too. The other checks do not depend on the system.
+  # File locks, flushing and renaming work differently on Windows, so the test suite runs there too.
+  # The other checks do not depend on the system.
   windows-runs:
     name: runs on Windows
     runs-on: windows-latest
@@ -62,6 +62,5 @@ jobs:
       - name: Install the locked environment
         run: uv sync --locked --extra dev
 
-      - name: Test the run folder and whole runs
-        shell: bash
-        run: uv run pytest -q tests/test_logging_*.py tests/test_engine_*.py tests/test_training_*.py
+      - name: Run the test suite
+        run: uv run pytest -q
