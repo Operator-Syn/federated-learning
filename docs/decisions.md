@@ -194,4 +194,14 @@ This log records each decision with the date, what was decided, who decided it, 
 
 - **Supporting runs:** the clean-clone install, `make check` (488 tests) and data build; the M1 data is unchanged
 
+## 2026-12-26: An extra sensitivity run with real-world noise
+
+- **Date:** 2026-12-26
+- **Decision:** the main simulation stays as it is, with speeds fixed for the run. One extra sensitivity test repeats Experiment 3 with station speeds that change every round and late updates dropped, at a low (0.2) and a high (0.5) noise level. The switch (`timing.per_round_jitter`) is built in M2 and off by default; the runs belong with the other sensitivity runs in M8 (T-EXP-12).
+- **Reason:** the comparison needs equal conditions for both approaches (Ch3 3.4.8), so the noise does not belong in the main runs. Ch3 3.5.5 already repeats Experiment 3 under changed conditions to see whether the answer holds. Both approaches still meet the same slow rounds under one seed.
+- **Assumed:** the form of the noise and the levels 0.2 and 0.5. Neither the thesis nor the stations' records give a value and no source is claimed, so the paper states them as assumptions.
+- **For the paper:** the explanation, the measured numbers and draft text for Ch3 3.4.9, 3.5.5 and the limitations are in `docs/thesis-additions/noisy-sensitivity-run.md`. Yash decides what goes in and words it.
+- **Decided by:** Yash (Dec 26: "Yes, build it"; on the two levels: "Yes, use both")
+- **Supporting runs:** `scripts/measure_round_noise.py` prints how often stations are late at each level; `tests/test_timing_round_noise.py`; with the noise off, the availability and timing files of 320 made-up runs are the same bytes as before the change
+
 Entries for later milestones are added in the same format when decisions are made.
