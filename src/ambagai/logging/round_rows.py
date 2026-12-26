@@ -20,6 +20,9 @@ from ambagai.logging.training_failures import Outcome
 
 Row = dict[str, object]
 
+# What can become of a selected station's update, see _reason.
+REASONS = ("ok", "unavailable", "timeout", "failed", "rejected")
+
 
 def _number(value: float | None) -> float | None:
     """Return a plain float, or None for a missing value or one that is not a finite number."""
@@ -83,6 +86,7 @@ def round_row(record: RoundRecord, facts: RunFacts, cum_time: float) -> Row:
         **_score_columns(record.validation),
         "h_r": _number(record.state.get("h_r")),
         "weight_sum": _weight_sum(record),
+        "model_change": float(record.model_change),
     }
 
 
@@ -127,6 +131,8 @@ def station_rows(record: RoundRecord) -> list[Row]:
             "reason": _reason(station, record),
             "round_time": float(record.round_times[station]),
             "train_loss": _number(record.train_loss.get(station)),
+            "epoch_losses": [_number(loss) for loss in record.epoch_losses.get(station, ())],
+            "update_size": _number(record.update_sizes.get(station)),
             "weight": float(weights.get(station, 0.0)),
         }
         for station in _stations(record.selected)
