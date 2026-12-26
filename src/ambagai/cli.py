@@ -45,6 +45,8 @@ app = typer.Typer(
     help="Inclusion-aware federated learning simulation: data, runs, experiments and results.",
     no_args_is_help=True,
     add_completion=False,
+    # After a crash Typer would print every local value, and those can hold the stations' ids.
+    pretty_exceptions_show_locals=False,
 )
 config_app = typer.Typer(help="Inspect the layered configuration.", no_args_is_help=True)
 data_app = typer.Typer(help="Build and report on the prepared dataset.", no_args_is_help=True)
