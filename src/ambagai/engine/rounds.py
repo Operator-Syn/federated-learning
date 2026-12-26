@@ -8,7 +8,7 @@ tested on a hand-made round.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -90,6 +90,28 @@ def check_selection(
         raise SelectionError(
             f"round {round_number}: {len(selected)} stations selected instead of {wanted} "
             f"(K = {k}, {len(candidates)} candidates)"
+        )
+
+
+def check_weights(weights: Mapping[int, float], rejected: Sequence[int], round_number: int) -> None:
+    """Stop when a mechanism gave a rejected update a share of the average.
+
+    The mechanism is never handed a rejected model, so a weight for one is a mistake in the
+    mechanism. The run records would accept it and show an average that never happened.
+
+    Args:
+        weights: the aggregation weight per station that the mechanism reports.
+        rejected: stations whose update was left out.
+        round_number: t, for the message.
+
+    Raises:
+        SelectionError: naming the stations.
+    """
+    wrong = sorted(set(weights) & set(rejected))
+    if wrong:
+        raise SelectionError(
+            f"round {round_number}: stations {wrong} have an averaging weight, but their updates "
+            "were rejected"
         )
 
 
