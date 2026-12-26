@@ -26,17 +26,18 @@ from flwr.serverapp import Grid, ServerApp
 from flwr.simulation import run_simulation
 
 from ambagai.config.schema import ResolvedConfig
-from ambagai.engine.flower.ending import run_to_the_end
+from ambagai.engine.flower.attempt_files import give_up_on_open_attempts
+from ambagai.engine.flower.ending import kill_busy_workers, run_to_the_end
 from ambagai.engine.flower.grid import WaitingGrid
 
 # Room for the messages on their way, in bytes. One model is about 30 kB and Ray accepts no less
 # than about 75 MB. Left alone, Ray takes 30% of the memory, which adds up over parallel runs.
 _MESSAGE_ROOM = 100 * 1024 * 1024
-# A killed worker process is started again and trains its station again, this many times. The result
-# is the same, because training depends only on the model, the station and the round.
-_RESTARTS = 3
-# Seconds without any reply before the run stops. Starting the workers takes some seconds on a slow
-# computer and training a station takes milliseconds.
+# How often Ray starts a worker process that died and repeats its order to train: always. The
+# station counts its tries and answers that it failed after the last one (attempt_files).
+_RESTARTS = -1
+# Seconds without any reply before the tries that are going on count as failed. Starting the
+# workers takes some seconds on a slow computer and training a station takes milliseconds.
 _PATIENCE_S = 600.0
 # Where the scratch folder of a run is made; None is the computer's usual place. The path has to be
 # short, because Ray puts sockets in it and their names are limited to about 100 characters.
@@ -136,6 +137,7 @@ def simulate[Result](
     client_app: ClientApp,
     n_stations: int,
     serve: Callable[[Grid], Result],
+    attempts: Path,
 ) -> Result:
     """Run a server function against simulated clients and return what it returns.
 
@@ -144,12 +146,13 @@ def simulate[Result](
         client_app: the program of every client.
         n_stations: how many clients there are.
         serve: the server's work. It gets the link to the clients once all are connected.
+        attempts: the folder with the notes on the tries that are going on.
 
     Returns:
         The result of ``serve``.
 
     Raises:
-        StationFailedError: when a station fails or stays silent.
+        StationFailedError: when the stations cannot be reached or their program is broken.
         Exception: whatever ``serve`` raises.
         RuntimeError: when Flower cannot start the worker processes.
     """
@@ -158,10 +161,15 @@ def simulate[Result](
     server_app = ServerApp()
     after_rounds = ExitStack()
 
+    def replace_workers() -> None:
+        """End the tries that never finish."""
+        give_up_on_open_attempts(attempts)
+        kill_busy_workers()
+
     @server_app.main()
     def main(grid: Grid, context: Context) -> None:
         """Wait for the clients, then do the server's work."""
-        waiting_grid = WaitingGrid(grid, stopped, _PATIENCE_S)
+        waiting_grid = WaitingGrid(grid, stopped, _PATIENCE_S, replace_workers)
         try:
             waiting_grid.wait_until_connected(n_stations)
             results.append(serve(waiting_grid))
