@@ -115,11 +115,13 @@ def is_killed_once(
     rng: np.random.Generator,
 ) -> LocalUpdate:
     """Have the operating system kill the first process that gets here, then train normally."""
-    marker = Path(os.environ[KILL_ONCE_VARIABLE])
-    if not marker.exists():
-        marker.touch()
-        os.kill(os.getpid(), signal.SIGKILL)
-    return local_train(model, params, examples, config, rng)
+    try:
+        # In one step, so that two processes that get here together cannot both be the first.
+        Path(os.environ[KILL_ONCE_VARIABLE]).touch(exist_ok=False)
+    except FileExistsError:
+        return local_train(model, params, examples, config, rng)
+    os.kill(os.getpid(), signal.SIGKILL)
+    raise AssertionError("the process is gone by now")
 
 
 def takes_three_seconds(
