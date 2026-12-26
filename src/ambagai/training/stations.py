@@ -235,6 +235,19 @@ def read_station_ids(files: PreparedFiles) -> tuple[str, ...]:
     return tuple(sorted(read_json(files.client_manifest)["n_train"]))
 
 
+def read_zero_shares(files: PreparedFiles) -> pd.DataFrame:
+    """Read how often each station got no allocation, which decides its tier (Ch3 3.3.4).
+
+    Args:
+        files: the prepared files, already checked.
+
+    Returns:
+        One row per station, from ``zero_allocation_shares``.
+    """
+    window = pd.read_parquet(files.window, columns=["station_id", "is_zero_allocation"])
+    return zero_allocation_shares(window)
+
+
 def load_station(files: PreparedFiles, input_kind: InputKind, position: int) -> Examples:
     """Read one station's own training rows and nothing of any other station.
 
@@ -270,13 +283,12 @@ def load_run_data(files: PreparedFiles, input_kind: InputKind) -> RunData:
     view = _VIEWS[input_kind](files)
     station_ids = read_station_ids(files)
     train = tuple(_station_rows(files, view, station_ids, i) for i in range(len(station_ids)))
-    window = pd.read_parquet(files.window, columns=["station_id", "is_zero_allocation"])
     data = RunData(
         station_ids=station_ids,
         train=train,
         validation=_pooled("validation", files.clients / "pooled_val.parquet", station_ids, view),
         test=_pooled("pooled test", files.clients / "pooled_test.parquet", station_ids, view),
-        shares=zero_allocation_shares(window),
+        shares=read_zero_shares(files),
     )
     log_run_data(data, input_kind)
     return data
