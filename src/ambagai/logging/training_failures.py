@@ -15,6 +15,8 @@ from pathlib import Path
 from traceback import format_exception
 from typing import Literal
 
+from ambagai.logging.events import log_event
+
 _LOG = logging.getLogger(__name__)
 
 # What went wrong: the training raised an error, its worker process ended, or it never finished.
@@ -103,17 +105,15 @@ def describe_error(attempt: int, error: Exception) -> FailedAttempt:
 
 # ------------------------------------------------------------------------------- what the log says
 def warn_failures(
-    log: logging.Logger,
     round_number: int,
     failures: Mapping[int, Sequence[FailedAttempt]],
     skipped: Collection[int],
 ) -> None:
-    """Say in the run's log and on the screen what failed in a round and what followed.
+    """Warn about every try that failed in a round, and say what followed.
 
-    The log also gets the details, so that the cause can be found after the run.
+    The log also gets the traceback, so that the cause can be found after the run.
 
     Args:
-        log: the run's own log.
         round_number: t.
         failures: the failed tries by station position.
         skipped: the stations whose tries all failed.
@@ -123,27 +123,38 @@ def warn_failures(
         ends = ["trying again"] * (len(failures[station]) - 1) + [last]
         for failure, end in zip(failures[station], ends, strict=True):
             reason = ": ".join(filter(None, [failure.error, failure.message]))
-            line = (
+            log_event(
+                _LOG,
+                "training_failed",
                 f"round {round_number}: station {station}, try {failure.attempt} failed "
-                f"({reason}); {end}"
+                f"({reason}); {end}",
+                level=logging.WARNING,
+                round=round_number,
+                station=station,
+                attempt=failure.attempt,
+                kind=failure.kind,
+                error_type=failure.error,
+                followed_by=end,
+                details=failure.details,
             )
-            log.warning("%s", "\n".join(filter(None, [line, failure.details.rstrip()])))
-            _LOG.warning("%s", line)
 
 
-def warn_skipped(log: logging.Logger, counts: FailureCounts) -> None:
-    """Say at the end of a run that stations were skipped, in its log and on the screen.
+def warn_skipped(counts: FailureCounts) -> None:
+    """Warn at the end of a run that stations were skipped.
 
     Args:
-        log: the run's own log.
         counts: how often stations failed.
     """
     if counts.skipped == 0:
         return
-    line = (
+    log_event(
+        _LOG,
+        "stations_were_skipped",
         f"{counts.skipped} times a round went on without a station whose training failed twice "
         "(see training_failures.parquet); find the cause and repeat this run before its numbers "
-        "are used"
+        "are used",
+        level=logging.WARNING,
+        failed_attempts=counts.attempts,
+        recovered=counts.recovered,
+        skipped=counts.skipped,
     )
-    log.warning(line)
-    _LOG.warning(line)
