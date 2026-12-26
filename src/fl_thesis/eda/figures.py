@@ -140,7 +140,8 @@ def median_bin_figure(bins: pd.DataFrame) -> Figure:
     """Surge share by size of the 12-month median the month was judged against."""
     fig, ax = plt.subplots(figsize=(7, 3.6))
     positions = np.arange(len(bins), dtype="float64")
-    heights = bins["surge %"].to_numpy(dtype="float64")
+    # A bin without months has no share; it is drawn as an empty slot.
+    heights = bins["surge %"].fillna(0).to_numpy(dtype="float64")
     ax.bar(positions, heights, width=0.7, color=BLUE)
     label_bars(ax, positions, heights, [f"{h:.1f}%" for h in heights])
     leave_headroom(ax, float(heights.max()))
