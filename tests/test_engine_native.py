@@ -21,6 +21,7 @@ from ambagai.logging.final_model import read_final_model
 from ambagai.logging.run_folder import RunFolderError, expected_files
 from ambagai.models.build import build_model
 from ambagai.models.params import get_params, params_hash
+from ambagai.selection.base import SelectionError
 from ambagai.training.local import LocalUpdate, local_train
 from ambagai.training.prepared import find_prepared_data
 from ambagai.training.stations import load_run_data, read_input_shape
@@ -240,6 +241,9 @@ def test_one_broken_update_is_left_out_of_the_average(
     assert all(list(stations) == others for stations in rounds["aggregated"])
     assert all(len(stations) == 47 for stations in rounds["returned"])
     assert rounds["weight_sum"].tolist() == pytest.approx([1.0] * 4)
+    stations = pd.read_parquet(tmp_path / "run" / "station_rounds.parquet")
+    assert (stations.loc[stations["station"] == 4, "weight"] == 0).all()
+    assert (stations.loc[stations["station"] != 4, "weight"] > 0).all()
     assert np.isfinite(rounds["val_loss"]).all() and summary.metrics["overall_test_ba"]
     assert "left out the updates of stations [4]" in (tmp_path / "run/log.txt").read_text()
 
@@ -253,6 +257,18 @@ def test_only_broken_updates_carry_the_model_over(
     final, rounds = run_rounds(simulation, LOG)
     assert params_hash(final) == params_hash(simulation.first_params)
     assert rounds.n_rounds == 4 and "round 4: left out" in caplog.text
+
+
+def test_a_weight_for_a_rejected_station_stops_the_run(
+    small_dataset: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A mechanism that reports a share for a model that was never averaged has a mistake in it."""
+    config = baseline_config(small_dataset, "fl.K=47", "availability.scenario=S0")
+    simulation = prepared(small_dataset, config)
+    break_stations(monkeypatch, {"BHS05"})
+    monkeypatch.setattr(simulation.selector, "state_for_log", lambda: {"weights": {3: 0.5, 4: 0.5}})
+    with pytest.raises(SelectionError, match=r"round 1: stations \[4\] have an averaging weight"):
+        run_rounds(simulation, LOG)
 
 
 # ------------------------------------------------------------------------------------- the scores
