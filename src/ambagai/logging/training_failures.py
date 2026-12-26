@@ -59,10 +59,11 @@ class FailureCounts:
     skipped: int = 0
 
 
-# A path in a text, up to its last part. In quotes a folder name may have spaces.
+# A path in a text, up to its last part. In quotes a folder name may have spaces. "~" stands for the
+# home folder.
 _FOLDERS = re.compile(
-    r"""(?<=['"])(?:[A-Za-z]:)?[\\/]+(?:[^\\/'"\n]+[\\/]+)+"""
-    r"""|(?<![\w.'"\\/:])(?:[A-Za-z]:)?[\\/]+(?:[^\\/'"\s]+[\\/]+)+"""
+    r"""(?<=['"])(?:~[\\/]+|(?:[A-Za-z]:)?[\\/]+[^\\/'"\n]+[\\/]+)(?:[^\\/'"\n]+[\\/]+)*"""
+    r"""|(?<![\w.'"\\/:~])(?:~[\\/]+|(?:[A-Za-z]:)?[\\/]+[^\\/'"\s]+[\\/]+)(?:[^\\/'"\s]+[\\/]+)*"""
 )
 
 
@@ -75,7 +76,8 @@ def without_folders(text: str) -> str:
         text: any text, for example an error message.
 
     Returns:
-        The text with ``/home/someone/data/x.parquet`` as ``x.parquet``.
+        The text with ``/home/someone/data/x.parquet`` as ``x.parquet``. The home folder itself,
+        which ends in a person's name, becomes ``~``.
     """
     return _FOLDERS.sub("", text.replace(str(Path.home()), "~"))
 
