@@ -1,0 +1,102 @@
+"""Connect outputs (files, the screen) to everything the package logs, and take them off again.
+
+This is the only module that touches the shared state of Python's logging.
+"""
+
+from __future__ import annotations
+
+import logging
+import sys
+import warnings
+
+from ambagai.logging.formats import WARNINGS_LOGGER, ScreenFormat
+
+PACKAGE_LOGGER = "ambagai"
+# What a log holds: the package's own events, and warnings of Python and its libraries.
+_WATCHED = (PACKAGE_LOGGER, WARNINGS_LOGGER)
+
+
+def _match_level(logger: logging.Logger) -> None:
+    """Let a logger pass exactly what its most detailed output wants.
+
+    Args:
+        logger: a watched logger. Without any output it goes back to following the root logger.
+    """
+    levels = [handler.level for handler in logger.handlers]
+    logger.setLevel(min(levels) if levels else logging.NOTSET)
+
+
+def _capture_warnings() -> None:
+    """Send Python's warnings to the log while there is an output, and to the screen otherwise."""
+    capturing = warnings.showwarning.__module__ == "logging"
+    wanted = bool(logging.getLogger(WARNINGS_LOGGER).handlers)
+    if capturing != wanted:
+        logging.captureWarnings(wanted)
+
+
+def attach(handler: logging.Handler) -> None:
+    """Send everything the package logs to an output as well.
+
+    Args:
+        handler: the output, with its level and format set.
+    """
+    for logger in map(logging.getLogger, _WATCHED):
+        logger.addHandler(handler)
+        _match_level(logger)
+    _capture_warnings()
+
+
+def detach(handler: logging.Handler) -> None:
+    """Take an output off and close it. Safe to call twice.
+
+    Args:
+        handler: an output given to :func:`attach`.
+    """
+    for logger in map(logging.getLogger, _WATCHED):
+        logger.removeHandler(handler)
+        _match_level(logger)
+    handler.close()
+    _capture_warnings()
+
+
+class ScreenHandler(logging.Handler):
+    """Prints to whatever standard error is at that moment, so the command's results stay apart."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Print one record.
+
+        Args:
+            record: the record.
+        """
+        try:
+            print(self.format(record), file=sys.stderr, flush=True)
+        except Exception:  # noqa: BLE001 - a closed screen must not stop a run
+            self.handleError(record)
+
+
+def show_on_screen(level: int = logging.WARNING) -> None:
+    """Print the package's events from a level up, for the rest of the process.
+
+    A second call changes the level of the first. Without any call warnings would still be printed
+    by Python itself, but only as long as no log file is open.
+
+    Args:
+        level: ``WARNING`` by default; ``INFO`` follows a command as it works.
+    """
+    screens = [h for h in logging.getLogger(PACKAGE_LOGGER).handlers if type(h) is ScreenHandler]
+    for old in screens:
+        detach(old)
+    screen = ScreenHandler(level)
+    screen.setFormatter(ScreenFormat())
+    attach(screen)
+
+
+def is_shown_somewhere() -> bool:
+    """Say whether a warning would reach a person without the log files.
+
+    Returns:
+        True when the screen is connected, or when the program around this package (a notebook, a
+        test) has set up logging of its own.
+    """
+    own = logging.getLogger(PACKAGE_LOGGER).handlers
+    return bool(logging.getLogger().handlers) or any(type(h) is ScreenHandler for h in own)
