@@ -129,6 +129,18 @@ def test_a_signal_inside_two_blocks_stays_ignored() -> None:
     assert signal.getsignal(signal.SIGTERM) is signal.SIG_IGN
 
 
+def test_a_repeated_signal_does_not_cut_the_way_out_short() -> None:
+    """What is left to do, such as writing the reason in the log, is done to the end."""
+    done = []
+    with pytest.raises(StopSignal), stops_in_good_order():
+        try:
+            os.kill(os.getpid(), signal.SIGTERM)
+        finally:
+            os.kill(os.getpid(), signal.SIGTERM)
+            done.append("the last words")
+    assert done == ["the last words"]
+
+
 def test_another_thread_leaves_the_signal_alone() -> None:
     """Only the main thread may handle signals, so a run in another one goes on without this."""
     seen: list[object] = []
