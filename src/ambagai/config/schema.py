@@ -329,7 +329,10 @@ class TimingConfig(_Section):
     deadline_multiplier: float = Field(default=1.5, gt=0)
     deadline_percentile: float = Field(default=90, gt=0, le=100)
     deadline_scale: float = Field(default=1.0, gt=0)
-    per_round_jitter: float = 0.0
+    per_round_jitter: float = Field(
+        default=0.0,
+        description="spread of a station's speeds between rounds; 0 = fixed for the run",
+    )
     timeout_reachable: bool = False
     empty_round_duration: Literal["deadline", "zero"] = "deadline"
     trace_file: str | None = None
@@ -340,10 +343,13 @@ class TimingConfig(_Section):
 
     @field_validator("per_round_jitter")
     @classmethod
-    def _no_jitter(cls, value: float) -> float:
-        if value != 0.0:
+    def _jitter_in_range(cls, value: float) -> float:
+        """Accept 0 to 1. A larger value is most likely a percentage typed by mistake."""
+        if not 0 <= value <= 1:
             raise ValueError(
-                "timing.per_round_jitter must be 0.0 (station times are fixed for the run)"
+                f"timing.per_round_jitter must be from 0 (fixed speeds) to 1, got {value}; it is "
+                "a spread on the log scale, so 0.2 puts a station's speed between 0.72 and 1.39 "
+                "times its usual one in 9 of 10 rounds"
             )
         return value
 
@@ -592,6 +598,9 @@ def _default_variants() -> dict[str, dict[str, Any]]:
         "random_tiers": {"tiers.assignment": "random"},
         "deadline_short": {"timing.deadline_scale": 0.5},
         "deadline_long": {"timing.deadline_scale": 1.5},
+        # ASSUMPTION: the two noise levels (plan 15, "Noise between rounds").
+        "round_noise_low": {"timing.per_round_jitter": 0.2, "timing.timeout_reachable": True},
+        "round_noise_high": {"timing.per_round_jitter": 0.5, "timing.timeout_reachable": True},
     }
 
 
