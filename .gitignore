@@ -45,6 +45,8 @@ notebooks/snapshots/
 data/raw/
 data/interim/
 data/processed/
+# copies of the prepared data for other settings, built by `ambagai exp` when it needs them
+data/variants/
 *.xlsx
 *.pkl
 *.joblib
