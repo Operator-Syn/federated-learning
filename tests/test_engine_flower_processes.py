@@ -17,11 +17,11 @@ from contextlib import suppress
 from functools import partial
 from pathlib import Path
 from threading import Event
+from typing import TYPE_CHECKING
 
 import pandas as pd
 import psutil
 import pytest
-from flwr.serverapp import Grid
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine import updates
@@ -39,6 +39,10 @@ from tests.engine_faults import (
 from tests.needs_ray import WITHOUT_RAY
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
+
+if TYPE_CHECKING:
+    # Imported for real only after ambagai.engine.flower, which switches off Flower's usage reports.
+    from flwr.serverapp import Grid
 
 ray = pytest.importorskip("ray", reason=WITHOUT_RAY, exc_type=ModuleNotFoundError)
 
