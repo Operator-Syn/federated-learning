@@ -75,6 +75,18 @@ same order:
 | `clock` | only when an event has something of this computer or moment: seconds, memory, the computer itself |
 | `error` | only with an error: `type`, `message`, `traceback` |
 
+**Where the files are.** A run has them in its run folder. A data command is used again and again on the same
+output, so each use gets a folder of its own and none is overwritten:
+
+| Command | Its logs |
+|---|---|
+| `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
+| `data report` | `results/tables/logs/<command>_<time in UTC>/` |
+
+They start with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
+package versions) and end with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
+can be deleted; nothing reads them.
+
 **How to log.** One logger per module, one function, no set-up in the module:
 
 ```python
@@ -98,7 +110,7 @@ adds an output, and nothing in the package uses `print`.
 
 **Levels.** `DEBUG` is detail for finding a mistake in the code. `INFO` is what happened. `WARNING` is
 something that can affect a result or needs a look. `ERROR` is what stopped the command. `log.level` sets the
-lowest level both files keep (default `INFO`). The screen shows warnings and errors.
+lowest level both files keep (default `INFO`). The screen shows warnings and errors; `--verbose` shows `INFO` too.
 
 **Rules that keep the results safe.**
 
@@ -117,8 +129,10 @@ lowest level both files keep (default `INFO`). The screen shows warnings and err
 
 - Git ignores `log.txt` and `events.jsonl` in every folder, wherever an output folder was chosen.
 - A run names stations by position (0 to 46), never by id or name. A log of a data command may name a station's
-  id where the event is about that station. No log holds a station's name, except in the text of an error
-  about a workbook cell.
+  id where the event is about that station. No log holds a station's name, with two exceptions, both in
+  data commands: the text of an error about a workbook cell, and `data correct` or `data accept` on a cell that
+  holds the name. The log keeps those values, because it is the only place where a decision that was replaced
+  later survives.
 - The home folder is written as `~`, because its name is often a person's name.
 
 **Size.** One event per thing that happened, not per station or per row: a round is one event with lists in it.
