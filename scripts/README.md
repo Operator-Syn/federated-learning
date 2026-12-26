@@ -172,6 +172,20 @@ Behaviour worth knowing before editing it:
   file, so read the report, not just the exit code.
 - The output is generated; never hand-edit it. Fix the Zotero item instead and rerun.
 
+## `measure_round_noise.py`
+
+Prints how often stations miss the round deadline at each level of round-to-round noise. The table in
+`docs/thesis-additions/noisy-sensitivity-run.md` comes from it. Needs the client manifest, so build the data
+first; it trains nothing and takes seconds.
+
+```bash
+uv run ambagai data build
+uv run python scripts/measure_round_noise.py
+uv run python scripts/measure_round_noise.py --parameters 19203   # another model size
+```
+
+It prints totals over all stations, never the figures of one station.
+
 ## Conventions for new scripts here
 
 - Print progress and errors to **stderr**, machine-readable results to **stdout**.
