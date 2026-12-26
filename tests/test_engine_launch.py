@@ -9,6 +9,7 @@ from typer.testing import CliRunner, Result
 
 from ambagai.cli import app
 from ambagai.config.schema import ResolvedConfig
+from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.launch import build_engine, choose_run_folder
 from ambagai.engine.native import NativeEngine
 from tests.small_dataset import data_overrides
@@ -46,7 +47,7 @@ def test_the_command_writes_the_run_where_the_plan_says(run_command, tmp_path: P
 @pytest.mark.parametrize(
     ("overrides", "status", "needle"),
     [
-        ((), 1, "engine.name=native"),
+        (("engine.name=nvflare",), 1, "engine.name=native"),
         ((NATIVE, "selection.mechanism=e3cs"), 1, "e3cs"),
         ((NATIVE, "availability.scenario=S4"), 2, "S4_low_tier_p"),
         ((NATIVE, "timing.sigma=2000"), 2, "timing.sigma"),
@@ -68,11 +69,15 @@ def test_expected_problems_end_as_one_message(
 
 
 def test_the_engine_comes_from_the_config(tmp_path: Path) -> None:
-    """``native`` is built; the default ``flower`` says which engine to use until it is."""
-    native = ResolvedConfig.model_validate({"engine": {"name": "native"}})
-    assert isinstance(build_engine(native, tmp_path), NativeEngine)
-    with pytest.raises(NotImplementedError, match="'flower' is not built yet.*native"):
-        build_engine(ResolvedConfig(), tmp_path)
+    """Flower without any setting, ``native`` on request, and a message for one not built yet."""
+    by_name = {
+        name: ResolvedConfig.model_validate({"engine": {"name": name}})
+        for name in ("native", "nvflare")
+    }
+    assert isinstance(build_engine(ResolvedConfig(), tmp_path), FlowerEngine)
+    assert isinstance(build_engine(by_name["native"], tmp_path), NativeEngine)
+    with pytest.raises(NotImplementedError, match="'nvflare' cannot be used here.*=native"):
+        build_engine(by_name["nvflare"], tmp_path)
 
 
 def test_a_chosen_folder_wins_and_log_dir_may_be_absolute(tmp_path: Path) -> None:
