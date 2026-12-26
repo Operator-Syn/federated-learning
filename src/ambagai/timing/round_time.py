@@ -7,6 +7,10 @@ The deadline is an option (``timing.deadline_rule``): ``fixed_p90`` is the Ch3 r
 
 Stations are positions 0 to 46 in every array here, in the order of the client datasets, the same
 order as the columns of the availability matrix.
+
+The functions for one round take that round's times d(s, t). In the main runs these are the same
+d(s) in every round. In the noise sensitivity run they change (:mod:`ambagai.timing.round_noise`),
+while D always comes from the usual times d(s).
 """
 
 from __future__ import annotations
@@ -59,17 +63,17 @@ def station_round_times(
     Args:
         n_train: n(s), training rows per station, in client order.
         local_epochs: E (``train.local_epochs``).
-        speeds: u(s) and b(s) from :mod:`ambagai.timing.draws`.
+        speeds: u(s) and b(s) from :mod:`ambagai.timing.draws`, or one row of them per round.
         model_size: B, in the bandwidth's unit (bytes by default).
 
     Returns:
-        d(s) per station.
+        d(s) per station, or d(s, t) with one row per round.
 
     Raises:
         TimingError: when a count is unusable or a round time is not a positive finite number.
     """
     rows = np.asarray(n_train, dtype=float)
-    _check_training_rows(rows, speeds.time_per_sample.size)
+    _check_training_rows(rows, speeds.time_per_sample.shape[-1])
     training = rows * local_epochs * speeds.time_per_sample
     upload = model_size / speeds.bandwidth
     round_times = training + upload
@@ -170,14 +174,14 @@ def compute_deadline(round_times: np.ndarray, config: TimingConfig) -> float:
 
 
 def slower_than_deadline(round_times: np.ndarray, deadline: float) -> np.ndarray:
-    """Mark the stations with d(s) > D; one that finishes exactly at D is on time.
+    """Mark the times past the deadline; a station that finishes exactly at D is on time.
 
     Args:
-        round_times: d(s) of every station.
+        round_times: d(s) of every station, or d(s, t) in any shape.
         deadline: D.
 
     Returns:
-        One True or False per station; the sum is ``n_stations_d_gt_D``.
+        True or False per time, in the same shape. For d(s) the sum is ``n_stations_d_gt_D``.
     """
     return round_times > deadline
 
@@ -221,7 +225,7 @@ def round_duration(
     """Return how long one round lasts (Eq 3.20).
 
         RD(t) = min{ D, max over s in S(t) of d(s, t) }
-        d(s, t) = d(s) if station s can be reached in round t, otherwise D
+        d(s, t) = the station's time in round t if it can be reached, otherwise D
 
     Take the largest round time among the selected stations, counting D for one that cannot be
     reached, and keep it only if it is smaller than D. With D = 12 and selected stations taking 4, 7
@@ -235,7 +239,7 @@ def round_duration(
     Args:
         selected: positions of S(t).
         reachable: the round's row of the availability matrix, one True or False per station.
-        round_times: d(s) of every station.
+        round_times: d(s, t), every station's time in this round.
         deadline: D.
         empty_round_duration: ``deadline`` (the server waits until D) or ``zero``.
 
@@ -259,14 +263,15 @@ def returning_stations(
     """Return which selected stations send a model update back.
 
     By default every selected station that can be reached returns, however slow it is (Ch3 3.4.1).
-    With ``timing.timeout_reachable`` on, one with d(s) > D sends nothing (open question Q18). With
-    D = 12 and reachable stations taking 9 and 20, both return by default and only the first returns
-    with the switch on.
+    With ``timing.timeout_reachable`` on, as in the noise sensitivity run, one with d(s, t) > D is
+    late and its update is dropped. With D = 12 and reachable stations taking 9 and 20, both return
+    by default and only the first returns with the switch on. Each round is judged on its own times,
+    so a station that is late in one round can return in the next.
 
     Args:
         selected: positions of S(t).
         reachable: the round's row of the availability matrix, one True or False per station.
-        round_times: d(s) of every station.
+        round_times: d(s, t), every station's time in this round.
         deadline: D.
         timeout_reachable: the config switch.
 
