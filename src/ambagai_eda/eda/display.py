@@ -8,8 +8,8 @@ import pandas as pd
 from IPython.display import Image, Markdown, display
 from matplotlib.figure import Figure
 
-from fl_thesis.eda.render import markdown_table
-from fl_thesis.viz.figures import save_figure
+from ambagai_eda.eda.render import markdown_table
+from ambagai_eda.viz.figures import save_figure
 
 
 def show_text(text: str) -> None:

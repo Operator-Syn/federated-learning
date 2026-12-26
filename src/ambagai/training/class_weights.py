@@ -3,11 +3,12 @@
 Surge and below-usual months are rare, so without weights a model could ignore them and still
 have a low loss. The weights are computed at each station from its own labels, so no label counts
 leave the station.
+
+Each function is one option of ``train.class_weights``, registered in
+``ambagai.config.registry``. A new option is one function here and one registry entry.
 """
 
 from __future__ import annotations
-
-from collections.abc import Callable
 
 import numpy as np
 
@@ -51,10 +52,3 @@ def equal_weights(labels: np.ndarray) -> np.ndarray:
         A 1 for every level.
     """
     return np.ones(N_CLASSES)
-
-
-# train.class_weights option -> the function that computes it
-CLASS_WEIGHTINGS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
-    "per_station_balanced": balanced_weights,
-    "none": equal_weights,
-}

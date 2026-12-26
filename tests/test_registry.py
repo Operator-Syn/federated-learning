@@ -17,6 +17,8 @@ REQUIRED = {
     reg.SCENARIOS: {"S0", "S1", "S2", "S3", "S4"},
     reg.LABEL_SERIES: {"registered", "allocation"},
     reg.FEATURE_SCALINGS: {"log1p", "client_zscore", "global_zscore"},
+    reg.CLASS_WEIGHTINGS: {"per_station_balanced", "none"},
+    reg.LOSS_REDUCTIONS: {"rows", "weights"},
 }
 
 
@@ -36,6 +38,7 @@ def test_all_registries_indexed_by_config_key() -> None:
     assert set(reg.ALL_REGISTRIES) == {
         "selection.mechanism", "model.name", "engine.name", "timing.option",
         "timing.deadline_rule", "availability.scenario", "labels.series", "features.scaling",
+        "train.class_weights", "train.loss_reduction",
     }  # fmt: skip
 
 
@@ -70,6 +73,12 @@ def test_one_entry_adds_a_mechanism_everywhere() -> None:
         reg.MECHANISMS.unregister("fake_mech")
     with pytest.raises(ValidationError, match="fake_mech"):
         ResolvedConfig.model_validate({"selection": {"mechanism": "fake_mech"}})
+
+
+@pytest.mark.parametrize("registry", [reg.CLASS_WEIGHTINGS, reg.LOSS_REDUCTIONS])
+def test_every_training_option_has_an_implementation(registry: reg.Registry) -> None:
+    """Each registered option points at a function that exists."""
+    assert all(callable(entry.resolve()) for entry in registry.values())
 
 
 def test_resolve_lazy_and_clear_when_not_implemented() -> None:

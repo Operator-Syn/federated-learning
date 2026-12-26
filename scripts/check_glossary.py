@@ -11,7 +11,7 @@ What it verifies:
 2. Entity ids are kebab/snake identifiers, names are non-empty, and ``core`` is a boolean.
 3. There are exactly four policy families, one of which is marked as the baseline.
 4. If the implementation exists, every policy id in the glossary appears in
-   ``src/fl_thesis/federation/policies.py`` and nothing extra appears there.
+   ``src/ambagai_eda/federation/policies.py`` and nothing extra appears there.
 
 Exit status 0 when everything agrees, 1 otherwise. Standard library plus PyYAML, both
 already available in the project environment.
@@ -30,7 +30,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GLOSSARY = REPO_ROOT / "docs" / "spec" / "glossary.yml"
-POLICY_MODULE = REPO_ROOT / "src" / "fl_thesis" / "federation" / "policies.py"
+POLICY_MODULE = REPO_ROOT / "src" / "ambagai_eda" / "federation" / "policies.py"
 
 IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]*$")
 REQUIRED_ENTITY_TIERS = ("domain", "system", "governance")
@@ -160,7 +160,7 @@ def implemented_policies(path: Path) -> set[str] | None:
 def check_drift(glossary: dict[str, Any], problems: list[str]) -> str:
     """Compare the glossary against the implementation when the latter exists."""
     if not POLICY_MODULE.is_file():
-        return "skipped: no implementation yet (src/fl_thesis/federation/policies.py absent)"
+        return "skipped: no implementation yet (src/ambagai_eda/federation/policies.py absent)"
 
     try:
         registered = implemented_policies(POLICY_MODULE)

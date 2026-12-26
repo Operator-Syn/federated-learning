@@ -15,8 +15,8 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 | Find out what the study claims, and what is actually built | `README.md` | the target list in `Makefile` via `make help`; `docs/spec/README.md` for the vocabulary the code keyed to |
 | Change an entity, metric, parameter or conformance rule | `docs/spec/README.md` | the numbered section under `docs/spec/sections/`, then `docs/spec/glossary.yml`, then `make spec` and `make spec-check` |
 | Change how the health-centre workbooks are read | `src/ambagai/data/ingest.py` | `src/ambagai/data/labels.py` for the demand levels, `docs/plan/05-data-pipeline.md` for the rules, then `ambagai data build`, then `make check` |
-| Regenerate or extend the exploratory analysis | `notebooks/01-lrd-eda.ipynb` | `src/fl_thesis/eda/` and `tests/test_eda.py`, then the run commands in `notebooks/README.md` (needs `ambagai data build` and `ambagai data report` first), then `make notebooks` |
-| Change a figure's geometry or its saved output path | `src/fl_thesis/viz/figures.py` | `src/fl_thesis/workspace/paths.py` for where output lands, then `make lint` |
+| Regenerate or extend the exploratory analysis | `notebooks/01-lrd-eda.ipynb` | `src/ambagai_eda/eda/` and `tests/test_eda.py`, then the run commands in `notebooks/README.md` (needs `ambagai data build` and `ambagai data report` first), then `make notebooks` |
+| Change a figure's geometry or its saved output path | `src/ambagai_eda/viz/figures.py` | `src/ambagai_eda/workspace/paths.py` for where output lands, then `make lint` |
 | Add, rename or relocate a PDF in the source library | `docs/README.md` | the record under `docs/literature/method/`, then `make literature-check` |
 | Change one of the nine literature search strings | `scripts/literature_search.py` | `docs/literature/method/01-method.md`, then `make literature` — needs network |
 | Check a citation against the DOI registries | `scripts/openalex_match.py` | `docs/literature/method/04-included.csv`, then `make literature-match` — needs network |
@@ -37,17 +37,17 @@ installs it and the notebooks, scripts and tests import one copy instead of carr
 
 | Path | Holds |
 |---|---|
-| `src/fl_thesis/__init__.py` | package marker and shared exports |
-| `src/fl_thesis/workspace/__init__.py` | the `workspace` concern, re-exported |
-| `src/fl_thesis/workspace/paths.py` | `repo_root()` and `runs_dir()`: where the checkout is and where output goes |
-| `src/fl_thesis/runtime/__init__.py` | the `runtime` concern, re-exported |
-| `src/fl_thesis/runtime/environment.py` | the interpreter, host and library versions a run is using |
-| `src/fl_thesis/data/__init__.py` | the `data` concern, re-exported |
-| `src/fl_thesis/data/lrd.py`, `src/fl_thesis/data/label.py` | the December 14 workbook reader and 1.25x surge label; no longer called, replaced by `src/ambagai/data/` |
-| `src/fl_thesis/data/synthetic.py` | placeholder inputs for the workspace smoke test, not study data |
-| `src/fl_thesis/viz/__init__.py` | the `viz` concern, re-exported |
-| `src/fl_thesis/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
-| `src/fl_thesis/eda/__init__.py`, `src/fl_thesis/eda/load.py`, `src/fl_thesis/eda/reconcile.py`, `src/fl_thesis/eda/coverage.py`, `src/fl_thesis/eda/levels.py`, `src/fl_thesis/eda/figures.py`, `src/fl_thesis/eda/render.py`, `src/fl_thesis/eda/display.py` | the exploratory analysis behind `notebooks/01-lrd-eda.ipynb`: reads processed data only, stops when a count differs from the data report, and takes labels, splits and tiers from `src/ambagai/` |
+| `src/ambagai_eda/__init__.py` | package marker and shared exports |
+| `src/ambagai_eda/workspace/__init__.py` | the `workspace` concern, re-exported |
+| `src/ambagai_eda/workspace/paths.py` | `repo_root()` and `runs_dir()`: where the checkout is and where output goes |
+| `src/ambagai_eda/runtime/__init__.py` | the `runtime` concern, re-exported |
+| `src/ambagai_eda/runtime/environment.py` | the interpreter, host and library versions a run is using |
+| `src/ambagai_eda/data/__init__.py` | the `data` concern, re-exported |
+| `src/ambagai_eda/data/lrd.py`, `src/ambagai_eda/data/label.py` | the December 14 workbook reader and 1.25x surge label; no longer called, replaced by `src/ambagai/data/` |
+| `src/ambagai_eda/data/synthetic.py` | placeholder inputs for the workspace smoke test, not study data |
+| `src/ambagai_eda/viz/__init__.py` | the `viz` concern, re-exported |
+| `src/ambagai_eda/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
+| `src/ambagai_eda/eda/__init__.py`, `src/ambagai_eda/eda/load.py`, `src/ambagai_eda/eda/reconcile.py`, `src/ambagai_eda/eda/coverage.py`, `src/ambagai_eda/eda/levels.py`, `src/ambagai_eda/eda/figures.py`, `src/ambagai_eda/eda/render.py`, `src/ambagai_eda/eda/display.py` | the exploratory analysis behind `notebooks/01-lrd-eda.ipynb`: reads processed data only, stops when a count differs from the data report, and takes labels, splits and tiers from `src/ambagai/` |
 | `thesis/` | the thesis paper's LaTeX source as exported: the main file `thesis/cs_thesis_main.tex`, the chapters under `thesis/chap1/` to `thesis/chap6/`, `thesis/frontmatter/`, the appendices under `thesis/appA/`, and the class, bibliography style and images beside them. The compiled PDF is not committed |
 
 Simulation package `src/ambagai/` (M0 implements the config and CLI layers; the other modules are
@@ -56,12 +56,12 @@ documented stubs until the milestone named in `docs/plan/14-todos.md`):
 | Path | Holds |
 |---|---|
 | `src/ambagai/__init__.py`, `src/ambagai/cli.py` | package marker; Typer CLI (`config show`, `data build/report` and `run` work; `exp`, `results check/collect/report` and `validate check1..check4` are stubs that exit 1 until their milestone) |
-| `src/ambagai/config/__init__.py`, `src/ambagai/config/schema.py`, `src/ambagai/config/loader.py`, `src/ambagai/config/registry.py` | resolved Pydantic config, validation and derived values; layered YAML loader (`extends`, `--set` overrides); option registries (mechanisms, models, engines, timing options, scenarios, label series, scaling) |
+| `src/ambagai/config/__init__.py`, `src/ambagai/config/schema.py`, `src/ambagai/config/loader.py`, `src/ambagai/config/registry.py` | resolved Pydantic config, validation and derived values; layered YAML loader (`extends`, `--set` overrides); option registries (mechanisms, models, engines, timing options, scenarios, label series, scaling, class weights, loss reduction) |
 | `src/ambagai/data/__init__.py`, `src/ambagai/data/ingest.py`, `src/ambagai/data/clean.py`, `src/ambagai/data/relabel.py`, `src/ambagai/data/window.py`, `src/ambagai/data/checks.py`, `src/ambagai/data/labels.py`, `src/ambagai/data/features.py`, `src/ambagai/data/splits.py`, `src/ambagai/data/clients.py`, `src/ambagai/data/characterize.py`, `src/ambagai/data/pipeline.py`, `src/ambagai/data/paths.py`, `src/ambagai/data/manifests.py`, `src/ambagai/data/report.py`, `src/ambagai/data/checklog.py`, `src/ambagai/data/expected.py`, `src/ambagai/data/addresses.py`, `src/ambagai/data/corrections.py`, `src/ambagai/data/quality.py`, `src/ambagai/data/quality_run.py`, `src/ambagai/data/decide.py` | the M1 data pipeline: ingest, clean, relabel, window, count checks (`checks.py`, with the log in `checklog.py` and the plan 05 values in `expected.py`), label series, features, splits, client datasets, characterization; `pipeline.py` chains the stages for `ambagai data build` (paths in `paths.py`, stage caching in `manifests.py`) and `report.py` writes `ambagai data report`; typo handling: `quality.py` flags mistyped cells, `corrections.py` reads and applies the local corrections file (cell addresses from `addresses.py`), `quality_run.py` runs both inside the build and `decide.py` records a decision for `ambagai data correct` and `data accept` |
 | `src/ambagai/availability/__init__.py`, `src/ambagai/availability/tiers.py`, `src/ambagai/availability/scenarios.py`, `src/ambagai/availability/markov.py`, `src/ambagai/availability/draw.py`, `src/ambagai/availability/files.py` | who is online in each round (M2): tiers from the records or at random, scenarios S0-S4, the S3 outage chain (Eq 3.5); `draw.py` is the entry point a run calls and `files.py` writes the run folder's two availability files |
 | `src/ambagai/timing/__init__.py`, `src/ambagai/timing/draws.py`, `src/ambagai/timing/round_time.py`, `src/ambagai/timing/run_timing.py`, `src/ambagai/timing/timing_file.py`, `src/ambagai/timing/round_noise.py`, `src/ambagai/timing/round_noise_files.py` | station timing (M2): speed and bandwidth draws and the trace reader; round time, deadline, round duration and slow stations (Eq 3.15, 3.16, 3.20); all of a run's times in one call; the timing file in the run folder; speeds that change every round and their files (sensitivity runs only) |
 | `src/ambagai/models/__init__.py`, `src/ambagai/models/base.py`, `src/ambagai/models/inputs.py`, `src/ambagai/models/mlp.py`, `src/ambagai/models/lstm.py`, `src/ambagai/models/build.py`, `src/ambagai/models/torch_seed.py`, `src/ambagai/models/params.py` | the models (M3): `build.py` is the entry point and builds the MLP or the LSTM from the config, the feature sizes (`inputs.py`) and the seed; `params.py` reads, writes, combines, hashes and counts parameters, without importing torch |
-| `src/ambagai/training/__init__.py`, `src/ambagai/training/examples.py`, `src/ambagai/training/class_weights.py`, `src/ambagai/training/sgd.py`, `src/ambagai/training/local.py`, `src/ambagai/training/centralized.py`, `src/ambagai/training/predict.py`, `src/ambagai/training/prepared.py`, `src/ambagai/training/stations.py` | training (M3): `prepared.py` finds and checks the files of `ambagai data build`, `stations.py` reads them per station and pooled; checked records, class weights, the SGD steps both trainers share, one station's training in one round, the pooled reference of validation check 1, and prediction |
+| `src/ambagai/training/__init__.py`, `src/ambagai/training/examples.py`, `src/ambagai/training/class_weights.py`, `src/ambagai/training/loss_divisors.py`, `src/ambagai/training/sgd.py`, `src/ambagai/training/local.py`, `src/ambagai/training/centralized.py`, `src/ambagai/training/predict.py`, `src/ambagai/training/prepared.py`, `src/ambagai/training/stations.py` | training (M3): `prepared.py` finds and checks the files of `ambagai data build`, `stations.py` reads them per station and pooled; checked records, class weights, what a batch's loss is divided by, the SGD steps both trainers share, one station's training in one round, the pooled reference of validation check 1, and prediction |
 | `src/ambagai/selection/__init__.py`, `src/ambagai/selection/base.py`, `src/ambagai/selection/baseline.py`, `src/ambagai/selection/f3ast.py`, `src/ambagai/selection/rbcs_f.py`, `src/ambagai/selection/e3cs.py`, `src/ambagai/selection/floor.py`, `src/ambagai/selection/aggregators.py`, `src/ambagai/selection/build.py` | client selection without any framework: `base.py` holds the interface and the run context, `baseline.py` the uniform baseline, `aggregators.py` FedAvg (Eq 3.6), and `build.py` turns the config into a mechanism and its random stream (M3); F3AST, RBCS-F, E3CS and the participation floor are stubs until M5 |
 | `src/ambagai/engine/__init__.py`, `src/ambagai/engine/native.py`, `src/ambagai/engine/launch.py`, `src/ambagai/engine/conditions.py`, `src/ambagai/engine/rounds.py`, `src/ambagai/engine/updates.py`, `src/ambagai/engine/evaluate.py`, `src/ambagai/engine/determinism.py`, `src/ambagai/engine/seeds.py`, `src/ambagai/engine/flower_adapter.py`, `src/ambagai/engine/nvflare_adapter.py` | the training rounds (M3): `launch.py` picks the engine and the run folder, `native.py` is the round loop, `conditions.py` draws who is online and how fast before round 1, `rounds.py` checks a selection and settles who returned and how long the round took, `updates.py` trains the returned stations and sets broken updates aside, `evaluate.py` scores the model, `determinism.py` fixes the torch settings, `seeds.py` holds the named random streams. `flower_adapter.py` and `nvflare_adapter.py` are stubs and the only modules allowed to import `flwr` or `nvflare`; default engine is `flower` |
 | `src/ambagai/metrics/__init__.py`, `src/ambagai/metrics/balanced_accuracy.py`, `src/ambagai/metrics/duration.py`, `src/ambagai/metrics/participation.py`, `src/ambagai/metrics/threshold.py` | metrics: balanced accuracy and recalls (M3); duration, participation and threshold are stubs (M4) |
@@ -90,13 +90,13 @@ and needs a data build.
 name is registered in `docs/spec/glossary.yml`, and the code that reads it will key off that name.
 `make spec-check` is the check that can disprove a reading, and what it cannot cover is the whole
 comparison: it compares four policy-family names, not entities, and it reports `skipped` while
-`src/fl_thesis/federation/policies.py` is absent, which it currently is. A green `spec-check` here
+`src/ambagai_eda/federation/policies.py` is absent, which it currently is. A green `spec-check` here
 means the glossary parses, not that names agree.
 
 **The demand level.** `configs/base.yaml` sets the rule (`labels.*`) and the split (`splits.*`);
 `compute_labels()` in `src/ambagai/data/labels.py` applies it and `ambagai data build` writes
 `data/processed/labelled.parquet`. `notebooks/01-lrd-eda.ipynb` reads that file through
-`src/fl_thesis/eda/load.py`, labels the table again with the same function and stops when a count
+`src/ambagai_eda/eda/load.py`, labels the table again with the same function and stops when a count
 differs from `ambagai data report`. `tests/test_data_labels.py` pins the thresholds. What no check
 covers is whether the written reading under a table still fits after the data changes.
 
@@ -117,7 +117,7 @@ numbers in the run are right, only that the committed file has no outputs.
 - **Tests cover the M0 scaffold only.** `make check` is the gate — `lint`, `typecheck`, `test`,
   `selftest`, `spec-check`, `spec-audit`, `notebooks`, `literature-check` — and `make test` runs
   pytest over `tests/` (config, derived values, registry, CLI, `.gitignore`). `tests/test_eda.py` covers the
-  notebook's functions on made-up tables; `src/fl_thesis/data/` is still covered only by lint. `scripts/selftest_gates.py` tests the checkers themselves, not the analysis.
+  notebook's functions on made-up tables; `src/ambagai_eda/data/` is still covered only by lint. `scripts/selftest_gates.py` tests the checkers themselves, not the analysis.
 - **`make spec-audit` skips without `latexmk`.** It prints a notice and `make check` still passes,
   so a green run on a machine without a LaTeX distribution has not audited the specification PDF.
 - **The simulation is scaffolded, not implemented.** `src/ambagai/` holds the M0 config layer and
@@ -126,7 +126,7 @@ numbers in the run are right, only that the committed file has no outputs.
   defaults and overlays. `docs/plan/` says when each stub is filled; `docs/spec/` remains the
   contract. The default engine is Flower, with native and NVFlare selectable through `engine.name`.
 - **`spec-check` still looks for the old policy module.** `scripts/check_glossary.py` looks for
-  `src/fl_thesis/federation/policies.py`, which is absent; the simulation lives in `src/ambagai/`,
+  `src/ambagai_eda/federation/policies.py`, which is absent; the simulation lives in `src/ambagai/`,
   so the check reports `skipped` until a later milestone points it at the selection registry. A green
   `spec-check` here means the glossary parses only.
 - **CSV files are ignored repository-wide, by extension, except committed reference inputs and named
@@ -140,8 +140,8 @@ numbers in the run are right, only that the committed file has no outputs.
 - **`docs/literature/method/` and `docs/literature/methods/` are two different folders.** The
   singular one holds the method record and its logs; the plural one holds PDFs, under
   `docs/literature/methods/pdf/`.
-- **One ruff ignore is dead.** `pyproject.toml` exempts `src/fl_thesis/figures.py` from `E402`; the
-  module is `src/fl_thesis/viz/figures.py`, and `ruff check --select E402` on that file is clean, so
+- **One ruff ignore is dead.** `pyproject.toml` exempts `src/ambagai_eda/figures.py` from `E402`; the
+  module is `src/ambagai_eda/viz/figures.py`, and `ruff check --select E402` on that file is clean, so
   the exemption is guarding nothing.
 - **Notebook outputs are stripped by a per-clone git filter.** The filter is registered by
   `scripts/setup_notebook_filters.py`, once per clone; a clone that skipped it can stage a notebook

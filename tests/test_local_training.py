@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 import torch
 
+from ambagai.config import registry as reg
 from ambagai.config.schema import ModelConfig, TrainConfig
 from ambagai.engine.seeds import derive_streams
 from ambagai.models.base import Classifier
@@ -16,6 +17,7 @@ from ambagai.models.params import Params, ParamsError, get_params, is_finite, pa
 from ambagai.training.class_weights import balanced_weights
 from ambagai.training.examples import Examples
 from ambagai.training.local import LocalUpdate, local_train
+from ambagai.training.loss_divisors import LossDivisor, row_count, weight_sum
 from ambagai.training.sgd import TrainingError, batch_loss
 from tests.training_fixtures import SHAPE, flat_examples, sequence_examples
 
@@ -112,22 +114,34 @@ def test_one_epoch_lowers_the_loss_on_separable_rows(name: str) -> None:
     assert second.mean_loss < first.mean_loss
 
 
-@pytest.mark.parametrize(("reduction", "expected"), [("rows", 0.8), ("weights", 0.4)])
-def test_batch_loss_by_hand(reduction: str, expected: float) -> None:
+@pytest.mark.parametrize(("divisor", "expected"), [(row_count, 0.8), (weight_sum, 0.4)])
+def test_batch_loss_by_hand(divisor: LossDivisor, expected: float) -> None:
     """Weights 3 and 1, losses 0.5 and 0.1: 1.6 / 2 rows = 0.8 and 1.6 / weight 4 = 0.4."""
     # scores that are already log-probabilities, so a row's loss is minus its label's entry
     other = [math.log(1 - math.exp(-loss)) for loss in (0.5, 0.1)]
     logits = torch.tensor([[-0.5, other[0]], [other[1], -0.1]])
-    loss = batch_loss(logits, torch.tensor([0, 1]), torch.tensor([3.0, 1.0]), reduction)
+    loss = batch_loss(logits, torch.tensor([0, 1]), torch.tensor([3.0, 1.0]), divisor)
     assert float(loss) == pytest.approx(expected, abs=1e-6)
+
+
+def test_a_new_loss_reduction_needs_one_registry_entry() -> None:
+    """A registered third option is accepted by the config and used, with no other edit."""
+    model, examples = new_model(), flat_examples(40)
+    start = get_params(model)
+    reg.LOSS_REDUCTIONS.register("same_as_rows", "ambagai.training.loss_divisors:row_count")
+    try:
+        added = train(model, examples, start, loss_reduction="same_as_rows")
+    finally:
+        reg.LOSS_REDUCTIONS.unregister("same_as_rows")
+    assert params_hash(added.params) == params_hash(train(model, examples, start).params)
 
 
 def test_weights_cancel_in_a_batch_with_one_level_only_when_dividing_by_them() -> None:
     """Two surge rows of weight 5 and loss log(3): 5 x 1.0986 by rows, 1.0986 by weights."""
     logits, labels = torch.zeros(2, 3), torch.tensor([2, 2])
     weights = torch.tensor([1.0, 1.0, 5.0])
-    assert float(batch_loss(logits, labels, weights, "rows")) == pytest.approx(5 * math.log(3))
-    assert float(batch_loss(logits, labels, weights, "weights")) == pytest.approx(math.log(3))
+    assert float(batch_loss(logits, labels, weights, row_count)) == pytest.approx(5 * math.log(3))
+    assert float(batch_loss(logits, labels, weights, weight_sum)) == pytest.approx(math.log(3))
 
 
 def test_mean_loss_of_an_unweighted_model_by_hand() -> None:

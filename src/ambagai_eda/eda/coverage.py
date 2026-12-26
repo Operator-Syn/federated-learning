@@ -1,7 +1,7 @@
 """What the records hold before any demand level is assigned.
 
-Every function takes the labelled table from :func:`fl_thesis.eda.load.read_labelled` and returns a
-small table. Counts keep blank and zero apart, as the pipeline does.
+Every function takes the labelled table from :func:`ambagai_eda.eda.load.read_labelled` and returns
+a small table. Counts keep blank and zero apart, as the pipeline does.
 """
 
 from __future__ import annotations
