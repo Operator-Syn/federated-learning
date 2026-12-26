@@ -27,6 +27,7 @@ result is written in `docs/decisions.md`.
 | M7 Full Experiments 1 to 3 | | W10 to W12 | SO4(a)(b)(c), RQ3 to RQ5 | CP7 |
 | M8 Sensitivity runs and robustness | | W13 to W14 | SO4(c), RQ5 | CP8 |
 | M9 Freeze, final tables and figures, writing support | | W15 | all | CP9 |
+| M10 Real deployment and test run | | after CP9, not in the Ch4 calendar | none (not a thesis result) | CP10 |
 
 ## M0 Scaffold
 
@@ -134,3 +135,51 @@ for the discussion chapter.
 Tag the repository (`v1.0-results`), archive the run summaries (not raw data), export tables and figures
 in thesis style, write a short `results/README.md` mapping each table and figure to its Ch3 metric and RQ.
 CP9: every number in the results chapter traces to a `.meta.json` and run IDs.
+
+## M10 Real deployment and test run (after CP9)
+
+Added on December 26, 2026 (Yash). The finished system runs on real computers, with a test run at barangay
+health stations. The simulation comes first: no M10 work starts until CP9 passes. M10 changes no research
+question, experiment or reported result, and Chapter 1 (1.4) still describes the study as a simulation. It
+has no due date yet.
+
+What may leave a station (anything not listed stays there):
+
+| Item | Why the server needs it |
+|---|---|
+| Model parameters after local training | aggregation (Eq 3.6, 3.11) |
+| Number of training rows n(s) | aggregation weights and data shares (Eq 3.6, 3.7) |
+| Check-in, software version, error code | selection from V(t), updates, support |
+| Correct and missed counts per class on held-out months | pooled balanced accuracy (Eq 3.18), only if the data-sharing agreement allows it (`docs/spec/sections/10-open-decisions.tex`, OD-8) |
+
+Records, monthly counts, labels and station names never leave a station. Predictions are decision support only.
+
+Deliverables (T-DEP-01 to T-DEP-10 in `14-todos.md`): server and station programs that talk over a network;
+data preparation on the station; secure connections; sign-in for each node; registration and setup; offline
+behaviour; updates; the comparison with the simulation; the test run; a profile for each dataset.
+
+T-DEP-01 builds on the Flower adapter (T-ENG-06). That task is optional for the thesis and required for M10.
+
+Agreement with the simulation (T-DEP-08) has two parts:
+
+1. **Before the test run.** The deployed system runs with the simulation's data, seed, settings and
+   availability matrix. The selected, returned and aggregated stations are the same in every round, and no
+   final model parameter differs by more than 0.00001 (`ASSUMPTION`; confirm it from the difference measured
+   in T-ENG-06 and record it before the comparison).
+2. **After the test run.** The check-ins and returns recorded in the test run are replayed in the simulator,
+   which must select the same stations in every round. This needs no station data.
+
+Clock times are left out of both parts, because the simulator's times are simulated (Ch3 3.4.9).
+
+CP10 acceptance:
+- [ ] CP9 passed before any M10 code was merged.
+- [ ] A server and at least two stations on separate computers complete a run, and a test shows that nothing outside the table above leaves a station.
+- [ ] Unregistered, removed and unencrypted connections are refused.
+- [ ] Each offline case in T-DEP-06 passes its fault test, and an update and a rollback have been rehearsed.
+- [ ] Both parts of the comparison with the simulation pass, or each difference is explained and accepted by Yash.
+- [ ] The health office's agreement and the ethics and data privacy clearance were complete before the first round with a real station.
+- [ ] The test run report exists and names no station.
+- [ ] The LRD profile reproduces the M1 results exactly, and a second, made-up dataset builds from its own profile with no code change.
+
+Open before M10 starts (Yash, with the health office where it is theirs to decide): where the server runs
+(OD-5), whether the per-class counts may be sent (OD-8), how many stations join the test run, and its dates.
