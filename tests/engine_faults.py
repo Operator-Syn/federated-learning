@@ -160,9 +160,8 @@ def dies_at_bhs05_and_hangs_at_bhs06(
     """Kill the process at station 4 and never come back at station 5, at every try."""
     if examples.name == "BHS05":
         os.kill(os.getpid(), signal.SIGKILL)
-    while examples.name == "BHS06":
-        time.sleep(60)
-    return local_train(model, params, examples, config, rng)
+    train = never_ends if examples.name == "BHS06" else local_train
+    return train(model, params, examples, config, rng)
 
 
 def fails_at_bhs05_and_bhs06(
