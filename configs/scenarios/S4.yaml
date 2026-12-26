@@ -1,3 +1,4 @@
-# FRAGMENT: availability scenario S4 (S2 with the low tier at availability.S4_low_tier_values (swept)). Use with `extends: [scenarios/S4]`.
+# FRAGMENT: availability scenario S4 (S2 with the low tier swept). Use with `extends: [scenarios/S4]`.
+# A run also needs its one sweep value, for example `--set availability.S4_low_tier_p=0.3`.
 availability:
   scenario: S4

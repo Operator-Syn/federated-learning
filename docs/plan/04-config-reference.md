@@ -91,6 +91,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `availability.S3_stickiness` | `0.9` | float in [0, 1) | Ch3 3.3.5 (Rodio et al., 2023) |
 | `availability.S3_initial` | `bernoulli_tier_p` | fixed | Ch3 3.3.5 |
 | `availability.S4_low_tier_values` | `[0.1, 0.3, 0.5, 0.7]` | floats | Table 3.2 (0.1 to 0.7 in steps of 0.2) |
+| `availability.S4_low_tier_p` | `null` | one of `S4_low_tier_values`; needed by an S4 run | ASSUMPTION: names the one sweep value a run uses (see 15) |
 | `availability.independent_draws` | `true` for S1, S2, S4 | fixed | Ch3 3.3.4 |
 | `availability.shared_across_approaches` | `true` | must be true | Ch3 3.3.4, 3.5 |
 
