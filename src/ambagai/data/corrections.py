@@ -13,8 +13,9 @@ is never committed. Fixes that name no station (medicine names and units, month 
 year labels) are general and committed instead: ``data/reference/medicine_groups.csv`` and the
 ``data`` config section.
 
-A correction is applied only when the cell still holds ``original``; if the workbook changed, the
-build stops and says which correction no longer matches, so no value is ever changed on a guess.
+Every entry, ``correct`` and ``accept`` alike, is checked against its cell: when the cell no
+longer holds ``original`` the workbook changed under the decision, and the build stops and says
+which entry no longer matches, so no value is ever changed or waved through on a guess.
 
 Example file::
 
@@ -26,7 +27,7 @@ Example file::
         action: correct
         value: "150"
         confirmed_on: 2026-12-26
-        note: extra zero, checked against the paper record
+        note: correction sent by the health office
 """
 
 from __future__ import annotations
@@ -128,7 +129,7 @@ def load_corrections(path: Path | None) -> list[Correction]:
     """
     if path is None:
         return []
-    data = yaml.safe_load(path.read_text()) or {}
+    data = _read_yaml(path) or {}
     entries = data.get("corrections", []) if isinstance(data, dict) else None
     if not isinstance(entries, list):
         raise CorrectionError(f"{path.name}: expected a 'corrections:' list")
@@ -140,11 +141,37 @@ def load_corrections(path: Path | None) -> list[Correction]:
     return corrections
 
 
-def _cell_index(cells: pd.DataFrame) -> dict[tuple[str, str, str], tuple[str, pd.Index]]:
+CellIndex = dict[tuple[str, str, str], tuple[str, pd.Index]]
+
+
+def _read_yaml(path: Path) -> object:
+    """Parse the corrections file, turning a YAML syntax error into a short message.
+
+    Raises:
+        CorrectionError: Naming the file and the line where the syntax breaks.
+    """
+    try:
+        return yaml.safe_load(path.read_text())
+    except yaml.YAMLError as error:
+        mark = getattr(error, "problem_mark", None)
+        where = f", line {mark.line + 1}" if mark is not None else ""
+        problem = getattr(error, "problem", None) or "not valid YAML"
+        raise CorrectionError(
+            f"{path}{where}: {problem}; fix the file (each entry is a '- workbook: ...' block)"
+        ) from None
+
+
+def cell_index(cells: pd.DataFrame) -> CellIndex:
     """Map every workbook cell the table holds to (cell-table column, rows carrying it).
 
     A header or medicine label is shared by all station rows of its block, so one address can
     stand for many rows.
+
+    Args:
+        cells: The cell table.
+
+    Returns:
+        ``(workbook, sheet, address)`` to ``(column, row index)``.
     """
     index: dict[tuple[str, str, str], tuple[str, pd.Index]] = {}
     for field in CELL_FIELDS:
@@ -176,33 +203,59 @@ def apply_corrections(
         CorrectionError: When a correction names a cell the workbooks do not have, or the cell
             no longer holds the recorded ``original`` text.
     """
+    if not corrections:
+        return cells, []
+    index = cell_index(cells)
+    # Accepted cells are checked too: a re-sent workbook must not inherit an old decision.
+    check_originals(cells, index, corrections)
     to_apply = [c for c in corrections if c.action == "correct"]
     if not to_apply:
         return cells, []
     out = cells.copy()
-    index = _cell_index(out)
     for correction in to_apply:
-        _apply_one(out, index, correction)
+        field, rows = index[correction.key]
+        out.loc[rows, field] = correction.value
     return out, to_apply
 
 
-def _apply_one(
-    cells: pd.DataFrame,
-    index: dict[tuple[str, str, str], tuple[str, pd.Index]],
-    correction: Correction,
-) -> None:
-    """Check one correction against its cell and write its value into ``cells`` in place."""
-    where = f"{correction.workbook}, {correction.sheet}!{correction.cell}"
-    if correction.key not in index:
-        raise CorrectionError(f"correction for {where}: no such cell in the workbooks")
-    field, rows = index[correction.key]
-    current_text = _text_at(cells, rows[0], field)
-    if current_text != correction.original:
-        raise CorrectionError(
-            f"correction for {where} expects {correction.original!r} but the cell now holds "
-            f"{current_text!r}; check the workbook, then update or remove the correction"
-        )
-    cells.loc[rows, field] = correction.value
+def check_originals(cells: pd.DataFrame, index: CellIndex, corrections: list[Correction]) -> None:
+    """Stop when an entry names a missing cell or its cell no longer holds the recorded text.
+
+    Args:
+        cells: The cell table as read from the workbooks.
+        index: :func:`cell_index` of ``cells``.
+        corrections: Every entry of the corrections file.
+
+    Raises:
+        CorrectionError: Naming the entry's cell and what it holds now.
+    """
+    for correction in corrections:
+        where = f"{correction.workbook}, {correction.sheet}!{correction.cell}"
+        if correction.key not in index:
+            raise CorrectionError(f"{correction.action} entry for {where}: no such cell")
+        field, rows = index[correction.key]
+        current_text = _text_at(cells, rows[0], field)
+        if current_text != correction.original:
+            raise CorrectionError(
+                f"{correction.action} entry for {where} expects {correction.original!r} but the "
+                f"cell now holds {current_text!r}; the workbook changed, so check it, then update "
+                "or remove the entry"
+            )
+
+
+def corrected_fields(
+    index: CellIndex, corrections: list[Correction]
+) -> dict[tuple[str, str, str], str]:
+    """The cell-table column each ``correct`` entry changes (``header``, ``registered_raw``...).
+
+    Args:
+        index: :func:`cell_index` of the cell table.
+        corrections: Entries of the corrections file (``accept`` entries are left out).
+
+    Returns:
+        Entry key to column name.
+    """
+    return {c.key: index[c.key][0] for c in corrections if c.action == "correct"}
 
 
 def cell_text(cells: pd.DataFrame, workbook: str, sheet: str, cell: str) -> str:
@@ -211,7 +264,7 @@ def cell_text(cells: pd.DataFrame, workbook: str, sheet: str, cell: str) -> str:
     Raises:
         CorrectionError: When the workbooks have no such cell.
     """
-    index = _cell_index(cells)
+    index = cell_index(cells)
     key = (workbook, sheet, cell.upper())
     if key not in index:
         raise CorrectionError(f"{workbook}, {sheet}!{cell}: no such cell in the workbooks")
