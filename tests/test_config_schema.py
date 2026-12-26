@@ -161,5 +161,7 @@ def test_other_value_rules() -> None:
         make(exp={"seeds": [0, 0, 1]})
     with pytest.raises(ValidationError, match="S4_low_tier_values"):
         make(exp3={"scenarios": ["S4@0.2"]})
+    with pytest.raises(ValidationError, match="S4_low_tier_p 0.2 is not in"):
+        make(availability={"S4_low_tier_p": 0.2})
     with pytest.raises(ValidationError, match="unknown config key"):
         make(sensitivity={"variants": {"x": {"fl.Q": 1}}})
