@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ambagai.logging.whole_files import write_whole
 from ambagai.timing.run_timing import RunTiming
 
 TIMING_FILENAME = "timing.json"
@@ -49,5 +50,5 @@ def write_timing(run_dir: Path, timing: RunTiming) -> Path:
     run_dir.mkdir(parents=True, exist_ok=True)
     path = run_dir / TIMING_FILENAME
     text = json.dumps(timing_payload(timing), indent=2, allow_nan=False)
-    path.write_text(text + "\n", encoding="utf-8")
+    write_whole(path, (text + "\n").encode("utf-8"))
     return path
