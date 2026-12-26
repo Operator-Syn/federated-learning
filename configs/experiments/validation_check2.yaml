@@ -1,2 +1,3 @@
-# Check 2: observed versus assigned availability; run over every scenario in exp3.scenarios.
+# Check 2: observed versus assigned availability, for every scenario in exp3.scenarios.
+# The limits are in the validation section of base.yaml.
 extends: [mechanisms/baseline, scenarios/S2]
