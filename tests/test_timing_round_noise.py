@@ -127,6 +127,22 @@ def test_seed_changes_the_noise_and_more_rounds_keep_the_earlier_ones() -> None:
     np.testing.assert_array_equal(longer[:150], short)
 
 
+def test_the_noise_stream_decides_the_rounds() -> None:
+    """With the same usual times, another seed's noise stream gives other rounds.
+
+    Two seeds also differ in their usual speeds, so only fixed usual times show that the noise
+    follows the seed.
+    """
+    config, timing, rounds = build(HIGH)
+    same, other = (
+        draw_round_times(config, N_TRAIN, timing, derive_streams(seed).round_noise)
+        for seed in (0, 1)
+    )
+    np.testing.assert_array_equal(same.times, rounds.times)
+    # Every single draw is new, not just some of them.
+    assert (other.times != rounds.times).all()
+
+
 def test_times_cannot_be_changed_by_accident() -> None:
     """The table is shared by all rounds, so writing into it is an error."""
     for rounds in (build()[2], build(LOW)[2]):
