@@ -13,7 +13,6 @@ station is dropped in step 1, so no engine ever trains it.
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
@@ -22,6 +21,7 @@ from numpy.typing import NDArray
 
 from ambagai.engine.attempts import StationTraining
 from ambagai.engine.evaluate import score_validation
+from ambagai.engine.events import log_round, log_round_opened, warn_rejected
 from ambagai.engine.rounds import (
     RoundOutcome,
     candidate_stations,
@@ -34,10 +34,9 @@ from ambagai.engine.simulation import Simulation
 from ambagai.engine.updates import check_updates, skipped_stations
 from ambagai.logging.round_record import RoundRecord, ValidationScores
 from ambagai.logging.runlog import RunLog
+from ambagai.logging.stopwatch import Stopwatch
 from ambagai.logging.training_failures import warn_failures
-from ambagai.models.params import Params, set_params
-
-_LOG = logging.getLogger(__name__)
+from ambagai.models.params import Params, distance, set_params
 
 
 # ---------------------------------------------------------------------------- before the training
@@ -115,7 +114,9 @@ def open_round(simulation: Simulation, round_number: int, counts: NDArray[np.int
     outcome = settle_round(
         selected, online, round_times, conditions.timing.deadline, simulation.config.timing
     )
-    return OpenRound(round_number, checked_in, selected, outcome, round_times)
+    opened = OpenRound(round_number, checked_in, selected, outcome, round_times)
+    log_round_opened(opened)
+    return opened
 
 
 # ----------------------------------------------------------------------------- after the training
@@ -209,7 +210,8 @@ def close_round(
     in_order = {station: trainings[station] for station in opened.returned}
     failed = skipped_stations(in_order)
     opened = without_failed(simulation, opened, failed)
-    updates = check_updates({s: t.update for s, t in in_order.items() if t.update is not None})
+    answers = {s: t.update for s, t in in_order.items() if t.update is not None}
+    updates = check_updates(answers, params)
     # Only usable updates are averaged. With none, the mechanism keeps w(t) (fl.empty_round_policy).
     new_params = selector.aggregate(params, updates.accepted, opened.selected, updates.aggregated)
     # The mechanism learns who answered: a station with a broken update did, a failed one did not.
@@ -227,6 +229,9 @@ def close_round(
         failures={station: t.failures for station, t in in_order.items() if t.failures},
         failed=failed,
         train_loss=updates.train_loss,
+        epoch_losses=updates.epoch_losses,
+        update_sizes=updates.update_sizes,
+        model_change=distance(new_params, params),
         state=state,
         validation=score_round(simulation, opened.number, new_params),
     )
@@ -234,24 +239,6 @@ def close_round(
 
 
 # ------------------------------------------------------------------------- what the rounds leave
-def warn_rejected(record: RoundRecord, log: logging.Logger) -> None:
-    """Say in the run's log and on the screen when an update was left out of the average.
-
-    Args:
-        record: the finished round.
-        log: the run's own log.
-    """
-    if not record.rejected:
-        return
-    message = (
-        f"round {record.round}: left out the updates of stations {list(record.rejected)}, which "
-        "hold values that are not finite numbers (training diverged; a lower train.lr is the "
-        "usual fix)"
-    )
-    log.warning(message)
-    _LOG.warning(message)
-
-
 class RoundBook:
     """What a run remembers from round to round besides the model.
 
@@ -260,19 +247,18 @@ class RoundBook:
         rounds: the record of every finished round.
     """
 
-    def __init__(self, simulation: Simulation, log: logging.Logger) -> None:
+    def __init__(self, simulation: Simulation) -> None:
         """Start with no round played.
 
         Args:
             simulation: the run.
-            log: the run's own log, for warnings.
         """
         self.counts: NDArray[np.int64] = np.zeros(simulation.n_stations, dtype=np.int64)
         self.rounds = RunLog(simulation.facts)
-        self._log = log
+        self._watch = Stopwatch()
 
     def add(self, record: RoundRecord) -> None:
-        """Keep a finished round.
+        """Keep a finished round and log it.
 
         Args:
             record: the round, the next one in order.
@@ -281,6 +267,8 @@ class RoundBook:
             RoundRecordError: when its facts contradict each other or the run.
         """
         self.rounds.add(record)
-        warn_failures(self._log, record.round, record.failures, record.failed)
-        warn_rejected(record, self._log)
+        warn_failures(record.round, record.failures, record.failed)
+        warn_rejected(record)
+        log_round(record, self.rounds.facts, self._watch.seconds)
+        self._watch = Stopwatch()
         self.counts[list(record.selected)] += 1
