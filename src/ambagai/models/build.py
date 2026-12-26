@@ -7,7 +7,6 @@ import numpy as np
 from ambagai.config import registry as reg
 from ambagai.config.schema import ModelConfig
 from ambagai.models.base import Classifier
-from ambagai.models.events import log_model
 from ambagai.models.inputs import InputShape
 from ambagai.models.torch_seed import torch_seeded_from
 
@@ -28,6 +27,4 @@ def build_model(config: ModelConfig, shape: InputShape, rng: np.random.Generator
     """
     model_class: type[Classifier] = reg.MODELS[config.name].resolve()
     with torch_seeded_from(rng):
-        model = model_class.from_config(config, shape)
-    log_model(model, config, shape)
-    return model
+        return model_class.from_config(config, shape)
