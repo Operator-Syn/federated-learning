@@ -240,7 +240,7 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Date:** 2026-12-26
 - **Decision:** `engine/` runs a whole experiment run without any framework (`engine.name=native`): every round it asks the mechanism for K stations, trains the ones that returned, averages them, scores the model on the validation months and records the round. The test months are scored once, after the last round. Who is online and how fast each station is are drawn before round 1, so every mechanism meets the same conditions under one seed.
 - **Three groups of stations:** selected, returned, and averaged. Returned stations set the round's duration; only averaged ones count in the participation rate. They differ when an update is broken (NaN or infinite), which is logged and left out while the run goes on.
-- **Default engine:** stays `flower` (Yash, Dec 26: "Keep Flower as default"). Its adapter follows in its own pull request; until then runs use `engine.name=native`.
+- **Default engine:** stays `flower` (Yash, Dec 26: "Keep Flower as default"). It is built in its own pull request, right after this one (next entry).
 - **Assumed:** the entries on validation loss, scored rounds, prepared data and exact repeats under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** Yash asked for M3 (Dec 26: "proceed with M3"); the defaults are recorded for Yash
 - **Supporting runs:** `tests/test_engine_*.py` on made-up data, and the checkpoint run on the real data: the baseline under S2, K = 10, 150 rounds, seed 0, repeated with identical results. It is one run with untuned settings, so it shows that the system works and says nothing yet about how well.
@@ -279,5 +279,18 @@ Examples of the hand-made rounds, with a deadline D of 100:
 - **Decision:** The package behind the notebooks moves from `src/fl_thesis/` to `src/ambagai_eda/`, so it carries the project's name. Only the name changes: the functions, the notebook results and the `ambagai` package stay the same. Earlier entries in this log keep the old path, which means this package. The notebook kernel gets the name too: `ambagai`, shown as "Python (AmbagAI)", instead of `fl-thesis`. A clone that registered the old one runs the install line in `notebooks/README.md` once more.
 - **Decided by:** Yash (Dec 26: "Lets rename src/fl_thesis into src/ambagai_eda"; for the kernel: "Yes, rename it")
 - **Supporting runs:** `make check`, and both notebooks run before and after the rename with the same results
+
+## 2026-12-26: The Flower engine built (T-ENG-06, issue #71)
+
+- **Date:** 2026-12-26
+- **Decision:** the default engine works. `ambagai run` plays the rounds with Flower 1.47, which trains the stations in worker processes, and needs no extra setting. The native engine stays selectable with `engine.name=native`. The plan had Flower as optional in M5; it was built in M3 instead.
+- **What an engine decides:** only how the returning stations of a round are trained. Data, availability, times, selection, averaging, scores and the run folder are shared code, taken out of the native engine without changing its results.
+- **Result of the comparison:** with the same config and seed both engines write the same files, byte for byte, apart from the engine's name and what follows from it (config hash, condition id, provenance, log).
+- **Config hash:** `engine.workers` is no longer part of it, because it changes the speed and none of the results. Ids of runs with the default setting stay as they were; only a run that sets the number of workers gets another id, the one of the same run without it.
+- **Install:** Flower and Ray are normal dependencies now, because a default has to work on a clean clone. The environment grows by about 0.4 GB, to 7 GB. Ray has no build for Windows with Python 3.13, so Windows needs the native engine or WSL.
+- **Assumed:** the entries on failing stations, two engines for one condition, the Flower version, usage reports and parallel runs under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Still open:** which engine the experiments use, and the comparison of the six software options (Ch3 3.4.8) for the results chapter.
+- **Decided by:** Yash (Dec 26: "Keep Flower"; "We should've built flower at this point")
+- **Supporting runs:** `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py` on made-up data. On the real data, both engines: the baseline under S2 (K = 10, 150 rounds, seed 0, and once more on Flower), the LSTM for 30 rounds, the high noise level with late updates dropped for 150 rounds, and K = 47 under S0 for 15 rounds.
 
 Entries for later milestones are added in the same format when decisions are made.

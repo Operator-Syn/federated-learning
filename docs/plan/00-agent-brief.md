@@ -24,7 +24,7 @@ Chapter 3 deciding every method detail; the plan is written from them (thesis do
 ## Rules
 
 1. **Config-driven and pluggable.** Four choices stay open in my thesis: selection mechanism (F3AST, RBCS-F,
-   E3CS), global model (MLP, LSTM), simulation software (native PyTorch first, Flower adapter later) and
+   E3CS), global model (MLP, LSTM), simulation software (Flower by default, native PyTorch beside it) and
    timing option. Each is a registry entry picked by a config string. The label series (registered
    patients by default, allocation as a switch) is also a config switch.
 2. **Only the selection module and aggregation weights differ between approaches.** Data, splits, model,

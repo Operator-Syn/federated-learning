@@ -25,8 +25,7 @@ This study therefore does not propose a new selection algorithm. It takes the po
 ## Working in this repository
 
 ```bash
-uv sync --extra dev      # environment from uv.lock, with pytest, ruff, basedpyright and notebooks
-uv sync --extra dev --extra flower   # with Flower, for the default engine (its adapter follows in its own pull request)
+uv sync --extra dev      # environment from uv.lock, with Flower, pytest, ruff, basedpyright and notebooks
 uv sync --extra dev --extra nvflare  # optionally NVIDIA FLARE
 make help                # every target, with what it does
 make check               # lint, types, pytest, gate self-tests, spec checks, notebooks, literature — what a commit must pass
@@ -56,7 +55,7 @@ record; `data/interim/`, `data/processed/` and `*.xlsx` are ignored too. Never c
 ### Reproduce M1 from a clean clone
 
 You need `git`, `make` and [`uv`](https://docs.astral.sh/uv/) (uv fetches Python 3.13 itself).
-The environment takes about 6.5 GB, most of it PyTorch. A LaTeX distribution with `latexmk` is
+The environment takes about 7 GB, most of it PyTorch. A LaTeX distribution with `latexmk` is
 needed only for the specification PDF.
 
 The workbooks are partner data and are not in this repository. Ask the repository owner for the
@@ -123,13 +122,20 @@ names its milestone. `make check` and `make test` are real from M0.
 | M0 Scaffold | `uv sync --extra dev && make check`; `ambagai config show --experiment exp1` |
 | M1 Data pipeline | `ambagai data build` then `ambagai data report` |
 | M2 Availability and timing | `make test` (availability and timing tests) |
-| M3 Models, training, engine, baseline | after `ambagai data build`: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set engine.name=native --set availability.scenario=S2` |
+| M3 Models, training, engine, baseline | after `ambagai data build`: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set availability.scenario=S2` |
 | M4 First results | `ambagai exp tuning`, `ambagai exp pilot`, `ambagai validate check1`, `ambagai exp exp1`, `ambagai results check --experiment exp1` |
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results collect --experiment exp3`, `ambagai results report --experiment exp3` |
 | M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout |
 | M8 Sensitivity | `ambagai exp sensitivity_surge13` (and the other six `sensitivity_*` experiment files) |
 | M9 Freeze | `ambagai results report --experiment exp3`; tag `v1.0-results` |
+
+`ambagai run` uses the default engine, Flower, which trains the stations in worker processes.
+`--set engine.name=native` trains them one after another in one process instead. Both write the same
+rounds, scores and final model, byte for byte. The native engine is faster for one run (about 15
+seconds against 35 for 150 rounds of the baseline on 4 cores), because Flower first has to start its
+workers. Flower's simulation needs Linux or macOS; on Windows use the native engine or WSL. Nothing
+is reported to the makers of Flower or Ray: the engine switches their usage reports off.
 
 Prerequisites are `git`, `make`, `uv` (which fetches Python 3.13) and, for the specification, a
 LaTeX distribution with `latexmk`. Without

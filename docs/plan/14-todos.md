@@ -7,7 +7,7 @@ test where it applies. The milestone in brackets is where it belongs.
 
 - [ ] T-SETUP-01 Create repo `thesis-fl-sim` (private), Python 3.11 project with `uv`, package `src/ambagai`.
 - [ ] T-SETUP-02 `.gitignore`: `data/raw/`, `data/interim/`, `data/processed/`, `runs/`, `*.xlsx`, `.venv/`; test that asserts it.
-- [ ] T-SETUP-03 Dependencies core (`torch numpy pandas pyarrow openpyxl scikit-learn scipy statsmodels pydantic pyyaml typer matplotlib rich joblib`), extras `dev` (`pytest ruff pre-commit mypy hypothesis`), `flower` (`flwr[simulation]`).
+- [ ] T-SETUP-03 Dependencies core (`torch numpy pandas pyarrow openpyxl scikit-learn scipy statsmodels pydantic pyyaml typer matplotlib rich joblib`), extras `dev` (`pytest ruff pre-commit mypy hypothesis`), `nvflare`. `flwr[simulation]` is a core dependency since it is the default engine (Dec 26).
 - [ ] T-SETUP-04 Pre-commit with ruff lint and format; `make check` (or `just`) runs ruff and pytest.
 - [ ] T-SETUP-05 Copy this plan into `docs/plan/`; create `docs/decisions.md` and `docs/mechanism_review.md` with headings.
 - [ ] T-SETUP-06 Copy the 31 workbooks into `data/raw/` (local only).
@@ -100,7 +100,7 @@ test where it applies. The milestone in brackets is where it belongs.
 - [ ] T-ENG-03 Per-round validation evaluation; final test evaluation with per-station results.
 - [ ] T-ENG-04 Determinism settings and determinism test.
 - [ ] T-ENG-05 Paired-run test: baseline and adapted share availability, timing and initial weights.
-- [ ] T-ENG-06 (Optional) Flower adapter with a custom Strategy; equivalence test vs native on 10 rounds.
+- [ ] T-ENG-06 Flower engine with a custom Strategy; equivalence test vs native on 10 rounds. Built early, in M3 (Yash, Dec 26).
 - [ ] T-ENG-07 Process pool runner with `torch.set_num_threads(1)` per worker and resume by config hash.
 
 ## Metrics [M4]
