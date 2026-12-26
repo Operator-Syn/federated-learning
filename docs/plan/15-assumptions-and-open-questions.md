@@ -7,7 +7,7 @@
 | Q1. Which series sets the demand label: registered patients or allocation? | "both because there is relation on it based on the dataset" | `labels.series` supports `registered` and `allocation`; registered and allocation features are always both model inputs. Ch3 3.3.2 and Table 3.3 now make registered the default label series with allocation as a switch; Ch1 Key Definitions and Appendix A were brought in line on Dec 25. |
 | Q2. How much history before a month gets a label? | "Six months" | `labels.min_positive_history = 6`; now in Ch3 Eq 3.4 (no label if N_P < 6). |
 | Q3. Does a month with a current value of 0 get a label? | "Not supplied flag" | Such a month is not supplied: no label, not a target (`labels.zero_current = exclude`); `not_supplied_lag1..3` flags carry the information into later targets' inputs. |
-| Q4. Stations slower than the deadline? | "Keep it as is" | Fixed speeds for the whole run, no per-round jitter; `n_stations_d_gt_D` reported for every seed. Whether those stations still return is Q18. |
+| Q4. Stations slower than the deadline? | "Keep it as is" | Fixed speeds for the whole run, no per-round jitter; `n_stations_d_gt_D` reported for every seed. This holds for all main runs; only the two noise sensitivity runs of Dec 26 change speeds between rounds. Those stations still return (Q18). |
 | Q5. Feasibility over seeds? | "Every seed" | A configuration is feasible only when every station reaches the participation target u(s) >= 0.10 in every one of the 10 seeds. Not yet written in Ch3 3.5, so the plan marks it `ASSUMPTION`. |
 
 Label shares under the new default (registered, six months, zero months excluded): train 8,009 targets,
@@ -124,7 +124,18 @@ update, and the round time is capped at D.
 For the paper (Yash rewords these; the plan does not edit the thesis): two sentences in Ch3 say otherwise.
 Ch3 3.5, in the paragraph on excluded configurations, says stations may "fail to meet the round deadline", and
 3.5.1 says they may "fail to complete their assigned tasks within the round deadline". Ch3 3.4.1 says the server
-waits until every reachable selected station has returned, which is what the code does.
+waits until every reachable selected station has returned, which is what the code does. Both sentences are true
+only in the noise sensitivity runs added on Dec 26 (Q19), where late updates are dropped.
+
+**Q19. Noise between rounds.** Answered Dec 26, 2026 (Yash: "Yes, build it"; on the levels: "Yes, use both"):
+keep the main simulation as it is and add one extra sensitivity test in which station speeds change every round
+and late updates are dropped, at the levels 0.2 and 0.5. The switch is built and off by default (chapter 06,
+"Noise between rounds"); the runs belong to M8 (T-EXP-12). The levels stay an `ASSUMPTION` in the paper: neither
+the thesis nor the stations' records give a value, and no source is claimed for them. Another level needs one
+number changed in `configs/base.yaml` and in the variant's experiment file.
+For the paper (Yash writes it; the plan does not edit the thesis): 3.4.9 and 3.5.5 each need an addition, and the
+limitations table a row. The reasons, the worked formulas, the draft text and the thesis sentences it affects are
+in `docs/thesis-additions/noisy-sensitivity-run.md`.
 
 **Q17. Test window wording in Ch3 Table 3.5.** The limitations row says "a three-month test window", while
 3.3.3 tests on November to December 2025 (two months). The plan follows 3.3.3. A wording fix for the doc,
@@ -140,7 +151,7 @@ not a code question.
 | Training | plain SGD without momentum or weight decay; new optimizer each round | `train.*` |
 | Class weights | balanced formula over classes present at the station | `train.class_weights` |
 | Evaluation | last-round model; validation every round; pooled server-side evaluation | `metrics.*` |
-| Timing | medians 1.0, B = parameters x 4; empty round lasts D; no server time (no per-round jitter is now Yash's decision) | `timing.*` |
+| Timing | medians 1.0, B = parameters x 4; empty round lasts D; no server time (no per-round jitter in the main runs is Yash's decision) | `timing.*` |
 | Floor | ties broken at random; counts are selections | `selection.floor.*` |
 | Tiers | random tier assignment redrawn per seed in the sensitivity run | `tiers.assignment` |
 | Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
@@ -207,3 +218,6 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
   - Keep the mean outage length within 10% of L.
 
   With this rule a correct generator has all 47 stations inside in about 99% of simulated tries, with or without outages. The other limit in #94, tier averages within 0.01, still fails correct code under S3 in about 1 try in 10 at 10,000 rounds. Question: should M4 use the suggested rule for check 2, and widen the tier limit under S3 the same way?
+- 2026-12-26 Noise between rounds: the time per sample and the bandwidth get separate log-normal factors with middle value 1, drawn for all rounds and stations before training from a new stream `round_noise`, placed after the existing ones so that no earlier number changes. The factors are not clipped. Default used: off (`timing.per_round_jitter: 0.0`).
+- 2026-12-26 Noise files: `round_times.npy` and `round_noise.json` are written only when the noise is on. The lateness counts there cover every station in every round, because that is the same for both approaches; the late stations among those selected are the `timeouts` column of `rounds.parquet` (M3 and M4).
+- 2026-12-26 The two noise variants join `sensitivity.variants`, which is part of the resolved config, so every config hash and condition id changes once. No run exists yet, so nothing has to be redone.
