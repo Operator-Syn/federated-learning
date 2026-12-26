@@ -186,6 +186,19 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `stats.outperform_rule` | adapted outperforms the baseline in a scenario when its minimum participation rate is significantly higher AND its overall balanced accuracy is not significantly lower (Wilcoxon, Holm) | fixed | Ch3 3.5 Exp 3 (Dec 25) |
 | `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5`, `per_round_jitter 0.2` and `0.5` (each with `timeout_reachable true`) | list | Ch3 3.5.5; the two noise variants from Yash Dec 26 |
 
+## validation (limits of checks 1 and 2, Ch3 3.5.5)
+
+They decide how a check judges finished numbers and change no run, so they are not part of the config hash.
+The log of each check records the values it used.
+
+| Key | Default | Allowed | Source |
+|---|---|---|---|
+| `validation.check1_ba_tolerance` | `0.05` | 0 to 1 | `ASSUMPTION` (chapter 11) |
+| `validation.check2_rounds` | `10000` (S3 draws 19 times as many) | int >= 1000 | `ASSUMPTION` (see 15) |
+| `validation.check2_station_limit` | `3.9` standard errors | number > 0 | `ASSUMPTION` (see 15) |
+| `validation.check2_tier_limit` | `0.01` | 0 to 1 | `ASSUMPTION` (chapter 11) |
+| `validation.check2_outage_tolerance` | `0.10` of L | 0 to 1 | `ASSUMPTION` (chapter 11) |
+
 ## engine, logging, reproducibility
 
 | Key | Default | Allowed | Source |
