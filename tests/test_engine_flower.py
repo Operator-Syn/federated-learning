@@ -332,9 +332,9 @@ def test_a_passing_problem_leaves_every_result_as_it_was(
     NativeEngine(small_dataset).run(config_for(small_dataset, "native"), 3, plain)
     native, flower = run_both_with(FailsAtFirst, small_dataset, tmp_path, monkeypatch)
     assert differing_files(native, flower) <= ENGINE_FILES
-    assert differing_files(plain, native) == {*ENGINE_FILES, FAILURES_FILE} - {
-        "config.resolved.yaml"
-    }
+    # provenance.json holds the time in whole seconds, so it can be the same for two quick runs.
+    different = differing_files(plain, native) - {"provenance.json"}
+    assert different == {"log.txt", "summary.json", FAILURES_FILE}
     results = [pd.read_json(f / "summary.json", typ="series") for f in (plain, native)]
     trained = int(pd.read_parquet(plain / "rounds.parquet")["returned"].map(len).sum())
     assert results[0][COUNTS].tolist() == [0, 0, 0, False]
