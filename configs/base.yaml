@@ -21,6 +21,14 @@ data:
   keep_blank_and_zero_apart: true
   flag_metformin_2025_05_distributed: true
   medicine_groups_file: data/reference/medicine_groups.csv
+  quality:                           # hand-typed mistakes: flag, confirm, record (ASSUMPTION)
+    corrections_file_name: corrections.yaml  # found inside the dataset folder; never committed
+    count_fields: [registered, allocation]
+    count_ratio: 5.0                 # flag a count above 5 x the pair's median of other months
+    count_min_value: 20.0            # ... and at least 20
+    count_min_history: 6             # other positive months needed to judge a pair
+    station_min_block_share: 0.5     # a station name seen in fewer blocks is unknown
+    suggestion_cutoff: 0.6           # closeness needed to suggest a fix (difflib ratio)
 
 labels:
   series: registered                 # registered | allocation

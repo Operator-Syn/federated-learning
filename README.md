@@ -76,6 +76,22 @@ uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/
 make check                    # lint, types and tests; the workbook tests run too
 ```
 
+The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
+(a month header it cannot read, a station name it does not know, text where a count belongs, a
+medicine label that differs from the file name, a count far above that station's usual level).
+A header or station name it cannot read stops the build with the cell and a suggestion. Counts
+are used as the stations entered them, so an unusually high one is only listed for information.
+If the source itself sends a correction for a cell, record it and build again:
+
+```bash
+uv run ambagai data correct "Workbook name.xlsx" P6 12 --note "correction sent by the health office"
+uv run ambagai data accept "Workbook name.xlsx" P6 --note "checked with the health office"
+```
+
+Decisions go in `corrections.yaml` inside the dataset folder, so copy the folder with that file
+in it to a new computer. Without the file the build says "none found" and keeps every value as
+typed.
+
 Everything the build writes (`data/interim/`, `data/processed/`, including the station id map
 and the 47 client folders, and `results/tables/`) is rebuilt from the dataset folder alone, and two
 clean builds give byte-identical tables. Without the workbooks, `make check` still passes (the

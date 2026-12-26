@@ -103,4 +103,25 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "it should be after everything else now let us make complete parity with the simulation"; "Add it there" for the dataset profiles)
 - **Supporting runs:** none (planning only)
 
+## 2026-12-26: Hand-typed mistakes are flagged, confirmed and recorded (typo handling, M1)
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai data build` checks the hand-typed workbooks for mistakes as part of every build. Workbooks with other contents still stop on the fixed study totals; making the build work on new or re-sent data is the dataset profile planned for M10. It flags, it never fixes on its own: a value changes only when a person records a decision with `ambagai data correct` or `ambagai data accept`. Fixes are split in two. General fixes that hold no station data (month misspellings in `data.month_misspellings`, year labels in `data.year_relabel`, other names for a medicine in the `label_aliases` column of `data/reference/medicine_groups.csv`) are committed. Fixes to one station's cell go in the corrections file (`data.quality.corrections_file_name`, `corrections.yaml` by default), which lives inside the dataset folder under `data.raw_dir`, travels with the workbooks and is never committed. Without that file the build runs as before, keeps every value as typed and lists the flags again. Each entry, `correct` or `accept`, keeps the cell's original text, so the build stops when a workbook changes under a decision. Unreadable or misplaced month headers and unknown or repeated station names stop the build with the cell and a suggestion; one odd count never does. Counts are judged against the same station's own months for the same medicine (the data is non-IID), so the check also runs at a single station on its own data.
+- **Decided by:** Yash (Dec 26: "Put it in M1 instead"; "It should be part of the system itself to make it robus"; "assume this will be deployed and used in real world")
+- **Supporting runs:** `tests/test_data_quality.py`; the default build with no corrections file gives the same outputs as before
+
+## 2026-12-26: One workbook holds one medicine, named by its file
+
+- **Date:** 2026-12-26
+- **Decision:** Each workbook holds one medicine, and its file name says which. A medicine label inside a workbook that differs from the file name never changes the medicine and never stops the build; the quality report lists it as a note until it is added to `label_aliases` in `data/reference/medicine_groups.csv`. The labels found in the dataset are added there: "Clonidine 75mcg" and "Clonidine 75mg" for Clonidine 75mcg tab (it stays 75 mcg), "Gliclazide 60mg" for Glicla 60mg, "Isosorbide Mononitrate 30mg" and its misspelling "Isosorbide Mononitrite 30mg" for ISMN 30mg, and "Losartan 50mg + HCTZ 12.5mg" for Losartan + HCTZ 50 12.5mg.
+- **Decided by:** Yash (Dec 26: "One sheet is one medicine")
+- **Supporting runs:** `tests/test_data_quality.py`; the default build's data outputs are unchanged
+
+## 2026-12-26: Counts are used as the stations entered them
+
+- **Date:** 2026-12-26
+- **Decision:** The counts in the workbooks are the stations' own entries and are used exactly as entered. The build lists unusually high counts (far above that station's usual level for the medicine) in the local quality report for information only; nothing waits on a person and the build neither stops nor warns for them. They were not compared with paper records, so none is marked as accepted or checked in a corrections file. `ambagai data correct` stays for a correction that the source itself, such as the health office, sends.
+- **Decided by:** Yash (Dec 26: "The count we do not change anything because that is their counts which is from real data that is what they inputted")
+- **Supporting runs:** the default build's data outputs are unchanged; the quality report lists the counts under "For information"
+
 Entries for later milestones are added in the same format when decisions are made.
