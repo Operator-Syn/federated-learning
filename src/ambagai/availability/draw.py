@@ -72,5 +72,5 @@ def draw_availability(
         probabilities=model.assigned_probability(),
         online=model.generate(config.fl.T, rng),
     )
-    log_availability(availability)
+    log_availability(availability, config)
     return availability
