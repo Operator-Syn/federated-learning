@@ -70,6 +70,8 @@ def test_a_build_that_stopped_half_way(small_dataset: Path, dataset: Path) -> No
     """New window records beside station files made from the old ones."""
     other = dataset.parent / "other"
     shutil.copytree(small_dataset, other)
+    # Its empty list of workbooks would stop a second build of the made-up ones.
+    (other / "data/lrd-manifest.json").unlink()
     overrides = ["data.window=[2024-01, 2025-11]"]
     build(small_config(small_dataset, *overrides), other, strict=False)
     for name in ("window.parquet", "window.parquet.manifest.json"):
