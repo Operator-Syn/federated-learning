@@ -12,6 +12,8 @@ runs/<experiment>/<condition_id>/seed_<k>/
   availability.npy         # bool [T, 47]
   timing.json              # u, b, d (47 each), D, model size B, n_stations_d_gt_D
   tiers.json               # tier per station, assigned probabilities
+  round_times.npy          # noise sensitivity runs only: float [T, 47], d(s, t); row t - 1 is round t
+  round_noise.json         # noise sensitivity runs only: level, T, D, late_share, n_stations_ever_late, late_rounds per station
   rounds.parquet           # one row per round (schema below)
   station_rounds.parquet   # one row per (round, selected station): returned?, reason (ok, unavailable, timeout; timeout only when `timing.timeout_reachable = true`), d(s), train loss, weight used
   mechanism_state.parquet  # per round per station: r(s,t), queue, probability, as the mechanism has
@@ -34,7 +36,7 @@ runs/<experiment>/<condition_id>/seed_<k>/
 | `floor_set_size` | int | size of F(t) |
 | `floor_picks` | list[int] | stations taken through the floor |
 | `returned` | list[int] | A(t) |
-| `timeouts` | list[int] | selected, available, d(s) > D (they still return unless `timing.timeout_reachable = true`) |
+| `timeouts` | list[int] | selected, available, d(s, t) > D (they still return unless `timing.timeout_reachable = true`); d(s, t) = d(s) without noise |
 | `unreachable` | list[int] | selected, not available |
 | `duration` | float | simulated round duration |
 | `cum_time` | float | running total |
