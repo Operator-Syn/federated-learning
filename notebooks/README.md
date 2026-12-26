@@ -71,6 +71,12 @@ three `uv run` commands again: the counts, tables, examples and figures all come
 For a PDF, run `make eda` in place of the last command. It keeps one file,
 `runs/eda-snapshots/01-lrd-eda.pdf`, and each run replaces it once the new one is built, so a failed run
 leaves the old PDF alone. The run date and the commit are under the title. It needs `pandoc` and `xelatex`.
+On Ubuntu, a small TeX install stops on a missing package, and this set is enough:
+
+```bash
+sudo apt install pandoc texlive-xetex texlive-latex-recommended texlive-latex-extra \
+  texlive-fonts-recommended texlive-plain-generic lmodern
+```
 
 The HTML copy, the PDF and the figures land in `runs/`, which is ignored: their values come from the partner's
 records, so they stay out of commits. The analysis functions are in `src/fl_thesis/eda/` and are
