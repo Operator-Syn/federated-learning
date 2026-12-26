@@ -18,8 +18,11 @@ def show_text(text: str) -> None:
 
 
 def show_table(frame: pd.DataFrame, decimals: int = 1) -> None:
-    """Display a table as Markdown, so the PDF snapshot carries a table and not a code block."""
-    show_text(markdown_table(frame, decimals))
+    """Display a table as Markdown, so the PDF snapshot carries a table and not a code block.
+
+    An empty table is a finding too, so it is said in words instead of shown as a bare header.
+    """
+    show_text("None found." if frame.empty else markdown_table(frame, decimals))
 
 
 def show_figure(figure: Figure, path: Path) -> None:
