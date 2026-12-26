@@ -12,6 +12,7 @@ import numpy as np
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.timing.draws import StationSpeeds, TimingError, draw_station_speeds
+from ambagai.timing.events import log_deadline
 from ambagai.timing.round_time import (
     compute_deadline,
     slower_than_deadline,
@@ -35,10 +36,14 @@ class RunTiming:
     deadline: float
     model_size: int
 
+    def late(self) -> np.ndarray:
+        """Mark the stations with d(s) > D, True or False per station."""
+        return slower_than_deadline(self.round_times, self.deadline)
+
     @property
     def n_slower_than_deadline(self) -> int:
         """How many stations have d(s) > D (``n_stations_d_gt_D`` in the run files)."""
-        return int(slower_than_deadline(self.round_times, self.deadline).sum())
+        return int(self.late().sum())
 
 
 def required_model_size(config: ResolvedConfig) -> int:
@@ -111,4 +116,6 @@ def build_run_timing(
     speeds = draw_station_speeds(config.timing, len(n_train), rng)
     round_times = station_round_times(n_train, config.train.local_epochs, speeds, model_size)
     deadline = compute_deadline(round_times, config.timing)
-    return RunTiming(speeds, round_times, deadline, model_size)
+    timing = RunTiming(speeds, round_times, deadline, model_size)
+    log_deadline(timing, config)
+    return timing
