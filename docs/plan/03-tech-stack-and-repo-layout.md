@@ -19,7 +19,7 @@ small, reproducible research codebase.
 | Statistics | `scipy` (`scipy.stats.wilcoxon`, `t`), `statsmodels` (`multipletests(method="holm")`) | Holm can be hand-written as a cross-check |
 | Config | `pydantic` v2 + `PyYAML` | typed schema, validation, defaults; one YAML per experiment |
 | CLI | `typer` | `ambagai data build`, `ambagai run`, `ambagai exp exp1`, ... |
-| FL framework (optional engine) | `flwr[simulation]` | only in `engine/flower`; not imported elsewhere |
+| FL framework (default engine) | `flwr[simulation]`, held at 1.47 | only in `engine/flower/`; not imported elsewhere. Its simulation runs on Ray, which has no build for Windows with Python 3.13 |
 | Plots | `matplotlib` | one style file; Times New Roman for thesis figures |
 | Progress / logs | `rich` or `tqdm`, stdlib `logging` | |
 | Parallel seeds | `joblib` or `concurrent.futures.ProcessPoolExecutor` | one process per run; set `torch.set_num_threads(1)` per worker |
@@ -38,7 +38,6 @@ curl -LsSf https://astral.sh/uv/install.sh | sh  # or: pacman -S uv
 uv venv --python 3.11
 source .venv/bin/activate
 uv pip install -e ".[dev]"            # core + test tools
-uv pip install -e ".[flower]"         # only when the Flower engine is needed
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
@@ -50,7 +49,7 @@ round; parallelizing seeds across CPU cores is a bigger speedup than CUDA.
 ```
 thesis-fl-sim/
   README.md
-  pyproject.toml                # deps, extras: dev, flower
+  pyproject.toml                # deps, extras: dev, nvflare
   uv.lock
   .gitignore                    # data/raw, data/interim, data/processed, runs/, *.xlsx
   .pre-commit-config.yaml
@@ -82,7 +81,7 @@ thesis-fl-sim/
     models/       base.py inputs.py mlp.py lstm.py build.py torch_seed.py params.py
     training/     prepared.py stations.py examples.py class_weights.py loss_divisors.py sgd.py local.py centralized.py predict.py
     selection/    base.py baseline.py f3ast.py rbcs_f.py e3cs.py floor.py aggregators.py
-    engine/       launch.py native.py conditions.py rounds.py updates.py evaluate.py determinism.py seeds.py flower_adapter.py
+    engine/       launch.py simulation.py round_steps.py run.py native.py flower_adapter.py flower/ conditions.py rounds.py updates.py evaluate.py determinism.py seeds.py
     metrics/      participation.py balanced_accuracy.py threshold.py duration.py
     stats/        ci.py wilcoxon.py holm.py robustness.py
     experiments/  planner.py tuning.py pilot.py validation.py exp1.py exp2.py exp3.py sensitivity.py

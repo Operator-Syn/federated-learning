@@ -95,6 +95,8 @@ and let the results chapter justify the choice.
 
 **Q13. Software.** Default: native PyTorch engine first, Flower adapter second with an equivalence test.
 Project notes from Dec 14 recorded Flower plus PyTorch; Ch3 now lists six options.
+Answered Dec 25 and 26, 2026 (Yash): Flower is the default ("Keep Flower"), and it is built. The native engine
+stays selectable and gives the same results. The comparison of the options for the results chapter is still open.
 
 **Q14. Therapeutic groups.** Confirm the five-group mapping in `05-data-pipeline.md` (Carvedilol and
 Metoprolol are placed with antihypertensives; "Clonidine 150mg" is likely 150 mcg).
@@ -157,7 +159,7 @@ not a code question.
 | Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
 | Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005 | `exp.pilot_rule` |
 | Validation | check 1 tolerance 0.05 BA; check 2 99% binomial intervals | `validation.*` |
-| Engine | native first; deterministic CPU runs | `engine.*` |
+| Engine | Flower by default, native gives the same results; deterministic CPU runs | `engine.*` |
 | Early track | Dec 26 to Jan 17 dates for M0 to M4 | `13-milestones-and-checkpoints.md` |
 
 ## Fixed after the plan review (Dec 25)
@@ -239,3 +241,8 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-26 Prepared data: a run stops when the prepared files are missing, were built with other data settings, changed since the build, come from two different builds, or have a failed check in the data report. The message says to run `ambagai data build`.
 - 2026-12-26 First model: `log.txt` has the hash of the model before round 1, so two paired runs can be checked for the same starting point without storing that model.
 - 2026-12-26 Exact repeats: the same config and seed give the same `rounds.parquet` and final model, bit for bit, on one machine with the locked library versions. PyTorch does not promise this between processors or versions. `provenance.json` records both.
+- 2026-12-26 A station that fails on Flower: `ASSUMPTION`. A station that is offline or late in the simulation is never asked to train. When a worker process is killed, it starts again and trains the same station again, with the same result, because training depends only on the model, the station and the round. When a station's code raises an error, or no reply comes for 10 minutes, the run stops, names the round and the station, and leaves no finished folder. It is never logged as a station that did not return: that would change who took part and break the comparison between approaches. In M10, with real stations, such a station does count as not returned, and the round goes on without it.
+- 2026-12-26 Two engines, one condition: `engine.name` is part of the config hash, so the runs of two engines get different condition ids and folders, and `config.resolved.yaml` says which engine made a run. The number of workers is not part of the hash, because it changes nothing but the speed. Their results are the same, so an experiment uses one engine throughout and never counts both.
+- 2026-12-26 Flower version: held at 1.47, because the only call that starts its simulation from Python (`run_simulation`) is announced for removal. A newer Flower needs a change in `engine/flower/runtime.py` first.
+- 2026-12-26 Usage reports: Flower and Ray send usage reports to their makers by default. The Flower package of this project switches both off before they load, whatever the computer's own settings say.
+- 2026-12-26 Parallel runs (for M6): each Flower run starts its own workers, one per core less one by default. When the planner runs several runs side by side, it should set `engine.workers: 1` or use the native engine. Question: which engine should the about 1,640 runs use? One baseline run took about 35 seconds on Flower with 3 workers and 15 seconds on native with one core, with the same results.

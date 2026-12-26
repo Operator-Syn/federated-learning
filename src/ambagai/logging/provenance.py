@@ -35,6 +35,7 @@ PACKAGES = (
     "scipy",
     "torch",
     "flwr",
+    "ray",
     "nvflare",
 )
 

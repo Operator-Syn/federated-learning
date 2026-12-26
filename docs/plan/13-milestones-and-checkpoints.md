@@ -96,7 +96,7 @@ CP4 acceptance:
 ## M5 Adapted mechanisms and floor (Objectives 1 and 3)
 
 Deliverables: `docs/mechanism_review.md` (five criteria per mechanism with page references); F3AST with
-Eq 3.7 to 3.14; floor wrapper (Eq 3.12); RBCS-F and E3CS from their papers; optional Flower adapter;
+Eq 3.7 to 3.14; floor wrapper (Eq 3.12); RBCS-F and E3CS from their papers; Flower engine (built early, in M3, on Dec 26);
 validation checks 3 and 4.
 
 CP5 acceptance:
@@ -159,14 +159,15 @@ Deliverables (T-DEP-01 to T-DEP-10 in `14-todos.md`): server and station program
 data preparation on the station; secure connections; sign-in for each node; registration and setup; offline
 behaviour; updates; the comparison with the simulation; the test run; a profile for each dataset.
 
-T-DEP-01 builds on the Flower adapter (T-ENG-06). That task is optional for the thesis and required for M10.
+T-DEP-01 builds on the Flower engine (T-ENG-06), which was built in M3.
 
 Agreement with the simulation (T-DEP-08) has two parts:
 
 1. **Before the test run.** The deployed system runs with the simulation's data, seed, settings and
    availability matrix. The selected, returned and aggregated stations are the same in every round, and no
-   final model parameter differs by more than 0.00001 (`ASSUMPTION`; confirm it from the difference measured
-   in T-ENG-06 and record it before the comparison).
+   final model parameter differs by more than 0.00001 (`ASSUMPTION`). In
+   T-ENG-06 the two engines did not differ at all on one computer, so this only has to cover what different
+   processors at the server and the stations add; measure that and record it before the comparison.
 2. **After the test run.** The check-ins and returns recorded in the test run are replayed in the simulator,
    which must select the same stations in every round. This needs no station data.
 

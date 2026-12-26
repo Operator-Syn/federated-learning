@@ -88,6 +88,7 @@ name = "ambagai"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "flwr", extra = ["simulation"] },
     { name = "ipykernel" },
     { name = "joblib" },
     { name = "jupyterlab" },
@@ -95,6 +96,7 @@ dependencies = [
     { name = "numpy" },
     { name = "openpyxl" },
     { name = "pandas" },
+    { name = "psutil" },
     { name = "pyarrow" },
     { name = "pydantic" },
     { name = "pyyaml" },
@@ -119,9 +121,6 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
-flower = [
-    { name = "flwr", extra = ["simulation"] },
-]
 nvflare = [
     { name = "nvflare" },
 ]
@@ -129,7 +128,7 @@ nvflare = [
 [package.metadata]
 requires-dist = [
     { name = "basedpyright", marker = "extra == 'dev'", specifier = ">=1.40.3" },
-    { name = "flwr", extras = ["simulation"], marker = "extra == 'flower'", specifier = ">=1.12" },
+    { name = "flwr", extras = ["simulation"], specifier = "==1.47.*" },
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100" },
     { name = "ipykernel", specifier = ">=6.29" },
     { name = "joblib", specifier = ">=1.4" },
@@ -144,6 +143,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.2" },
     { name = "pandas-stubs", marker = "extra == 'dev'", specifier = ">=2.2" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.8" },
+    { name = "psutil", specifier = ">=6.0" },
     { name = "pyarrow", specifier = ">=17.0" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
@@ -157,7 +157,7 @@ requires-dist = [
     { name = "torch", specifier = ">=2.5" },
     { name = "typer", specifier = ">=0.12" },
 ]
-provides-extras = ["dev", "flower", "nvflare"]
+provides-extras = ["dev", "nvflare"]
 
 [[package]]
 name = "annotated-doc"

@@ -14,17 +14,13 @@ import pytest
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine import native, updates
+from ambagai.engine import run as engine_run
 from ambagai.engine.determinism import pin_determinism
 from ambagai.engine.evaluate import score_validation
-from ambagai.engine.native import (
-    NativeEngine,
-    Simulation,
-    play_round,
-    prepare,
-    run_rounds,
-    summarize,
-)
+from ambagai.engine.native import NativeEngine, play_round, run_rounds
+from ambagai.engine.run import summarize
 from ambagai.engine.seeds import derive_streams
+from ambagai.engine.simulation import Simulation, prepare
 from ambagai.logging.final_model import read_final_model
 from ambagai.logging.round_record import RoundRecord
 from ambagai.logging.run_folder import RunFolderError, expected_files
@@ -388,8 +384,8 @@ def test_the_test_months_are_scored_once_after_the_last_round(
 ) -> None:
     """Looking at the test months earlier could steer a choice towards them."""
     calls: list[str] = []
-    real_test, real_round = native.score_test, native.play_round
-    monkeypatch.setattr(native, "score_test", lambda *a: calls.append("test") or real_test(*a))
+    real_test, real_round = engine_run.score_test, native.play_round
+    monkeypatch.setattr(engine_run, "score_test", lambda *a: calls.append("test") or real_test(*a))
     monkeypatch.setattr(native, "play_round", lambda *a: calls.append("round") or real_round(*a))
     NativeEngine(small_dataset).run(baseline_config(small_dataset), 0, tmp_path / "run")
     assert calls == ["round"] * 4 + ["test"]

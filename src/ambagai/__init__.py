@@ -2,7 +2,7 @@
 
 Simulation logic (availability, timing, selection, metrics) is framework-free: it never
 imports torch or Flower. Only the model, training and engine modules touch torch, and only
-``engine/flower_adapter.py`` touches Flower.
+the package ``engine/flower/`` touches Flower.
 """
 
 __version__ = "0.1.0"
