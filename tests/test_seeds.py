@@ -19,6 +19,7 @@ def test_the_plan_streams_exist_in_a_fixed_order() -> None:
     """The names of plan 09. Their order is part of every saved result, so it is pinned here."""
     assert STREAM_NAMES == (
         "model_init", "availability", "timing", "baseline_select", "mechanism_select", "local",
+        "round_noise",
     )  # fmt: skip
 
 
@@ -27,6 +28,18 @@ def test_streams_are_the_children_of_the_seed_sequence() -> None:
     children = np.random.SeedSequence(3).spawn(len(STREAM_NAMES))
     expected = np.random.Generator(np.random.PCG64(children[1])).random(5)
     assert derive_streams(3).availability.random(5).tolist() == expected.tolist()
+
+
+def test_adding_the_noise_stream_moved_no_earlier_stream() -> None:
+    """The six streams of plan 09 are still the first six children, as before ``round_noise``."""
+    children = np.random.SeedSequence(4).spawn(6)
+    streams = derive_streams(4)
+    for name, child in zip(STREAM_NAMES[:5], children[:5], strict=True):
+        expected = np.random.Generator(np.random.PCG64(child)).random(5)
+        assert getattr(streams, name).random(5).tolist() == expected.tolist(), name
+    local = np.random.SeedSequence(4, spawn_key=(5, 3, 8))
+    expected = np.random.Generator(np.random.PCG64(local)).random(5)
+    assert streams.local(3, 8).random(5).tolist() == expected.tolist()
 
 
 def test_same_seed_gives_the_same_streams_and_another_seed_does_not() -> None:
