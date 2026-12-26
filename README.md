@@ -88,6 +88,8 @@ git checkout main
 ```
 
 The setting holds for this clone only. Windows has no `make`; `uv run pytest` runs the tests.
+Add `--set engine.name=native` to `ambagai run`: Flower runs its simulation on Ray, which has no
+Windows version for Python 3.13.
 
 The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
 (a month header it cannot read, a station name it does not know, text where a count belongs, a
