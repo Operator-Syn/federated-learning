@@ -114,6 +114,14 @@ def test_hash_sees_the_smallest_change_and_the_shape() -> None:
     assert params_hash(params) != params_hash([params[0].reshape(2, 1)])
 
 
+def test_hash_sees_the_order_of_values_and_arrays_but_not_the_byte_order() -> None:
+    """Swapped numbers or swapped layers are another model; big-endian storage is the same one."""
+    params = [*small(1.0, 2.0), *small(3.0, 4.0)]
+    assert params_hash(params) != params_hash([*small(2.0, 1.0), *small(3.0, 4.0)])
+    assert params_hash(params) != params_hash(params[::-1])
+    assert params_hash(params) == params_hash([values.astype(">f4") for values in params])
+
+
 def test_parameter_count_sets_the_timing_model_size() -> None:
     """B is 4 bytes per parameter: 4 inputs give 320 + 2,080 + 99 = 2,499 x 4 = 9,996 bytes."""
     n_parameters = count_parameters(new_model("mlp"))

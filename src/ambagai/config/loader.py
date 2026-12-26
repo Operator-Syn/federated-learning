@@ -75,6 +75,17 @@ def deep_merge(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> dict[str,
 
 
 def _read_yaml(path: Path) -> dict[str, Any]:
+    """Read one YAML file.
+
+    Args:
+        path: The file.
+
+    Returns:
+        Its content; empty when the file is empty.
+
+    Raises:
+        ConfigError: when the file is missing, is not valid YAML or holds no mapping.
+    """
     if not path.is_file():
         raise ConfigError(f"config file not found: {path}")
     try:
@@ -91,6 +102,14 @@ def _read_yaml(path: Path) -> dict[str, Any]:
 
 
 def _extends_path(name: str) -> Path:
+    """Find the file that an ``extends`` name means.
+
+    Args:
+        name: ``exp3`` for an experiment, or a name with a slash such as ``scenarios/S2``.
+
+    Returns:
+        The path under the config folder; the file need not exist.
+    """
     base = config_dir()
     path = base / f"{name}.yaml" if "/" in name else base / "experiments" / f"{name}.yaml"
     return path
@@ -146,6 +165,15 @@ def apply_override(data: dict[str, Any], key: str, value: Any) -> None:
 
 
 def _format_validation_error(error: ValidationError, layers: Sequence[str]) -> str:
+    """Turn a schema error into a message that names every bad key.
+
+    Args:
+        error: What the schema raised.
+        layers: The layers that were merged, for the first line.
+
+    Returns:
+        One line for the layers and one per problem.
+    """
     lines = [f"invalid configuration (layers: {', '.join(layers)}):"]
     for item in error.errors():
         where = ".".join(str(part) for part in item["loc"]) or "<config>"
