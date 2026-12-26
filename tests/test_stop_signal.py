@@ -9,6 +9,7 @@ import sys
 import threading
 from collections.abc import Iterator
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from typer.testing import CliRunner
@@ -16,7 +17,7 @@ from typer.testing import CliRunner
 from ambagai.cli import app
 from ambagai.data import pipeline
 from ambagai.engine import native
-from ambagai.logging import run_folder
+from ambagai.logging import command_log, run_folder
 from ambagai.logging.log_files import EVENTS_FILE, LOG_FILE
 from ambagai.logging.outputs import PACKAGE_LOGGER
 from ambagai.logging.read_events import read_events
@@ -86,6 +87,20 @@ def test_a_stopped_run_keeps_its_rounds_and_says_why(
     assert (out / "earlier_tries/1" / LOG_FILE).is_file()
 
 
+def test_a_run_stopped_in_its_first_moment_says_why(
+    small_dataset: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its log is open by then, but the run has not begun. The next try finds the folder free."""
+    monkeypatch.chdir(small_dataset)
+    out = tmp_path / "seed_0"
+    with monkeypatch.context() as patched:
+        patched.setattr(run_folder, "log_command_start", stop_twice)
+        assert command(small_dataset, *run_arguments(small_dataset, out)) == STOPPED
+    [stopped] = read_events(tmp_path / "unfinished_seed_0" / EVENTS_FILE)
+    assert (stopped["event"], stopped["error"]["type"]) == ("stopped", "StopSignal")
+    assert command(small_dataset, *run_arguments(small_dataset, out)) == 0
+
+
 def test_a_run_stopped_during_its_last_step_says_why(
     small_dataset: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -99,12 +114,15 @@ def test_a_run_stopped_during_its_last_step_says_why(
     assert log.index("finished run") < log.index("stopped: StopSignal")
 
 
+@pytest.mark.parametrize(
+    ("place", "step"), [(command_log, "log_command_start"), (pipeline, "build")]
+)
 def test_a_stopped_data_command_says_why(
-    small_dataset: Path, monkeypatch: pytest.MonkeyPatch
+    small_dataset: Path, monkeypatch: pytest.MonkeyPatch, place: ModuleType, step: str
 ) -> None:
-    """Such as a build on a computer that shuts down."""
+    """Such as a build on a computer that shuts down, also in the first moment of its log."""
     monkeypatch.chdir(small_dataset)
-    monkeypatch.setattr(pipeline, "build", stop_twice)
+    monkeypatch.setattr(place, step, stop_twice)
     assert command(small_dataset, "data", "build") == STOPPED
     folder = max((small_dataset / "data/processed/logs").iterdir(), key=lambda path: path.name)
     assert "stopped: StopSignal" in (folder / LOG_FILE).read_text()
