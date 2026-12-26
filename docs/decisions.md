@@ -103,4 +103,11 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "it should be after everything else now let us make complete parity with the simulation"; "Add it there" for the dataset profiles)
 - **Supporting runs:** none (planning only)
 
+## 2026-12-26: Hand-typed mistakes are flagged, confirmed and recorded (typo handling, M1)
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai data build` checks the hand-typed workbooks for mistakes as part of every build, so the system stays usable on new or re-sent data. It flags, it never fixes on its own: a value changes only when a person records a decision with `ambagai data correct` or `ambagai data accept`. Fixes are split in two. General fixes that hold no station data (month misspellings in `data.month_misspellings`, year labels in `data.year_relabel`, other names for a medicine in the `label_aliases` column of `data/reference/medicine_groups.csv`) are committed. Fixes to one station's cell go in the corrections file (`data.quality.corrections_file_name`, `corrections.yaml` by default), which lives inside the dataset folder under `data.raw_dir`, travels with the workbooks and is never committed. Without that file the build runs as before, keeps every value as typed and lists the flags again. Each entry keeps the cell's original text, so the build stops when a workbook changes under a decision. Unreadable month headers and unknown station names stop the build with the cell and a suggestion; one odd count never does. Counts are judged against the same station's own months for the same medicine (the data is non-IID), so the check also runs at a single station on its own data.
+- **Decided by:** Yash (Dec 26: "Put it in M1 instead"; "It should be part of the system itself to make it robus"; "assume this will be deployed and used in real world")
+- **Supporting runs:** `tests/test_data_quality.py`; the default build with no corrections file gives the same outputs as before
+
 Entries for later milestones are added in the same format when decisions are made.
