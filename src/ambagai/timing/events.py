@@ -7,91 +7,71 @@ Stations are positions here, never ids. The rules are in
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ambagai.config.schema import TimingConfig
+from ambagai.config.schema import ResolvedConfig, TimingConfig
 from ambagai.logging.events import log_event
 from ambagai.logging.fingerprint import fingerprint
 from ambagai.logging.summaries import spread
-from ambagai.timing.draws import StationSpeeds, lognormal_bounds
-from ambagai.timing.round_time import slower_than_deadline
 
 if TYPE_CHECKING:
+    from ambagai.timing.draws import StationSpeeds
     from ambagai.timing.round_noise import RoundTimes
     from ambagai.timing.run_timing import RunTiming
 
 _LOG = logging.getLogger(__name__)
 
 
+# The value of ``timing.median_bandwidth`` until M4 sets the real one (T-EXP-02b): with it, training
+# and upload will take equal time at a typical station. It depends on the size of the chosen model.
+PLACEHOLDER_BANDWIDTH = 1.0
+
+
 # ------------------------------------------------------------------------------------ the speeds
-def _clipped(values: np.ndarray, median: float, config: TimingConfig) -> dict[str, np.ndarray]:
-    """Name the stations whose draw was moved onto a bound.
-
-    A clipped value equals the bound exactly, and a draw that hits a bound by itself practically
-    never happens.
-
-    Args:
-        values: one drawn value per station.
-        median: the middle value it was drawn around.
-        config: the ``timing`` section.
-
-    Returns:
-        The positions at the low and at the high bound.
-    """
-    low, high = lognormal_bounds(median, config.sigma, config.clip_percentiles)
-    return {"low": np.flatnonzero(values == low), "high": np.flatnonzero(values == high)}
-
-
-def _source_facts(speeds: StationSpeeds, config: TimingConfig) -> dict[str, object]:
-    """Say where the speeds came from: a measured file, or a distribution and what it clipped.
-
-    Args:
-        speeds: the drawn pairs.
-        config: the ``timing`` section.
-
-    Returns:
-        The values that only this option has.
-    """
-    if config.option != "lognormal":
-        return {"trace_file": config.trace_file}
-    return {
-        "sigma": config.sigma,
-        "clip_percentiles": config.clip_percentiles,
-        "clipped": {
-            "time_per_sample": _clipped(
-                speeds.time_per_sample, config.median_time_per_sample, config
-            ),
-            "bandwidth": _clipped(speeds.bandwidth, config.median_bandwidth, config),
-        },
-    }
-
-
-def log_speeds(speeds: StationSpeeds, config: TimingConfig) -> None:
+def log_speeds(speeds: StationSpeeds, option: str, origin: Mapping[str, object]) -> None:
     """Log the drawn pair of every station.
 
     Args:
         speeds: u(s) and b(s). They are only read.
-        config: the ``timing`` section.
+        option: ``timing.option``.
+        origin: where the pairs came from, in the option's own words.
     """
     slowest = speeds.time_per_sample.max() / speeds.time_per_sample.min()
     log_event(
         _LOG,
         "speeds_drawn",
-        f"drew the speed of {speeds.bandwidth.size} stations ({config.option}); the slowest "
+        f"drew the speed of {speeds.bandwidth.size} stations ({option}); the slowest "
         f"computer takes {slowest:.1f} times as long per row as the fastest",
-        option=config.option,
+        option=option,
         stream="timing",
+        drawn_from=dict(origin),
         time_per_sample=spread(speeds.time_per_sample),
         bandwidth=spread(speeds.bandwidth),
-        drawn_from=_source_facts(speeds, config),
+        time_per_sample_by_station=speeds.time_per_sample,
+        bandwidth_by_station=speeds.bandwidth,
         fingerprint=fingerprint(speeds.time_per_sample, speeds.bandwidth),
     )
 
 
 # ------------------------------------------------------------------- the round times and deadline
-def log_deadline(timing: RunTiming, config: TimingConfig) -> None:
+def _warn_placeholder(config: TimingConfig) -> None:
+    """Warn that the upload times are not the study's yet, as long as they are not."""
+    if config.option == "lognormal" and config.median_bandwidth == PLACEHOLDER_BANDWIDTH:
+        log_event(
+            _LOG,
+            "bandwidth_is_a_placeholder",
+            f"timing.median_bandwidth is still the placeholder {PLACEHOLDER_BANDWIDTH:g}, so "
+            "uploads take far too long beside the training; it is set once the model is chosen "
+            "(M4). Do not use the round times of this run",
+            level=logging.WARNING,
+            median_bandwidth=config.median_bandwidth,
+        )
+
+
+def log_deadline(timing: RunTiming, config: ResolvedConfig) -> None:
     """Log how long the stations usually take, what they spend it on, and the deadline.
 
     The share spent on the upload tells whether a slow computer or a slow connection decides who is
@@ -99,27 +79,35 @@ def log_deadline(timing: RunTiming, config: TimingConfig) -> None:
 
     Args:
         timing: the run's usual times and deadline. They are only read.
-        config: the ``timing`` section.
+        config: the resolved config (``timing`` and ``train.local_epochs``).
     """
+    settings = config.timing
     upload = timing.model_size / timing.speeds.bandwidth
-    late = np.flatnonzero(slower_than_deadline(timing.round_times, timing.deadline))
+    share = spread(upload / timing.round_times)
+    late = np.flatnonzero(timing.late())
     log_event(
         _LOG,
         "deadline_set",
         f"deadline {timing.deadline:.4g}; {late.size} of {timing.round_times.size} stations "
-        "usually take longer",
-        rule=config.deadline_rule,
-        percentile=config.deadline_percentile,
-        multiplier=config.deadline_multiplier,
-        scale=config.deadline_scale,
+        f"usually take longer; at a typical station the upload is {100 * share['median']:.0f}% of "
+        "the time",
+        rule=settings.deadline_rule,
+        percentile=settings.deadline_percentile,
+        multiplier=settings.deadline_multiplier,
+        scale=settings.deadline_scale,
         deadline=timing.deadline,
         model_size=timing.model_size,
+        local_epochs=config.train.local_epochs,
         round_times=spread(timing.round_times),
-        upload_share=spread(upload / timing.round_times),
+        round_time_by_station=timing.round_times,
+        upload_time_by_station=upload,
+        training_time_by_station=timing.round_times - upload,
+        upload_share=share,
         slower_than_deadline=late,
-        late_updates_dropped=config.timeout_reachable,
+        late_updates_dropped=settings.timeout_reachable,
         fingerprint=fingerprint(timing.round_times),
     )
+    _warn_placeholder(settings)
 
 
 def log_round_times(times: RoundTimes) -> None:
