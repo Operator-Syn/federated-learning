@@ -30,7 +30,7 @@ _GRACE_S = 30.0
 _BETWEEN_KILLS_S = 2.0
 # Seconds Ray's own processes get to end once Flower has ended.
 _LEAVING_S = 10.0
-# Seconds between two looks at the server or at those processes.
+# Seconds between two looks at those processes.
 _LOOK_EVERY_S = 0.2
 # How Ray names a worker process while it trains a station.
 _BUSY_WORKER = "ray::ClientAppActor.run"
@@ -48,6 +48,8 @@ def _leave(number: int, frame: FrameType | None) -> None:
     Raises:
         SystemExit: always.
     """
+    # Some programs send the stop signal again and again. Once is enough.
+    signal.signal(number, signal.SIG_IGN)
     raise SystemExit(128 + number)
 
 
@@ -57,36 +59,26 @@ def _in_main_thread() -> bool:
 
 
 @contextmanager
-def _sigterm_restored() -> Iterator[None]:
-    """Put the program's own handling of the system's stop signal back afterwards."""
-    if not _in_main_thread():
-        yield
-        return
-    before = signal.getsignal(signal.SIGTERM)
-    try:
-        yield
-    finally:
-        signal.signal(signal.SIGTERM, before)
+def _in_good_order() -> Iterator[None]:
+    """Have the system's stop signal raise ``SystemExit`` instead of ending the program at once.
 
-
-def _wait_for_the_server(stopped: threading.Event) -> None:
-    """Wait until the server has stopped, and leave in good order on the system's stop signal.
-
-    Ray puts its own handler for that signal in place while it starts, some seconds into the run,
-    and that one aborts the program. So ours is set again at every look.
-
-    Args:
-        stopped: set when the server has stopped.
+    After such a signal it stays ignored for good: the program is on its way out, and a second one
+    would cut short what is left to do, such as deleting folders and writing the reason in the log.
 
     Raises:
-        KeyboardInterrupt: on Ctrl+C.
         SystemExit: on the stop signal.
     """
     if not _in_main_thread():
-        stopped.wait()
+        yield
         return
-    while not stopped.wait(_LOOK_EVERY_S):
-        signal.signal(signal.SIGTERM, _leave)
+    afterwards = signal.signal(signal.SIGTERM, _leave)
+    try:
+        yield
+    except SystemExit:
+        afterwards = signal.SIG_IGN
+        raise
+    finally:
+        signal.signal(signal.SIGTERM, afterwards)
 
 
 def _started_processes() -> set[psutil.Process]:
@@ -176,7 +168,7 @@ def _end_everything(
         others: processes that were there before Flower started.
     """
     if _in_main_thread():
-        # Some programs send the stop signal twice. Once is enough: this always comes to an end.
+        # The run is ending anyway, and this always comes to an end.
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
     stopped.set()
     # Listed before Flower ends, because Ray's processes lose their parent when it closes.
@@ -210,10 +202,10 @@ def run_to_the_end(simulate: Callable[[], None], stopped: threading.Event) -> No
             stopped.set()
 
     thread = threading.Thread(target=run, name="flower-simulation")
-    thread.start()
-    with _sigterm_restored():
+    with _in_good_order():
+        thread.start()
         try:
-            _wait_for_the_server(stopped)
+            stopped.wait()
         finally:
             _end_everything(thread, stopped, others)
     if failures:
