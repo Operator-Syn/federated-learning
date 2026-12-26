@@ -37,6 +37,21 @@ rule also see check-ins in this design? Only matters if E3CS is the mechanism us
 **Q7. Timing reference values.** Ch3 3.4.9 leaves the medians of time per sample and bandwidth as
 "[values to be set]". Default: 1.0 each in arbitrary units, model size = parameters x 4 bytes. Only ratios
 matter, but the split between training time and upload time depends on these values.
+Measured Dec 26 with the timing code, the real training-row counts, E = 2 and an MLP of about 7,600
+parameters (30,220 bytes), averaged over 1,000 test seeds. "Typical station" has 191 training rows and both
+medians; time per sample stays 1.0 in every option.
+
+| Option | `timing.median_bandwidth` | Based on | Training / upload, typical station | D | D / middle station's time | Stations with d(s) > D (D x0.5) |
+|---|---|---|---|---|---|---|
+| 1. Plan default | 1 | Ch3 3.4.9: only ratios matter, medians are reference values | 1% / 99% | 114,600 | 3.8 | 0.6 (9.9) |
+| 2. Equal halves | 80 | Ch3 3.4.9: stations differ in both their computers and their connections | 50% / 50% | 2,290 | 2.9 | 0.3 (12.7) |
+| 3. FLASH split | 190 | Yang et al. (2024), Section 5.2: 1 to 5 minutes of training with 5 epochs, under 30 seconds to download and upload; 3 minutes against 30 seconds, scaled to E = 2 | 71% / 29% | 1,660 | 3.1 | 0.6 (11.4) |
+
+Under option 1 a station's number of training rows and E barely affect its time, so tuning E or the sizes of
+the stations cannot show up in round duration. D is in arbitrary units and must not be compared across
+options; its ratio to the middle station's time can be. The FLASH numbers come from phones and a much larger
+model, so option 3 borrows only their proportion. The values are for this E and model size: once set, they
+stay fixed, and a tuned E or model shifts the split. No option is chosen; the code keeps option 1.
 
 **Q9. Holm family and extra tested metrics.** The outperform rule fixes two tests per scenario (minimum
 participation, overall BA). Do station-level BA (low-tier mean), time to threshold and round duration also go
@@ -71,6 +86,10 @@ that "fail to complete their assigned tasks within the round deadline". Default 
 = false`): they return and the round time is capped at D by Eq 3.20. Alternative (`true`): a reachable
 station with d(s) > D sends no update. `n_stations_d_gt_D` shows how often it matters; mostly in the
 deadline x0.5 sensitivity run.
+Measured Dec 26 (same 1,000 test seeds, default medians): on average 0.6 of the 47 stations are slower than D
+(none in 70% of the seeds, at most 4), 9.9 with the deadline x0.5 (6 to 18) and none with x1.5. Speeds are
+fixed for the run, so under `true` a slower station never returns in that run: its participation rate is 0
+under both approaches, and that seed cannot meet the participation target.
 
 **Q17. Test window wording in Ch3 Table 3.5.** The limitations row says "a three-month test window", while
 3.3.3 tests on November to December 2025 (two months). The plan follows 3.3.3. A wording fix for the doc,
@@ -135,3 +154,9 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-26 Far above usual rule: a count v is flagged when v > ratio x M and v >= min_value, where M is the median of the same station's other positive months for the same medicine in the window (both years, the month itself left out). It never looks at other stations or at the surge label. Stations with small usual counts reach the ratio with fewer patients, so the local quality report shows the rate per tier. Counts are used as entered (Yash, Dec 26): the unusually high ones in this dataset are reported for information, were not compared with paper records, and are not marked as accepted or checked. Ratio 5 with minimum 20 (changed from 10 on Dec 26): an extra zero on a usual count gives exactly 10 times it, so a ratio of 10 missed most of them. Multiplying each judged count by 10 and checking whether it would be listed, a ratio of 5 catches 77%, 75% and 66% of such slips at high, medium and low-tier stations (a ratio of 10 catches 30%, 28% and 20%). It also treats stations more evenly: low-tier stations are listed about 3 times as often as high-tier ones instead of about 11 times. Since high counts are information only, the extra notes cost nothing. Question: should the minimum scale with the station?
 - 2026-12-26 After a confirmed correction changes a count, the plan 05 count totals no longer describe the data, so a failed total that a count can move (the window count totals, tiers, labels and clients without training rows) is logged as skipped with the number of corrections. Every other check (raw workbooks, headers, window blocks and cells, stations, medicines, client files, feature rows) still asserts, and after a correction of a header or a station name nothing is skipped. A correction's new value is checked like a typed one: a header must be readable, name its block's month and fall in the study window; a station must be a known one; a count must be a number. A `correct` entry confirms nothing, so a corrected value that still looks odd stays listed. An `accept` entry is checked against its cell's text too, so a re-sent workbook stops the build. Default used: as stated.
 - 2026-12-26 Report tables go to the git-ignored `results/tables/` (one row per station, derived from partner records). T-DATA-20 (EDA notebook update) is not part of the first M1 pull request.
+- 2026-12-26 Timing: clipping uses the 5th and 95th percentiles of the log-normal distribution itself, not of the 47 drawn values, so the bounds are the same in every run. All u(s) are drawn first, then all b(s), from the one timing generator. Default used: as stated.
+- 2026-12-26 Timing: P90 in Eq 3.16 uses linear interpolation (NumPy's default, and the convention in the technical specification). For 47 stations it lies 0.4 of the way from the 42nd to the 43rd fastest station. Default used: as stated.
+- 2026-12-26 Timing: a round in which nobody is selected lasts D by default (`timing.empty_round_duration`, chapter 06). The technical specification (`docs/spec/sections/06-metrics.tex`, "Round duration and elapsed time") gives a round with no answer 0 and has no deadline. Ch3 3.5.4 has the deadline, so the code follows Ch3. Question: should the specification be brought in line?
+- 2026-12-26 Timing: the trace option (#47) reads `timing.trace_file` and gives each station a different device, picked once per run with the timing stream; values are used as recorded, with no clipping. The chapter 06 text calls it a stub until a trace is chosen: no trace file is chosen or committed, and the CSV format in chapter 04 is what a chosen trace has to be converted to.
+- 2026-12-26 Timing: u, b, d, D, B and `n_stations_d_gt_D` go in one `timing.json` (chapter 12 and issue #46). Chapters 06 and 09 name separate `u.npy`, `b.npy` and `d.npy` files, which are not written.
+- 2026-12-26 Timing: a station with no training rows is allowed, and its round time is its upload time. The default data has none, but a confirmed correction to the workbooks could make one.
