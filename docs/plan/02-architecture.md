@@ -61,7 +61,8 @@ setup(config, seed):
     speed, bw    = timing.draw(config.timing, streams.timing)
     d[s]         = timing.round_time(n[s], E, speed[s], bw[s], B)      # Eq 3.15
     D            = timing.deadline(d, config.timing)                   # Eq 3.16
-    w0           = models.init(config.model, streams.model_init)
+    model        = models.build_model(config.model, input_shape, streams.model_init)
+    w0           = models.get_params(model)
     selector     = selection.build(config.selection, n, K, T)          # floor wrapper around mechanism
     c[s] = 0                                                           # selection counts
 
@@ -74,7 +75,7 @@ for t in 1..T:
     S = selector.select(t, candidates, V, K, c) # floor first (always from V, Eq 3.12), then the mechanism's own rule
     returned = { s in S : avail[t, s] }          # Ch3 3.4.1, 3.4.4: every reachable selected station returns
                                                  # (timing.timeout_reachable = false; see Q18 for d[s] > D)
-    updates  = { s : training.local_train(w_t, clients[s], E, lr, batch, streams.local(s, t)) for s in returned }
+    updates  = { s : training.local_train(model, w_t, clients[s], config.train, streams.local(s, t)) for s in returned }
     w_{t+1}  = selector.aggregate(w_t, updates, S, returned)          # Eq 3.6, 3.11 or the mechanism's own
                (if returned is empty: w_{t+1} = w_t)
     duration = timing.round_duration(S, returned, d, D)
@@ -115,8 +116,10 @@ class Selector(Protocol):
 class FloorWrapper(Selector):            # composes any Selector, Eq 3.12
     def __init__(self, inner: Selector, rho: float): ...
 
-class Model(Protocol):                    # torch.nn.Module + metadata
-    input_kind: Literal["flat", "sequence"]
+class Classifier(nn.Module):              # models/base.py, the base of every model
+    input_kind: Literal["flat", "sequence"]  # which feature view it reads
+    def from_config(cls, config: "ModelConfig", shape: "InputShape") -> "Classifier": ...
+    def forward(self, *inputs: torch.Tensor) -> torch.Tensor: ...  # (flat,) or (sequence, static)
 
 class Engine(Protocol):
     def run(self, cfg: "RunConfig", seed: int, out_dir: Path) -> "RunSummary": ...

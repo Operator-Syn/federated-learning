@@ -405,6 +405,11 @@ class TrainConfig(_Section):
     local_epochs: int = Field(default=2, ge=1, description="E")
     batch_size: Literal[16] = 16
     loss: Literal["class_weighted_ce"] = "class_weighted_ce"
+    loss_reduction: Literal["rows", "weights"] = Field(
+        default="rows",
+        description="what a batch's summed weighted loss is divided by: its number of rows, or "
+        "the sum of their class weights",
+    )
     class_weights: Literal["per_station_balanced", "none"] = "per_station_balanced"
     device: Literal["cpu", "cuda"] = "cpu"
 

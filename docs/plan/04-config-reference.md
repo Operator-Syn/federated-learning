@@ -133,6 +133,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `train.local_epochs` (E) | `2` | tuning `[1, 2, 5]` | Table 3.3 |
 | `train.batch_size` | `16` | fixed | Table 3.3 |
 | `train.loss` | `class_weighted_ce` | fixed | Ch3 3.4.7 |
+| `train.loss_reduction` | `rows` (a batch's summed weighted loss is divided by its number of rows) | `rows`, `weights` (divided by the sum of its rows' class weights) | Yash Dec 26 (Ch3 3.4.7 names the loss, not the division; comparison in 08) |
 | `train.class_weights` | `per_station_balanced` | `per_station_balanced`, `none` (ablation only) | Ch3 3.4.7 |
 | `train.device` | `cpu` | `cpu`, `cuda` | n/a |
 
