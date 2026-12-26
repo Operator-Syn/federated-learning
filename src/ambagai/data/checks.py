@@ -119,7 +119,7 @@ def _join_key(key: object) -> str:
     return " ".join(str(part) for part in cast(tuple[object, ...], key))
 
 
-_PATH_FIELDS = {"raw_dir", "medicine_groups_file"}
+_PATH_FIELDS = {"raw_dir", "medicine_groups_file", "quality"}
 
 
 def default_data_rules(data: DataConfig) -> bool:
