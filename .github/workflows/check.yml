@@ -40,6 +40,12 @@ jobs:
     name: runs on Windows
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      # The same as `git clone -c core.longpaths=true` in the README: the full paths of three papers
+      # are longer than the 260 characters Windows allows by default.
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: "true"
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
