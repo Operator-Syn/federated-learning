@@ -13,7 +13,7 @@ import pytest
 from ambagai.config.schema import LabelsConfig, SplitsConfig
 from ambagai.data.labels import BELOW_USUAL, SURGE, USUAL
 from ambagai.data.window import months_between
-from fl_thesis.eda import coverage, levels, load, reconcile, render
+from ambagai_eda.eda import coverage, levels, load, reconcile, render
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks" / "01-lrd-eda.ipynb"

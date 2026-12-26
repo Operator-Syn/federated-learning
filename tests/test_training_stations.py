@@ -15,7 +15,7 @@ from ambagai.training.prepared import (
     find_prepared_data,
     read_json,
 )
-from ambagai.training.stations import load_run_data, read_input_shape, sequence_view
+from ambagai.training.stations import flat_view, load_run_data, read_input_shape, sequence_view
 from tests.small_dataset import small_config
 
 
@@ -46,6 +46,20 @@ def test_pooled_rows_know_their_station(files: PreparedFiles) -> None:
         stored = pd.read_parquet(files.clients / f"pooled_{split}.parquet")
         assert [data.station_ids[s] for s in rows.stations] == stored["station_id"].tolist()
         assert rows.examples.n_rows == len(stored)
+
+
+@pytest.mark.parametrize("kind", ["flat", "sequence"])
+def test_validation_and_test_rows_come_from_their_own_file(files: PreparedFiles, kind: str) -> None:
+    """Labels and inputs are those of the named months. Validation read from the test months would
+    let the tuning of M4 look at the answers."""
+    data = load_run_data(files, kind)  # type: ignore[arg-type]
+    view = {"flat": flat_view, "sequence": sequence_view}[kind](files)
+    for split, rows in (("val", data.validation), ("test", data.test)):
+        stored = pd.read_parquet(files.clients / f"pooled_{split}.parquet")
+        assert set(stored["split"]) == {split}
+        np.testing.assert_array_equal(rows.examples.labels, stored["y"].to_numpy(dtype=np.int64))
+        for found, expected in zip(rows.examples.inputs, view(stored), strict=True):
+            np.testing.assert_array_equal(found, expected)
 
 
 def test_both_views_hold_the_same_records(files: PreparedFiles) -> None:
