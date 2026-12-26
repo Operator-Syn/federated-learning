@@ -292,7 +292,13 @@ class AvailabilityConfig(_Section):
 
 # ------------------------------------------------------------------------------------ timing
 class TimingConfig(_Section):
-    """Compute and communication times (Ch3 3.4.9, Eq 3.15 and 3.16)."""
+    """Compute and communication times (Ch3 3.4.9, Eq 3.15 and 3.16).
+
+    Every number here must be finite: an infinite scale or median would give a deadline or a round
+    time that never ends.
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     option: Annotated[str, _registry_name(reg.TIMING_OPTIONS)] = "lognormal"
     sigma: float = Field(default=0.75, gt=0)
