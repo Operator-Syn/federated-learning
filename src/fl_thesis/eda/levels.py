@@ -98,11 +98,12 @@ def level_ratio_ranges(frame: pd.DataFrame) -> pd.DataFrame:
     return table.reset_index(drop=True)
 
 
-def medicine_targets(frame: pd.DataFrame, medicine: str) -> pd.DataFrame:
-    """Targets per split for one medicine, with splits that have none listed as 0."""
-    part = targets_only(frame[frame["medicine"] == medicine])
-    counts = part["split"].value_counts().reindex(list(TARGET_SPLITS), fill_value=0)
-    return counts.rename_axis("split").reset_index(name="targets")
+def targets_by_medicine(frame: pd.DataFrame, medicines: Iterable[str]) -> pd.DataFrame:
+    """Targets per split for the named medicines; a split without any shows 0."""
+    names = list(medicines)
+    part = targets_only(frame[frame["medicine"].isin(names)])
+    counts = part.groupby(["medicine", "split"]).size().unstack(fill_value=0)
+    return counts.reindex(index=names, columns=list(TARGET_SPLITS), fill_value=0).reset_index()
 
 
 def median_bins(frame: pd.DataFrame) -> pd.DataFrame:
