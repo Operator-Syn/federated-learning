@@ -245,6 +245,34 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash asked for M3 (Dec 26: "proceed with M3"); the defaults are recorded for Yash
 - **Supporting runs:** `tests/test_engine_*.py` on made-up data, and the checkpoint run on the real data: the baseline under S2, K = 10, 150 rounds, seed 0, repeated with identical results. It is one run with untuned settings, so it shows that the system works and says nothing yet about how well.
 
+## 2026-12-26: Evidence for checkpoint CP3 (M3, issue #112)
+
+- **Date:** 2026-12-26
+- **Result:** all four acceptance points are met on main at 6ce1710, checked from a clean clone with the 31 workbooks. The runs have one seed and untuned settings, so they show that the system works and say nothing yet about how well.
+- **Still open:** the checkpoint closes after Yash has seen the tables.
+- **Checked by:** a separate check of the merged training rounds, which rebuilt every round from the raw run files
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| A 150-round baseline under S2 finishes and writes a full run folder | `ambagai run` with K = 10 and seed 0 writes all 11 files of plan chapter 12; the selected, returned and averaged stations, the durations and the weights match in every round | `tests/test_engine_native.py`, and the separate check |
+| The same seed repeats | a second run gives the same bytes in every table and in the final model; only the times in `log.txt` and `provenance.json` differ | `tests/test_engine_native.py`, and the separate check |
+| K = 47 under S0 selects all stations; empty rounds are tested | all 47 stations are selected, returned and averaged in all 150 rounds; in a round where nobody answers the model carries over bit for bit, also five rounds in a row | `tests/test_engine_native.py`, and the separate check |
+| Round durations follow chapter 06 on a hand-made case | 11 hand-made rounds match the rule, examples below | `tests/test_engine_rounds.py`, and the separate check |
+
+Examples of the hand-made rounds, with a deadline D of 100:
+
+| The selected stations take | The round lasts |
+|---|---|
+| 40 and 70 | 70, the slowest |
+| 40 and 100 | 100 |
+| 40, and one is offline | 100, waiting until D |
+| 40 and 130 | 100, and the slow one still counts |
+| 40 and 130, late updates dropped | 100, and the slow one does not count |
+| nobody is online | 100 |
+| 40 alone | 40 |
+
+- **Supporting runs:** the clean-clone install, `make check` (852 tests) and data build; the M1 and M2 outputs are unchanged
+
 ## 2026-12-26: Analysis package renamed to ambagai_eda
 
 - **Date:** 2026-12-26
