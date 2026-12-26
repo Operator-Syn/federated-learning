@@ -77,6 +77,18 @@ uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/
 make check                    # lint, types and tests; the workbook tests run too
 ```
 
+On Windows, get the code in Git Bash with these lines in place of the first two. The names of many
+papers under `docs/` hold a colon, which Windows does not allow, so they are left out:
+
+```bash
+git clone --no-checkout -c core.protectNTFS=false https://github.com/Operator-Syn/federated-learning.git
+cd federated-learning
+git sparse-checkout set --no-cone '/*' '!*.pdf'
+git checkout main
+```
+
+The setting holds for this clone only. Windows has no `make`; `uv run pytest` runs the tests.
+
 The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
 (a month header it cannot read, a station name it does not know, text where a count belongs, a
 medicine label that differs from the file name, a count far above that station's usual level).
