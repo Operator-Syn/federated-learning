@@ -15,10 +15,12 @@ from dataclasses import dataclass
 import numpy as np
 
 from ambagai.config.schema import TrainConfig
+from ambagai.logging.stopwatch import Stopwatch
 from ambagai.metrics.balanced_accuracy import balanced_accuracy
 from ambagai.models.base import Classifier
 from ambagai.models.params import Params, get_params, is_finite, set_params
 from ambagai.models.torch_seed import torch_seeded_from
+from ambagai.training.events import log_pooled_end, log_pooled_epoch, log_pooled_start
 from ambagai.training.examples import Examples, pool_examples
 from ambagai.training.predict import predict
 from ambagai.training.sgd import TrainingError, sgd_epochs, training_device
@@ -128,10 +130,16 @@ def train_centralized(
     model.to(training_device(config))
     set_params(model, start_params)
     records: list[EpochRecord] = []
+    log_pooled_start(pooled, config, epochs)
+    whole_run, one_epoch = Stopwatch(), Stopwatch()
     # As in local_train: dropout follows a child of the stream, the stream itself only shuffles.
     with torch_seeded_from(rng.spawn(1)[0]):
         for epoch, loss in enumerate(sgd_epochs(model, pooled, config, epochs, rng), start=1):
             _require_usable(model, loss, epoch, config.lr)
             val_ba = balanced_accuracy(validation.labels, predict(model, validation))
             records.append(EpochRecord(epoch, loss, val_ba))
-    return CentralizedRun(get_params(model), records)
+            log_pooled_epoch(records[-1], one_epoch.seconds)
+            one_epoch = Stopwatch()
+    run = CentralizedRun(get_params(model), records)
+    log_pooled_end(run, whole_run.seconds)
+    return run
