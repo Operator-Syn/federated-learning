@@ -51,16 +51,23 @@ $env:MPLBACKEND="Agg"; uv run --frozen jupyter nbconvert --to notebook --execute
 ## Run the EDA
 
 `01-lrd-eda.ipynb` describes the prepared dataset under the Chapter 3 label rule and split. It reads
-only what the pipeline wrote (`data/processed/` and `results/tables/`), so build those first:
+only what the pipeline wrote (`data/processed/` and `results/tables/`), so build those first. From a
+fresh clone:
 
 ```bash
+uv sync --locked --extra dev  # the pinned packages, nbconvert included
+# put the partner's .xlsx workbooks in data/raw/lrd/ (see data/lrd-manifest.json)
 uv run ambagai data build     # data/raw/ -> data/processed/
 uv run ambagai data report    # results/tables/
 uv run jupyter nbconvert --to html --execute notebooks/01-lrd-eda.ipynb \
   --output-dir runs/01-lrd-eda
 ```
 
-The run stops when one of the pipeline's checks failed or when a count differs from the data report.
+The commands are the same on Windows; put the last one on one line. The run stops with a message when a
+file is missing (it names the command to run first), when one of the pipeline's checks failed, or when a
+count differs from the data report. After a workbook is added or a correction is made, run the same
+three `uv run` commands again: the counts, tables, examples and figures all come from the data.
+
 The HTML copy and the figures land in `runs/`, which is ignored: their values come from the partner's
 records, so they stay out of commits. The analysis functions are in `src/fl_thesis/eda/` and are
 tested by `tests/test_eda.py` on made-up tables.
