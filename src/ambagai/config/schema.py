@@ -531,7 +531,7 @@ class PilotRule(_Section):
     rounds_apart: int = Field(default=15, ge=1, description="how far the earlier mean lies back")
     min_rise: float = Field(default=0.005, ge=0, description="a larger difference is a rise")
     rounds_to_try: list[Annotated[int, Field(ge=1)]] = Field(
-        default_factory=lambda: [150, 200, 300, 400, 500], min_length=1, description="values of T"
+        default_factory=lambda: [150, 200, 300], min_length=1, description="values of T"
     )
 
     @model_validator(mode="after")
