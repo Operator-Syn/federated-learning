@@ -131,6 +131,7 @@ test where it applies. The milestone in brackets is where it belongs.
 
 - [ ] T-EXP-01 Planner: expand YAML grids into (condition, seed) jobs; Exp 2 exclusion rho > K/47 (13 configs).
 - [ ] T-EXP-02 Tuning experiment and freeze step (writes chosen values to a YAML and `decisions.md`).
+- [ ] T-EXP-02b Set `timing.median_bandwidth` in `configs/base.yaml` from the chosen model and E, so that training and upload take equal time at a typical station (formula under Q7 in 15); record it in `decisions.md`. Before the T pilot and Exp 1 [M4].
 - [ ] T-EXP-03 T pilot (baseline, S0, K = 10) and the T-rising rule; raise T if needed [M4].
 - [ ] T-EXP-03b Exp 2 pilot (adapted, S2, K = 10, rho = 0.10) after M5; reuse its runs as that Exp 2 cell [M6].
 - [ ] T-EXP-04 Validation check 1 (K = 47, S0 vs centralized).
