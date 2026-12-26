@@ -16,6 +16,9 @@ from ambagai.logging.plain_values import hide_home, plain
 
 # The logger behind ``logging.captureWarnings``, for warnings of Python and its libraries.
 WARNINGS_LOGGER = "py.warnings"
+WARNING_EVENT = "python_warning"
+
+_INDENT = "    "
 
 
 def _moment(record: logging.LogRecord) -> datetime:
@@ -33,12 +36,15 @@ def event_name(record: logging.LogRecord) -> str:
         Its own name, ``python_warning`` for a warning of Python or a library, or ``message`` for
         any other line.
     """
-    fallback = "python_warning" if record.name == WARNINGS_LOGGER else "message"
+    fallback = WARNING_EVENT if record.name == WARNINGS_LOGGER else "message"
     return getattr(record, EVENT_NAME, fallback)
 
 
 class TextFormat(logging.Formatter):
-    """``2026-12-26T09:30:00Z INFO deadline 412.5``, with a traceback below it when there is one."""
+    """``2026-12-26T09:30:00Z INFO deadline 412.5``, with a traceback below it when there is one.
+
+    Further lines of the same event are indented, so that only an event starts at the left edge.
+    """
 
     def format(self, record: logging.LogRecord) -> str:
         """Write one record.
@@ -52,7 +58,7 @@ class TextFormat(logging.Formatter):
         line = f"{_moment(record):%Y-%m-%dT%H:%M:%SZ} {record.levelname} {record.getMessage()}"
         if record.exc_info and record.exc_info[1]:
             line += "\n" + "".join(traceback.format_exception(record.exc_info[1])).rstrip()
-        return hide_home(line)
+        return hide_home(line).replace("\n", f"\n{_INDENT}")
 
 
 class ScreenFormat(logging.Formatter):
@@ -105,4 +111,5 @@ class JsonLineFormat(logging.Formatter):
             line["clock"] = plain(clock)
         if record.exc_info and record.exc_info[1]:
             line["error"] = _error_object(record.exc_info[1])
-        return json.dumps(line, allow_nan=False, ensure_ascii=False)
+        # Only plain letters, so that no character inside a text can be taken for the end of a line.
+        return json.dumps(line, allow_nan=False, ensure_ascii=True)
