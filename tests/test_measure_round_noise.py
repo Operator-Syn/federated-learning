@@ -51,6 +51,35 @@ def test_more_noise_makes_more_station_rounds_late(script: ModuleType, manifest:
     assert off.late_share == pytest.approx(off.stations_ever_late / 47)
 
 
+def test_the_counts_by_hand(script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two seeds of two rounds and three stations, counted by hand.
+
+    Seed 0: station 1 is late in both rounds and station 2 in one, so 3 of 6 are late, 2 stations
+    are ever late and one is always late. Seed 1: station 3 is late once, so 1 of 6 are late,
+    1 station is ever late and none is always late.
+    """
+    seeds = [
+        np.array([[True, True, False], [True, False, False]]),
+        np.array([[False, False, True], [False, False, False]]),
+    ]
+    monkeypatch.setattr(script, "late_rounds", lambda _config, _n_train, seed: seeds[seed])
+    result = script.measure(load_config(), np.array([1, 2, 3]), 2)
+    assert result.late_share == pytest.approx((3 + 1) / 12)
+    assert result.always_late_share == pytest.approx(1 / 2)
+    assert result.stations_ever_late == pytest.approx((2 + 1) / 2)
+
+
+def test_the_model_size_does_not_change_the_shares(script: ModuleType, manifest: Path) -> None:
+    """The bandwidth follows from the model size, so the times keep their proportions."""
+    small, large = (
+        script.run(
+            script.parse_args(["--manifest", str(manifest), "--seeds", "5", "--parameters", size])
+        )
+        for size in ("3267", "19203")
+    )
+    assert small == large
+
+
 def test_the_equal_split_gives_a_typical_station_equal_times(script: ModuleType) -> None:
     """The worked example of plan 15: 30,220 / (191 x 2 x 1) = 79."""
     config = load_config(overrides=["train.local_epochs=2"]).with_model_size(7555)
