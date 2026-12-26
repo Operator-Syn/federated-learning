@@ -214,7 +214,7 @@ The losses are the mean training loss of each local epoch. A large last number s
 pulls the model away from the others. For a run that was stopped, `RUN` is its `unfinished_seed_0` folder.
 
 **Size.** One event per thing that happened, not per station or per row: a round is one event with lists in it.
-A run of 150 rounds with K = 10 writes about 210 kB: 17 kB of `log.txt` and 193 kB of `events.jsonl`.
+A run of 150 rounds with K = 10 writes about 240 kB: 20 kB of `log.txt` and 219 kB of `events.jsonl`.
 
 ## `rounds.parquet` schema
 
