@@ -2,6 +2,8 @@
 
 The expected counts describe the partner workbooks, so on synthetic data the count checks fail
 by design: that is how these tests see that a mismatch stops the build (agent rule 7).
+A build runs every stage and then the checks; with ``strict=False`` (used where a test only
+needs the outputs) the failed checks are logged but not raised.
 """
 
 from __future__ import annotations
@@ -22,9 +24,31 @@ from ambagai.data.pipeline import ReportError, build, report
 from tests.synthetic_workbooks import write_workbook
 
 MEDICINES = ("Med A 10mg", "Med B 5mg")
+# every stage of `data build`, in the order it runs them
+STAGES = ["ingest", "clean", "window", "labels", "features", "clients"]
+# exit code the CLI uses for a data error (EXIT_DATA in ambagai.cli)
+DATA_ERROR = 3
+
+Workspace = tuple[Path, list[str]]
 
 
 def values(station: int, band: int, month: int) -> tuple[object, object, object]:
+    """Give the synthetic (allocation, distributed, registered) cell of one station and month.
+
+    Seeded by position, so every call with the same arguments gives the same cell and a rebuilt
+    workbook holds the same data. Allocation is 0 to 7, except that every seventh station is
+    always supplied (1 to 7), so stations differ in their zero-allocation share. Registered is
+    1 to 19 when supplied and 0 otherwise. About one cell in twenty reads "Out of Stock" in the
+    distributed column, as in the partner layout.
+
+    Args:
+        station: Station index, counted from 0.
+        band: Year band index, counted from 0.
+        month: Month index within the band, counted from 0.
+
+    Returns:
+        The allocation, distributed and registered cell values, in that order.
+    """
     rng = np.random.default_rng(1000 * station + 100 * band + month)
     allocation = int(rng.integers(0, 8)) if station % 7 else int(rng.integers(1, 8))
     registered = int(rng.integers(1, 20)) if allocation else 0
@@ -33,7 +57,19 @@ def values(station: int, band: int, month: int) -> tuple[object, object, object]
 
 
 @pytest.fixture
-def workspace(tmp_path: Path) -> tuple[Path, list[str]]:
+def workspace(tmp_path: Path) -> Workspace:
+    """Lay out a project root with two synthetic workbooks and a two-group medicine file.
+
+    Each workbook covers the 2024 and 2025 bands for 47 made-up stations. The config overrides
+    point ``data.raw_dir`` and ``data.medicine_groups_file`` at these files, so the tests never
+    read the partner workbooks or write into the working copy.
+
+    Args:
+        tmp_path: pytest's per-test temporary folder, used as the project root.
+
+    Returns:
+        The project root and the config overrides to pass to :func:`config`.
+    """
     raw = tmp_path / "data" / "raw"
     raw.mkdir(parents=True)
     for medicine in MEDICINES:
@@ -48,13 +84,27 @@ def workspace(tmp_path: Path) -> tuple[Path, list[str]]:
 
 
 def config(overrides: list[str]) -> ResolvedConfig:
+    """Load the project config with the given ``key=value`` overrides applied.
+
+    Args:
+        overrides: Dotted overrides, for example ``labels.upper_ratio=2.0``.
+
+    Returns:
+        The resolved config.
+    """
     return load_config(overrides=overrides)
 
 
-def test_build_writes_every_stage_and_skips_unchanged_ones(workspace) -> None:
+def test_build_writes_every_stage_and_skips_unchanged_ones(workspace: Workspace) -> None:
+    """Every stage writes its output and manifest, and only stale stages run again (T-DATA-19).
+
+    Five builds in a row check the manifest logic: a first build runs all six stages; a second
+    with nothing changed runs none; a label setting change reruns labels and the stages after
+    it; ``force`` reruns everything; a changed workbook (new input hash) reruns everything.
+    """
     root, overrides = workspace
     first = build(config(overrides), root, strict=False)
-    assert first.ran == ["ingest", "clean", "window", "labels", "features", "clients"]
+    assert first.ran == STAGES
     for path in (
         "data/interim/cells.parquet",
         "data/interim/clean.parquet",
@@ -67,6 +117,7 @@ def test_build_writes_every_stage_and_skips_unchanged_ones(workspace) -> None:
     ):
         assert (root / path).is_file(), path
     assert len(list((root / "data/processed/clients").glob("BHS*"))) == 47
+    # 2 workbooks x 24 months x 47 stations cells, and one input hash per workbook
     manifest = json.loads((root / "data/interim/cells.parquet.manifest.json").read_text())
     assert manifest["rows"] == 2 * 24 * 47 and len(manifest["inputs"]) == 2
 
@@ -77,6 +128,7 @@ def test_build_writes_every_stage_and_skips_unchanged_ones(workspace) -> None:
     forced = build(config(overrides), root, force=True, strict=False)
     assert len(forced.ran) == 6
 
+    # rewrite one workbook with different (constant) values so its input hash changes
     raw = root / "data" / "raw"
     write_workbook(
         raw / f"{MEDICINES[0]} V2.xlsx",
@@ -85,10 +137,20 @@ def test_build_writes_every_stage_and_skips_unchanged_ones(workspace) -> None:
         values=lambda s, b, m: (3, 3, 5 + s),
     )
     changed = build(config(overrides), root, strict=False)
-    assert changed.ran == ["ingest", "clean", "window", "labels", "features", "clients"]
+    assert changed.ran == STAGES
 
 
-def test_a_count_mismatch_stops_the_build_and_the_log_lists_every_check(workspace) -> None:
+def test_a_count_mismatch_stops_the_build_and_the_log_lists_every_check(
+    workspace: Workspace,
+) -> None:
+    """A failed expected count raises DataCheckError, and the log keeps every check (T-DATA-07).
+
+    Two synthetic workbooks cannot match the 753 raw blocks of the partner data, so a strict
+    build must raise with "raw blocks" among its failures. The cleaning log is still written
+    and must hold passing checks as well as failing ones (the 47-stations-per-block check
+    passes on synthetic data), and its Markdown must say that checks with zero findings are
+    listed too.
+    """
     root, overrides = workspace
     with pytest.raises(DataCheckError, match="raw blocks"):
         build(config(overrides), root)
@@ -102,14 +164,26 @@ def test_a_count_mismatch_stops_the_build_and_the_log_lists_every_check(workspac
     assert "including the ones that found nothing" in text
 
 
-def test_label_reference_is_skipped_for_a_variant_without_reference(workspace) -> None:
+def test_label_reference_is_skipped_for_a_variant_without_reference(workspace: Workspace) -> None:
+    """A label variant with no reference row skips the reference count check (T-DATA-10).
+
+    The reference output covers min 6 and min 1 positive history months only, so with
+    ``min_positive_history=3`` there is nothing to compare against and the check must be
+    recorded as skipped, not failed.
+    """
     root, overrides = workspace
     result = build(config([*overrides, "labels.min_positive_history=3"]), root, strict=False)
     skipped = [c for c in result.log.checks if c.status == SKIP]
     assert any(c.name == "labelled targets per split" for c in skipped)
 
 
-def test_report_writes_three_tables(workspace) -> None:
+def test_report_writes_three_tables(workspace: Workspace) -> None:
+    """``report`` needs a build first, then writes T-data-1, T-data-2 and T-data-3 (T-DATA-18).
+
+    Before any build it must raise ReportError. After one it must write the dataset summary,
+    the class shares per split (in split order) and the per-station characterization with all
+    47 stations and all three tiers, and the generated Markdown must hold no em dash.
+    """
     root, overrides = workspace
     with pytest.raises(ReportError):
         report(config(overrides), root)
@@ -129,6 +203,11 @@ def test_report_writes_three_tables(workspace) -> None:
 
 
 def test_check_log_raises_with_every_failure() -> None:
+    """CheckLog counts each status and raises once, naming how many checks failed (T-DATA-07).
+
+    One matching count passes, a scalar mismatch and a tuple mismatch both fail, and an
+    ``info`` with an empty finding is still recorded (the log lists checks that found nothing).
+    """
     log = CheckLog()
     log.expect("s", "ok", 1, 1)
     log.expect("s", "a", 1, 2)
@@ -142,14 +221,21 @@ def test_check_log_raises_with_every_failure() -> None:
 runner = CliRunner()
 
 
-def test_cli_data_build_and_report(workspace, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cli_data_build_and_report(workspace: Workspace, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The CLI maps data errors to exit code 3 with a readable message (T-DATA-18).
+
+    ``data report`` before a build points the user to ``data build``; ``data build`` on
+    synthetic data fails its count checks and must print the summary, not a traceback. A
+    strict build writes every stage before it runs the checks, so the outputs exist after that
+    failed run and ``data report`` then succeeds.
+    """
     root, overrides = workspace
     monkeypatch.chdir(root)
     sets = [arg for item in overrides for arg in ("--set", item)]
     result = runner.invoke(app, ["data", "report", *sets])
-    assert result.exit_code == 3 and "data build" in result.output
+    assert result.exit_code == DATA_ERROR and "data build" in result.output
     result = runner.invoke(app, ["data", "build", *sets])
-    assert result.exit_code == 3 and "data check(s) failed" in result.output
+    assert result.exit_code == DATA_ERROR and "data check(s) failed" in result.output
     assert "Traceback" not in result.output
     result = runner.invoke(app, ["data", "report", *sets])
     assert result.exit_code == 0, result.output
@@ -159,12 +245,20 @@ def test_cli_data_build_and_report(workspace, monkeypatch: pytest.MonkeyPatch) -
 def test_cli_data_build_without_workbooks_is_a_data_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """A missing raw folder is a data error (exit code 3), not a crash."""
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, ["data", "build", "--set", f"data.raw_dir={tmp_path / 'raw'}"])
-    assert result.exit_code == 3 and "does not exist" in result.output
+    assert result.exit_code == DATA_ERROR and "does not exist" in result.output
 
 
-def test_a_code_change_rebuilds_every_stage(workspace, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_code_change_rebuilds_every_stage(
+    workspace: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A change to the data package's code invalidates every stage manifest (T-DATA-19).
+
+    The code hash is part of each stage's config hash, so faking a different hash must make all
+    six stages run again even though inputs and config are unchanged.
+    """
     root, overrides = workspace
     build(config(overrides), root, strict=False)
     monkeypatch.setattr("ambagai.data.pipeline.code_hash", lambda: "different code")
