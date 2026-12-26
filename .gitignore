@@ -77,3 +77,7 @@ desktop.ini
 !docs/**
 docs/**/.obsidian/
 docs/**/*.tmp
+
+# Logs can name station ids and quote workbook cells, wherever an output folder was chosen.
+log.txt
+events.jsonl
