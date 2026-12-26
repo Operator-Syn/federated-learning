@@ -49,7 +49,7 @@ def test_a_finished_run_has_every_file_of_the_plan(tmp_path: Path) -> None:
     assert names(out_dir) == [
         "availability.npy", "config.resolved.yaml", "final_model.pt", "log.txt",
         "mechanism_state.parquet", "provenance.json", "rounds.parquet", "station_rounds.parquet",
-        "summary.json", "tiers.json", "timing.json",
+        "summary.json", "tiers.json", "timing.json", "training_failures.parquet",
     ]  # fmt: skip
     assert load_resolved_config(out_dir / "config.resolved.yaml") == config
     # The hash leaves the model size out, so the folder has to show it: 7,555 x 4 bytes.
@@ -79,7 +79,7 @@ def test_switched_off_files_are_not_expected() -> None:
     data["log"] |= {"save_final_model": False, "round_level": "summary"}
     files = expected_files(ResolvedConfig.model_validate(data))
     assert not {"final_model.pt", "station_rounds.parquet", "mechanism_state.parquet"} & set(files)
-    assert "rounds.parquet" in files
+    assert {"rounds.parquet", "training_failures.parquet"} <= set(files)
 
 
 # --------------------------------------------------------------------------------- stopped runs

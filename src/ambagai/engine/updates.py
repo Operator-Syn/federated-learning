@@ -1,9 +1,10 @@
-"""Train the stations that answer in a round and sort out the updates that cannot be used.
+"""Train the stations that answer in a round and sort out what cannot be used.
 
 Three groups of stations stay apart in every round:
 
 * selected, S(t): chosen by the mechanism;
-* returned: selected and answered. They set the round's duration and are what a mechanism learns;
+* returned: selected and answered. They are what a mechanism learns. A station whose training fails
+  twice (:mod:`ambagai.engine.attempts`) is not among them;
 * aggregated, A(t): returned with a usable model. Only these are averaged (Eq 3.6), and only these
   count in the participation rate (Eq 3.17).
 
@@ -17,8 +18,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import partial
 
 from ambagai.config.schema import TrainConfig
+from ambagai.engine.attempts import StationTraining, train_station
 from ambagai.engine.seeds import SeedStreams
 from ambagai.models.base import Classifier
 from ambagai.models.params import Params, is_finite
@@ -54,11 +57,11 @@ def train_stations(
     config: TrainConfig,
     streams: SeedStreams,
     round_number: int,
-) -> dict[int, LocalUpdate]:
+) -> dict[int, StationTraining]:
     """Train the current global model on each station's own rows, one station after another.
 
     The stations do not affect each other: each starts from the same global model and shuffles with
-    its own stream for this round.
+    its own stream for this round. One that fails gets a second try and never stops the others.
 
     Args:
         model: the network to train in; its own weights are overwritten each time.
@@ -70,14 +73,30 @@ def train_stations(
         round_number: t.
 
     Returns:
-        Each station's update by position.
+        What became of each station's training, by position.
     """
+
+    def train_from_the_start(station: int) -> LocalUpdate:
+        """Train one station; the stream is new on every call, so a second try is the same."""
+        rng = streams.local(station, round_number)
+        return local_train(model, global_params, train[station], config, rng)
+
     return {
-        station: local_train(
-            model, global_params, train[station], config, streams.local(station, round_number)
-        )
+        station: train_station(partial(train_from_the_start, station), train[station].n_rows)
         for station in stations
     }
+
+
+def skipped_stations(trainings: Mapping[int, StationTraining]) -> list[int]:
+    """List the stations that have nothing to send, because every try failed.
+
+    Args:
+        trainings: what became of each training, by station position.
+
+    Returns:
+        Their positions, in the order of the mapping.
+    """
+    return [station for station, training in trainings.items() if training.update is None]
 
 
 def check_updates(updates: Mapping[int, LocalUpdate]) -> RoundUpdates:

@@ -11,6 +11,7 @@ import torch
 
 from ambagai.logging.final_model import read_final_model, write_final_model
 from ambagai.logging.summary import METRIC_FIELDS, RunSummary, SummaryError, write_summary
+from ambagai.logging.training_failures import FailureCounts
 
 SUMMARY = RunSummary(
     condition_id="baseline_fedavg_S2_K10_00000000",
@@ -34,6 +35,16 @@ def test_every_field_is_there_and_null_until_computed(tmp_path: Path) -> None:
     assert stored["overall_val_ba_final"] == 0.6
     empty = set(METRIC_FIELDS) - {"overall_val_ba_final"}
     assert all(stored[name] is None for name in empty)
+
+
+@pytest.mark.parametrize("skipped", [0, 2])
+def test_the_failures_are_counted_and_a_skip_marks_the_run(tmp_path: Path, skipped: int) -> None:
+    """A run is marked for a skipped station only, not for one that recovered."""
+    counts = FailureCounts(attempts=5 + 2 * skipped, recovered=5, skipped=skipped)
+    stored = json.loads(write_summary(tmp_path, replace(SUMMARY, failures=counts)).read_text())
+    assert (stored["n_failed_attempts"], stored["n_recovered_trainings"]) == (5 + 2 * skipped, 5)
+    assert stored["n_skipped_trainings"] == skipped
+    assert stored["has_skipped_trainings"] is (skipped > 0)
 
 
 def test_a_misspelled_metric_is_refused(tmp_path: Path) -> None:

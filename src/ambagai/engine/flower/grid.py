@@ -2,8 +2,9 @@
 
 Flower's own round loop looks for replies once a second, which fits stations on a network. Here a
 station answers within milliseconds and a run has 150 rounds, so :class:`WaitingGrid` looks every
-hundredth of a second and hands the replies over all at once. It also gives up on a station that
-stays silent and stops waiting when the simulation has ended, so a run never hangs.
+hundredth of a second and hands the replies over all at once. When no reply comes for a long time it
+has the busy workers replaced, which gives their stations another try, and it stops waiting when the
+simulation has ended, so a run never hangs.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from flwr.app import Message, RecordDict
 from flwr.serverapp import Grid
 from flwr.supercore.run import Run
 
+from ambagai.engine.attempts import MAX_ATTEMPTS
 from ambagai.engine.flower.messages import StationFailedError
 
 _LOOK_EVERY_S = 0.01
@@ -28,40 +30,57 @@ class SimulationStoppedError(RuntimeError):
 class WaitingGrid(Grid):
     """A grid that returns only when every expected reply is there."""
 
-    def __init__(self, grid: Grid, stopped: Event, patience_s: float) -> None:
+    def __init__(
+        self,
+        grid: Grid,
+        stopped: Event,
+        patience_s: float,
+        replace_workers: Callable[[], None],
+    ) -> None:
         """Wrap Flower's grid.
 
         Args:
             grid: the grid Flower made for this run.
             stopped: set when the simulation has ended for any reason.
-            patience_s: seconds without any new reply after which a station counts as failed. It
-                covers the start of the worker processes too.
+            patience_s: seconds without any new reply after which a try to train counts as failed.
+                It covers the start of the worker processes too.
+            replace_workers: ends the tries that are going on, so that they start again or are
+                reported as failed.
         """
         self._grid = grid
         self._stopped = stopped
         self._patience_s = patience_s
+        self._replace_workers = replace_workers
 
     # ------------------------------------------------------------------------------- waiting
-    def _keep_looking(self, look: Callable[[], bool], waiting_for: Callable[[], str]) -> None:
+    def _keep_looking(
+        self, look: Callable[[], bool], waiting_for: Callable[[], str], replacements: int
+    ) -> None:
         """Call ``look`` until it finds nothing more to wait for.
 
         Args:
             look: looks once; returns True when something new was found.
             waiting_for: describes what is still missing, or returns an empty text when done.
+            replacements: how often in a row the workers are replaced before giving up.
 
         Raises:
             SimulationStoppedError: when the simulation ended first.
-            StationFailedError: when nothing new was found for ``patience_s`` seconds.
+            StationFailedError: when nothing new was found for ``patience_s`` seconds, also after
+                the last replacement.
         """
-        last_news = time.monotonic()
+        last_news, replaced = time.monotonic(), 0
         while missing := waiting_for():
             if look():
-                last_news = time.monotonic()
+                last_news, replaced = time.monotonic(), 0
                 continue
             if self._stopped.is_set():
                 raise SimulationStoppedError(f"the simulation ended while waiting for {missing}")
             if time.monotonic() - last_news > self._patience_s:
-                raise StationFailedError(f"gave up after {self._patience_s:g} s without {missing}")
+                if replaced == replacements:
+                    waited = self._patience_s * (1 + replacements)
+                    raise StationFailedError(f"gave up after {waited:g} s without {missing}")
+                self._replace_workers()
+                last_news, replaced = time.monotonic(), replaced + 1
             self._stopped.wait(_LOOK_EVERY_S)
 
     def wait_until_connected(self, n_stations: int) -> None:
@@ -80,7 +99,7 @@ class WaitingGrid(Grid):
             count = n_stations - len(set(self._grid.get_node_ids()))
             return f"{count} stations to connect" if count > 0 else ""
 
-        self._keep_looking(lambda: False, missing)
+        self._keep_looking(lambda: False, missing, replacements=0)
 
     def pull_messages(
         self,
@@ -99,7 +118,7 @@ class WaitingGrid(Grid):
 
         Raises:
             SimulationStoppedError: when the simulation ended first.
-            StationFailedError: when no reply comes in time.
+            StationFailedError: when no reply comes, however often the workers are replaced.
         """
         unanswered = set(reply_to_message_ids or message_ids or ())
         replies: list[Message] = []
@@ -112,7 +131,11 @@ class WaitingGrid(Grid):
             return bool(new)
 
         self._keep_looking(
-            look, lambda: f"the replies of {len(unanswered)} stations" if unanswered else ""
+            look,
+            lambda: f"the replies of {len(unanswered)} stations" if unanswered else "",
+            # After its last try a station answers that it failed. If even that does not come, the
+            # worker processes do not work at all.
+            replacements=MAX_ATTEMPTS,
         )
         return replies
 
@@ -130,7 +153,7 @@ class WaitingGrid(Grid):
 
         Raises:
             SimulationStoppedError: when the simulation ended first.
-            StationFailedError: when no reply comes in time.
+            StationFailedError: when no reply comes, however often the workers are replaced.
         """
         return self.pull_messages(self.push_messages(messages))
 
