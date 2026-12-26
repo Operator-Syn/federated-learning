@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from ambagai.availability.draw import draw_availability
 from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.conditions import (
@@ -18,6 +19,8 @@ from ambagai.engine.conditions import (
     write_conditions,
 )
 from ambagai.engine.seeds import derive_streams
+from ambagai.timing.round_noise import draw_round_times
+from ambagai.timing.run_timing import build_run_timing
 
 STATIONS = [f"S{i:02d}" for i in range(47)]
 N_TRAIN = np.arange(100, 147)
@@ -28,15 +31,20 @@ def made_up_shares(stations: list[str] = STATIONS) -> pd.DataFrame:
     return pd.DataFrame({"station_id": stations, "zero_share": np.linspace(0.05, 0.9, 47)})
 
 
-def draw(seed: int = 0, jitter: float = 0.0, mechanism: str = "f3ast") -> RunConditions:
-    """Draw the conditions of a 12-round run with a model of 1,000 parameters."""
-    config = ResolvedConfig.model_validate(
+def conditions_config(jitter: float = 0.0, mechanism: str = "f3ast") -> ResolvedConfig:
+    """The config of a 12-round run with a model of 1,000 parameters."""
+    return ResolvedConfig.model_validate(
         {
             "fl": {"T": 12},
             "timing": {"per_round_jitter": jitter},
             "selection": {"mechanism": mechanism},
         }
     ).with_model_size(1000)
+
+
+def draw(seed: int = 0, jitter: float = 0.0, mechanism: str = "f3ast") -> RunConditions:
+    """Draw the conditions of that run."""
+    config = conditions_config(jitter, mechanism)
     return draw_conditions(config, made_up_shares(), STATIONS, N_TRAIN, derive_streams(seed))
 
 
@@ -61,6 +69,19 @@ def test_another_seed_gives_other_conditions(tmp_path: Path) -> None:
     first, second = written(tmp_path / "a", draw(0)), written(tmp_path / "b", draw(1))
     assert first["availability.npy"] != second["availability.npy"]
     assert first["timing.json"] != second["timing.json"]
+
+
+def test_each_draw_uses_its_own_random_stream() -> None:
+    """Availability, times and noise come from the streams with their names. A draw from another
+    stream would still repeat, but would move whenever that stream's own use changes."""
+    conditions = draw(seed=3, jitter=0.5)
+    config, streams = conditions_config(jitter=0.5), derive_streams(3)
+    availability = draw_availability(config, made_up_shares(), streams.availability)
+    np.testing.assert_array_equal(conditions.availability.online, availability.online)
+    timing = build_run_timing(config, N_TRAIN, streams.timing)
+    np.testing.assert_array_equal(conditions.timing.round_times, timing.round_times)
+    noisy = draw_round_times(config, N_TRAIN, timing, streams.round_noise)
+    np.testing.assert_array_equal(conditions.round_times.in_round(12), noisy.in_round(12))
 
 
 def test_rounds_count_from_one() -> None:
