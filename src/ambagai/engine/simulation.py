@@ -27,7 +27,7 @@ from ambagai.models.events import log_model
 from ambagai.models.params import Params, count_parameters, get_params
 from ambagai.selection.base import RunContext, Selector
 from ambagai.selection.build import build_selector, selection_stream
-from ambagai.training.events import log_prepared_data
+from ambagai.training.events import log_class_weights, log_prepared_data
 from ambagai.training.prepared import find_prepared_data
 from ambagai.training.stations import RunData, load_run_data, read_input_shape
 
@@ -97,6 +97,7 @@ def prepare(
     check_every_level(data.test)
     # The upload time depends on the model's size, which is known only now (Eq 3.15).
     config = config.with_model_size(count_parameters(model))
+    log_class_weights(data, config.train)
     selector = build_selector(config)
     selector.reset(RunContext(data.n_train, config.fl.K, config.fl.T, streams))
     return Simulation(

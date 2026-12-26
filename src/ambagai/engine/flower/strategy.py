@@ -13,7 +13,6 @@ message itself and asks for no evaluation at the stations.
 
 from __future__ import annotations
 
-import logging
 import math
 from collections.abc import Iterable, Sequence
 
@@ -74,15 +73,14 @@ class SharedStepsStrategy(Strategy):
         book: the records of the finished rounds.
     """
 
-    def __init__(self, simulation: Simulation, nodes: Sequence[int], log: logging.Logger) -> None:
+    def __init__(self, simulation: Simulation, nodes: Sequence[int]) -> None:
         """Get ready for round 1.
 
         Args:
             simulation: the prepared run, not used before.
             nodes: Flower's number of every station, in position order.
-            log: the run's own log, for warnings.
         """
-        self.book = RoundBook(simulation, log)
+        self.book = RoundBook(simulation)
         self._simulation = simulation
         self._nodes = list(nodes)
         self._station_of = {node: station for station, node in enumerate(nodes)}
@@ -174,13 +172,12 @@ class SharedStepsStrategy(Strategy):
         """Print nothing: the run folder holds the whole config."""
 
 
-def play_rounds(grid: Grid, simulation: Simulation, log: logging.Logger) -> tuple[Params, RunLog]:
+def play_rounds(grid: Grid, simulation: Simulation) -> tuple[Params, RunLog]:
     """Play rounds 1 to T with the stations behind a grid.
 
     Args:
         grid: Flower's link to the clients, all of them connected.
         simulation: the prepared run, not used before.
-        log: the run's own log, for warnings.
 
     Returns:
         The final global model w(T + 1) and the record of every round.
@@ -188,7 +185,7 @@ def play_rounds(grid: Grid, simulation: Simulation, log: logging.Logger) -> tupl
     Raises:
         StationFailedError: when a station that should answer does not.
     """
-    strategy = SharedStepsStrategy(simulation, call_the_roll(grid, simulation.n_stations), log)
+    strategy = SharedStepsStrategy(simulation, call_the_roll(grid, simulation.n_stations))
     result = strategy.start(
         grid,
         ArrayRecord(simulation.first_params),
