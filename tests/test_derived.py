@@ -114,6 +114,12 @@ def test_the_hash_is_the_same_before_and_after_the_model_is_built() -> None:
     assert wider.config_hash() != cfg.config_hash()
 
 
+def test_the_number_of_workers_does_not_change_the_hash() -> None:
+    """It changes the speed only, so one condition has one id on every computer."""
+    three = ResolvedConfig.model_validate({"engine": {"workers": 3}})
+    assert three.config_hash() == ResolvedConfig().config_hash()
+
+
 def test_model_size_is_not_user_input() -> None:
     with pytest.raises(ConfigError, match="model_size"):
         load_config(overrides=["timing.model_size=100"])
