@@ -12,11 +12,11 @@ Plan (`ASSUMPTION`, keeps the choice open):
 
 1. `engine/native.py`: the reference engine, plain PyTorch, sequential client training in one process.
    It is the custom option and the easiest to make deterministic and fast.
-2. `engine/flower_adapter.py`: a Flower simulation that plugs the same selector, availability matrix and
-   timing model into a custom `Strategy` (`configure_fit` does selection; `aggregate_fit` applies the
-   selector's aggregation; unavailable or timed-out clients are dropped before training). It must produce
-   the same per-round selected, returned and aggregated sets and the same final parameters (within
-   floating point tolerance) as the native engine for a fixed seed.
+2. `engine/flower_adapter.py`: the Flower engine, the default (Yash, Dec 25 and 26). A custom Flower `Strategy`
+   uses the same selector, availability matrix and timing: `configure_train` selects, and offline or timed-out
+   stations are dropped before training; `aggregate_train` applies the mechanism's aggregation. For one seed it
+   gives the same selected, returned and aggregated stations and the same final parameters as the native engine,
+   bit for bit.
 3. The other frameworks are evaluated on paper and, if time allows, with a smoke test; findings go into the
    Objective 3 record. No code is required for them in the initial results.
 
@@ -42,18 +42,22 @@ Determinism settings (`engine/determinism.py`): `torch.use_deterministic_algorit
 `torch.set_num_threads(1)` per worker, CPU by default. Library versions are recorded in `provenance.json`. A repeat
 is exact on the same machine and library versions; another processor or torch version can round differently.
 
-## The native loop (`engine/native.py`)
+## The rounds, shared by both engines
 
 | Module | Job |
 |---|---|
 | `engine/launch.py` | picks the engine named in `engine.name` and the run folder |
 | `training/prepared.py` | checks that one finished `data build` with these settings wrote every file the run reads |
 | `training/stations.py` | reads each station's training rows and the pooled validation and test rows, in the model's view |
+| `engine/simulation.py` | fixes everything before round 1: data, conditions, first model, mechanism |
 | `engine/conditions.py` | draws what both approaches share before round 1 (availability, tiers, times, D) and writes it |
+| `engine/round_steps.py` | one round, before the training (select, who answers) and after it (average, score, record) |
 | `engine/rounds.py` | candidates, the check on a selection, who answers, how long the round lasts |
-| `engine/updates.py` | trains the stations that answered and separates broken updates |
+| `engine/updates.py` | trains the stations that answered (native) and separates broken updates (both) |
 | `engine/evaluate.py` | validation scores every round, test scores once after the last round |
-| `engine/native.py` | puts these together: the T rounds and the run folder |
+| `engine/run.py` | the run folder and the summary around the T rounds |
+| `engine/native.py` | trains the stations of a round one after another, in this process |
+| `engine/flower_adapter.py`, `engine/flower/` | trains them as Flower clients, in worker processes |
 
 Three groups of stations stay apart in every round and in the log:
 
@@ -70,12 +74,38 @@ global model carries over as in an empty round.
 The loop also stops when a mechanism returns a wrong selection: a station twice, one that is not a candidate, or
 another number than K (or than all candidates when there are fewer than K).
 
+## The Flower engine (`engine/flower_adapter.py`)
+
+| Module | Job |
+|---|---|
+| `engine/flower/__init__.py` | switches off the usage reports of Flower and Ray before either loads |
+| `engine/flower/messages.py` | what the server and a station send each other: the model and the round, and the trained model, n(s) and loss back |
+| `engine/flower/station.py` | the station's side: reads its own rows and trains with `training/local.py` |
+| `engine/flower/strategy.py` | the server's side: a Flower `Strategy` around the shared round steps |
+| `engine/flower/grid.py` | waits for the replies of a round, and gives up on a silent station |
+| `engine/flower/runtime.py` | starts Flower's simulation with `engine.workers` processes and always stops it |
+
+- **Same results as native.** Stations train in parallel and answer in any order. The updates are averaged in
+  the order the stations were selected, and each station's shuffling comes from `local(s, t)`, so neither the
+  order nor the number of workers changes a result. A run folder differs from the native one only in
+  `config.resolved.yaml` (the engine's name), `summary.json` (config hash and condition id), `provenance.json`
+  and `log.txt`.
+- **Nothing of Flower's own choosing.** Its sampling of clients, its minimum number of clients, its scoring of
+  the first model as round 0 and its scoring at the stations are not used.
+- **Data stays at the station.** Messages hold model parameters, the round number, n(s) and a loss, never rows.
+- **Failures** (`ASSUMPTION`): a killed worker process starts again and trains its station again, with the same
+  result. An error in a station's code, or no reply for 10 minutes, stops the run with the round and the station
+  in the message and leaves no finished folder. It is not logged as "did not return", which would change who took
+  part and break the comparison between approaches. In M10, with real stations, it does count as not returned.
+- **Speed.** Starting and stopping the workers takes about 15 seconds per run and a round at least 0.1 seconds,
+  because Flower looks for new messages ten times a second. A 150-round MLP baseline under S2 with K = 10 took
+  about 35 seconds with 3 workers and 15 seconds on the native engine (4 cores, Dec 26).
+
 ## Run unit
 
 `engine.run(cfg, seed, out_dir)` runs one condition for one seed and writes one run folder. The command is
-`ambagai run --config configs/experiments/exp1.yaml --seed 0 --set engine.name=native`. `flower` is the
-default engine; its adapter (T-ENG-06) follows in its own pull request, and runs use `engine.name=native` until
-then. The experiment planner (M6) expands a YAML into (condition, seed) jobs, skips jobs whose run folder already
+`ambagai run --config configs/experiments/exp1.yaml --seed 0`. It uses `flower`, the default engine;
+`--set engine.name=native` switches to the native one. The experiment planner (M6) expands a YAML into (condition, seed) jobs, skips jobs whose run folder already
 has a complete `summary.json` with the same config hash, and runs the rest in a process pool.
 
 ## Size of the job list (default settings)
@@ -104,4 +134,6 @@ a process pool. LSTM runs cost more; time a pilot before scheduling.
   `round_times.npy` with noise on, and initial parameters. The test runs over the mechanism registry, so each mechanism is
   compared from the day it is built.
 - K = 47 under S0 with the baseline selects everyone every round.
-- Native and Flower engines agree on a 10-round smoke run (when the adapter exists).
+- Native and Flower engines write the same files for 10 rounds: with one worker, with three of which one is killed,
+  with the LSTM, dropout, noise and late stations, a round without answers, K = 47, and every mechanism in the
+  registry.
