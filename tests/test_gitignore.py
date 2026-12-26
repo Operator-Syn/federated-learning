@@ -37,6 +37,10 @@ def in_git_repo() -> bool:
         "data/interim/station_ids.csv",
         "some/dir/scratch.xlsx",
         "some/dir/scratch.csv",
+        "data/log.txt",
+        "results/events.jsonl",
+        "docs/plan/log.txt",
+        "my-run/unfinished_seed_0/events.jsonl",
         ".venv/bin/python",
     ],
 )
