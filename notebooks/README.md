@@ -13,14 +13,17 @@ that is `.venv\Scripts\python.exe`, elsewhere `.venv/bin/python`, and the script
 uv sync                                   # create .venv from uv.lock
 uv run python scripts/setup_notebook_filters.py   # once per clone
 uv run python -m ipykernel install --prefix .venv \
-  --name fl-thesis --display-name "Python (fl-thesis)"   # kernelspec inside .venv
+  --name ambagai --display-name "Python (AmbagAI)"   # kernelspec inside .venv
 uv run jupyter lab --notebook-dir=notebooks
 ```
 
-Pick the **Python (fl-thesis)** kernel. The kernelspec is installed inside `.venv`, not in your
+Pick the **Python (AmbagAI)** kernel. The kernelspec is installed inside `.venv`, not in your
 home directory, so it exists only while you are working in this checkout. `uv sync` provides only
-ipykernel's own `python3` kernel, so the install line above is what registers `fl-thesis`; rerun it
+ipykernel's own `python3` kernel, so the install line above is what registers `ambagai`; rerun it
 after recreating `.venv`.
+
+The kernel was called `fl-thesis` until 26 December 2026. In a clone that still has the old one, run the
+install line above once more. Removing the old one is optional: `uv run jupyter kernelspec remove fl-thesis`.
 
 The repository tooling behind these commands — the notebook filter, the lint gate and the Zotero
 export — is documented in [`scripts/README.md`](../scripts/README.md).
@@ -79,7 +82,7 @@ sudo apt install pandoc texlive-xetex texlive-latex-recommended texlive-latex-ex
 ```
 
 The HTML copy, the PDF and the figures land in `runs/`, which is ignored: their values come from the partner's
-records, so they stay out of commits. The analysis functions are in `src/fl_thesis/eda/` and are
+records, so they stay out of commits. The analysis functions are in `src/ambagai_eda/eda/` and are
 tested by `tests/test_eda.py` on made-up tables.
 
 ## Git filter (one-time, per clone)
@@ -114,7 +117,7 @@ working file, so the notebook on disk keeps its outputs until something strips i
 - **One notebook per question**, numbered in the order you expect to run them (`01-…`, `02-…`).
   Later notebooks may assume the artifacts of earlier ones; say so in a markdown cell.
 - **Cells hold configuration and calls, nothing else.** Imports, seeds, paths and knobs go in one
-  config cell; everything after it is a call into `src/fl_thesis/`. A cell that computes is a source
+  config cell; everything after it is a call into `src/ambagai_eda/`. A cell that computes is a source
   file that escaped — it cannot be imported, tested or diffed.
 - **The package is organised by concern, not by convenience.** `workspace/` (paths, run layout),
   `runtime/` (interpreter and library introspection), `data/` (loaders, generators, splits),
@@ -136,5 +139,5 @@ working file, so the notebook on disk keeps its outputs until something strips i
 uv run jupyter lab --notebook-dir=notebooks   # File → New → Notebook
 ```
 
-New notebook needs the `fl-thesis` kernel selected; the choice is stored in the notebook's metadata,
+New notebook needs the `ambagai` kernel selected; the choice is stored in the notebook's metadata,
 so once set it is picked up automatically.

@@ -14,7 +14,7 @@ import pandas as pd
 from ambagai.config.schema import LabelsConfig
 from ambagai.data.labels import BELOW_USUAL, SURGE, USUAL
 from ambagai.data.splits import TARGET_SPLITS
-from fl_thesis.eda.levels import balanced_accuracy, labelled_only, series_matrix
+from ambagai_eda.eda.levels import balanced_accuracy, labelled_only, series_matrix
 
 LEVEL_WORDS = {BELOW_USUAL: "below usual", USUAL: "usual", SURGE: "surge"}
 

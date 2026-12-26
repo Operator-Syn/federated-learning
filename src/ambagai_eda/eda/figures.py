@@ -1,7 +1,7 @@
 """Figures for the EDA notebook, one function per figure.
 
 Each function takes a finished table, draws it and returns the figure without showing it. The
-notebook saves it with :func:`fl_thesis.viz.figures.save_figure` and displays the saved file.
+notebook saves it with :func:`ambagai_eda.viz.figures.save_figure` and displays the saved file.
 Importing that module also selects the Agg backend, so these run without a display.
 """
 
@@ -15,7 +15,7 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Patch
 
 from ambagai.availability.tiers import TIER_NAMES
-from fl_thesis.viz import figures as _backend  # noqa: F401  (selects Agg before drawing)
+from ambagai_eda.viz import figures as _backend  # noqa: F401  (selects Agg before drawing)
 
 # Colorblind-checked hues, given to names and never to ranks.
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
