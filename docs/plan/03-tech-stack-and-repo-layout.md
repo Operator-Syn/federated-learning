@@ -66,6 +66,7 @@ thesis-fl-sim/
       exp1.yaml exp2.yaml exp3.yaml
       sensitivity_surge13.yaml sensitivity_surge20.yaml
       sensitivity_random_tiers.yaml sensitivity_deadline_short.yaml sensitivity_deadline_long.yaml
+      sensitivity_round_noise_low.yaml sensitivity_round_noise_high.yaml
   data/
     raw/                        # copies of the 31 workbooks (never committed)
     interim/                    # cells.parquet, clean.parquet
@@ -97,6 +98,7 @@ thesis-fl-sim/
   docs/
     mechanism_review.md         # Objective 1 record (criteria table per mechanism)
     decisions.md                # dated log of choices Yash makes
+    thesis-additions/           # write-ups and draft text that may go into the thesis
     plan/                       # copy of this implementation plan
 ```
 
