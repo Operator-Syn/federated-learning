@@ -17,7 +17,8 @@ Research PDFs use `SurnameYear - Full Title.pdf`, with a compound surname keepin
 ## Write-ups for the thesis
 
 [`thesis-additions/`](thesis-additions/README.md) holds explanations and draft text for work that may be added to
-the thesis, such as the [sensitivity run with real-world noise](thesis-additions/noisy-sensitivity-run.md). They
+the thesis, such as the [sensitivity run with real-world noise](thesis-additions/noisy-sensitivity-run.md) and the
+[class-weighted loss](thesis-additions/class-weighted-loss.md). They
 are notes, not sources, so they are not counted below.
 
 ## Bibliography
