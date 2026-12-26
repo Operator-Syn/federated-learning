@@ -41,7 +41,14 @@ from ambagai.data import checks
 from ambagai.data.clean import clean, flag_artefacts, station_ids
 from ambagai.data.clients import write_clients
 from ambagai.data.features import SEQ_STEP_FIELDS, FeatureSet, build_features
-from ambagai.data.ingest import IngestError, RawFile, find_workbooks, ingest, sha256_of
+from ambagai.data.ingest import (
+    IngestError,
+    RawFile,
+    find_workbooks,
+    ingest,
+    require_manifest_workbooks,
+    sha256_of,
+)
 from ambagai.data.labels import compute_labels
 from ambagai.data.manifests import STAGE_VERSION, BuildResult, code_hash, hash_config, run_stage
 from ambagai.data.paths import LABEL_SETTINGS_FILE, MANIFEST_FILE, DataPaths
@@ -119,6 +126,25 @@ class _StageOutputs:
 
 
 # --- small shared helpers ------------------------------------------------------------------------
+
+
+def _require_listed_workbooks(paths: DataPaths, files: list[RawFile]) -> None:
+    """Stop early, naming each file, when the workbooks differ from ``data/lrd-manifest.json``.
+
+    Without this, one missing workbook would surface only as dozens of failed totals in the
+    cleaning log. A clone with no manifest file skips the comparison (the count checks still
+    run).
+
+    Args:
+        paths: Data paths (the manifest sits at ``<root>/data/lrd-manifest.json``).
+        files: The workbooks found under the raw directory.
+
+    Raises:
+        IngestError: When a listed workbook is missing or an unlisted one is present.
+    """
+    manifest_file = paths.root / MANIFEST_FILE
+    if manifest_file.is_file():
+        require_manifest_workbooks(files, json.loads(manifest_file.read_text()))
 
 
 def _require_filename_medicines(config: ResolvedConfig) -> None:
@@ -822,6 +848,7 @@ def build(
     result = BuildResult()
     _require_filename_medicines(config)
     files = find_workbooks(paths.raw)
+    _require_listed_workbooks(paths, files)
     file_hashes = {f.medicine: f.sha256 for f in files}
     months = months_between(*config.data.window)
 
