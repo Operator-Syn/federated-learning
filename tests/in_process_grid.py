@@ -8,12 +8,14 @@ the same way Flower does it.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from pathlib import Path
 from threading import Event
 from uuid import uuid4
 
 import numpy as np
 from flwr.app import Context, Error, Message, RecordDict
 from flwr.clientapp import ClientApp
+from flwr.common.constant import ErrorCode
 from flwr.serverapp import Grid
 from flwr.supercore.run import Run
 from flwr.supercore.task_identity import TaskIdentity
@@ -50,7 +52,8 @@ class InProcessGrid(Grid):
         try:
             return self._app(message, context)
         except Exception as error:  # noqa: BLE001
-            return Message(Error(code=0, reason=repr(error)), reply_to=message)
+            code = ErrorCode.CLIENT_APP_RAISED_EXCEPTION
+            return Message(Error(code=code, reason=repr(error)), reply_to=message)
 
     def push_messages(self, messages: Iterable[Message]) -> Iterable[str]:
         """Answer every message at once and keep the replies until they are asked for."""
@@ -112,7 +115,10 @@ class InProcessSimulation:
         client_app: ClientApp,
         n_stations: int,
         serve: Callable[[Grid], Result],
+        attempts: Path,
     ) -> Result:
         """Run the server function against the clients in this process."""
         self.grid = InProcessGrid(client_app, n_stations, self.order_seed)
-        return serve(WaitingGrid(self.grid, Event(), patience_s=5))
+        result = serve(WaitingGrid(self.grid, Event(), 5, replace_workers=lambda: None))
+        assert not list(attempts.iterdir()), "a station left notes behind"
+        return result
