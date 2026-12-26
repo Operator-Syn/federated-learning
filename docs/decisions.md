@@ -45,4 +45,26 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash
 - **Supporting runs:** none (rename before M1)
 
+## 2026-12-26: M1 data pipeline built
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai data build` runs plan stages 1 to 10 (ingest, clean, relabel, window, labels, features, splits, clients, checks) and `ambagai data report` writes T-data-1, T-data-2 and T-data-3. The default label variant (registered, six positive months, zero excluded) and the allocation variant reproduce `docs/plan/reference/ch3_labels_now_output.txt` (8,009 / 2,058 / 2,066 and 8,013 / 2,094 / 2,068), and all 46 expected-count checks from plan chapter 05 pass on the 31 workbooks listed in `data/lrd-manifest.json`.
+- **Assumed:** the choices listed under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md` ("Raised during implementation").
+- **Decided by:** Yash asked for M1 (Dec 26); the label rules are his Dec 20 answers already in the plan
+- **Supporting runs:** `ambagai data build` cleaning log (`data/processed/cleaning_log.md`, local only) and `tests/test_data_real.py`, which runs the four reference label variants when the workbooks are on disk
+
+## 2026-12-26: Station ids are built locally, not committed
+
+- **Date:** 2026-12-26
+- **Decision:** The plan puts a 47-row `data/reference/station_ids.csv` in the repository. Because this repository is public and `AGENTS.md` keeps station names out of commits, `data build` writes the map to the git-ignored `data/interim/station_ids.csv` instead. Ids are `BHS01` to `BHS47` in alphabetical order of the trimmed station names, so the same workbooks always give the same ids. The M1 report tables (`results/tables/`) are git-ignored for the same reason: each has one row per station.
+- **Decided by:** `AGENTS.md` partner-data rule, recorded for Yash
+- **Supporting runs:** none (repository layout)
+
+## 2026-12-26: pandas-stubs added to the dev tools
+
+- **Date:** 2026-12-26
+- **Decision:** `pandas-stubs` joins the `dev` extra so that `make typecheck` can check the pandas-based data code. Without the stubs basedpyright reads pandas as untyped and reports about 130 false errors. One existing line in `src/fl_thesis/data/label.py` gained a `cast` so it passes with the stubs; its behaviour is unchanged.
+- **Decided by:** Recorded for Yash in the M1 pull request
+- **Supporting runs:** `make check`
+
 Entries for later milestones are added in the same format when decisions are made.
