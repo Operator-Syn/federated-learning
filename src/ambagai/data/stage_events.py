@@ -25,6 +25,7 @@ from ambagai.data.ingest import RawFile, block_table, medicine_from_filename
 from ambagai.data.labels import CLASS_NAMES
 from ambagai.data.splits import SPLITS, TARGET_SPLITS
 from ambagai.logging.events import log_event
+from ambagai.logging.summaries import spread
 
 if TYPE_CHECKING:
     from ambagai.data.manifests import BuildResult
@@ -54,11 +55,6 @@ def _count_by(values: pd.Series) -> dict[str, int]:
 def _true_counts(frame: pd.DataFrame, columns: Sequence[str]) -> dict[str, int]:
     """Count the rows that are marked in each of some True or False columns."""
     return {column: int(frame[column].sum()) for column in columns}
-
-
-def _spread(counts: pd.Series) -> dict[str, float]:
-    """Give the smallest, the middle and the largest of some counts."""
-    return {"min": counts.min(), "median": counts.median(), "max": counts.max()}
 
 
 # ---------------------------------------------------------------------------- workbooks and cells
@@ -252,7 +248,7 @@ def log_clients(flat: pd.DataFrame, sizes: pd.DataFrame) -> None:
         f"{int(sizes['train'].max())} training rows",
         stations=len(sizes),
         rows_by_split={name: int(sizes[name].sum()) for name in TARGET_SPLITS},
-        training_rows=_spread(sizes["train"]),
+        training_rows=spread(sizes["train"]),
         rows_by_station={
             str(station): [int(row[name]) for name in TARGET_SPLITS]
             for station, row in sizes.iterrows()
