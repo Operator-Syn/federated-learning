@@ -12,6 +12,7 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.launch import build_engine, choose_run_folder
 from ambagai.engine.native import NativeEngine
+from tests.needs_ray import needs_ray
 from tests.small_dataset import data_overrides
 
 EXP1 = Path("configs/experiments/exp1.yaml").resolve()
@@ -68,6 +69,7 @@ def test_expected_problems_end_as_one_message(
     assert not list(tmp_path.glob("exp1/*/seed_2"))
 
 
+@needs_ray
 def test_the_engine_comes_from_the_config(tmp_path: Path) -> None:
     """Flower without any setting, ``native`` on request, and a message for one not built yet."""
     by_name = {
