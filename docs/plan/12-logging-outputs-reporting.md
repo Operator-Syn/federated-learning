@@ -26,10 +26,11 @@ runs/<experiment>/<condition_id>/seed_<k>/
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
-`f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out two keys. `timing.model_size` follows from the model and
+`f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out three keys. `timing.model_size` follows from the model and
 the features, which are hashed, so a run has the same id before and after its model is built. The size
 itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`. `engine.workers` changes
-the speed of a run and none of its results, so a condition has one id on every computer.
+the speed of a run and none of its results, so a condition has one id on every computer. `log.level` decides how
+much the log holds and nothing else.
 
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
@@ -44,7 +45,10 @@ With `log.round_level: summary` a run writes `rounds.parquet` and `training_fail
 the other two tables.
 
 `provenance.json` names no person, folder or computer: `host` holds a short code made from the computer's
-name, the system, the processor type and the number of cores. `commit` and `dirty` are null when the code
+name, the system, the processor type and the number of cores. `arithmetic` says what decides the last digits of a
+result on that computer: the processor's name, the instructions and threads that PyTorch and NumPy use, and the
+environment variables that change them. Two computers can end with slightly different models for the same config,
+seed and data, because their processors add numbers up in another order; compare this part first. `commit` and `dirty` are null when the code
 is not in a git checkout. `data_manifests` has the SHA-256 of the workbook list, of the clients manifest
 and of the manifest with the hash of every client file.
 
@@ -172,8 +176,42 @@ reference of validation check 1 logs `pooled_training_started`, `pooled_epoch_fi
 | `final_model_scored` | the test and validation scores, overall and per station |
 | `flower_message` | an error that Flower reported by itself |
 
+A round's line in `log.txt` names the stations by position, for example `round 6: averaged 5, 6, 14; offline 12,
+19; validation balanced accuracy 0.412`. `round_finished` also lists everyone who was online in that round, also
+those who were not selected. Right after the settings are written, `arithmetic_noted` holds the `arithmetic` part of
+`provenance.json` in its `clock`, because it differs between computers.
+
 The tables are written when a run ends. Until then `round_finished` is the only record of its rounds, so a run
 that was stopped can still be read up to its last round.
+
+**What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
+shutdown, a job scheduler, `kill`) ended the command, with the reason. The exit status is then 130 for Ctrl+C and
+143 for the stop signal, and a stopped run keeps its `unfinished_` folder. Only a program that is killed outright or
+a power cut leaves a log without a last word.
+
+**Following one station.** Stations are positions 0 to 46, in the order of `tiers.json` in the run folder, which
+has their ids and tiers. This prints what happened to one of them in every round. Change the first two lines:
+
+```python
+RUN = "runs/exp1/CONDITION/seed_0"
+STATION = 12
+
+from pathlib import Path
+
+from ambagai.logging.read_events import read_events
+
+OUTCOMES = ("averaged", "failed", "rejected", "late", "offline")
+for event in read_events(Path(RUN) / "events.jsonl"):
+    if event["event"] == "round_finished":
+        now, key = event["data"], str(STATION)
+        outcome = next((name for name in OUTCOMES if STATION in now[name]), "not selected")
+        online = "online" if STATION in now["online"] else "offline"
+        losses, moved = now["epoch_losses"].get(key), now["update_sizes"].get(key)
+        print(now["round"], online, outcome, "losses", losses, "moved the model by", moved)
+```
+
+The losses are the mean training loss of each local epoch. A large last number says that the station's own data
+pulls the model away from the others. For a run that was stopped, `RUN` is its `unfinished_seed_0` folder.
 
 **Size.** One event per thing that happened, not per station or per row: a round is one event with lists in it.
 A run of 150 rounds with K = 10 writes about 210 kB: 17 kB of `log.txt` and 193 kB of `events.jsonl`.
