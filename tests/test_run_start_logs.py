@@ -23,8 +23,8 @@ from ambagai.models.inputs import InputShape
 from ambagai.models.params import get_params, params_hash
 from ambagai.timing.draws import draw_station_speeds, lognormal_bounds
 from ambagai.timing.events import log_deadline, log_round_times, log_speeds
-from ambagai.training.centralized import CentralizedRun, train_centralized
-from ambagai.training.events import log_run_data
+from ambagai.training.centralized import CentralizedRun, EpochRecord, train_centralized
+from ambagai.training.events import log_pooled_end, log_run_data
 from ambagai.training.prepared import find_prepared_data
 from ambagai.training.stations import PooledExamples, RunData, read_input_shape
 from tests.small_dataset import small_config
@@ -91,6 +91,10 @@ def test_the_log_agrees_with_what_the_run_uses(small_dataset: Path, tmp_path: Pa
         assert loaded[name] == [int((pooled.examples.labels == code).sum()) for code in (0, 1, 2)]
     mechanism = data_of(events, "mechanism_built")
     assert (mechanism["K"], mechanism["stream"]) == (7, "baseline_select")
+    # The baseline does not know who is online, and the line for the reader says so too.
+    assert mechanism["sees_availability"] is False
+    [line] = [e["message"] for e in events if e["event"] == "mechanism_built"]
+    assert line.endswith("may choose every station")
     built = data_of(events, "model_built")
     assert built["first_weights_sha256"] == params_hash(simulation.first_params)
     assert built["bytes"] == simulation.config.timing.model_size
@@ -140,6 +144,18 @@ def test_the_log_says_that_the_bandwidth_is_not_set_yet(
     assert data_of(events, "speeds_drawn")["drawn_from"]["median_bandwidth"] == 1
     _, events = logged_start(small_dataset, tmp_path / "set", "timing.median_bandwidth=70")
     assert not [e for e in events if e["event"] == "bandwidth_is_a_placeholder"]
+
+
+def test_the_settings_behind_the_speeds_are_the_runs_own(
+    small_dataset: Path, tmp_path: Path
+) -> None:
+    """Every one gets another value than the default and than the others."""
+    settings = {"median_time_per_sample": 2.0, "median_bandwidth": 70.0, "sigma": 0.6}
+    overrides = [f"timing.{name}={value}" for name, value in settings.items()]
+    _, events = logged_start(small_dataset, tmp_path, *overrides)
+    origin = data_of(events, "speeds_drawn")["drawn_from"]
+    assert {name: origin[name] for name in settings} == settings
+    assert origin["clip_percentiles"] == [5, 95]
 
 
 def test_the_log_holds_the_setting_behind_long_outages(small_dataset: Path, tmp_path: Path) -> None:
@@ -310,6 +326,17 @@ def pooled_run(epochs: int) -> CentralizedRun:
     start = [values.detach().numpy().copy() for values in model.parameters()]
     stream = derive_streams(0).local(SHUFFLE_STATION, 0)
     return train_centralized(model, start, STATIONS, VALIDATION, TrainConfig(), epochs, stream)
+
+
+def test_the_best_pooled_epoch_is_the_one_with_the_highest_score(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Of the scores 0.5, 0.7 and 0.6 the second is the best, and neither the first nor the last."""
+    curve = [EpochRecord(epoch, 1.0, ba) for epoch, ba in ((1, 0.5), (2, 0.7), (3, 0.6))]
+    with caplog.at_level(logging.INFO):
+        log_pooled_end(CentralizedRun([np.zeros(2)], curve), seconds=1.0)
+    logged = values_of(caplog.records[-1])
+    assert (logged["best_epoch"], logged["best_val_ba"], logged["epochs"]) == (2, 0.7, 3)
 
 
 def test_pooled_training_logs_every_epoch_and_changes_nothing(tmp_path: Path) -> None:
