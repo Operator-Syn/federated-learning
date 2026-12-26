@@ -469,7 +469,9 @@ def _open_run(out_dir: Path, config: ResolvedConfig, seed: int, lock: FileLock) 
         options = {"condition_id": condition, "seed": seed, "try": tries}
         log_command_start(COMMAND, config, options, f"{condition}, seed {seed}")
         return RunFolder(out_dir, logs, seed, lock)
-    except BaseException:
+    except BaseException as error:
+        # Nobody has the run yet to say why it ended, for example a stop in its first moment.
+        log_stop(_LOG, error)
         logs.close()
         raise
 
