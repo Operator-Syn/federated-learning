@@ -67,8 +67,19 @@ The shares also depend on the model size and E. Training share of a typical stat
 | 64/32 (default) | 7,555 | 1% | 50% | 71% |
 | 128/64 | 19,203 | 0% | 28% | 49% |
 
-To aim for a given split, set the median after M4 has picked the model and E. No option is chosen; the code
-keeps option 1.
+Answered Dec 26, 2026 (Yash): option 2, an equal split of training and upload for a typical station. The time
+per sample stays 1.0, and the bandwidth median is set once M4 has picked the model and E, because both move the
+split:
+
+```
+timing.median_bandwidth = B / (n x E x u)
+```
+
+Upload takes B / b and training takes n x E x u, so the two are equal when b = B / (n x E x u). Here n is the
+training rows of a typical station (the median, 191) and u is 1.0. With the default model and E = 2 that is
+30,220 / (191 x 2 x 1) = 30,220 / 382 = 79, the 80 in the table. The code keeps 1.0 until then, so round times
+from runs made before that step follow option 1. The step is T-EXP-02b in `14-todos.md`. It changes round times
+only: with Q18 as answered, it changes no update, participation rate or accuracy, so the tuning runs stay valid.
 
 **Q9. Holm family and extra tested metrics.** The outperform rule fixes two tests per scenario (minimum
 participation, overall BA). Do station-level BA (low-tier mean), time to threshold and round duration also go
@@ -108,6 +119,12 @@ Measured Dec 26 (same 1,000 test seeds, default medians): on average 0.6 of the 
 fixed for the run, so under `true` a slower station never returns in that run: its participation rate is 0
 under both approaches, and that seed cannot meet the participation target. With `timing.median_bandwidth` at
 190 about 41% of the seeds have such a station instead of 30%, so Q7 and Q18 are best decided together.
+Answered Dec 26, 2026 (Yash): the default stays. A reachable station slower than the deadline still returns its
+update, and the round time is capped at D.
+For the paper (Yash rewords these; the plan does not edit the thesis): two sentences in Ch3 say otherwise.
+Ch3 3.5, in the paragraph on excluded configurations, says stations may "fail to meet the round deadline", and
+3.5.1 says they may "fail to complete their assigned tasks within the round deadline". Ch3 3.4.1 says the server
+waits until every reachable selected station has returned, which is what the code does.
 
 **Q17. Test window wording in Ch3 Table 3.5.** The limitations row says "a three-month test window", while
 3.3.3 tests on November to December 2025 (two months). The plan follows 3.3.3. A wording fix for the doc,

@@ -161,4 +161,37 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash asked for M2 (Dec 26); the defaults are recorded for Yash
 - **Supporting runs:** `tests/test_seeds.py`, `tests/test_availability_tiers.py`, `tests/test_availability_scenarios.py`, `tests/test_availability_draw.py`; on the 31 workbooks all six tier figures equal Chapter 3
 
+## 2026-12-26: Training and upload take equal time at a typical station (Q7)
+
+- **Date:** 2026-12-26
+- **Decision:** Ch3 3.4.9 leaves the medians of time per sample and bandwidth "to be set". They will be set so that a typical station spends as much time training as uploading. The time per sample stays 1.0. The bandwidth median is set once M4 has picked the model and E (T-EXP-02b), with the formula under Q7 in `docs/plan/15-assumptions-and-open-questions.md`. Until then the code keeps 1.0, where upload is about 99% of the round time.
+- **Reason:** the stations differ in both their computers and their connections (Ch3 3.4.9), and an equal split lets both count.
+- **Decided by:** Yash (Dec 26: "I agree", to the recommendation of an equal split)
+- **Supporting runs:** the comparison of three settings under Q7 in the same file
+
+## 2026-12-26: Reachable stations slower than the deadline still return (Q18)
+
+- **Date:** 2026-12-26
+- **Decision:** `timing.timeout_reachable` stays `false`: a selected station that can be reached returns its update even when its round time is past the deadline, and the round time is capped at D (Eq 3.20).
+- **Reason:** Ch3 3.4.1 says the server waits until every reachable selected station has returned. Speeds are fixed for a run, so timing such a station out would leave it with no participation at all, under both approaches.
+- **For the paper:** one sentence in Ch3 3.5 and one in 3.5.1 say a station can miss the deadline. Yash rewords them.
+- **Decided by:** Yash (Dec 26: "I agree", to the recommendation of letting their updates count)
+- **Supporting runs:** the counts of slower stations under Q18 in `docs/plan/15-assumptions-and-open-questions.md`
+
+## 2026-12-26: Evidence for checkpoint CP2 (M2, issue #111)
+
+- **Date:** 2026-12-26
+- **Result:** all four acceptance points are met on main at 5342a21, checked from a clean clone with the 31 workbooks. Issue #111 stays open until Yash gives the go-ahead to close it.
+- **Checked by:** a separate check of the merged availability and timing code
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| Tier sizes, ranges and pooled probabilities match Ch3 | 16 / 15 / 16 stations; 6.4 to 18.0%, 18.2 to 25.4% and 27.7 to 91.6%; 0.878 / 0.791 / 0.469 | the tier checks in `ambagai data build` (48 of 48 checks pass); `tests/test_availability_tiers.py` |
+| Observed availability over 10,000 rounds | S0 to S3 and the four S4 values with 8 seeds: every station within 3.3 standard errors of its probability | `tests/test_availability_scenarios.py`, and the separate check |
+| S3 mean outage length within 10% of L | high, medium and low tier 11.2 / 12.5 / 21.6 rounds, against 11.4 / 12.6 / 21.3 (5 seeds; largest gap in one seed 4.5%) | `tests/test_availability_scenarios.py`, and the separate check |
+| Log-normal spread and clipping | the 95th percentile is 11.8 times the 5th before clipping, and every clipped value lies inside the two | `tests/test_timing_draws.py` |
+| Same seed, same matrices; the mechanism does not change them | `availability.npy`, `tiers.json` and `timing.json` are the same bytes under all four mechanisms, and in a new process | `tests/test_availability_draw.py`, `tests/test_timing_run.py` |
+
+- **Supporting runs:** the clean-clone install, `make check` (488 tests) and data build; the M1 data is unchanged
+
 Entries for later milestones are added in the same format when decisions are made.

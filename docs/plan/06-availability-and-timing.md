@@ -108,8 +108,7 @@ Notes and `ASSUMPTION`s:
   between stations matter (Ch1 1.4), so the medians are reference values (Ch3: "[values to be set]").
 - Speeds are fixed for the whole run with no per-round jitter (Yash Dec 20, "Keep it as is"). Report how
   many stations have d(s) > D in every seed (summary field `n_stations_d_gt_D`, plus a column in T-exp1
-  and T-exp3). Under the Ch3 rule these stations still return; whether they should miss the round
-  instead is open (Q18) and mostly matters in the deadline x0.5 sensitivity run.
+  and T-exp3). These stations still return (Ch3 3.4.1; Yash Dec 26, Q18).
 - If nobody is selected (mechanism with no checked-in stations), the round duration is D (`timing.empty_round_duration`).
 - Server aggregation time is ignored.
 - `timing.option: trace` loads per-station (u, b) pairs from a trace file (FLASH, Yang et al., 2024),
