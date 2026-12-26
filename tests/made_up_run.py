@@ -7,7 +7,6 @@ time and needs no data.
 
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +22,8 @@ from ambagai.logging.round_record import RoundRecord, RunFacts
 from ambagai.logging.run_folder import RunFolder, start_run
 from ambagai.logging.runlog import RunLog
 from ambagai.logging.summary import RunSummary
-from ambagai.selection.base import Params, RunContext
+from ambagai.models.params import Params, params_hash
+from ambagai.selection.base import RunContext
 from ambagai.selection.build import build_selector, selection_stream
 from ambagai.timing.round_noise import RoundTimes, draw_round_times
 from ambagai.timing.round_noise_files import write_round_noise
@@ -111,11 +111,6 @@ def play_rounds(
     return log, model
 
 
-def model_hash(model: Params) -> str:
-    """SHA-256 of the model's bytes."""
-    return hashlib.sha256(b"".join(array.tobytes() for array in model)).hexdigest()
-
-
 def summary_of(
     config: ResolvedConfig, seed: int, timing: RunTiming, log: RunLog, model: Params
 ) -> RunSummary:
@@ -127,7 +122,7 @@ def summary_of(
         T=log.n_rounds,
         D=timing.deadline,
         n_stations_d_gt_D=timing.n_slower_than_deadline,
-        final_model_hash=model_hash(model),
+        final_model_hash=params_hash(model),
         metrics={"total_time": log.total_time},
     )
 
