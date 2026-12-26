@@ -136,6 +136,8 @@ Registries map config strings to classes:
 | `availability.scenario` | `S0`, `S1`, `S2`, `S3`, `S4` |
 | `labels.series` | `registered`, `allocation` |
 | `features.scaling` | `log1p`, `client_zscore`, `global_zscore` |
+| `train.class_weights` | `per_station_balanced`, `none` |
+| `train.loss_reduction` | `rows`, `weights` |
 
 ## Design decisions in this plan
 
