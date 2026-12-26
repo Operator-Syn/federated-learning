@@ -156,9 +156,15 @@ def integrity_counts(labelled: pd.DataFrame) -> pd.DataFrame:
 
 
 def flagged_blocks(labelled: pd.DataFrame) -> pd.DataFrame:
-    """List the blocks the pipeline flags, with the cells each flag covers."""
-    copied = labelled["artefact_distributed_copy"] & (
-        labelled["distributed"] == labelled["registered"]
+    """List the blocks the pipeline flags, with the cells each flag covers.
+
+    A repeat counts only where the registered count is above zero, as in the pipeline's own log:
+    0 = 0 says nothing about a copied column.
+    """
+    copied = (
+        labelled["artefact_distributed_copy"]
+        & (labelled["registered"] > 0)
+        & (labelled["distributed"] == labelled["registered"])
     )
     flags = {
         "registered count is blank": labelled["is_blank_registered"],
