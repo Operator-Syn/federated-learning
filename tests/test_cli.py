@@ -1,4 +1,8 @@
-"""Command line: help lists everything, config show works, stubs fail loudly (T-CLI-01)."""
+"""Command line: help lists everything, config show works, stubs fail loudly (T-CLI-01).
+
+``data build`` and ``data report`` are implemented at M1; their tests are in
+``tests/test_data_pipeline.py``.
+"""
 
 from __future__ import annotations
 
@@ -104,8 +108,6 @@ def test_invalid_config_is_a_clear_usage_error(args: list[str], needle: str) -> 
 
 
 STUBS = [
-    (["data", "build"], "M1"),
-    (["data", "report"], "M1"),
     (["run", "--config", "configs/experiments/exp1.yaml", "--seed", "3"], "M3"),
     (["exp", "exp1"], "M4"),
     (["exp", "sensitivity_surge13", "--dry-run"], "M4"),

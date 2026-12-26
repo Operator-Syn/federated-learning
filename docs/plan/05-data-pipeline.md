@@ -185,7 +185,7 @@ Scaling defaults to `log1p` of counts (P, A, means, medians, std) and a signed l
 are pooled across clients. `client_zscore` and `global_zscore` exist for comparison; `global_zscore` is
 flagged in logs as using pooled statistics.
 
-## Therapeutic groups (`data/reference/medicine_groups.csv`, `ASSUMPTION` to confirm with Yash)
+## Therapeutic groups (`data/reference/medicine_groups.csv`, confirmed by Yash on Dec 26, 2026)
 
 | Group | Medicines (file names) |
 |---|---|

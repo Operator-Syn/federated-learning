@@ -22,7 +22,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `data.refused_values` | `["Refused", "Refuse"]` | list | App A |
 | `data.keep_blank_and_zero_apart` | `true` | bool | Ch3 3.3 |
 | `data.flag_metformin_2025_05_distributed` | `true` | bool | App A |
-| `data.medicine_groups_file` | `data/reference/medicine_groups.csv` | path | Ch3 3.3.3 (five groups; mapping is an `ASSUMPTION`, see 05) |
+| `data.medicine_groups_file` | `data/reference/medicine_groups.csv` | path | Ch3 3.3.3 (five groups; mapping confirmed by Yash Dec 26, see 05) |
 
 ## labels (Ch3 3.3.2, Eq 3.3 and 3.4)
 

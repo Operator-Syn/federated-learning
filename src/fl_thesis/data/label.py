@@ -19,6 +19,8 @@ Two rules follow from the definition and are enforced here rather than left to c
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
 
@@ -79,7 +81,7 @@ def add_surge_label(
         positions = group.index.to_numpy()
         history: list[float] = []
         for position in positions:
-            allocation = out.at[position, "allocation"]
+            allocation = cast(float, out.at[position, "allocation"])
             eligible = bool(out.at[position, "eligible"])
 
             # 2. Label the month using history drawn only from earlier months.
