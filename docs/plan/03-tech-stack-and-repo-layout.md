@@ -79,8 +79,8 @@ thesis-fl-sim/
     data/         ingest.py clean.py relabel.py window.py labels.py features.py splits.py clients.py characterize.py checks.py
     availability/ tiers.py scenarios.py markov.py
     timing/       draws.py round_time.py
-    models/       mlp.py lstm.py params.py
-    training/     local.py centralized.py class_weights.py
+    models/       base.py inputs.py mlp.py lstm.py build.py torch_seed.py params.py
+    training/     examples.py class_weights.py sgd.py local.py centralized.py predict.py
     selection/    base.py baseline.py f3ast.py rbcs_f.py e3cs.py floor.py aggregators.py
     engine/       native.py flower_adapter.py seeds.py
     metrics/      participation.py balanced_accuracy.py threshold.py duration.py

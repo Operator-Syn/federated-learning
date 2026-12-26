@@ -116,6 +116,7 @@ train:
   local_epochs: 2
   batch_size: 16
   loss: class_weighted_ce
+  loss_reduction: rows
   class_weights: per_station_balanced   # per_station_balanced | none
   device: cpu                        # cpu | cuda
 

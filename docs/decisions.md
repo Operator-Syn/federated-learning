@@ -207,6 +207,24 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "Yes, build it"; on the two levels: "Yes, use both")
 - **Supporting runs:** `scripts/measure_round_noise.py` prints how often stations are late at each level; `tests/test_timing_round_noise.py`; with the noise off, the availability and timing files of 320 made-up runs are the same bytes as before the change
 
+## 2026-12-26: Models and station training built (M3)
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai.models.build.build_model` builds the MLP or the LSTM with starting weights from the seed's `model_init` stream. `ambagai.training.local.local_train` trains the global model on one station's records with plain SGD and that station's own class weights. `ambagai.training.centralized.train_centralized` trains the same model with the same steps on the pooled records, for validation check 1. Records are checked before they are used, so a missing value or an unknown label stops the run with the station's id.
+- **Assumed:** the training entries under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash asked for M3 (Dec 26: "proceed with M3"); the default values are the plan's
+- **Supporting runs:** `tests/test_models.py`, `tests/test_model_params.py`, `tests/test_examples.py`, `tests/test_class_weights.py`, `tests/test_local_training.py`, `tests/test_centralized_training.py`, `tests/test_balanced_accuracy.py`; the comparison of the two divisions in `docs/plan/08-models-and-training.md`
+
+## 2026-12-26: The class-weighted loss is divided by the rows of the batch (M3)
+
+- **Date:** 2026-12-26
+- **Decision:** `train.loss_reduction: rows`. In each batch, every row's cross-entropy is multiplied by the weight of its class, the results are added up, and the sum is divided by the number of rows. Ch3 3.4.7 asks for a class-weighted loss and does not say what to divide by. The other way, dividing by the sum of the weights (PyTorch's own mean), stays available as `weights`.
+- **Reason:** the class weights keep their effect in every batch, while dividing by their sum cancels them in a batch with a single class. At each station the weights add up to its number of rows, so the loss is not inflated. Every mechanism uses the same loss, so the choice favours none of them.
+- **Limits:** the comparison covers the baseline under S2 only. Validation has 23 below-usual rows, and the score of the last round alone shows no clear difference.
+- **For the paper:** the explanation and draft sentences for Ch3 3.4.7 are in `docs/thesis-additions/class-weighted-loss.md`. Yash words them.
+- **Decided by:** Yash (Dec 26: "Yes, lock in rows")
+- **Supporting runs:** 60 runs on the validation months, 10 seeds for each way at three learning rates (table in `docs/plan/08-models-and-training.md`); the test months were not used
+
 ## 2026-12-26: Baseline selection, averaging and run records built (M3)
 
 - **Date:** 2026-12-26
