@@ -83,6 +83,10 @@ class RoundRecord:
             station in ``failures`` and not here recovered. Empty in a normal round.
         train_loss: mean training loss per station that trained. NaN is allowed and stored as
             missing: a station without training rows has no loss.
+        epoch_losses: the same for each local epoch, in order.
+        update_sizes: how far the returned model of each station is from w(t), as one number
+            (:func:`ambagai.models.params.distance`). Not a finite number for a rejected one.
+        model_change: how far w(t + 1) is from w(t), measured the same way.
         state: what the mechanism reported (``Selector.state_for_log``).
         validation: scores of w(t + 1).
     """
@@ -97,6 +101,9 @@ class RoundRecord:
     failures: Mapping[int, Sequence[FailedAttempt]] = field(default_factory=dict)
     failed: Sequence[int] = ()
     train_loss: Mapping[int, float] = field(default_factory=dict)
+    epoch_losses: Mapping[int, Sequence[float]] = field(default_factory=dict)
+    update_sizes: Mapping[int, float] = field(default_factory=dict)
+    model_change: float = 0.0
     state: SelectorState = field(default_factory=SelectorState)
     validation: ValidationScores = field(default_factory=ValidationScores)
 
@@ -142,6 +149,8 @@ def _check_stations(record: RoundRecord, facts: RunFacts) -> None:
         "failures": list(record.failures),
         "failed": record.failed,
         "train_loss": list(record.train_loss),
+        "epoch_losses": list(record.epoch_losses),
+        "update_sizes": list(record.update_sizes),
         "weights": list(record.state.get("weights", {})),
         "floor_picks": record.state.get("floor_picks", ()),
     }
