@@ -9,7 +9,7 @@ import logging
 import sys
 import warnings
 
-from ambagai.logging.formats import WARNINGS_LOGGER, ScreenFormat
+from ambagai.logging.formats import WARNINGS_LOGGER, ScreenFormat, event_name
 
 PACKAGE_LOGGER = "ambagai"
 # What a log holds: the package's own events, and warnings of Python and its libraries.
@@ -59,8 +59,23 @@ def detach(handler: logging.Handler) -> None:
     _capture_warnings()
 
 
+# The command line's own last message says these, so the screen would show them twice.
+_TOLD_BY_THE_COMMAND = {"stopped", "check_failed"}
+
+
 class ScreenHandler(logging.Handler):
     """Prints to whatever standard error is at that moment, so the command's results stay apart."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Leave out what the command line says itself.
+
+        Args:
+            record: the record.
+
+        Returns:
+            Whether to print it.
+        """
+        return event_name(record) not in _TOLD_BY_THE_COMMAND
 
     def emit(self, record: logging.LogRecord) -> None:
         """Print one record.
@@ -74,14 +89,17 @@ class ScreenHandler(logging.Handler):
             self.handleError(record)
 
 
-def show_on_screen(level: int = logging.WARNING) -> None:
-    """Print the package's events from a level up, for the rest of the process.
+def show_on_screen(level: int = logging.WARNING) -> ScreenHandler:
+    """Print the package's events from a level up, until the output is detached.
 
     A second call changes the level of the first. Without any call warnings would still be printed
     by Python itself, but only as long as no log file is open.
 
     Args:
         level: ``WARNING`` by default; ``INFO`` follows a command as it works.
+
+    Returns:
+        The output, for :func:`detach`.
     """
     screens = [h for h in logging.getLogger(PACKAGE_LOGGER).handlers if type(h) is ScreenHandler]
     for old in screens:
@@ -89,6 +107,7 @@ def show_on_screen(level: int = logging.WARNING) -> None:
     screen = ScreenHandler(level)
     screen.setFormatter(ScreenFormat())
     attach(screen)
+    return screen
 
 
 def is_shown_somewhere() -> bool:
