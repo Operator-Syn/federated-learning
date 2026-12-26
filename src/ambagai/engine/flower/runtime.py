@@ -26,6 +26,7 @@ from flwr.serverapp import Grid, ServerApp
 from flwr.simulation import run_simulation
 
 from ambagai.config.schema import ResolvedConfig
+from ambagai.engine.flower.ending import run_to_the_end
 from ambagai.engine.flower.grid import WaitingGrid
 
 # Room for the messages on their way, in bytes. One model is about 30 kB and Ray accepts no less
@@ -37,6 +38,9 @@ _RESTARTS = 3
 # Seconds without any reply before the run stops. Starting the workers takes some seconds on a slow
 # computer and training a station takes milliseconds.
 _PATIENCE_S = 600.0
+# Where the scratch folder of a run is made; None is the computer's usual place. The path has to be
+# short, because Ray puts sockets in it and their names are limited to about 100 characters.
+_SCRATCH_PLACE = "/tmp" if Path("/tmp").is_dir() else None
 
 
 def count_workers(config: ResolvedConfig) -> int:
@@ -75,6 +79,8 @@ def _backend_settings(config: ResolvedConfig, scratch: str) -> dict[str, dict[st
             "include_dashboard": False,
             # A failure reaches the server as a reply. The rest is Ray's own notices.
             "log_to_driver": False,
+            # Its only warning here is that Flower runs in a thread, which is on purpose (ending).
+            "logging_level": "ERROR",
             "_temp_dir": scratch,
         },
         "client_resources": {
@@ -91,14 +97,14 @@ def _backend_settings(config: ResolvedConfig, scratch: str) -> dict[str, dict[st
 def _scratch_folder() -> Iterator[str]:
     """Give Ray a folder of its own and delete it afterwards.
 
-    Ray leaves some megabytes of logs per run in /tmp/ray otherwise. The path has to be short,
-    because Ray puts sockets in it and their names are limited to about 100 characters.
+    Ray leaves some megabytes of logs per run in /tmp/ray otherwise.
 
     Yields:
         The folder.
     """
-    short = "/tmp" if Path("/tmp").is_dir() else None
-    with tempfile.TemporaryDirectory(prefix="ray-", dir=short, ignore_cleanup_errors=True) as path:
+    with tempfile.TemporaryDirectory(
+        prefix="ray-", dir=_SCRATCH_PLACE, ignore_cleanup_errors=True
+    ) as path:
         yield path
 
 
@@ -156,11 +162,14 @@ def simulate[Result](
     def main(grid: Grid, context: Context) -> None:
         """Wait for the clients, then do the server's work."""
         waiting_grid = WaitingGrid(grid, stopped, _PATIENCE_S)
-        waiting_grid.wait_until_connected(n_stations)
-        results.append(serve(waiting_grid))
-        # Stopping the idle workers makes Ray print that each of them "failed". Everything it says
-        # before this point, such as a worker killed for lack of memory, stays on the screen.
-        after_rounds.enter_context(redirect_stdout(io.StringIO()))
+        try:
+            waiting_grid.wait_until_connected(n_stations)
+            results.append(serve(waiting_grid))
+        finally:
+            # Stopping the idle workers makes Ray print that each of them "failed". Everything it
+            # says before this point, such as a worker killed for lack of memory, stays visible.
+            after_rounds.enter_context(redirect_stdout(io.StringIO()))
+            stopped.set()
 
     with (
         _scratch_folder() as scratch,
@@ -168,14 +177,14 @@ def simulate[Result](
         _only_errors_from_flower(),
         after_rounds,
     ):
-        try:
-            run_simulation(
+        settings = _backend_settings(config, scratch)
+        run_to_the_end(
+            lambda: run_simulation(
                 server_app,
                 client_app,
                 num_supernodes=n_stations,
-                backend_config=_backend_settings(config, scratch),  # type: ignore[arg-type]
-            )
-        finally:
-            # Ends the server's thread when Flower stopped before it, for example on Ctrl+C.
-            stopped.set()
+                backend_config=settings,  # type: ignore[arg-type]
+            ),
+            stopped,
+        )
     return results[0]
