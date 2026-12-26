@@ -249,7 +249,7 @@ This log records each decision with the date, what was decided, who decided it, 
 
 - **Date:** 2026-12-26
 - **Result:** all four acceptance points are met on main at 6ce1710, checked from a clean clone with the 31 workbooks. The runs have one seed and untuned settings, so they show that the system works and say nothing yet about how well.
-- **Still open:** the checkpoint closes after Yash has seen the tables.
+- **Closed:** on 2026-12-26, after Yash had seen the tables. The four points were checked again with the change to failing stations (pull request 169), and all hold.
 - **Checked by:** a separate check of the merged training rounds, which rebuilt every round from the raw run files
 
 | Point | Result | Where it is proved |
