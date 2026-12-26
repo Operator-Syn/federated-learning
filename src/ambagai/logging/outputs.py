@@ -46,6 +46,18 @@ def attach(handler: logging.Handler) -> None:
     _capture_warnings()
 
 
+def _close(handler: logging.Handler) -> None:
+    """Close an output, and only report it when its last lines cannot be written.
+
+    Closing a file writes what is left, which fails on a full disk. The command has done its work by
+    then, so that must not turn it into a failed one.
+    """
+    try:
+        handler.close()
+    except OSError as error:
+        print(f"ambagai: warning: the log is not complete: {error}", file=sys.stderr, flush=True)
+
+
 def detach(handler: logging.Handler) -> None:
     """Take an output off and close it. Safe to call twice.
 
@@ -55,8 +67,8 @@ def detach(handler: logging.Handler) -> None:
     for logger in map(logging.getLogger, _WATCHED):
         logger.removeHandler(handler)
         _match_level(logger)
-    handler.close()
     _capture_warnings()
+    _close(handler)
 
 
 class ScreenHandler(logging.Handler):
