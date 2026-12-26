@@ -96,7 +96,7 @@ timing:
   deadline_multiplier: 1.5
   deadline_percentile: 90
   deadline_scale: 1.0
-  per_round_jitter: 0.0
+  per_round_jitter: 0.0              # 0 = fixed speeds (main runs); above 0 only in the round_noise runs
   timeout_reachable: false
   empty_round_duration: deadline     # deadline | zero
   trace_file: null
@@ -185,6 +185,8 @@ sensitivity:
     random_tiers: {tiers.assignment: random}
     deadline_short: {timing.deadline_scale: 0.5}
     deadline_long: {timing.deadline_scale: 1.5}
+    round_noise_low: {timing.per_round_jitter: 0.2, timing.timeout_reachable: true}
+    round_noise_high: {timing.per_round_jitter: 0.5, timing.timeout_reachable: true}
 
 engine:
   name: flower                       # flower | native | nvflare (default flower since 2026-12-25)
