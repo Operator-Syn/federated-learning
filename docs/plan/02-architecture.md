@@ -21,7 +21,7 @@ ambagai/                      # Python package (name is a suggestion)
   models/       MLP, LSTM (registry), parameter (de)serialization, model size B
   training/     local trainer (SGD, class-weighted CE), centralized trainer, class weights
   selection/    baseline, f3ast, rbcs_f, e3cs, participation floor wrapper, aggregators
-  engine/       native round loop (reference) and optional flower adapter
+  engine/       shared round steps, the Flower engine (default) and the native one (reference)
   metrics/      participation, balanced accuracy (overall, per station, per tier), time to threshold, round duration
   stats/        mean and 95% CI, Wilcoxon signed-rank, Holm correction, robustness check
   experiments/  tuning, pilot, validation checks 1-4, exp1, exp2, exp3, sensitivity; run planner
@@ -135,7 +135,7 @@ Registries map config strings to classes:
 |---|---|
 | `selection.mechanism` | `baseline_fedavg`, `f3ast`, `rbcs_f`, `e3cs` |
 | `models.name` | `mlp`, `lstm` |
-| `engine.name` | `native`, `flower` |
+| `engine.name` | `flower`, `native`, `nvflare` (not built) |
 | `timing.option` | `lognormal`, `trace` |
 | `availability.scenario` | `S0`, `S1`, `S2`, `S3`, `S4` |
 | `labels.series` | `registered`, `allocation` |
@@ -143,10 +143,11 @@ Registries map config strings to classes:
 
 ## Design decisions in this plan
 
-- **Native engine first.** The round loop is written once in plain PyTorch/NumPy (`engine/native`), which
-  is one of the six software options in Ch3 3.4.8 and the easiest to make deterministic. A Flower adapter
-  reuses the same selector, availability and timing objects through a custom Flower `Strategy`, and must
-  match the native engine's per-round logs on a fixed seed. This keeps the software choice open, as Ch3 asks.
+- **One simulation, two engines.** Everything that decides a result (data, availability, timing, selection,
+  averaging, scores, run folder) is written once and shared. An engine only trains the returning stations of a
+  round: `flower` (the default) in worker processes, `native` one after another in plain PyTorch. Both are
+  among the six software options in Ch3 3.4.8, and with the same config and seed they write the same rounds
+  and the same final model, byte for byte. This keeps the software choice open, as Ch3 asks.
 - **Simulation logic is framework-free.** Availability, timing, selection, floor and metrics never import
   Flower or torch, so they can be unit tested in milliseconds.
 - **Evaluation is server-side on pooled records** (the simulation can see all records; this is how Ch3
