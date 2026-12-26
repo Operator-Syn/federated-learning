@@ -5,6 +5,10 @@ description = "Simulation workspace for an inclusion-aware federated learning st
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    # The default engine (src/ambagai/engine/flower/). The simulation extra adds Ray, which has no
+    # build for Windows with Python 3.13; the native engine runs there. Held at 1.47 because later
+    # versions may drop run_simulation, which engine/flower/runtime.py starts from.
+    "flwr[simulation]==1.47.*",
     "ipykernel>=6.29",
     "jupyterlab>=4.2",
     "joblib>=1.4",
@@ -39,11 +43,10 @@ dev = [
     "nbstripout>=0.9.1",
     "pandas-stubs>=2.2",
     "pre-commit>=3.8",
+    "psutil>=6.0",
     "pytest>=8.3",
     "ruff>=0.7",
 ]
-# Optional Flower engine; imported only by src/ambagai/engine/flower_adapter.py.
-flower = ["flwr[simulation]>=1.12"]
 # Optional NVIDIA FLARE engine; imported only by src/ambagai/engine/nvflare_adapter.py.
 nvflare = ["nvflare>=2.9.2"]
 
