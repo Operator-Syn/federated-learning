@@ -195,6 +195,7 @@ This log records each decision with the date, what was decided, who decided it, 
 | Same seed, same matrices; the mechanism does not change them | `availability.npy`, `tiers.json` and `timing.json` are the same bytes under all four mechanisms, and in a new process | `tests/test_availability_draw.py`, `tests/test_timing_run.py` |
 
 - **Supporting runs:** the clean-clone install, `make check` (488 tests) and data build; the M1 data is unchanged
+- **Last look, with the noise switch in:** all four points are met on main at 308fcf9, from a clean clone. All 528 tests pass, plus the 6 that need the workbooks and the 48 data checks. The availability, timing and random draws of 200 settings are the same bytes as at 0b6f9df, before the switch, and the M1 data is unchanged.
 
 ## 2026-12-26: An extra sensitivity run with real-world noise
 
