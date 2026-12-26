@@ -1,0 +1,28 @@
+# Year relabel table (plan chapter 05, section 3; Appendix A). Documentation of the rules the
+# pipeline applies; the values it reads are data.year_relabel and data.amlodipine10_band2_year in
+# configs/base.yaml, and tests/test_data_reference.py keeps this file equal to those defaults.
+# Holds no records.
+relabel:
+  - file: Captorpil 25mg
+    band: 2
+    header_says: 2024
+    use: 2025
+    reason: >-
+      January values equal the first band's December at all 47 stations; the bands are not
+      copies (115 of 564 station-months differ).
+  - file: Gliclazide 80mg
+    band: 2
+    header_says: 2024
+    use: 2025
+    reason: >-
+      Opens at 313 against a December total of 285, 101 to 135 units above band 1 every month.
+  - file: Amlodipine 10mg
+    band: 2
+    header_says: 2026
+    use: 2026
+    reason: >-
+      Kept as written, which falls outside the window; the partner was asked to confirm.
+      data.amlodipine10_band2_year switches it to 2024.
+month_misspellings:
+  Janaury: January   # Losartan 100mg
+  Otober: October    # Simvastatin 40mg
