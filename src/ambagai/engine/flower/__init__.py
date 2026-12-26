@@ -1,12 +1,14 @@
 """The parts of the Flower engine (Ch3 3.4.8, plan chapter 09, T-ENG-06).
 
 The only package allowed to import ``flwr``; the engine itself is
-:class:`ambagai.engine.flower_adapter.FlowerEngine`. Four modules, one job each:
+:class:`ambagai.engine.flower_adapter.FlowerEngine`. Six modules, one job each:
 
 * ``messages``: what the server and a station send each other;
 * ``station``: the station's side, which trains on the station's own rows;
 * ``strategy``: the server's side, which selects and averages with the shared round steps;
-* ``runtime``: starts Flower's simulation and its worker processes, and always stops them.
+* ``grid``: waits for the replies of a round, and gives up on a silent station;
+* ``runtime``: starts Flower's simulation and its worker processes;
+* ``ending``: makes sure that they always end, also after an error or an interrupt.
 
 Flower and Ray, which runs its worker processes, both report their use to their makers unless told
 not to, and Flower reads its switch while it is being imported. Importing any module of this package
