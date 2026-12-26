@@ -48,6 +48,40 @@ $env:MPLBACKEND="Agg"; uv run --frozen jupyter nbconvert --to notebook --execute
   notebooks/00-workspace-check.ipynb > $null
 ```
 
+## Run the EDA
+
+`01-lrd-eda.ipynb` describes the prepared dataset under the Chapter 3 label rule and split. It reads
+only what the pipeline wrote (`data/processed/` and `results/tables/`), so build those first. From a
+fresh clone:
+
+```bash
+uv sync --locked --extra dev  # the pinned packages, nbconvert included
+# put the partner's .xlsx workbooks in data/raw/lrd/ (see data/lrd-manifest.json)
+uv run ambagai data build     # data/raw/ -> data/processed/
+uv run ambagai data report    # results/tables/
+uv run jupyter nbconvert --to html --execute notebooks/01-lrd-eda.ipynb \
+  --output-dir runs/01-lrd-eda
+```
+
+The commands are the same on Windows; put the last one on one line. The run stops with a message when a
+file is missing (it names the command to run first), when one of the pipeline's checks failed, or when a
+count differs from the data report. After a workbook is added or a mistyped name or month is corrected, run the same
+three `uv run` commands again: the counts, tables, examples and figures all come from the data.
+
+For a PDF, run `make eda` in place of the last command. It keeps one file,
+`runs/eda-snapshots/01-lrd-eda.pdf`, and each run replaces it once the new one is built, so a failed run
+leaves the old PDF alone. The run date and the commit are under the title. It needs `pandoc` and `xelatex`.
+On Ubuntu, a small TeX install stops on a missing package, and this set is enough:
+
+```bash
+sudo apt install pandoc texlive-xetex texlive-latex-recommended texlive-latex-extra \
+  texlive-fonts-recommended texlive-plain-generic lmodern
+```
+
+The HTML copy, the PDF and the figures land in `runs/`, which is ignored: their values come from the partner's
+records, so they stay out of commits. The analysis functions are in `src/fl_thesis/eda/` and are
+tested by `tests/test_eda.py` on made-up tables.
+
 ## Git filter (one-time, per clone)
 
 Notebooks are stored stripped: `.gitattributes` routes `*.ipynb` through a clean filter, so outputs
@@ -84,7 +118,7 @@ working file, so the notebook on disk keeps its outputs until something strips i
   file that escaped — it cannot be imported, tested or diffed.
 - **The package is organised by concern, not by convenience.** `workspace/` (paths, run layout),
   `runtime/` (interpreter and library introspection), `data/` (loaders, generators, splits),
-  `viz/` (figures, tables). Add a subpackage when a new concern arrives rather than a tenth module to
+  `viz/` (figures, tables), `eda/` (the exploratory analysis of the processed data). Add a subpackage when a new concern arrives rather than a tenth module to
   the top level, and give each subpackage an `__init__.py` that says what it owns.
 - **No `%%writefile`.** Modules under `src/` are ordinary files and the source of truth. Generating
   them from notebook cells inverts that ownership and makes the notebook authoritative, which the

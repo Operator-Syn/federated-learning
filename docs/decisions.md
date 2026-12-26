@@ -124,4 +124,23 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "The count we do not change anything because that is their counts which is from real data that is what they inputted")
 - **Supporting runs:** the default build's data outputs are unchanged; the quality report lists the counts under "For information"
 
+## 2026-12-26: Evidence for checkpoint CP1 (M1, issue #110)
+
+- **Date:** 2026-12-26
+- **Decision:** none; this entry records the evidence for the acceptance points. Every point below was checked from a clean clone with the 31 workbooks. The checkpoint stays open, because Yash has not looked over the tables yet.
+- **Checked by:** a separate check of the merged pipeline and the EDA notebook. Yash's look at the tables is still to come.
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| Expected counts asserted and passing | 48 of 48 checks pass | `ambagai data build`; `src/ambagai/data/checks.py` |
+| Default label rule reproduces its reference row | train 8,009, val 2,058, test 2,066 | `tests/test_data_real.py`; T-data-2 |
+| Allocation variant reproduces its reference row | train 8,013, val 2,094, test 2,068 | `tests/test_data_real.py` |
+| Leakage | changing one month in every station-medicine pair changes no feature of that month with the default scaling. The two z-score options fit their averages on the training months, so there a changed training month moves other rows by design | `tests/test_data_features.py`, and the separate check |
+| Client folders | 47 folders, each station has a training row, and no validation or test row lacks `station_id` | the client checks in `ambagai data build` |
+| Class shares and excluded counts per split | written | `ambagai data report`, T-data-2 |
+| Both label series run from config | registered is the default, and allocation runs with one setting changed | `labels.series` in the config; `tests/test_data_real.py` |
+| Stations without a below-usual month | 10 in 2025, 14 in the training months | the label checks in `ambagai data build` |
+
+- **Supporting runs:** the clean-clone build and data report, with the same tables as the working copy; the EDA notebook, whose counts agree with the data report
+
 Entries for later milestones are added in the same format when decisions are made.

@@ -14,8 +14,8 @@ satisfies coverage for all of them, which is how a map passes while indexing not
 |---|---|---|
 | Find out what the study claims, and what is actually built | `README.md` | the target list in `Makefile` via `make help`; `docs/spec/README.md` for the vocabulary the code keyed to |
 | Change an entity, metric, parameter or conformance rule | `docs/spec/README.md` | the numbered section under `docs/spec/sections/`, then `docs/spec/glossary.yml`, then `make spec` and `make spec-check` |
-| Change how the health-centre workbooks are read | `src/fl_thesis/data/lrd.py` | `src/fl_thesis/data/label.py` for the surge label, then `docs/spec/sections/02-entities-domain.tex`, then `make check` |
-| Regenerate or extend the exploratory analysis | `notebooks/01-lrd-eda.ipynb` | `src/fl_thesis/data/` and `src/fl_thesis/viz/figures.py`, then `make eda`, then `make notebooks` |
+| Change how the health-centre workbooks are read | `src/ambagai/data/ingest.py` | `src/ambagai/data/labels.py` for the demand levels, `docs/plan/05-data-pipeline.md` for the rules, then `ambagai data build`, then `make check` |
+| Regenerate or extend the exploratory analysis | `notebooks/01-lrd-eda.ipynb` | `src/fl_thesis/eda/` and `tests/test_eda.py`, then the run commands in `notebooks/README.md` (needs `ambagai data build` and `ambagai data report` first), then `make notebooks` |
 | Change a figure's geometry or its saved output path | `src/fl_thesis/viz/figures.py` | `src/fl_thesis/workspace/paths.py` for where output lands, then `make lint` |
 | Add, rename or relocate a PDF in the source library | `docs/README.md` | the record under `docs/literature/method/`, then `make literature-check` |
 | Change one of the nine literature search strings | `scripts/literature_search.py` | `docs/literature/method/01-method.md`, then `make literature` — needs network |
@@ -43,11 +43,11 @@ installs it and the notebooks, scripts and tests import one copy instead of carr
 | `src/fl_thesis/runtime/__init__.py` | the `runtime` concern, re-exported |
 | `src/fl_thesis/runtime/environment.py` | the interpreter, host and library versions a run is using |
 | `src/fl_thesis/data/__init__.py` | the `data` concern, re-exported |
-| `src/fl_thesis/data/lrd.py` | reading the Iligan City facility workbooks into a frame |
-| `src/fl_thesis/data/label.py` | the surge label: `add_surge_label()`, `label_summary()` |
+| `src/fl_thesis/data/lrd.py`, `src/fl_thesis/data/label.py` | the December 14 workbook reader and 1.25x surge label; no longer called, replaced by `src/ambagai/data/` |
 | `src/fl_thesis/data/synthetic.py` | placeholder inputs for the workspace smoke test, not study data |
 | `src/fl_thesis/viz/__init__.py` | the `viz` concern, re-exported |
 | `src/fl_thesis/viz/figures.py` | figure geometry and drawing; sets the Agg backend before pyplot |
+| `src/fl_thesis/eda/__init__.py`, `src/fl_thesis/eda/load.py`, `src/fl_thesis/eda/reconcile.py`, `src/fl_thesis/eda/coverage.py`, `src/fl_thesis/eda/levels.py`, `src/fl_thesis/eda/figures.py`, `src/fl_thesis/eda/render.py`, `src/fl_thesis/eda/display.py` | the exploratory analysis behind `notebooks/01-lrd-eda.ipynb`: reads processed data only, stops when a count differs from the data report, and takes labels, splits and tiers from `src/ambagai/` |
 | `thesis/` | the thesis paper's LaTeX source as exported: the main file `thesis/cs_thesis_main.tex`, the chapters under `thesis/chap1/` to `thesis/chap6/`, `thesis/frontmatter/`, the appendices under `thesis/appA/`, and the class, bibliography style and images beside them. The compiled PDF is not committed |
 
 Simulation package `src/ambagai/` (M0 implements the config and CLI layers; the other modules are
@@ -91,13 +91,12 @@ comparison: it compares four policy-family names, not entities, and it reports `
 `src/fl_thesis/federation/policies.py` is absent, which it currently is. A green `spec-check` here
 means the glossary parses, not that names agree.
 
-**The surge label.** `notebooks/01-lrd-eda.ipynb` calls `add_surge_label()` in
-`src/fl_thesis/data/label.py`, which reads the frame built by `src/fl_thesis/data/lrd.py`; the rule
-itself is stated in `docs/spec/sections/02-entities-domain.tex`. The mechanism that moves with a
-change to it is the notebook's saved render, produced by `make eda`, and `make check` keeps the
-notebook and the literature logs consistent. What it cannot cover is correctness: no test pins the
-label's threshold, so a wrong threshold propagates into every figure and every number without any
-gate objecting.
+**The demand level.** `configs/base.yaml` sets the rule (`labels.*`) and the split (`splits.*`);
+`compute_labels()` in `src/ambagai/data/labels.py` applies it and `ambagai data build` writes
+`data/processed/labelled.parquet`. `notebooks/01-lrd-eda.ipynb` reads that file through
+`src/fl_thesis/eda/load.py`, labels the table again with the same function and stops when a count
+differs from `ambagai data report`. `tests/test_data_labels.py` pins the thresholds. What no check
+covers is whether the written reading under a table still fits after the data changes.
 
 **A PDF entering the library.** The naming rule and the category list are in `docs/README.md`; the
 one hand-written row goes into `docs/literature/method/04-included.csv`; the procedure and the order
@@ -106,8 +105,8 @@ is left behind, and prints the phrase the method record needs when a count moved
 What it cannot cover is eligibility — it proves the record is consistent, not that the work belongs
 in the review.
 
-**A notebook change before a commit.** `make eda` writes a timestamped render under
-the git-ignored `runs/eda-snapshots/`, `make notebooks` judges the form git would store, and
+**A notebook change before a commit.** `make eda` replaces the one render,
+`runs/eda-snapshots/01-lrd-eda.pdf` (git-ignored), `make notebooks` judges the form git would store, and
 `.github/workflows/notebooks.yml` repeats that check on a push. What it cannot cover: whether the
 numbers in the run are right, only that the committed file has no outputs.
 
@@ -115,9 +114,8 @@ numbers in the run are right, only that the committed file has no outputs.
 
 - **Tests cover the M0 scaffold only.** `make check` is the gate — `lint`, `typecheck`, `test`,
   `selftest`, `spec-check`, `spec-audit`, `notebooks`, `literature-check` — and `make test` runs
-  pytest over `tests/` (config, derived values, registry, CLI, `.gitignore`). No test pins the
-  analysis or any stub, so a change to `src/fl_thesis/data/` is still covered only by lint and the
-  notebook render. `scripts/selftest_gates.py` tests the checkers themselves, not the analysis.
+  pytest over `tests/` (config, derived values, registry, CLI, `.gitignore`). `tests/test_eda.py` covers the
+  notebook's functions on made-up tables; `src/fl_thesis/data/` is still covered only by lint. `scripts/selftest_gates.py` tests the checkers themselves, not the analysis.
 - **`make spec-audit` skips without `latexmk`.** It prints a notice and `make check` still passes,
   so a green run on a machine without a LaTeX distribution has not audited the specification PDF.
 - **The simulation is scaffolded, not implemented.** `src/ambagai/` holds the M0 config layer and
