@@ -69,6 +69,7 @@ test where it applies. The milestone in brackets is where it belongs.
 - [ ] T-TIME-06 Trace option interface (`trace_file`), stub until a trace is chosen.
 - [ ] T-TIME-07 `predicted` deadline stub raising `NotImplementedError`.
 - [ ] T-TIME-08 Tests: percentile ratio, clipping, hand example of d(s), determinism across approaches.
+- [ ] T-TIME-09 Speeds that change every round (`timing.per_round_jitter`), off by default, with late updates dropped, for the noise sensitivity runs.
 
 ## Models and training [M3]
 
@@ -142,6 +143,7 @@ test where it applies. The milestone in brackets is where it belongs.
 - [ ] T-EXP-09 Experiment 2: run grid, feasibility (participation target 0.10 in every seed, an `ASSUMPTION`; fallback 0.05), choice by val BA, grid-edge extension, floor slot share, violations.
 - [ ] T-EXP-10 Experiment 3: both approaches over 8 scenario conditions with the chosen (K, rho); reuse Exp 1 baseline runs only if K = 10, else rerun the baseline at the chosen K; assert equal K before pairing.
 - [ ] T-EXP-11 Sensitivity variants (surge 1.3, surge 2.0, random tiers, deadline x0.5, x1.5); labels rebuilt for the surge variants.
+- [ ] T-EXP-12 Noise sensitivity variants (`round_noise_low`, `round_noise_high`): Exp 3 with speeds that change every round and late updates dropped; adds two columns to T-sens [M8].
 
 ## Reporting [M6 to M9]
 
