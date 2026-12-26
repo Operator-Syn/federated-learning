@@ -106,6 +106,28 @@ def _must_be_true(path: str, why: str):
 
 
 # --------------------------------------------------------------------------------------- data
+class QualityConfig(_Section):
+    """Checks for hand-typed mistakes in the workbooks: flag, confirm, record (``ASSUMPTION``).
+
+    Every value here is an ``ASSUMPTION`` default (plan 15, "Raised during implementation").
+    The corrections file is found by name anywhere under ``data.raw_dir``, so it travels with
+    the dataset folder and is never committed (it holds station-level cell contents).
+    A count is "far above usual" when it is more than ``count_ratio`` times the median of the
+    same station's positive values for the same medicine in the other months, and at least
+    ``count_min_value``; a pair needs ``count_min_history`` other positive months to be judged.
+    """
+
+    corrections_file_name: str = "corrections.yaml"
+    count_fields: list[Literal["registered", "allocation"]] = Field(
+        default_factory=lambda: ["registered", "allocation"]
+    )
+    count_ratio: float = Field(default=10.0, gt=1)
+    count_min_value: float = Field(default=20.0, ge=0)
+    count_min_history: int = Field(default=6, ge=1)
+    station_min_block_share: float = Field(default=0.5, gt=0, le=1)
+    suggestion_cutoff: float = Field(default=0.6, gt=0, le=1)
+
+
 class DataConfig(_Section):
     """Raw-data reading and cleaning rules (Ch3 3.3, Appendix A)."""
 
@@ -126,6 +148,7 @@ class DataConfig(_Section):
     keep_blank_and_zero_apart: bool = True
     flag_metformin_2025_05_distributed: bool = True
     medicine_groups_file: str = "data/reference/medicine_groups.csv"
+    quality: QualityConfig = Field(default_factory=QualityConfig)
 
 
 # ------------------------------------------------------------------------------------ labels
