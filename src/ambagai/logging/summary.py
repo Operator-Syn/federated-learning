@@ -1,0 +1,123 @@
+"""The run-level results in ``summary.json`` (plan chapter 10, "Run-level summary fields").
+
+Every field of chapter 10 is in the file from the start. A field nobody has computed is null, so a
+reader can tell "not computed" from "forgotten". M3 fills what a run knows by itself; the metrics of
+M4 (T-MET-06) and the floor fields of M5 fill the rest.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from ambagai.logging.whole_files import write_whole
+
+SUMMARY_FILE = "summary.json"
+
+# The metric fields of plan chapter 10, in its order.
+METRIC_FIELDS = (
+    "overall_test_ba",
+    "overall_val_ba_final",
+    "val_ba_curve",
+    "per_class_recall",
+    "station_test_ba",
+    "station_ba_flags",
+    "tier_mean_ba",
+    "lowest10_mean_ba",
+    "u",
+    "min_u",
+    "n_below_target",
+    "n_below_rho",
+    "tier_mean_u",
+    "jain_u",
+    "selection_rate",
+    "floor_slot_share",
+    "floor_violations",
+    "time_to_tau",
+    "reached_tau",
+    "mean_round_duration",
+    "total_time",
+)
+
+
+class SummaryError(ValueError):
+    """A run summary cannot be written. The message names the field."""
+
+
+@dataclass(frozen=True)
+class RunSummary:
+    """What a finished run reports about itself. An engine returns it.
+
+    Attributes:
+        condition_id: the condition's readable name.
+        config_hash: hash of the settings the run was asked for.
+        seed: the run's seed.
+        T: rounds completed.
+        D: the deadline.
+        n_stations_d_gt_D: stations whose usual round time d(s) is past the deadline.
+        final_model_hash: SHA-256 of the final global model's parameters.
+        metrics: values for any of :data:`METRIC_FIELDS`.
+    """
+
+    condition_id: str
+    config_hash: str
+    seed: int
+    T: int
+    D: float
+    n_stations_d_gt_D: int
+    final_model_hash: str
+    metrics: Mapping[str, object] = field(default_factory=dict)
+
+
+def summary_payload(summary: RunSummary) -> dict[str, object]:
+    """Turn a summary into the fields of ``summary.json``.
+
+    Args:
+        summary: the run's summary.
+
+    Returns:
+        The run's own fields, then every metric field, null where no value was given.
+
+    Raises:
+        SummaryError: when a metric has a name chapter 10 does not list, most likely a typing
+            mistake that would leave the real field empty.
+    """
+    unknown = sorted(set(summary.metrics) - set(METRIC_FIELDS))
+    if unknown:
+        raise SummaryError(f"unknown summary fields {unknown}; known: {', '.join(METRIC_FIELDS)}")
+    return {
+        "condition_id": summary.condition_id,
+        "config_hash": summary.config_hash,
+        "seed": summary.seed,
+        "T": summary.T,
+        "D": summary.D,
+        "n_stations_d_gt_D": summary.n_stations_d_gt_D,
+        "final_model_hash": summary.final_model_hash,
+        **{name: summary.metrics.get(name) for name in METRIC_FIELDS},
+    }
+
+
+def write_summary(run_dir: Path, summary: RunSummary) -> Path:
+    """Write ``summary.json``.
+
+    Args:
+        run_dir: the run folder.
+        summary: the run's summary.
+
+    Returns:
+        The path of the file.
+
+    Raises:
+        SummaryError: on an unknown field, or a number that is NaN or infinite.
+    """
+    path = run_dir / SUMMARY_FILE
+    try:
+        text = json.dumps(summary_payload(summary), indent=2, allow_nan=False)
+    except ValueError as error:
+        if isinstance(error, SummaryError):
+            raise
+        raise SummaryError(f"a summary value is not a finite number: {error}") from error
+    write_whole(path, (text + "\n").encode("utf-8"))
+    return path
