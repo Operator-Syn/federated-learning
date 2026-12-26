@@ -50,6 +50,12 @@ class Registry(Mapping[str, Entry]):
     """A named mapping ``option name -> Entry`` that explains itself when a lookup fails."""
 
     def __init__(self, kind: str, config_key: str) -> None:
+        """Start an empty registry.
+
+        Args:
+            kind: What the options are, for messages.
+            config_key: The config key that picks one.
+        """
         self.kind = kind
         self.config_key = config_key
         self._entries: dict[str, Entry] = {}
@@ -82,31 +88,53 @@ class Registry(Mapping[str, Entry]):
         return self._entries[self.validate(name)]
 
     def __getitem__(self, name: str) -> Entry:
+        """Return the entry for ``name``, as :meth:`get_entry` does."""
         return self.get_entry(name)
 
     def __contains__(self, name: object) -> bool:
+        """Say whether ``name`` is registered, without raising for an unknown one."""
         return name in self._entries
 
     def get(self, name: str, default: Any = None) -> Any:
+        """Return the entry for ``name``, or ``default`` when it is not registered.
+
+        ``Mapping.get`` expects a ``KeyError`` for an unknown name, and ``registry[name]`` raises
+        :class:`UnknownOptionError` instead, so the lookup is written out here.
+        """
         return self._entries.get(name, default)
 
     def __iter__(self) -> Iterator[str]:
+        """Go through the option names in registration order."""
         return iter(self._entries)
 
     def __len__(self) -> int:
+        """Count the options."""
         return len(self._entries)
 
     def __eq__(self, other: object) -> bool:  # identity: a registry is a singleton namespace
+        """Say whether ``other`` is this same registry; equal content is not enough."""
         return self is other
 
     def __hash__(self) -> int:
+        """Hash by identity, to match :meth:`__eq__`."""
         return id(self)
 
     def __repr__(self) -> str:
+        """Show the config key and its options."""
         return f"Registry({self.config_key}: {', '.join(self.names())})"
 
 
 def _build(kind: str, config_key: str, items: dict[str, str]) -> Registry:
+    """Make a registry and register its options.
+
+    Args:
+        kind: What the options are, for messages.
+        config_key: The config key that picks one.
+        items: Option name to ``"package.module:attribute"``.
+
+    Returns:
+        The registry, with the options in the given order.
+    """
     registry = Registry(kind, config_key)
     for name, target in items.items():
         registry.register(name, target)
