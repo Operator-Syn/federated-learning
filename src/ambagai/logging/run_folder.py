@@ -39,7 +39,7 @@ from ambagai.availability.files import AVAILABILITY_FILE, TIERS_FILE
 from ambagai.config.loader import RESOLVED_FILENAME, save_resolved_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.command_events import log_command_end, log_command_start
-from ambagai.logging.events import log_stop
+from ambagai.logging.events import log_event, log_stop
 from ambagai.logging.file_lock import FileLock, LockTakenError
 from ambagai.logging.final_model import FINAL_MODEL_FILE
 from ambagai.logging.log_files import EVENTS_FILE, LOG_FILE, LogFiles
@@ -326,6 +326,13 @@ class RunFolder:
         self._config = config
         save_resolved_config(config, self.path)
         write_provenance(self.path, self._provenance)
+        # The message has none of the values: it is compared between runs on different computers.
+        log_event(
+            _LOG,
+            "arithmetic_noted",
+            "noted which processor and instructions this run calculates with",
+            clock={"arithmetic": self._provenance["arithmetic"]},
+        )
 
     def _described(self) -> ResolvedConfig:
         """Return the run's config.
@@ -390,12 +397,17 @@ class RunFolder:
             _flush_folder(self.path)
             _remove_empty_folder(self._final)
             os.rename(self.path, self._final)
-        except OSError as error:
-            # The run stays unfinished, and its log has to say why.
+        except BaseException as error:
+            if not self.path.exists():
+                # Stopped just after the rename: the run is complete.
+                raise
+            # The run stays unfinished, and its log has to say why, also after a stop signal.
             self._logs.open()
+            if not isinstance(error, OSError):
+                raise
             raise RunFolderError(f"could not move the run to {self._final}: {error}") from error
-        _flush_names(self._final.parent)
         self.path = self._final
+        _flush_names(self._final.parent)
 
     def __enter__(self) -> RunFolder:
         """Return the folder."""
@@ -421,7 +433,7 @@ class RunFolder:
         if error is None and not self.finished:
             forgotten = RunFolderError(f"the run ended without finish(); it stays in {self.path}")
         try:
-            if (reason := error or forgotten) and not self.finished:
+            if (reason := error or forgotten) and self.path.exists() and not self.finished:
                 log_stop(_LOG, reason)
         finally:
             self._logs.close()
