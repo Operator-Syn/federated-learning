@@ -29,6 +29,9 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.flower.attempt_files import give_up_on_open_attempts
 from ambagai.engine.flower.ending import kill_busy_workers, run_to_the_end
 from ambagai.engine.flower.grid import WaitingGrid
+from ambagai.logging.events import log_event
+
+_LOG = logging.getLogger(__name__)
 
 # Room for the messages on their way, in bytes. One model is about 30 kB and Ray accepts no less
 # than about 75 MB. Left alone, Ray takes 30% of the memory, which adds up over parallel runs.
@@ -120,16 +123,31 @@ def _same_environment() -> Iterator[None]:
         os.environ.update(before)
 
 
+class _ToTheRunLog(logging.Handler):
+    """Hands what Flower says to the run's log, which also shows it on the screen."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Log one message of Flower as an event.
+
+        Args:
+            record: Flower's record.
+        """
+        log_event(_LOG, "flower_message", record.getMessage(), level=record.levelno)
+
+
 @contextmanager
-def _only_errors_from_flower() -> Iterator[None]:
-    """Keep Flower's progress lines and its notice about ``run_simulation`` off the screen."""
+def _errors_of_flower_in_the_log() -> Iterator[None]:
+    """Put Flower's errors in the run's log, and leave out its progress lines and its notice about
+    ``run_simulation``."""
     logger = logging.getLogger("flwr")
-    before = logger.level
+    level, outputs = logger.level, logger.handlers
     logger.setLevel(logging.ERROR)
+    logger.handlers = [_ToTheRunLog()]
     try:
         yield
     finally:
-        logger.setLevel(before)
+        logger.setLevel(level)
+        logger.handlers = outputs
 
 
 def simulate[Result](
@@ -182,7 +200,7 @@ def simulate[Result](
     with (
         _scratch_folder() as scratch,
         _same_environment(),
-        _only_errors_from_flower(),
+        _errors_of_flower_in_the_log(),
         after_rounds,
     ):
         settings = _backend_settings(config, scratch)
