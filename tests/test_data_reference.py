@@ -24,13 +24,14 @@ GROUP_SIZES = {
 def test_medicine_groups_cover_31_medicines_in_five_groups() -> None:
     """``medicine_groups.csv`` lists each of the 31 medicines once, in the five plan 05 groups.
 
-    T-DATA-14: the file has the columns ``medicine``, ``display_name`` and ``group``, the group
+    T-DATA-14: the file has the columns ``medicine``, ``display_name`` and ``group`` (plus
+    ``label_aliases``, the other labels a workbook may use for the medicine), the group
     sizes match the plan table (14 + 7 + 6 + 2 + 2 = 31), and the display names fix the
     ``Captorpil`` spelling and the "Clonidine 150mg" typo (150 mcg, Yash Dec 26) that the file
     names keep as medicine keys.
     """
     groups = pd.read_csv(ROOT / DataConfig().medicine_groups_file)
-    assert list(groups.columns) == ["medicine", "display_name", "group"]
+    assert list(groups.columns) == ["medicine", "display_name", "group", "label_aliases"]
     assert groups["medicine"].is_unique and len(groups) == 31
     assert groups["group"].value_counts().to_dict() == GROUP_SIZES
     captopril = groups.set_index("medicine").loc["Captorpil 25mg", "display_name"]
