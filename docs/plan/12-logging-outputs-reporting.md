@@ -17,9 +17,10 @@ runs/<experiment>/<condition_id>/seed_<k>/
   rounds.parquet           # one row per round (schema below)
   station_rounds.parquet   # one row per (round, selected station), schema below
   mechanism_state.parquet  # one row per (round, station), schema below
+  training_failures.parquet # one row per failed try of a station, schema below; no rows in a normal run
   summary.json             # run-level metrics (10-evaluation-metrics-statistics.md) and final_model_hash
   final_model.pt           # the final global model's state dict; only with `log.save_final_model`
-  log.txt                  # start, hash of the first model, warnings, end or the reason the run stopped, times in UTC
+  log.txt                  # start, hash of the first model, warnings, every failed try with its traceback (no folder names), end or the reason the run stopped, times in UTC
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
@@ -35,7 +36,8 @@ never overwritten, whatever the settings, and two processes cannot work in the s
 holds `unfinished_seed_<k>.lock` beside it. A killed run can leave that file behind; it blocks nobody. All of
 this works on Linux, macOS and Windows.
 
-With `log.round_level: summary` a run writes `rounds.parquet` and leaves out the other two tables.
+With `log.round_level: summary` a run writes `rounds.parquet` and `training_failures.parquet` and leaves out
+the other two tables.
 
 `provenance.json` names no person, folder or computer: `host` holds a short code made from the computer's
 name, the system, the processor type and the number of cores. `commit` and `dirty` are null when the code
@@ -43,16 +45,20 @@ is not in a git checkout. `data_manifests` has the SHA-256 of the workbook list,
 and of the manifest with the hash of every client file.
 
 `summary.json` has `condition_id`, `config_hash`, `seed`, `T`, `D`, `n_stations_d_gt_D` and
-`final_model_hash` (SHA-256 of the final global model's parameters), then every metric field of chapter 10.
+`final_model_hash` (SHA-256 of the final global model's parameters), then the failure counts, then every
+metric field of chapter 10. The failure counts are `n_failed_attempts` (tries that failed),
+`n_recovered_trainings` (a second try worked), `n_skipped_trainings` (both tries failed) and
+`has_skipped_trainings`. A run with `has_skipped_trainings: true` should be repeated before its numbers are used.
 A field that was not computed is null.
 
 ## `rounds.parquet` schema
 
 Stations are positions 0 to 46 in the order of `tiers.json`, and every list is in ascending order. A
-selected station can end in one of four ways, and the lists keep them apart:
+selected station can end in one of five ways, and the lists keep them apart:
 
 - offline: in `unreachable`;
 - online but too late, where late updates are dropped: in `timeouts`, not in `returned`;
+- online, but both of its tries to train failed: in `failed`, not in `returned`;
 - it answered, but its model holds NaN or infinite values: in `returned` and `rejected`;
 - it answered and its model was averaged: in `returned` and `aggregated`.
 
@@ -72,6 +78,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `aggregated` | list[int] | A(t), returned minus rejected: the stations whose update was averaged |
 | `timeouts` | list[int] | selected, available, d(s, t) > D (they still return unless `timing.timeout_reachable = true`); d(s, t) = d(s) without noise |
 | `unreachable` | list[int] | selected, not available |
+| `failed` | list[int] | selected stations that should have answered but failed twice; the round then lasts until D. Empty in a normal round |
 | `duration` | float | simulated round duration |
 | `cum_time` | float | running total |
 | `val_ba` | float | pooled validation BA after aggregation |
@@ -89,10 +96,24 @@ never NaN, so two runs of one seed give the same bytes.
 |---|---|---|
 | `round`, `station` | int | t and a selected station |
 | `returned` | bool | the station answered with a model |
-| `reason` | string | `ok` (averaged), `unavailable`, `timeout` (only when `timing.timeout_reachable = true`) or `rejected` |
+| `reason` | string | `ok` (averaged), `unavailable`, `timeout` (only when `timing.timeout_reachable = true`), `failed` (both tries) or `rejected` |
 | `round_time` | float | d(s, t); d(s) without noise |
 | `train_loss` | float | mean training loss; null when the station did not train or has no training rows |
 | `weight` | float | aggregation weight used, 0 when the update was not averaged |
+
+## `training_failures.parquet` schema
+
+One row per failed try, in the order of round, station and try. The file is always there, so no rows means that
+nothing failed. The traceback is only in `log.txt`, because it differs between the engines and the table does not.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `round`, `station` | int | t and the station |
+| `attempt` | int | which try failed, 1 or 2 |
+| `kind` | string | `error` (the training raised one), `worker_died` (its process ended) or `no_answer` (it did not finish in time) |
+| `error` | string | the error's class, for example `MemoryError`; empty for the other kinds |
+| `message` | string | the error's own text without folder names, or a fixed sentence for the other kinds |
+| `outcome` | string | `recovered` (the second try worked) or `skipped` (both failed), the same on every row of that station and round |
 
 ## `mechanism_state.parquet` schema
 
