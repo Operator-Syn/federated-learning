@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import pickle
 from pathlib import Path
 
 import numpy as np
@@ -16,12 +17,16 @@ from ambagai.engine.seeds import derive_streams
 from ambagai.engine.simulation import Simulation, load_simulation
 from ambagai.logging.log_files import EVENTS_FILE, LOG_FILE, LogFiles
 from ambagai.logging.read_events import Event, read_events, without_clock
-from ambagai.models.params import params_hash
-from ambagai.timing.draws import StationSpeeds, draw_station_speeds, lognormal_bounds
-from ambagai.timing.events import log_speeds
+from ambagai.models.build import build_model
+from ambagai.models.events import log_model
+from ambagai.models.inputs import InputShape
+from ambagai.models.params import get_params, params_hash
+from ambagai.timing.draws import draw_station_speeds, lognormal_bounds
+from ambagai.timing.events import log_deadline, log_round_times, log_speeds
 from ambagai.training.centralized import CentralizedRun, train_centralized
 from ambagai.training.events import log_run_data
-from ambagai.training.stations import PooledExamples, RunData
+from ambagai.training.prepared import find_prepared_data
+from ambagai.training.stations import PooledExamples, RunData, read_input_shape
 from tests.small_dataset import small_config
 from tests.test_centralized_training import SHUFFLE_STATION, STATIONS, VALIDATION, new_model
 from tests.training_fixtures import flat_examples
@@ -59,6 +64,11 @@ def data_of(events: list[Event], name: str) -> Event:
     return event["data"]
 
 
+def values_of(record: logging.LogRecord) -> Event:
+    """The values of an event that was not written to a file."""
+    return record.event_data  # pyright: ignore[reportAttributeAccessIssue]
+
+
 # ------------------------------------------------------------------------------- the start of a run
 def test_every_part_logs_once_in_the_order_it_happens(small_dataset: Path, tmp_path: Path) -> None:
     """One event per part, so nobody has to guess which of two is the run's."""
@@ -67,20 +77,77 @@ def test_every_part_logs_once_in_the_order_it_happens(small_dataset: Path, tmp_p
 
 
 def test_the_log_agrees_with_what_the_run_uses(small_dataset: Path, tmp_path: Path) -> None:
-    """The logged numbers are the run's own, recomputed here from the prepared run."""
-    simulation, events = logged_start(small_dataset, tmp_path, "availability.scenario=S2")
+    """The logged numbers are the run's own, worked out here once more from the prepared run."""
+    simulation, events = logged_start(small_dataset, tmp_path, "availability.scenario=S2", "fl.K=7")
     data, conditions = simulation.data, simulation.conditions
     loaded = data_of(events, "run_data_loaded")
-    assert [sum(levels) for levels in loaded["training_levels_by_station"]] == list(data.n_train)
-    assert sum(loaded["validation_levels"]) == data.validation.examples.n_rows
+    # Codes and names written out, and counted without the code under test.
+    assert loaded["level_names"] == ["below_usual", "usual", "surge"]
+    for levels, station in zip(loaded["training_levels_by_station"], data.train, strict=True):
+        assert levels == [int((station.labels == code).sum()) for code in (0, 1, 2)]
+    assert loaded["training_levels"] == np.sum(loaded["training_levels_by_station"], 0).tolist()
+    for name, pooled in (("validation_levels", data.validation), ("test_levels", data.test)):
+        assert loaded[name] == [int((pooled.examples.labels == code).sum()) for code in (0, 1, 2)]
+    mechanism = data_of(events, "mechanism_built")
+    assert (mechanism["K"], mechanism["stream"]) == (7, "baseline_select")
     built = data_of(events, "model_built")
     assert built["first_weights_sha256"] == params_hash(simulation.first_params)
     assert built["bytes"] == simulation.config.timing.model_size
     drawn = data_of(events, "availability_drawn")
     online = conditions.availability.online
     assert drawn["rounds_online_by_station"] == list(online.sum(axis=0))
-    assert sum(len(tier["stations"]) for tier in drawn["tiers"].values()) == online.shape[1]
-    assert data_of(events, "deadline_set")["deadline"] == pytest.approx(conditions.timing.deadline)
+    assert drawn["longest_outage_by_station"] == longest_outages(online).tolist()
+    assert drawn["online_per_round"]["min"] == online.sum(axis=1).min()
+    assert drawn["online_per_round"]["max"] == online.sum(axis=1).max()
+    chances = {"high": 0.878, "medium": 0.791, "low": 0.469}
+    assert {name: tier["assigned"] for name, tier in drawn["tiers"].items()} == chances
+    for name, tier in drawn["tiers"].items():
+        members = [s for s, own in enumerate(conditions.availability.tiers) if own == name]
+        assert tier["stations"] == members
+        assert tier["observed"] == pytest.approx(online[:, members].mean())
+        assert tier["observed"] != tier["assigned"]
+
+
+def test_the_log_explains_every_station_time(small_dataset: Path, tmp_path: Path) -> None:
+    """d(s) = n(s) x E x u(s) + B / b(s) with the logged numbers alone, and who is over D."""
+    short = ("timing.deadline_scale=0.5", "train.local_epochs=3")
+    _, events = logged_start(small_dataset, tmp_path, *short)
+    speeds, set_ = data_of(events, "speeds_drawn"), data_of(events, "deadline_set")
+    rows = np.sum(data_of(events, "run_data_loaded")["training_levels_by_station"], axis=1)
+    training = rows * set_["local_epochs"] * np.array(speeds["time_per_sample_by_station"])
+    upload = set_["model_size"] / np.array(speeds["bandwidth_by_station"])
+    assert set_["local_epochs"] == 3
+    np.testing.assert_allclose(set_["training_time_by_station"], training, rtol=1e-4)
+    np.testing.assert_allclose(set_["upload_time_by_station"], upload, rtol=1e-6)
+    np.testing.assert_allclose(set_["round_time_by_station"], training + upload, rtol=1e-6)
+    assert set_["upload_share"]["median"] == pytest.approx(np.median(upload / (training + upload)))
+    assert set_["deadline"] == pytest.approx(0.5 * 1.5 * np.percentile(training + upload, 90))
+    assert (
+        set_["slower_than_deadline"]
+        == np.flatnonzero(training + upload > set_["deadline"]).tolist()
+    )
+    assert 0 < len(set_["slower_than_deadline"]) < 47
+
+
+def test_the_log_says_that_the_bandwidth_is_not_set_yet(
+    small_dataset: Path, tmp_path: Path
+) -> None:
+    """Until M4 the upload takes nearly all the time. With any other value nothing is said."""
+    _, events = logged_start(small_dataset, tmp_path / "placeholder")
+    [warning] = [e for e in events if e["event"] == "bandwidth_is_a_placeholder"]
+    assert warning["level"] == "WARNING" and "M4" in warning["message"]
+    assert data_of(events, "speeds_drawn")["drawn_from"]["median_bandwidth"] == 1
+    _, events = logged_start(small_dataset, tmp_path / "set", "timing.median_bandwidth=70")
+    assert not [e for e in events if e["event"] == "bandwidth_is_a_placeholder"]
+
+
+def test_the_log_holds_the_setting_behind_long_outages(small_dataset: Path, tmp_path: Path) -> None:
+    """S3 makes an offline station tend to stay offline."""
+    overrides = ("availability.scenario=S3", "availability.S3_stickiness=0.8")
+    _, events = logged_start(small_dataset, tmp_path, *overrides)
+    drawn = data_of(events, "availability_drawn")
+    assert drawn["settings"]["availability"]["S3_stickiness"] == 0.8
+    assert drawn["settings"]["tiers"]["probabilities"] == [0.878, 0.791, 0.469]
 
 
 def test_a_log_changes_nothing_a_run_starts_with(small_dataset: Path, tmp_path: Path) -> None:
@@ -94,6 +161,43 @@ def test_a_log_changes_nothing_a_run_starts_with(small_dataset: Path, tmp_path: 
     for name in ("model_init", "availability", "timing", "baseline_select", "round_noise"):
         after_log, after_silence = getattr(logged.streams, name), getattr(silent.streams, name)
         assert after_log.bit_generator.state == after_silence.bit_generator.state
+
+
+def test_an_event_changes_nothing_it_is_given(small_dataset: Path) -> None:
+    """Every function that logs gets the same start twice. What it is given stays bit for bit."""
+    config = config_of(small_dataset, *NOISY)
+    simulation = load_simulation(config, 0, small_dataset)
+    conditions, data = simulation.conditions, simulation.data
+
+    def arrays() -> bytes:
+        """Everything that the functions could reach, as one text of bytes."""
+        rows = [*data.train, data.validation.examples, data.test.examples]
+        parts = [array for own in rows for array in (*own.inputs, own.labels)]
+        parts += [conditions.availability.online, conditions.availability.probabilities]
+        parts += [*conditions.timing.speeds, conditions.timing.round_times]
+        parts += [conditions.round_times.times, *get_params(simulation.model)]
+        return pickle.dumps([np.array(part) for part in parts])
+
+    before = arrays()
+    shape = InputShape(flat=1, step=1, static=1)
+    log_run_data(data, "flat")
+    log_model(simulation.model, config.model, shape)
+    log_availability(conditions.availability, config)
+    log_speeds(conditions.timing.speeds, "lognormal", {})
+    log_deadline(conditions.timing, config)
+    log_round_times(conditions.round_times)
+    assert arrays() == before
+
+
+def test_the_stations_do_not_log_the_start_again(
+    small_dataset: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The Flower stations find the data and build the model too, in the same process here."""
+    config = config_of(small_dataset)
+    with caplog.at_level(logging.INFO):
+        files = find_prepared_data(config, small_dataset)
+        build_model(config.model, read_input_shape(files), derive_streams(0).model_init)
+    assert not caplog.records
 
 
 def test_equal_starts_give_equal_logs(small_dataset: Path, tmp_path: Path) -> None:
@@ -116,7 +220,9 @@ def test_noise_is_logged_only_when_it_is_on(small_dataset: Path, tmp_path: Path)
     assert data_of(plain, "round_times_fixed") == {"noise_level": 0.0, "noise": {}}
     simulation, noisy = logged_start(small_dataset, tmp_path / "noisy", *NOISY)
     noise = data_of(noisy, "round_times_fixed")["noise"]
-    assert noise["late_station_rounds"] == simulation.conditions.round_times.late().sum()
+    late = simulation.conditions.round_times.late()
+    assert noise["late_station_rounds"] == late.sum()
+    assert noise["late_rounds_by_station"] == late.sum(axis=0).tolist()
     assert data_of(noisy, "deadline_set")["late_updates_dropped"] is True
 
 
@@ -144,7 +250,7 @@ def test_what_no_mechanism_can_make_up_for_is_a_warning(caplog: pytest.LogCaptur
     """A round without any station, and a station without any round."""
     online = np.array([[1, 0], [0, 0], [1, 0]], dtype=bool)
     with caplog.at_level(logging.INFO):
-        log_availability(availability_of(online))
+        log_availability(availability_of(online), ResolvedConfig())
     warnings = {
         record.event_name: record.event_data  # pyright: ignore[reportAttributeAccessIssue]
         for record in caplog.records
@@ -157,23 +263,23 @@ def test_what_no_mechanism_can_make_up_for_is_a_warning(caplog: pytest.LogCaptur
 # ------------------------------------------------------------------------------------------- speeds
 def test_clipped_stations_are_named(caplog: pytest.LogCaptureFixture) -> None:
     """The stations on a bound are the ones whose value was moved there."""
-    config = TimingConfig(clip_percentiles=(40, 60))
-    speeds = draw_station_speeds(config, 47, derive_streams(0).timing)
+    config = TimingConfig(clip_percentiles=(30, 60))
     with caplog.at_level(logging.INFO):
-        log_speeds(speeds, config)
-    clipped = caplog.records[-1].event_data["drawn_from"]["clipped"]["bandwidth"]  # pyright: ignore[reportAttributeAccessIssue]
+        speeds = draw_station_speeds(config, 47, derive_streams(0).timing)
+    clipped = values_of(caplog.records[-1])["drawn_from"]["clipped"]["bandwidth"]
     low, high = lognormal_bounds(config.median_bandwidth, config.sigma, config.clip_percentiles)
-    inside = (speeds.bandwidth > low) & (speeds.bandwidth < high)
-    assert clipped["low"].size and clipped["high"].size
-    assert clipped["low"].size + clipped["high"].size == (~inside).sum()
+    assert clipped["low"].tolist() == np.flatnonzero(speeds.bandwidth <= low).tolist() != []
+    assert clipped["high"].tolist() == np.flatnonzero(speeds.bandwidth >= high).tolist() != []
 
 
-def test_measured_speeds_name_their_file(caplog: pytest.LogCaptureFixture) -> None:
+def test_measured_speeds_name_their_file(caplog: pytest.LogCaptureFixture, tmp_path: Path) -> None:
     """The trace option has no distribution, so nothing is said about clipping."""
-    config = TimingConfig(option="trace", trace_file="devices.csv")
+    trace = tmp_path / "devices.csv"
+    trace.write_text("time_per_sample,bandwidth\n1,3\n2,4\n")
+    config = TimingConfig(option="trace", trace_file=str(trace))
     with caplog.at_level(logging.INFO):
-        log_speeds(StationSpeeds(np.array([1.0, 2.0]), np.array([3.0, 4.0])), config)
-    assert caplog.records[-1].event_data["drawn_from"] == {"trace_file": "devices.csv"}  # pyright: ignore[reportAttributeAccessIssue]
+        draw_station_speeds(config, 2, derive_streams(0).timing)
+    assert values_of(caplog.records[-1])["drawn_from"] == {"trace_file": str(trace)}
 
 
 # --------------------------------------------------------------------------------------------- data
@@ -211,9 +317,9 @@ def test_pooled_training_logs_every_epoch_and_changes_nothing(tmp_path: Path) ->
         run = pooled_run(epochs=3)
     events = read_events(tmp_path / EVENTS_FILE)
     epochs = [event["data"] for event in events if event["event"] == "pooled_epoch_finished"]
-    assert [epoch["train_loss"] for epoch in epochs] == pytest.approx(
-        [record.train_loss for record in run.epochs]
-    )
+    for name in ("train_loss", "val_ba"):
+        curve = [getattr(record, name) for record in run.epochs]
+        assert [epoch[name] for epoch in epochs] == pytest.approx(curve)
     assert data_of(events, "pooled_training_started")["rows"] == 51
     last_weights = data_of(events, "pooled_training_finished")["weights_sha256"]
     assert last_weights == params_hash(run.params) == params_hash(pooled_run(epochs=3).params)
