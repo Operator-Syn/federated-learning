@@ -66,6 +66,17 @@ _YEAR_MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 def _check_year_month(value: str) -> str:
+    """Accept a month written as ``YYYY-MM``, such as 2025-01.
+
+    Args:
+        value: The text.
+
+    Returns:
+        The same text.
+
+    Raises:
+        ValueError: when it has another form or no such month exists.
+    """
     if not _YEAR_MONTH.match(value):
         raise ValueError(f"{value!r} is not a year-month; use the form 'YYYY-MM' (e.g. '2025-01')")
     return value
@@ -75,6 +86,17 @@ YearMonth = Annotated[str, AfterValidator(_check_year_month)]
 
 
 def _check_range(value: tuple[str, str]) -> tuple[str, str]:
+    """Accept a month range that does not end before it starts.
+
+    Args:
+        value: First and last month. As ``YYYY-MM`` text they sort in time order.
+
+    Returns:
+        The same range.
+
+    Raises:
+        ValueError: when the start is after the end.
+    """
     if value[0] > value[1]:
         raise ValueError(f"range start {value[0]} is after its end {value[1]}")
     return value
@@ -98,6 +120,7 @@ def _must_be_true(path: str, why: str):
     """Build a field validator that rejects anything but ``True``."""
 
     def check(value: bool) -> bool:
+        """Return ``True`` unchanged and refuse any other value."""
         if value is not True:
             raise ValueError(f"{path} must be true ({why}); got {value!r}")
         return value
@@ -167,6 +190,7 @@ class LabelsConfig(_Section):
     @field_validator("classes")
     @classmethod
     def _classes_fixed(cls, value: list[str]) -> list[str]:
+        """Refuse other class names or another order, because the order sets the codes 0, 1, 2."""
         if value != ["below_usual", "usual", "surge"]:
             raise ValueError(
                 "labels.classes is fixed to ['below_usual', 'usual', 'surge'] (-> 0, 1, 2)"
@@ -175,6 +199,7 @@ class LabelsConfig(_Section):
 
     @model_validator(mode="after")
     def _ratios_ordered(self) -> LabelsConfig:
+        """Require the lower cut-off to be below the upper one, or "usual" would be empty."""
         if self.lower_ratio >= self.upper_ratio:
             raise ValueError(
                 f"labels.lower_ratio ({self.lower_ratio}) must be below "
@@ -233,6 +258,7 @@ class SplitsConfig(_Section):
 
     @model_validator(mode="after")
     def _ordered_and_disjoint(self) -> SplitsConfig:
+        """Require each split to end before the next one starts, so no month is in two."""
         order = [("history_only", self.history_only), ("train", self.train), ("val", self.val)]
         order.append(("test", self.test))
         for (name_a, a), (name_b, b) in zip(order[:-1], order[1:], strict=True):
@@ -254,6 +280,7 @@ class TiersConfig(_Section):
 
     @model_validator(mode="after")
     def _shape(self) -> TiersConfig:
+        """Require three tiers that together hold every station, with one probability each."""
         if len(self.sizes) != 3:
             raise ValueError(f"tiers.sizes needs 3 tiers (high, medium, low), got {self.sizes}")
         if sum(self.sizes) != N_CLIENTS:
@@ -356,6 +383,7 @@ class TimingConfig(_Section):
     @field_validator("clip_percentiles")
     @classmethod
     def _clip_ordered(cls, value: tuple[float, float]) -> tuple[float, float]:
+        """Require two percentiles from 0 to 100, the lower one first."""
         low, high = value
         if not 0 <= low < high <= 100:
             raise ValueError(f"clip_percentiles must satisfy 0 <= low < high <= 100, got {value}")
@@ -363,6 +391,7 @@ class TimingConfig(_Section):
 
     @model_validator(mode="after")
     def _trace_needs_file(self) -> TimingConfig:
+        """Require a trace file when the timing comes from a trace."""
         if self.option == "trace" and not self.trace_file:
             raise ValueError("timing.option 'trace' needs timing.trace_file to be set")
         return self
@@ -426,6 +455,7 @@ class FLConfig(_Section):
     @field_validator("n_clients")
     @classmethod
     def _n_clients_fixed(cls, value: int) -> int:
+        """Refuse another number of stations, because the study has a fixed set."""
         if value != N_CLIENTS:
             raise ValueError(f"fl.n_clients is fixed at {N_CLIENTS} (the stations); got {value}")
         return value
@@ -503,6 +533,7 @@ class ExpConfig(_Section):
     @field_validator("seeds", "tuning_seeds")
     @classmethod
     def _unique(cls, value: list[int]) -> list[int]:
+        """Refuse a seed that is listed twice, because its runs would count double."""
         if len(set(value)) != len(value):
             raise ValueError(f"seeds must be unique, got {value}")
         return value
@@ -517,6 +548,7 @@ class GridExtension(_Section):
     @field_validator("rho")
     @classmethod
     def _fixed_rho(cls, value: float) -> float:
+        """Refuse another step for rho than the 0.05 of Ch3 3.5."""
         if value != 0.05:
             raise ValueError("exp2.grid_extension.rho is fixed at 0.05")
         return value
@@ -541,6 +573,7 @@ class Exp2Config(_Section):
 
     @model_validator(mode="after")
     def _fallback_lower(self) -> Exp2Config:
+        """Require the fallback target to be below the main participation target."""
         if self.participation_target_fallback >= self.participation_target:
             raise ValueError(
                 "exp2.participation_target_fallback must be below exp2.participation_target"
@@ -562,6 +595,7 @@ class Exp3Config(_Section):
     @field_validator("scenarios")
     @classmethod
     def _labels(cls, value: list[str]) -> list[str]:
+        """Check every scenario label: a known scenario, and ``@value`` only on S4."""
         for label in value:
             match = _SCENARIO_LABEL.match(label)
             if not match:
@@ -597,6 +631,11 @@ class StatsConfig(_Section):
 
 
 def _default_variants() -> dict[str, dict[str, Any]]:
+    """Return the sensitivity variants of Ch3 3.5.5 and the two noise variants.
+
+    Returns:
+        Variant name to the config keys it changes; a new dict on every call.
+    """
     return {
         "surge13": {"labels.upper_ratio": 1.3},
         "surge20": {"labels.upper_ratio": 2.0},
@@ -662,6 +701,18 @@ class ResolvedConfig(_Section):
 
     @model_validator(mode="after")
     def _derive_and_cross_check(self) -> ResolvedConfig:
+        """Fill the derived values and check the keys that depend on another section.
+
+        Fills F3AST's beta and r0 and the number of historical levels. Then checks that each S4
+        label in ``exp3.scenarios`` is one of the sweep's values and that every sensitivity variant
+        changes a key that exists.
+
+        Returns:
+            This config, completed.
+
+        Raises:
+            ValueError: when a derived value was set by hand to something else, or a check fails.
+        """
         _derive(self.selection.f3ast, "beta", 1 / self.fl.T, "selection.f3ast.beta", "1 / fl.T")
         _derive(
             self.selection.f3ast,
