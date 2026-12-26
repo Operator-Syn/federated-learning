@@ -1,0 +1,23 @@
+# Possible additions to the thesis
+
+This folder holds write-ups of work that is in the code or the plan but not in the thesis yet. Each file
+explains one addition well enough to decide whether it goes in, and gives draft text for the sections it would
+change.
+
+Nothing here is part of the thesis until Yash puts it there. The thesis chapters stay the source of truth, and
+this folder never edits them.
+
+| File | What it covers | State |
+|---|---|---|
+| [noisy-sensitivity-run.md](noisy-sensitivity-run.md) | A sensitivity run in which station speeds change every round and late updates are left out | The switch is built; the run comes with the other sensitivity runs (M8); no results yet |
+
+## What each file holds
+
+1. Why the addition exists, and which sections of the thesis it touches.
+2. How it works. Every formula is in its own block, with the plain arithmetic and a small example under it.
+3. What was measured and how to measure it again from a clean clone.
+4. Its limitations and what is assumed.
+5. Draft text, marked as draft, for Yash to reword.
+6. Sources: only works the thesis already cites for the same claim. A claim without a source says so.
+
+Station names and figures of single stations never go in these files, because the repository is public.
