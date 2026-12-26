@@ -162,6 +162,11 @@ w(t + 1) = sum over s in S(t) of weight(s) * v(s, t),   v(s, t) = w(s, t) if s r
 Every selected station contributes; a station that failed contributes the current global model in place
 of its update.
 
+A station whose update the round loop rejected (a NaN or infinite value, chapter 09) is handled like one that
+failed: `aggregate` gets it neither in `updates` nor in `returned`. It must not appear in the `weights` that
+`state_for_log` reports, because the loop stops when a rejected station has an averaging weight. So report
+weights only for the stations in `returned`, and count the share of the failed ones as weight on w(t).
+
 TODO from the paper: the probability update (exponential weights), the fairness quota or minimum
 probability, the learning rate, how K stations are drawn from the probabilities, and the weights.
 
