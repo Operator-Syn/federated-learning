@@ -15,12 +15,21 @@ import pytest
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine import native, updates
 from ambagai.engine.determinism import pin_determinism
-from ambagai.engine.native import NativeEngine, Simulation, play_round, prepare, run_rounds
+from ambagai.engine.evaluate import score_validation
+from ambagai.engine.native import (
+    NativeEngine,
+    Simulation,
+    play_round,
+    prepare,
+    run_rounds,
+    summarize,
+)
 from ambagai.engine.seeds import derive_streams
 from ambagai.logging.final_model import read_final_model
+from ambagai.logging.round_record import RoundRecord
 from ambagai.logging.run_folder import RunFolderError, expected_files
 from ambagai.models.build import build_model
-from ambagai.models.params import get_params, params_hash
+from ambagai.models.params import get_params, params_hash, set_params
 from ambagai.selection.base import SelectionError
 from ambagai.training.local import LocalUpdate, local_train
 from ambagai.training.prepared import find_prepared_data
@@ -145,6 +154,34 @@ def test_another_seed_gives_another_run(small_dataset: Path) -> None:
     assert params_hash(finals[0]) != params_hash(finals[1])
 
 
+def test_a_station_shuffles_differently_in_every_round(
+    small_dataset: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its random numbers belong to the station and the round, so no round repeats another."""
+    used: dict[str, float] = {}
+
+    def note_stream(model, params, examples, config, rng) -> LocalUpdate:  # noqa: ANN001
+        """Keep the first number of the stream instead of training."""
+        used[examples.name] = rng.random()
+        return LocalUpdate(params, examples.n_rows, 0.0)
+
+    monkeypatch.setattr(updates, "local_train", note_stream)
+    config = baseline_config(small_dataset, "fl.K=47", "availability.scenario=S0")
+    simulation = prepared(small_dataset, config)
+    for t in (1, 2):
+        play_round(simulation, t, simulation.first_params, np.zeros(47, dtype=np.int64))
+        expected = [derive_streams(0).local(station, t).random() for station in range(47)]
+        assert [used[name] for name in simulation.data.station_ids] == expected
+
+
+def test_the_upload_time_uses_the_size_of_this_model(small_dataset: Path) -> None:
+    """B is 4 bytes for every weight of the model that is trained (Eq 3.15)."""
+    simulation = prepared(small_dataset, baseline_config(small_dataset))
+    n_weights = sum(array.size for array in simulation.first_params)
+    assert simulation.conditions.timing.model_size == 4 * n_weights
+    assert simulation.config.timing.model_size == 4 * n_weights
+
+
 # --------------------------------------------------------------------------------- who takes part
 def test_all_stations_every_round_under_full_availability(
     small_dataset: Path, tmp_path: Path
@@ -191,6 +228,31 @@ def test_a_mechanism_that_sees_nobody_selects_nobody(small_dataset: Path) -> Non
         nobody_online(simulation, 1)
         _, rounds = run_rounds(simulation, LOG)
     assert rounds.n_rounds == 2
+
+
+def test_the_counts_are_selections_and_not_answers(
+    small_dataset: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A station that was selected but offline still used its turn. The participation floor of M5
+    compares these counts with its target."""
+    seen: list[tuple[np.ndarray, RoundRecord]] = []
+    real_round = native.play_round
+
+    def watched(simulation, t, params, counts):  # noqa: ANN001, ANN202
+        """Play the round and keep the counts it was given."""
+        given = counts.copy()
+        new_params, record = real_round(simulation, t, params, counts)
+        seen.append((given, record))
+        return new_params, record
+
+    monkeypatch.setattr(native, "play_round", watched)
+    run_rounds(prepared(small_dataset, baseline_config(small_dataset)), LOG)
+    expected = np.zeros(47, dtype=np.int64)
+    for given, record in seen:
+        np.testing.assert_array_equal(given, expected)
+        expected[list(record.selected)] += 1
+    # The test says something only when some selected station did not answer.
+    assert any(len(record.returned) < len(record.selected) for _, record in seen[:-1])
 
 
 def test_the_mechanism_gets_the_counts_of_earlier_rounds(small_dataset: Path) -> None:
@@ -248,6 +310,22 @@ def test_one_broken_update_is_left_out_of_the_average(
     assert "left out the updates of stations [4]" in (tmp_path / "run/log.txt").read_text()
 
 
+def test_the_mechanism_hears_of_every_answer_also_a_broken_one(
+    small_dataset: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``observe`` is about who is reachable, and a station that sent a broken model was."""
+    config = baseline_config(small_dataset, "fl.K=47", "availability.scenario=S0")
+    simulation = prepared(small_dataset, config)
+    break_stations(monkeypatch, {"BHS05"})
+    heard: list[tuple[int, list[int], list[int]]] = []
+    monkeypatch.setattr(
+        simulation.selector, "observe", lambda t, s, r: heard.append((t, list(s), list(r)))
+    )
+    _, record = play_round(simulation, 1, simulation.first_params, np.zeros(47, dtype=np.int64))
+    assert record.rejected == [4]
+    assert heard == [(1, list(range(47)), list(range(47)))]
+
+
 def test_only_broken_updates_carry_the_model_over(
     small_dataset: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -279,6 +357,30 @@ def test_skipped_validation_rounds_stay_empty_except_the_last(
     config = baseline_config(small_dataset, "metrics.eval_every=3")
     NativeEngine(small_dataset).run(config, 0, tmp_path / "run")
     assert read_rounds(tmp_path / "run")["val_ba"].notna().tolist() == [False, False, True, True]
+
+
+def test_a_round_is_scored_on_the_validation_months(small_dataset: Path) -> None:
+    """The scores of a round are those of its new model on the validation rows, and would differ on
+    the test rows. The tuning of M4 leans on it."""
+    simulation = prepared(small_dataset, baseline_config(small_dataset))
+    new_params, record = play_round(
+        simulation, 1, simulation.first_params, np.zeros(47, dtype=np.int64)
+    )
+    set_params(simulation.model, new_params)
+    assert record.validation == score_validation(simulation.model, simulation.data.validation)
+    assert record.validation != score_validation(simulation.model, simulation.data.test)
+
+
+def test_the_summary_keeps_validation_and_test_apart(small_dataset: Path) -> None:
+    """Each final score is that of the final model on the months it is named after."""
+    simulation = prepared(small_dataset, baseline_config(small_dataset))
+    final, rounds = run_rounds(simulation, LOG)
+    scores = summarize(simulation, 0, final, rounds).metrics
+    set_params(simulation.model, final)
+    on_validation = score_validation(simulation.model, simulation.data.validation).ba
+    on_test = score_validation(simulation.model, simulation.data.test).ba
+    assert (scores["overall_val_ba_final"], scores["overall_test_ba"]) == (on_validation, on_test)
+    assert on_validation != on_test
 
 
 def test_the_test_months_are_scored_once_after_the_last_round(
