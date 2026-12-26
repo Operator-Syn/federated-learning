@@ -170,15 +170,16 @@ def utc_now() -> str:
 
 
 def start_provenance(
-    config: ResolvedConfig, seed: int, manifests: Mapping[str, Path]
+    config: ResolvedConfig, seed: int, manifests: Mapping[str, Path], started_at: str
 ) -> dict[str, object]:
-    """Describe a run that is about to start.
+    """Describe a run whose data and settings are ready.
 
     Args:
         config: the resolved run config.
         seed: the run's seed.
         manifests: the data manifests; an empty mapping for a run on made-up data, whose record
             then shows that no data manifest was used.
+        started_at: when the run started, from :func:`utc_now`.
 
     Returns:
         The record, with ``ended_at`` None.
@@ -190,7 +191,7 @@ def start_provenance(
         "condition_id": config.condition_id(),
         "config_hash": config.config_hash(),
         "seed": seed,
-        "started_at": utc_now(),
+        "started_at": started_at,
         "ended_at": None,
         "git": code_version(Path(__file__).resolve()),
         "versions": library_versions(),
