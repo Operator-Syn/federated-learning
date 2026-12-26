@@ -65,13 +65,35 @@ def required_model_size(config: ResolvedConfig) -> int:
     return size
 
 
+def check_station_count(n_train: np.ndarray, n_clients: int) -> None:
+    """Stop when a station is missing or listed twice.
+
+    The deadline is a percentile over all stations and every array is read by position, so one
+    missing station would shift the others and change D without any other sign.
+
+    Args:
+        n_train: training rows per station.
+        n_clients: how many stations the study has (``fl.n_clients``).
+
+    Raises:
+        TimingError: when the two differ.
+    """
+    if len(n_train) != n_clients:
+        raise TimingError(
+            f"got training-row counts for {len(n_train)} stations, but fl.n_clients is "
+            f"{n_clients}; pass one count per station, in client order (0 for a station without "
+            "training rows)"
+        )
+
+
 def build_run_timing(
     config: ResolvedConfig, n_train: np.ndarray, rng: np.random.Generator
 ) -> RunTiming:
     """Draw the station speeds and derive the round times and the deadline.
 
-    Only the ``timing`` section and ``train.local_epochs`` are read, so two configs that differ in
-    their selection mechanism or availability scenario get the same times from the same seed.
+    Only the ``timing`` section, ``train.local_epochs`` and the station count are read, so two
+    configs that differ in their selection mechanism or availability scenario get the same times
+    from the same seed.
 
     Args:
         config: the resolved run config, with ``timing.model_size`` filled in.
@@ -80,8 +102,12 @@ def build_run_timing(
 
     Returns:
         The run's times.
+
+    Raises:
+        TimingError: when the model size is not set or a station is missing.
     """
     model_size = required_model_size(config)
+    check_station_count(n_train, config.fl.n_clients)
     speeds = draw_station_speeds(config.timing, len(n_train), rng)
     round_times = station_round_times(n_train, config.train.local_epochs, speeds, model_size)
     deadline = compute_deadline(round_times, config.timing)
