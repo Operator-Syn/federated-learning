@@ -8,43 +8,101 @@ validation results every round), 3.5.5 (completeness check before analysis, pres
 ```
 runs/<experiment>/<condition_id>/seed_<k>/
   config.resolved.yaml     # full config after overrides
-  provenance.json          # git commit, dirty flag, library versions, start/end time, host, config hash, data manifest hashes
+  provenance.json          # git commit, dirty flag, library versions, start/end time, host, config hash, data manifest hashes (details below)
   availability.npy         # bool [T, 47]
   timing.json              # u, b, d (47 each), D, model size B, n_stations_d_gt_D
   tiers.json               # tier per station, assigned probabilities
   round_times.npy          # noise sensitivity runs only: float [T, 47], d(s, t); row t - 1 is round t
   round_noise.json         # noise sensitivity runs only: level, T, D, late_share, n_stations_ever_late, late_rounds per station
   rounds.parquet           # one row per round (schema below)
-  station_rounds.parquet   # one row per (round, selected station): returned?, reason (ok, unavailable, timeout; timeout only when `timing.timeout_reachable = true`), d(s), train loss, weight used
-  mechanism_state.parquet  # per round per station: r(s,t), queue, probability, as the mechanism has
-  summary.json             # run-level metrics (10-evaluation-metrics-statistics.md)
-  final_model.pt           # optional
-  log.txt
+  station_rounds.parquet   # one row per (round, selected station), schema below
+  mechanism_state.parquet  # one row per (round, station), schema below
+  summary.json             # run-level metrics (10-evaluation-metrics-statistics.md) and final_model_hash
+  final_model.pt           # the final global model's state dict; only with `log.save_final_model`
+  log.txt                  # start, hash of the first model, warnings, end or the reason the run stopped, times in UTC
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
-`exp2_f3ast_K10_rho0.10_S2_3f9a1c`.
+`f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out `timing.model_size`: it follows from the model and
+the features, which are hashed, so a run has the same id before and after its model is built. The size
+itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`.
+
+**A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
+the final name in one step, after every expected file is there and on the disk. A run that was stopped
+leaves only the `unfinished_` folder, and starting it again begins from an empty one. A finished folder is
+never overwritten, whatever the settings, and two processes cannot work in the same one.
+
+With `log.round_level: summary` a run writes `rounds.parquet` and leaves out the other two tables.
+
+`provenance.json` names no person, folder or computer: `host` holds a short code made from the computer's
+name, the system, the processor type and the number of cores. `commit` and `dirty` are null when the code
+is not in a git checkout. `data_manifests` has the SHA-256 of the workbook list, of the clients manifest
+and of the manifest with the hash of every client file.
+
+`summary.json` has `condition_id`, `config_hash`, `seed`, `T`, `D`, `n_stations_d_gt_D` and
+`final_model_hash` (SHA-256 of the final global model's parameters), then every metric field of chapter 10.
+A field that was not computed is null.
 
 ## `rounds.parquet` schema
+
+Stations are positions 0 to 46 in the order of `tiers.json`, and every list is in ascending order. A
+selected station can end in one of four ways, and the lists keep them apart:
+
+- offline: in `unreachable`;
+- online but too late, where late updates are dropped: in `timeouts`, not in `returned`;
+- it answered, but its model holds NaN or infinite values: in `returned` and `rejected`;
+- it answered and its model was averaged: in `returned` and `aggregated`.
+
+The participation rate (Eq 3.17) is computed from `aggregated`.
 
 | Column | Type | Meaning |
 |---|---|---|
 | `round` | int | t = 1..T |
 | `n_checked_in` | int | size of V(t) |
-| `checked_in` | list[int] | V(t) (or empty for availability-blind selectors, with `available_all` kept anyway) |
+| `checked_in` | list[int] | V(t) as the mechanism saw it, so empty for availability-blind selectors |
+| `available_all` | list[int] | V(t), for every selector |
 | `selected` | list[int] | S(t) |
 | `floor_set_size` | int | size of F(t) |
 | `floor_picks` | list[int] | stations taken through the floor |
-| `returned` | list[int] | A(t) |
+| `returned` | list[int] | selected stations that answered with a model |
+| `rejected` | list[int] | returned stations whose model holds NaN or infinite values; left out of the average. Empty in a normal round |
+| `aggregated` | list[int] | A(t), returned minus rejected: the stations whose update was averaged |
 | `timeouts` | list[int] | selected, available, d(s, t) > D (they still return unless `timing.timeout_reachable = true`); d(s, t) = d(s) without noise |
 | `unreachable` | list[int] | selected, not available |
 | `duration` | float | simulated round duration |
 | `cum_time` | float | running total |
 | `val_ba` | float | pooled validation BA after aggregation |
 | `val_recall_below`, `val_recall_usual`, `val_recall_surge` | float | per-class recall |
-| `val_loss` | float | pooled validation loss (unweighted and class-weighted) |
+| `val_loss`, `val_loss_weighted` | float | pooled validation loss, unweighted and class-weighted |
 | `h_r` | float | F3AST selection variance (null for others) |
-| `weight_sum` | float | sum of aggregation weights used |
+| `weight_sum` | float | sum of aggregation weights used; 1 for FedAvg, 0 when nothing was averaged |
+
+A validation column is null in a round where that score was not computed. Missing numbers are always null,
+never NaN, so two runs of one seed give the same bytes.
+
+## `station_rounds.parquet` schema
+
+| Column | Type | Meaning |
+|---|---|---|
+| `round`, `station` | int | t and a selected station |
+| `returned` | bool | the station answered with a model |
+| `reason` | string | `ok` (averaged), `unavailable`, `timeout` (only when `timing.timeout_reachable = true`) or `rejected` |
+| `round_time` | float | d(s, t); d(s) without noise |
+| `train_loss` | float | mean training loss; null when the station did not train or has no training rows |
+| `weight` | float | aggregation weight used, 0 when the update was not averaged |
+
+## `mechanism_state.parquet` schema
+
+| Column | Type | Meaning |
+|---|---|---|
+| `round`, `station` | int | t and one of the 47 stations |
+| `rate` | float | r(s, t) as used in round t (F3AST) |
+| `queue` | float | virtual queue (RBCS-F) |
+| `probability` | float | selection probability (E3CS) |
+| `score` | float | selection score of the stations that were scored |
+| `weight_sum` | float | the round's `weight_sum` again, beside the state that produced it |
+
+A column the mechanism does not have is null. The baseline fills only `weight_sum`.
 
 ## Completeness check (Ch3 3.5.5)
 

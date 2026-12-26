@@ -225,4 +225,24 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "Yes, lock in rows")
 - **Supporting runs:** 60 runs on the validation months, 10 seeds for each way at three learning rates (table in `docs/plan/08-models-and-training.md`); the test months were not used
 
+## 2026-12-26: Baseline selection, averaging and run records built (M3)
+
+- **Date:** 2026-12-26
+- **Decision:** `selection/` has the interface every mechanism follows, the availability-blind baseline (K stations uniformly at random out of all 47) and FedAvg (Eq 3.6), which keeps the global model when nothing was averaged. `logging/` writes the run folder of plan chapter 12. A folder gets its final name only when every file is there, a stopped run never looks complete, and a finished one is never overwritten.
+- **Rejected updates:** a returned model with NaN or infinite values is left out of the average and listed in the round's `rejected` column. The participation rate counts averaged updates only.
+- **Config hash:** `timing.model_size` is no longer part of it, because it follows from the model and the features. Every condition id changes once; no run existed yet.
+- **Assumed:** the entries on selection and run records under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash asked for M3 (Dec 26: "proceed with M3"); the defaults are recorded for Yash
+- **Supporting runs:** `tests/test_selection_*.py` and `tests/test_logging_*.py`, with made-up runs that use the real availability, timing, baseline and averaging but no training
+
+## 2026-12-26: Training rounds and `ambagai run` built (M3)
+
+- **Date:** 2026-12-26
+- **Decision:** `engine/` runs a whole experiment run without any framework (`engine.name=native`): every round it asks the mechanism for K stations, trains the ones that returned, averages them, scores the model on the validation months and records the round. The test months are scored once, after the last round. Who is online and how fast each station is are drawn before round 1, so every mechanism meets the same conditions under one seed.
+- **Three groups of stations:** selected, returned, and averaged. Returned stations set the round's duration; only averaged ones count in the participation rate. They differ when an update is broken (NaN or infinite), which is logged and left out while the run goes on.
+- **Default engine:** stays `flower` (Yash, Dec 26: "Keep Flower as default"). Its adapter follows in its own pull request; until then runs use `engine.name=native`.
+- **Assumed:** the entries on validation loss, scored rounds, prepared data and exact repeats under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash asked for M3 (Dec 26: "proceed with M3"); the defaults are recorded for Yash
+- **Supporting runs:** `tests/test_engine_*.py` on made-up data, and the checkpoint run on the real data: the baseline under S2, K = 10, 150 rounds, seed 0, repeated with identical results. It is one run with untuned settings, so it shows that the system works and says nothing yet about how well.
+
 Entries for later milestones are added in the same format when decisions are made.

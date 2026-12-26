@@ -26,11 +26,11 @@ This study therefore does not propose a new selection algorithm. It takes the po
 
 ```bash
 uv sync --extra dev      # environment from uv.lock, with pytest, ruff, basedpyright and notebooks
-uv sync --extra dev --extra flower   # optionally the default Flower engine (M3 onward)
+uv sync --extra dev --extra flower   # with Flower, for the default engine (its adapter follows in its own pull request)
 uv sync --extra dev --extra nvflare  # optionally NVIDIA FLARE
 make help                # every target, with what it does
 make check               # lint, types, pytest, gate self-tests, spec checks, notebooks, literature — what a commit must pass
-make test                # pytest only (fast, no torch)
+make test                # pytest only (made-up data, no partner data)
 make spec                # build the technical specification PDF
 ```
 
@@ -43,7 +43,7 @@ make spec                # build the technical specification PDF
 | `docs/thesis-additions/` | explanations and draft text for work that may be added to the thesis |
 | `docs/mechanism_review.md` | Objective 1 record: the five criteria against F3AST, RBCS-F and E3CS; filled in M5 |
 | `src/fl_thesis/` | reusable logic behind the notebooks, organised by concern: `workspace` (paths), `runtime` (environment), `data` (generators), `viz` (figures), `eda` (the exploratory analysis). The simulation package lives in `src/ambagai/` |
-| `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, `data/` (`ambagai data build`, `ambagai data report`) at M1, and `availability/` (tiers and scenarios S0 to S4) and `timing/` (station speeds, round time, deadline, round duration) at M2, and `models/` (MLP, LSTM) and `training/` (one station, and the pooled reference) at M3; the selection, engine, metrics, stats, experiments, logging and reporting modules are documented stubs until their milestones. Default engine: `flower`, with `native` and `nvflare` selectable through `engine.name` |
+| `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, `data/` (`ambagai data build`, `ambagai data report`) at M1, and `availability/` (tiers and scenarios S0 to S4) and `timing/` (station speeds, round time, deadline, round duration) at M2, and `models/` (MLP, LSTM), `training/` (one station, and the pooled reference), `selection/` (the interface, the baseline and FedAvg) `logging/` (run folders) and `engine/` (the training rounds and `ambagai run`) at M3; the adapted mechanisms and the remaining metrics, stats, experiments and reporting modules are documented stubs until their milestones. Default engine: `flower`; its adapter follows in its own pull request, and until then runs use `engine.name=native` |
 | `configs/` | simulation configuration: `base.yaml` holds every default, with scenario, mechanism, model and experiment overlays alongside it |
 | `tests/` | pytest suite: config schema, loader, derived values, registry, CLI and `.gitignore` coverage |
 | `notebooks/` | workspace; cells hold configuration and calls only, and outputs are stripped before commit |
@@ -101,15 +101,15 @@ is missing.
 
 ### Milestone commands
 
-The CLI verbs below already exist (`ambagai --help`); from M2 onward a command exits 1 with the
-milestone named until that milestone lands. `make check` and `make test` are real from M0.
+The CLI verbs below already exist (`ambagai --help`); a command that is not built yet exits 1 and
+names its milestone. `make check` and `make test` are real from M0.
 
 | Milestone | Command |
 |---|---|
 | M0 Scaffold | `uv sync --extra dev && make check`; `ambagai config show --experiment exp1` |
 | M1 Data pipeline | `ambagai data build` then `ambagai data report` |
 | M2 Availability and timing | `make test` (availability and timing tests) |
-| M3 Models, training, engine, baseline | `ambagai run --config configs/experiments/exp1.yaml --seed 0` |
+| M3 Models, training, engine, baseline | after `ambagai data build`: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set engine.name=native --set availability.scenario=S2` |
 | M4 First results | `ambagai exp tuning`, `ambagai exp pilot`, `ambagai validate check1`, `ambagai exp exp1`, `ambagai results check --experiment exp1` |
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results collect --experiment exp3`, `ambagai results report --experiment exp3` |
