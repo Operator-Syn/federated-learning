@@ -124,11 +124,12 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decided by:** Yash (Dec 26: "The count we do not change anything because that is their counts which is from real data that is what they inputted")
 - **Supporting runs:** the default build's data outputs are unchanged; the quality report lists the counts under "For information"
 
-## 2026-12-26: Evidence for checkpoint CP1 (M1, issue #110)
+## 2026-12-26: Checkpoint CP1 is met (M1, issue #110)
 
 - **Date:** 2026-12-26
-- **Decision:** none; this entry records the evidence for the acceptance points. Every point below was checked from a clean clone with the 31 workbooks. The checkpoint stays open, because Yash has not looked over the tables yet.
-- **Checked by:** a separate check of the merged pipeline and the EDA notebook. Yash's look at the tables is still to come.
+- **Decision:** CP1 is met and M1 is complete. Every acceptance point below was checked from a clean clone with the 31 workbooks, and Yash looked over the M1 tables (T-data-1 to T-data-3) on Dec 26 and confirmed that they look right.
+- **Decided by:** Yash (Dec 26: "They look right")
+- **Checked by:** a separate check of the merged pipeline and the EDA notebook, then Yash's look at the tables.
 
 | Point | Result | Where it is proved |
 |---|---|---|
