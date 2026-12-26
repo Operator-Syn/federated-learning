@@ -144,4 +144,13 @@ This log records each decision with the date, what was decided, who decided it, 
 
 - **Supporting runs:** the clean-clone build and data report, with the same tables as the working copy; the EDA notebook, whose counts agree with the data report
 
+## 2026-12-26: Station timing built with the plan's default values (M2)
+
+- **Date:** 2026-12-26
+- **Decision:** `src/ambagai/timing/` draws each station's time per sample and bandwidth once per run, and computes the round time (Eq 3.15), the deadline (Eq 3.16), the round duration (Eq 3.20) and the number of stations slower than the deadline. It takes a random generator and never reads the mechanism, the scenario or the tiers, so both approaches get the same times from the same seed.
+- **Defaults used, still open for Yash:** the medians are 1.0 for both time per sample and bandwidth (Q7), and a reachable station slower than the deadline still returns (Q18, `timing.timeout_reachable: false`). Both are config settings. What each one changes in the results is written under Q7 and Q18 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Assumed:** the timing entries under 2026-12-26 in the same file ("Raised during implementation").
+- **Decided by:** Yash asked for M2 (Dec 26: "Start M2 now"); the default values are the plan's
+- **Supporting runs:** `tests/test_timing_draws.py`, `tests/test_timing_round_time.py`, `tests/test_timing_run.py`
+
 Entries for later milestones are added in the same format when decisions are made.
