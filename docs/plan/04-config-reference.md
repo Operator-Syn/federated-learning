@@ -113,7 +113,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `timing.per_round_jitter` | `0.0` (times fixed for the run) | `0.0` | Yash Dec 20 (Q4): keep fixed speeds; report stations with d(s) > D per seed |
 | `timing.timeout_reachable` | `false` (every reachable selected station returns; round time capped at D by Eq 3.20) | `false`, `true` | Ch3 3.4.1, 3.4.4 (`OPEN` Q18 for stations with d(s) > D) |
 | `timing.empty_round_duration` | `deadline` | `deadline`, `zero` | `ASSUMPTION` |
-| `timing.trace_file` | `null` | path | Ch3 3.4.9 trace option |
+| `timing.trace_file` | `null` | path of a CSV with the columns `time_per_sample` and `bandwidth`, one device per row, at least as many rows as stations; required by `timing.option: trace` | Ch3 3.4.9 trace option (file format `ASSUMPTION`) |
 
 ## model and local training (Ch3 3.4.7, Table 3.3)
 
