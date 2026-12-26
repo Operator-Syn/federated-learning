@@ -22,21 +22,29 @@ LEVEL_WORDS = {BELOW_USUAL: "below usual", USUAL: "usual", SURGE: "surge"}
 # ---------------------------------------------------------------------------------- tables
 def markdown_table(frame: pd.DataFrame, decimals: int = 1) -> str:
     """Render a table as Markdown, counts with thousands separators and floats rounded."""
-    text = frame.map(lambda value: format_value(value, decimals)).to_markdown(
-        index=False, disable_numparse=True
-    )
-    return clamp_separators(text)
+    text = frame.map(lambda value: format_value(value, decimals))
+    header, _, *body = text.to_markdown(index=False, disable_numparse=True).split("\n")
+    return "\n".join([header, separator_row(text), *body])
 
 
-def clamp_separators(table: str, widest: int = 40) -> str:
-    """Shorten the dashes under the header of a Markdown table to ``widest`` per column.
+def separator_row(text: pd.DataFrame) -> str:
+    """Build the dashes under the header of a Markdown table of strings.
 
-    Pandoc sizes PDF columns from these dashes, so one very long cell would otherwise squeeze
-    every other column in the ``make eda`` snapshot.
+    Pandoc sizes PDF columns from these dashes, so each column gets the width its content needs.
     """
-    header, separator, *body = table.split("\n")
-    columns = [f":{'-' * min(max(len(c) - 1, 3), widest)}" for c in separator.strip("|").split("|")]
-    return "\n".join([header, "|" + "|".join(columns) + "|", *body])
+    widths = [column_width(str(name), text.iloc[:, i]) for i, name in enumerate(text.columns)]
+    return "|" + "|".join(f":{'-' * width}" for width in widths) + "|"
+
+
+def column_width(name: str, cells: pd.Series, widest: int = 40) -> int:
+    """Return the dashes a column needs: its longest cell, or the longest part of its name.
+
+    A name may break at a space or after an underscore, so a long one doesn't take room from the
+    other columns. ``widest`` keeps one very long cell from squeezing them.
+    """
+    parts = name.replace("_", "_ ").split()
+    longest = max((len(piece) for piece in [*parts, *cells]), default=0)
+    return min(max(longest, 3), widest)
 
 
 def format_value(value: object, decimals: int = 1) -> str:
