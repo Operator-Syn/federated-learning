@@ -73,8 +73,8 @@ another number than K (or than all candidates when there are fewer than K).
 ## Run unit
 
 `engine.run(cfg, seed, out_dir)` runs one condition for one seed and writes one run folder. The command is
-`ambagai run --config configs/experiments/exp1.yaml --seed 0 --set engine.name=native`. The setting is needed until
-the Flower adapter exists (T-ENG-06), because `flower` is the default engine. The experiment planner expands a YAML into (condition, seed) jobs, skips jobs whose run folder already has a complete
+`ambagai run --config configs/experiments/exp1.yaml --seed 0 --set engine.name=native`. `flower` is the
+default engine; its adapter (T-ENG-06) follows in its own pull request, and runs use `engine.name=native` until then. The experiment planner expands a YAML into (condition, seed) jobs, skips jobs whose run folder already has a complete
 `summary.json` with the same config hash, and runs the rest in a process pool.
 
 ## Size of the job list (default settings)
