@@ -64,6 +64,15 @@ def test_local_differs_between_stations_rounds_and_seeds() -> None:
     assert len(draws) == len(keys)
 
 
+def test_local_changes_when_only_the_station_or_only_the_round_changes() -> None:
+    """In round 2 stations 0, 1 and 46 differ; station 1 differs between rounds 1, 2 and 150."""
+    streams = derive_streams(0)
+    same_round = {tuple(streams.local(station, 2).random(3)) for station in (0, 1, 46)}
+    same_station = {tuple(streams.local(1, round_number).random(3)) for round_number in (1, 2, 150)}
+    assert len(same_round) == 3
+    assert len(same_station) == 3
+
+
 @pytest.mark.parametrize("seed", [-1, 1.5, "3", None])
 def test_bad_seed_is_named(seed: object) -> None:
     """A seed that is negative or not a whole number is refused with the word ``seed``."""
