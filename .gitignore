@@ -31,6 +31,8 @@ runs/
 !data/reference/*.csv
 !results/
 !results/*.csv
+# M1 data tables (T-data-1 to T-data-3) are derived from partner records, one row per station
+results/tables/
 *.npy
 *.npz
 *.parquet
