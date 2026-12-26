@@ -121,7 +121,8 @@ def test_prediction_ignores_dropout_and_names_the_highest_score() -> None:
         assert first.tolist() == predict(model, examples).tolist()
         scores = model(*(torch.from_numpy(values) for values in examples.inputs))
         assert first.tolist() == scores.argmax(dim=1).tolist()
-        assert np.array_equal(class_scores(model, examples), scores.detach().numpy())
+        # torch runs the LSTM through another routine without gradients, so rounding may differ
+        assert np.allclose(class_scores(model, examples), scores.detach().numpy(), atol=1e-6)
 
 
 @pytest.mark.parametrize("name", ["mlp", "lstm"])
