@@ -439,6 +439,7 @@ def run(
             "--out-dir", help="Run folder. Default: runs/<config name>/<condition>/seed_<seed>."
         ),
     ] = None,
+    verbose: VerboseOption = False,
 ) -> None:
     """Run one federated simulation for a config and seed.
 
@@ -450,6 +451,7 @@ def run(
         seed: the seed for this run (``--seed``).
         set_: ``key=value`` overrides (``--set``).
         out_dir: the run folder (``--out-dir``).
+        verbose: also show the log on the screen as the run goes on (``--verbose``).
 
     Raises:
         typer.Exit: with ``EXIT_USAGE`` when a setting or the run folder cannot be used,
@@ -476,21 +478,47 @@ def run(
         EvaluationError,
         ProvenanceError,
     )
-    setting_errors = (RunFolderError, ScenarioError, TimingError, TrainingError)
+    setting_errors = (ScenarioError, TimingError, TrainingError)
 
     resolved = _resolve(None, config, set_)
     root = Path.cwd()
+    if verbose:
+        show_on_screen(logging.INFO)
     try:
         engine = build_engine(resolved, root)
         folder = choose_run_folder(resolved, seed, config.stem, root, out_dir)
-        summary = engine.run(resolved, seed, folder)
     except NotImplementedError as error:
         _fail(str(error), EXIT_NOT_IMPLEMENTED)
-    except data_errors as error:
-        _fail(str(error), EXIT_DATA)
-    except setting_errors as error:
+    except RunFolderError as error:
         _fail(str(error), EXIT_USAGE)
+    try:
+        summary = engine.run(resolved, seed, folder)
+    except RunFolderError as error:
+        # Said without a log, because the folder may be another run's.
+        _fail(str(error), EXIT_USAGE)
+    except NotImplementedError as error:
+        _fail(_with_log(error, folder), EXIT_NOT_IMPLEMENTED)
+    except data_errors as error:
+        _fail(_with_log(error, folder), EXIT_DATA)
+    except setting_errors as error:
+        _fail(_with_log(error, folder), EXIT_USAGE)
     _echo_run_summary(summary, folder)
+
+
+def _with_log(error: Exception, folder: Path) -> str:
+    """Add to an error's message where the log of the stopped run is.
+
+    Args:
+        error: what stopped the run.
+        folder: the run's final folder.
+
+    Returns:
+        The message, with a second line when there is a log.
+    """
+    from ambagai.logging.run_folder import log_of_stopped_run
+
+    log = log_of_stopped_run(folder)
+    return str(error) if log is None else f"{error}\nlog: {log}"
 
 
 def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
