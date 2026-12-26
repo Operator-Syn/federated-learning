@@ -15,7 +15,9 @@ workbook changes later. The next ``data build`` applies the entry and reruns the
 
 from __future__ import annotations
 
+import logging
 import math
+from dataclasses import asdict
 from pathlib import Path
 
 import pandas as pd
@@ -29,7 +31,11 @@ from ambagai.data.corrections import (
     record_correction,
     today,
 )
+from ambagai.data.ingest import medicine_from_filename
 from ambagai.data.paths import DataPaths
+from ambagai.logging.events import log_event
+
+_LOG = logging.getLogger(__name__)
 
 CELLS_FILE = "cells.parquet"
 
@@ -112,6 +118,33 @@ def corrections_path(config: ResolvedConfig, paths: DataPaths) -> Path:
     return find_corrections_file(paths.raw, name) or paths.raw / name
 
 
+def _decision_facts(decision: Correction) -> dict[str, object]:
+    """Give a decision's fields, with the medicine in place of the workbook's file name."""
+    facts: dict[str, object] = asdict(decision)
+    return {"medicine": medicine_from_filename(Path(str(facts.pop("workbook")))), **facts}
+
+
+def _log_decision(decision: Correction, replaced: Correction | None) -> None:
+    """Log a decision, and the earlier one about the same cell that it takes the place of.
+
+    The corrections file keeps only the newest decision per cell, so the log is where an earlier
+    one can still be read.
+
+    Args:
+        decision: the new decision.
+        replaced: the earlier one, or None.
+    """
+    facts = _decision_facts(decision)
+    log_event(
+        _LOG,
+        "decision_recorded",
+        f"{facts['medicine']}, {decision.sheet}!{decision.cell}: {decision.action}"
+        + (", in place of an earlier decision" if replaced else ""),
+        decision=facts,
+        replaced=_decision_facts(replaced) if replaced else None,
+    )
+
+
 def record_decision(
     config: ResolvedConfig,
     root: Path,
@@ -157,5 +190,6 @@ def record_decision(
         note=note,
     )
     path = corrections_path(config, paths)
-    record_correction(path, decision)
+    replaced = record_correction(path, decision)
+    _log_decision(decision, replaced)
     return path, decision

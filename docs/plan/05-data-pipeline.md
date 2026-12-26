@@ -20,6 +20,11 @@ Source: Ch3 3.3 to 3.3.3, Table 3.1, Appendix A, `data-check/` scripts, EDA prom
 Each stage writes Parquet plus a small JSON manifest (row counts, config hash, input hashes) so later
 stages can skip work when nothing changed. `ambagai data build` runs the chain.
 
+Each build also writes a log (chapter 12, "Event log"): why each stage ran or was reused, how many rows went in,
+how many were left out and for which reason, down to the training rows per station. The numbers add up from the
+workbooks to the station files. A reused stage is described from its files, so the log of any build explains the
+data on the disk. The cleaning log stays the list of checks.
+
 Superseded reference outputs: `reference/data-check-outputs/tiers.txt`, `station_zero_share.txt`,
 `demand_levels.txt`, `surge.txt` and `label_rules.txt` come from older windows or label rules (for example
 tier shares 0.880 / 0.794 / 0.477). Do not use them as regression targets; use the expected counts below,

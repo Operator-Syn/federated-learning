@@ -12,6 +12,7 @@ import numpy as np
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.timing.draws import StationSpeeds, TimingError, draw_station_speeds
+from ambagai.timing.events import log_deadline, log_speeds
 from ambagai.timing.round_time import (
     compute_deadline,
     slower_than_deadline,
@@ -111,4 +112,7 @@ def build_run_timing(
     speeds = draw_station_speeds(config.timing, len(n_train), rng)
     round_times = station_round_times(n_train, config.train.local_epochs, speeds, model_size)
     deadline = compute_deadline(round_times, config.timing)
-    return RunTiming(speeds, round_times, deadline, model_size)
+    timing = RunTiming(speeds, round_times, deadline, model_size)
+    log_speeds(speeds, config.timing)
+    log_deadline(timing, config.timing)
+    return timing
