@@ -82,6 +82,8 @@ def test_a_chosen_folder_wins_and_log_dir_may_be_absolute(tmp_path: Path) -> Non
     assert choose_run_folder(config, 1, "exp1", tmp_path, chosen) == chosen
     standard = choose_run_folder(config, 1, "exp1", tmp_path, None)
     assert standard == tmp_path / "runs/exp1" / config.condition_id() / "seed_1"
-    elsewhere = ResolvedConfig.model_validate({"log": {"dir": "/data/out"}})
-    path = choose_run_folder(elsewhere, 1, "exp1", tmp_path, None)
-    assert path.is_relative_to("/data/out/exp1")
+    # A real absolute path of this system: "/data" is not absolute on Windows.
+    elsewhere = tmp_path / "elsewhere"
+    config = ResolvedConfig.model_validate({"log": {"dir": str(elsewhere)}})
+    path = choose_run_folder(config, 1, "exp1", tmp_path / "root", None)
+    assert path.is_relative_to(elsewhere / "exp1")
