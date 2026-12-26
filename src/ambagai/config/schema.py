@@ -121,7 +121,7 @@ class QualityConfig(_Section):
     count_fields: list[Literal["registered", "allocation"]] = Field(
         default_factory=lambda: ["registered", "allocation"]
     )
-    count_ratio: float = Field(default=10.0, gt=1)
+    count_ratio: float = Field(default=5.0, gt=1)
     count_min_value: float = Field(default=20.0, ge=0)
     count_min_history: int = Field(default=6, ge=1)
     station_min_block_share: float = Field(default=0.5, gt=0, le=1)
