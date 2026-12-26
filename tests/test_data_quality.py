@@ -35,7 +35,7 @@ from ambagai.data.decide import record_decision
 from ambagai.data.ingest import IngestError, sha256_of
 from ambagai.data.pipeline import build
 from ambagai.data.quality import QualityError, far_above_usual
-from ambagai.data.quality_run import relax_reference_checks
+from ambagai.data.quality_run import PreparedCells, relax_reference_checks
 from tests.synthetic_workbooks import fake_stations, write_workbook
 
 MEDICINES = ("Med A 10mg", "Med B 5mg")
@@ -161,12 +161,14 @@ def test_far_above_usual_judges_each_series_against_its_own_months() -> None:
 
         flagged when v > ratio x M and v >= min_value
 
-    With the defaults (ratio 10, min_value 20) and M = 5, a month is flagged above 50.
+    With the defaults (ratio 5, min_value 20) and M = 5, a month is flagged above 25.
     """
     rule = QualityConfig()
     flagged, judged = far_above_usual(np.array([5.0] * 8 + [60.0]), rule)
     assert flagged.tolist() == [False] * 8 + [True] and judged.all()
     # 15 is fifteen times a usual level of 1, but below the minimum of 20, so it is not flagged.
+    flagged, _ = far_above_usual(np.array([5.0] * 8 + [25.0]), rule)
+    assert not flagged.any()  # exactly 5 x the usual level is not above it
     flagged, _ = far_above_usual(np.array([1.0] * 8 + [15.0]), rule)
     assert not flagged.any()
 
@@ -249,10 +251,12 @@ def test_two_entries_for_one_cell_are_refused(tmp_path: Path) -> None:
         load_corrections(path)
 
 
-def test_no_corrections_leave_the_cell_table_untouched() -> None:
-    """With nothing to apply the same table comes back, so outputs stay identical."""
-    cells = pd.DataFrame({"file": ["x.xlsx"]})
-    accept = Correction("x.xlsx", SHEET, "A1", "1", "accept", "2026-01-01")
+def test_no_corrections_leave_the_cell_table_untouched(workspace: Workspace) -> None:
+    """With nothing to change the same table comes back, so outputs stay identical."""
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    cells = pd.read_parquet(root / "data" / "interim" / "cells.parquet")
+    accept = Correction(f"{MEDICINES[0]} V2.xlsx", SHEET, SLIP_CELL, "500", "accept", "2026-01-01")
     for corrections in ([], [accept]):
         out, applied = apply_corrections(cells, corrections)
         assert out is cells and applied == []
@@ -275,6 +279,10 @@ def test_a_build_without_corrections_reports_none_and_flags_the_slip(workspace: 
     assert found["corrections file"] == "none found"
     markdown = (root / "data" / "processed" / "quality_report.md").read_text()
     assert "none found in the dataset folder" in markdown and "by station tier" in markdown
+    # Counts are used as entered: a high one is information, not something waiting to be fixed.
+    assert "kept as entered" in slips[0]["message"]
+    information = markdown.split("## For information")[1]
+    assert SLIP_CELL in information and "## To look at\n\nNone." in markdown
     window = pd.read_parquet(root / "data" / "interim" / "window.parquet")
     assert window["registered"].max() == SLIP["value"]
 
@@ -423,17 +431,118 @@ def test_a_renamed_workbook_is_named_with_what_to_do(workspace: Workspace) -> No
         build(config(overrides), root, strict=False)
 
 
-def test_reference_failures_become_skips_only_after_a_value_changed() -> None:
-    """Confirmed corrections can move totals; checks on the raw workbooks still assert."""
+def _relaxed(fields: dict[tuple[str, str, str], str]) -> list[str]:
+    """Statuses after relaxing a log of four failed checks, given what the corrections changed.
+
+    Args:
+        fields: Entry key to the cell-table column each applied correction changed.
+
+    Returns:
+        The statuses of: a raw-cell total, a window count total, the window cell count and a
+        label total, in that order.
+    """
     log = CheckLog()
     log.expect("ingest", "raw cells", 10, 9)
-    log.expect("window", "total", 10, 9)
-    log.expect("window", "other", 1, 1)
-    relax_reference_checks(log, 0)
-    assert [c.status for c in log.checks] == [FAIL, FAIL, PASS]
-    relax_reference_checks(log, 1)
-    assert [c.status for c in log.checks] == [FAIL, SKIP, PASS]
-    assert "1 confirmed correction(s)" in log.checks[1].note
+    log.expect("window", "registered positive", 10, 9)
+    log.expect("window", "window cells", 10, 9)
+    log.expect("labels", "labelled targets train/val/test", 10, 9)
+    log.expect("window", "medicines", 2, 2)
+    applied = [
+        Correction(wb, sheet, cell, "1", "correct", "2026-01-01", value="2")
+        for wb, sheet, cell in fields
+    ]
+    relax_reference_checks(log, PreparedCells(pd.DataFrame(), None, applied, applied, [], fields))
+    return [c.status for c in log.checks]
+
+
+def test_only_count_totals_are_skipped_after_a_count_correction() -> None:
+    """A count correction can move count totals, nothing else, so nothing else is skipped."""
+    assert _relaxed({}) == [FAIL, FAIL, FAIL, FAIL, PASS]
+    key = ("x.xlsx", SHEET, "G4")
+    assert _relaxed({key: "registered_raw"}) == [FAIL, SKIP, FAIL, SKIP, PASS]
+    # After a header or station correction every check stays an assertion.
+    assert _relaxed({key: "registered_raw", ("x.xlsx", SHEET, "A1"): "header"}) == [
+        FAIL,
+        FAIL,
+        FAIL,
+        FAIL,
+        PASS,
+    ]
+
+
+def test_a_count_correction_does_not_hide_a_wrong_header(workspace: Workspace) -> None:
+    """A wrong month in a header still stops the build after an unrelated count correction."""
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    record_decision(
+        config(overrides), root, f"{MEDICINES[0]} V2.xlsx", SLIP_CELL, value="5", note="made-up"
+    )
+    edit_cell(root / "data" / "raw" / f"{MEDICINES[1]} V2.xlsx", "J1", "March 2024")
+    with pytest.raises(QualityError, match=r"J1 reads 'March 2024'.*did you mean 'February 2024'"):
+        build(config(overrides), root, strict=False)
+
+
+def test_a_corrected_header_must_be_readable_and_inside_the_window(workspace: Workspace) -> None:
+    """A slip inside a header correction is refused instead of dropping the block's rows."""
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    workbook = f"{MEDICINES[1]} V2.xlsx"
+    record_decision(config(overrides), root, workbook, "A1", value="January 2052", note="x")
+    with pytest.raises(QualityError, match="A1 reads 'January 2052'.*outside the study window"):
+        build(config(overrides), root, strict=False)
+    record_decision(config(overrides), root, workbook, "A1", value="Jnauary 2024", note="x")
+    with pytest.raises(QualityError, match="cannot be read"):
+        build(config(overrides), root, strict=False)
+
+
+def test_a_corrected_count_is_judged_again(workspace: Workspace) -> None:
+    """Text in a count correction is refused; a corrected value still far above stays listed."""
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    workbook = f"{MEDICINES[0]} V2.xlsx"
+    record_decision(config(overrides), root, workbook, SLIP_CELL, value="9O", note="made-up")
+    with pytest.raises(QualityError, match=f"{SLIP_CELL} reads '9O'.*not a number"):
+        build(config(overrides), root, strict=False)
+    record_decision(config(overrides), root, workbook, SLIP_CELL, value="400", note="made-up")
+    build(config(overrides), root, strict=False)
+    [flag] = flags_of(root, "far_above_usual")
+    assert (flag["cell"], flag["value"], flag["status"]) == (SLIP_CELL, "400", "open")
+
+
+def test_an_accepted_cell_stops_the_build_when_the_workbook_changes(
+    workspace: Workspace,
+) -> None:
+    """A re-sent workbook must not inherit an old decision about a cell that now differs."""
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    record_decision(
+        config(overrides), root, f"{MEDICINES[0]} V2.xlsx", SLIP_CELL, value=None, note="made-up"
+    )
+    edit_cell(root / "data" / "raw" / f"{MEDICINES[0]} V2.xlsx", SLIP_CELL, 900)
+    with pytest.raises(
+        CorrectionError, match=f"accept entry for .*{SLIP_CELL} expects '500'.*'900'"
+    ):
+        build(config(overrides), root, strict=False)
+
+
+def test_a_corrections_file_that_is_not_yaml_names_the_file_and_line(tmp_path: Path) -> None:
+    """A syntax error is a short message, not a traceback."""
+    path = tmp_path / "corrections.yaml"
+    path.write_text("corrections:\n  - workbook: a.xlsx\n    cell: [G4\n")
+    with pytest.raises(CorrectionError, match=r"corrections.yaml, line \d+:"):
+        load_corrections(path)
+
+
+def test_a_station_listed_twice_in_a_block_stops_with_both_cells(workspace: Workspace) -> None:
+    """One station typed as another: both cells are named, with the station the block lacks."""
+    root, overrides = workspace
+    stations = fake_stations()
+    edit_cell(root / "data" / "raw" / f"{MEDICINES[1]} V2.xlsx", "A5", stations[0])
+    with pytest.raises(QualityError) as error:
+        build(config(overrides), root, strict=False)
+    message = str(error.value)
+    assert "A4 reads" in message and "A5 reads" in message
+    assert "appears twice" in message and repr(stations[1]) in message
 
 
 # --------------------------------------------------------------------------- command line
