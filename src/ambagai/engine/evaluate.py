@@ -22,7 +22,7 @@ from ambagai.metrics.balanced_accuracy import (
     missing_levels,
 )
 from ambagai.models.base import Classifier
-from ambagai.training.predict import predict, class_scores
+from ambagai.training.predict import class_scores, predict
 from ambagai.training.stations import PooledExamples
 
 
