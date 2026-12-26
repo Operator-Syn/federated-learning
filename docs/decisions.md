@@ -48,7 +48,7 @@ This log records each decision with the date, what was decided, who decided it, 
 ## 2026-12-26: M1 data pipeline built
 
 - **Date:** 2026-12-26
-- **Decision:** `ambagai data build` runs plan stages 1 to 10 (ingest, clean, relabel, window, labels, features, splits, clients, checks) and `ambagai data report` writes T-data-1, T-data-2 and T-data-3. The default label variant (registered, six positive months, zero excluded) and the allocation variant reproduce `docs/plan/reference/ch3_labels_now_output.txt` (8,009 / 2,058 / 2,066 and 8,013 / 2,094 / 2,068), and all 46 expected-count checks from plan chapter 05 pass on the 31 workbooks listed in `data/lrd-manifest.json`.
+- **Decision:** `ambagai data build` runs plan stages 1 to 10 (ingest, clean, relabel, window, labels, features, splits, clients, checks) and `ambagai data report` writes T-data-1, T-data-2 and T-data-3. The default label variant (registered, six positive months, zero excluded) and the allocation variant reproduce `docs/plan/reference/ch3_labels_now_output.txt` (8,009 / 2,058 / 2,066 and 8,013 / 2,094 / 2,068), and all 48 expected-count checks from plan chapter 05 pass on the 31 workbooks listed in `data/lrd-manifest.json`.
 - **Assumed:** the choices listed under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md` ("Raised during implementation").
 - **Decided by:** Yash asked for M1 (Dec 26); the label rules are his Dec 20 answers already in the plan
 - **Supporting runs:** `ambagai data build` cleaning log (`data/processed/cleaning_log.md`, local only) and `tests/test_data_real.py`, which runs the four reference label variants when the workbooks are on disk
@@ -66,5 +66,12 @@ This log records each decision with the date, what was decided, who decided it, 
 - **Decision:** `pandas-stubs` joins the `dev` extra so that `make typecheck` can check the pandas-based data code. Without the stubs basedpyright reads pandas as untyped and reports about 130 false errors. One existing line in `src/fl_thesis/data/label.py` gained a `cast` so it passes with the stubs; its behaviour is unchanged.
 - **Decided by:** Recorded for Yash in the M1 pull request
 - **Supporting runs:** `make check`
+
+## 2026-12-26: Medicine groups confirmed; Clonidine 150 mg is 150 mcg
+
+- **Date:** 2026-12-26
+- **Decision:** The five therapeutic groups in plan chapter 05 are right as they stand (Q14), so `data/reference/medicine_groups.csv` is no longer an assumption. "Clonidine 150mg" in the workbook name is a typo for 150 mcg: the file shows it as "Clonidine 150mcg" in `display_name`, and the workbook's own spelling stays the medicine key (as "Captorpil 25mg" does), so files still match and no count, label or feature changes.
+- **Decided by:** Yash (Dec 26: "Yes, they're right"; "then it's a typo")
+- **Supporting runs:** none (reference data)
 
 Entries for later milestones are added in the same format when decisions are made.
