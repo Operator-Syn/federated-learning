@@ -27,10 +27,6 @@ def log_model(model: Classifier, config: ModelConfig, shape: InputShape) -> None
         config: the ``model`` section.
         shape: sizes of the input views.
     """
-    # A Flower station builds a model for every round it trains in. Without this check it would
-    # copy and hash the weights each time, for an event that nobody keeps.
-    if not _LOG.isEnabledFor(logging.INFO):
-        return
     n_parameters = count_parameters(model)
     log_event(
         _LOG,
