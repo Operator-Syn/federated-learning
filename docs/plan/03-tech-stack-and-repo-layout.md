@@ -79,7 +79,7 @@ thesis-fl-sim/
     availability/ tiers.py scenarios.py markov.py
     timing/       draws.py round_time.py
     models/       base.py inputs.py mlp.py lstm.py build.py torch_seed.py params.py
-    training/     prepared.py stations.py examples.py class_weights.py sgd.py local.py centralized.py predict.py
+    training/     prepared.py stations.py examples.py class_weights.py loss_divisors.py sgd.py local.py centralized.py predict.py
     selection/    base.py baseline.py f3ast.py rbcs_f.py e3cs.py floor.py aggregators.py
     engine/       launch.py simulation.py round_steps.py run.py native.py flower_adapter.py flower/ conditions.py rounds.py updates.py evaluate.py determinism.py seeds.py
     metrics/      participation.py balanced_accuracy.py threshold.py duration.py
