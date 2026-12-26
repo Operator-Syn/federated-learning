@@ -19,7 +19,7 @@ import pytest
 
 from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import ResolvedConfig
-from ambagai.engine import flower_adapter
+from ambagai.engine import flower_adapter, updates
 from ambagai.engine.flower.grid import SimulationStoppedError, WaitingGrid
 from ambagai.engine.flower.messages import (
     StationFailedError,
@@ -158,6 +158,27 @@ def test_a_broken_update_is_rejected_and_the_run_goes_on(
     assert all(len(stations) == 46 for stations in rounds["aggregated"])
     assert np.isfinite(rounds["val_loss"]).all()
     assert "left out the updates of stations [4]" in (tmp_path / "run/log.txt").read_text()
+
+
+def test_a_mechanism_learns_the_same_from_a_broken_station_on_both_engines(
+    small_dataset: Path,
+    tmp_path: Path,
+    in_process: InProcessSimulation,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The mechanism hears that station 4 answered, gets its earlier selections and gives it no
+    weight. Its logged state is the same, so nothing about that depends on the engine."""
+    monkeypatch.setattr(updates, "local_train", breaks_at_bhs05)
+    everyone_online = ("fl.K=20", "fl.T=5", "availability.scenario=S0")
+    with registered_stand_in():
+        stand_in = (f"selection.mechanism={STAND_IN}", "selection.floor.rho=0")
+        overrides = (*everyone_online, *stand_in)
+        native, flower = tmp_path / "native", tmp_path / "flower"
+        NativeEngine(small_dataset).run(config_for(small_dataset, "native", *overrides), 3, native)
+        engine = FlowerEngine(small_dataset, train=breaks_at_bhs05)
+        engine.run(config_for(small_dataset, "flower", *overrides), 3, flower)
+    assert differing_files(native, flower) <= ENGINE_FILES
+    assert pd.read_parquet(flower / "rounds.parquet")["rejected"].map(len).sum() > 0
 
 
 def test_a_station_without_rows_has_no_say_on_either_engine(
