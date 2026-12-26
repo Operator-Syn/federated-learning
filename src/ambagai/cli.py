@@ -7,7 +7,7 @@ message naming the milestone that implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
-cannot use).
+cannot use), 130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -34,6 +34,7 @@ from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.command_log import LogFolderError, command_log
 from ambagai.logging.outputs import show_on_screen
+from ambagai.stop_signal import stops_in_good_order
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
@@ -51,6 +52,19 @@ results_app = typer.Typer(
     help="Check, collect and report experiment results.", no_args_is_help=True
 )
 validate_app = typer.Typer(help="Validation checks 1 to 4 (Ch3 3.5.5).", no_args_is_help=True)
+
+
+@app.callback()
+def every_command(ctx: typer.Context) -> None:
+    """Have the computer's stop signal end every command in good order, with the reason in its log.
+
+    Args:
+        ctx: what Typer knows about this use of the program. It closes what is given to it when the
+            command ends, however that happens.
+    """
+    ctx.with_resource(stops_in_good_order())
+
+
 app.add_typer(config_app, name="config")
 app.add_typer(data_app, name="data")
 app.add_typer(results_app, name="results")
