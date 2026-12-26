@@ -7,9 +7,10 @@ Design rules
 * Every key has its documented default, so ``ResolvedConfig()`` is the full default config
   (``configs/base.yaml`` repeats the same defaults and a test keeps them in step).
 * Keys whose valid values are *pluggable* (mechanism, model, engine, timing option, scenario,
-  label series, scaling, deadline rule) are validated against the live registries in
-  :mod:`ambagai.config.registry`, so a new option is one registry entry and the error message
-  lists every valid option. Keys with a fixed value set use ``Literal`` (the message lists them).
+  label series, scaling, deadline rule, class weights, loss reduction) are validated against the
+  live registries in :mod:`ambagai.config.registry`, so a new option is one registry entry and
+  the error message lists every valid option. Keys with a fixed value set use ``Literal`` (the
+  message lists them).
 * ``ResolvedConfig`` is the object the rest of the code receives. It is *resolved*: derived values
   are filled in and checked (see below).
 
@@ -434,12 +435,12 @@ class TrainConfig(_Section):
     local_epochs: int = Field(default=2, ge=1, description="E")
     batch_size: Literal[16] = 16
     loss: Literal["class_weighted_ce"] = "class_weighted_ce"
-    loss_reduction: Literal["rows", "weights"] = Field(
+    loss_reduction: Annotated[str, _registry_name(reg.LOSS_REDUCTIONS)] = Field(
         default="rows",
         description="what a batch's summed weighted loss is divided by: its number of rows, or "
         "the sum of their class weights",
     )
-    class_weights: Literal["per_station_balanced", "none"] = "per_station_balanced"
+    class_weights: Annotated[str, _registry_name(reg.CLASS_WEIGHTINGS)] = "per_station_balanced"
     device: Literal["cpu", "cuda"] = "cpu"
 
 
