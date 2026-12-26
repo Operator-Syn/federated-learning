@@ -24,9 +24,9 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `data.flag_metformin_2025_05_distributed` | `true` | bool | App A |
 | `data.medicine_groups_file` | `data/reference/medicine_groups.csv` | path | Ch3 3.3.3 (five groups; mapping confirmed by Yash Dec 26, see 05) |
 | `data.quality.corrections_file_name` | `corrections.yaml` | file name, found anywhere under `data.raw_dir` | Yash Dec 26 (typo handling, M1); the file holds station cells and is never committed |
-| `data.quality.count_fields` | `[registered, allocation]` | subset of `registered`, `allocation`, `distributed` | ASSUMPTION (typo handling) |
-| `data.quality.count_ratio` | `10` | number > 1 | ASSUMPTION: a count over 10 times the station's usual level for that medicine is flagged |
-| `data.quality.count_min_value` | `20` | number >= 0 | ASSUMPTION: smaller counts are never flagged, so a usual level of 1 does not flag 11 |
+| `data.quality.count_fields` | `[registered, allocation]` | subset of `registered`, `allocation` | ASSUMPTION (typo handling) |
+| `data.quality.count_ratio` | `5` | number > 1 | ASSUMPTION: a count over 5 times the station's usual level for that medicine is listed for information (see 15) |
+| `data.quality.count_min_value` | `20` | number >= 0 | ASSUMPTION: smaller counts are never listed, so a usual level of 1 does not list 11 |
 | `data.quality.count_min_history` | `6` | int >= 1 | ASSUMPTION: same as `labels.min_positive_history`; with fewer other positive months a count is not judged |
 | `data.quality.station_min_block_share` | `0.5` | 0 to 1 | ASSUMPTION: a station name is known when it appears in at least half of the blocks |
 | `data.quality.suggestion_cutoff` | `0.6` | 0 to 1 | ASSUMPTION: how close a spelling must be to be offered as "did you mean" |
