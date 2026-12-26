@@ -11,11 +11,11 @@ import logging
 import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from traceback import format_exception
 from typing import Literal
 
 from ambagai.logging.events import log_event
+from ambagai.logging.plain_values import hide_home
 
 _LOG = logging.getLogger(__name__)
 
@@ -69,19 +69,6 @@ _FOLDERS = re.compile(
 )
 
 
-def _home_spellings() -> tuple[str, ...]:
-    """List the ways a message can write the home folder.
-
-    Windows writes a path with backslashes, a program may write it with forward slashes, and an
-    error message in quotes doubles each backslash. Elsewhere all three are the same.
-
-    Returns:
-        The spellings.
-    """
-    home = Path.home()
-    return (str(home).replace("\\", "\\\\"), str(home), home.as_posix())
-
-
 def without_folders(text: str) -> str:
     """Cut every file path in a text down to the file's name.
 
@@ -94,9 +81,7 @@ def without_folders(text: str) -> str:
         The text with ``/home/someone/data/x.parquet`` as ``x.parquet``. The home folder itself,
         which ends in a person's name, becomes ``~``.
     """
-    for home in _home_spellings():
-        text = text.replace(home, "~")
-    return _FOLDERS.sub("", text)
+    return _FOLDERS.sub("", hide_home(text))
 
 
 def describe_error(attempt: int, error: Exception) -> FailedAttempt:
