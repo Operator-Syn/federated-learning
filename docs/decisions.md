@@ -144,4 +144,12 @@ This log records each decision with the date, what was decided, who decided it, 
 
 - **Supporting runs:** the clean-clone build and data report, with the same tables as the working copy; the EDA notebook, whose counts agree with the data report
 
+## 2026-12-26: Station availability built (M2)
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai.availability.draw.draw_availability` gives a run its tiers and its whole online or offline matrix (rounds by stations) before round 1, from the seed's availability stream (`ambagai.engine.seeds`). It reads the tier, availability and round settings and never the mechanism, so both approaches face the same outages. Scenarios S0, S1, S2 and S4 draw independently and S3 is the two-state chain of Eq 3.5. `write_availability` saves `availability.npy` and `tiers.json` for the run folder writer of M3. The comparison of the tiers with Ch3 3.3.4 and Table 3.2 now lives in `availability/tiers.py`; `data build` still stops when one differs.
+- **Assumed:** the availability choices listed under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`: the key `availability.S4_low_tier_p`, how random tiers are drawn, and shared draws across scenarios.
+- **Decided by:** Yash asked for M2 (Dec 26); the defaults are recorded for Yash
+- **Supporting runs:** `tests/test_seeds.py`, `tests/test_availability_tiers.py`, `tests/test_availability_scenarios.py`, `tests/test_availability_draw.py`; on the 31 workbooks all six tier figures equal Chapter 3
+
 Entries for later milestones are added in the same format when decisions are made.
