@@ -18,7 +18,14 @@ SPLITS = (HISTORY, *TARGET_SPLITS)
 
 
 def split_ranges(config: SplitsConfig) -> dict[str, tuple[str, str]]:
-    """Split name -> (first month, last month)."""
+    """Map each split name to its (first month, last month), both ``YYYY-MM`` and inclusive.
+
+    Args:
+        config: the ``splits`` section.
+
+    Returns:
+        ``{"history": ..., "train": ..., "val": ..., "test": ...}`` in the order of :data:`SPLITS`.
+    """
     return {
         HISTORY: config.history_only,
         "train": config.train,
@@ -28,13 +35,30 @@ def split_ranges(config: SplitsConfig) -> dict[str, tuple[str, str]]:
 
 
 def assign_split(periods: pd.Series, config: SplitsConfig) -> pd.Series:
-    """The split of each ``YYYY-MM`` period; missing outside every range."""
+    """Return the split of each ``YYYY-MM`` period; missing outside every range.
+
+    Args:
+        periods: ``YYYY-MM`` strings.
+        config: the ``splits`` section.
+
+    Returns:
+        A ``string`` Series on the same index, holding a name from :data:`SPLITS` or <NA>.
+    """
     out = pd.Series(pd.NA, index=periods.index, dtype="string")
     for name, (start, end) in split_ranges(config).items():
+        # Zero-padded "YYYY-MM" strings sort like dates, so a text comparison is a date range.
+        # The config validator keeps the ranges apart, so no month matches two of them.
         out[(periods >= start) & (periods <= end)] = name
     return out
 
 
 def is_target(frame: pd.DataFrame) -> pd.Series:
-    """Rows that are training or scoring targets: a label and a target split."""
+    """Mark the rows that are training or scoring targets: a label and a target split.
+
+    Args:
+        frame: labelled records with ``y`` and ``split`` columns.
+
+    Returns:
+        A boolean Series on the frame's index.
+    """
     return frame["y"].notna() & frame["split"].isin(TARGET_SPLITS)
