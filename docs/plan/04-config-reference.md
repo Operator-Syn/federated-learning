@@ -196,6 +196,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `log.dir` | `runs/` | path | n/a |
 | `log.round_level` | `full` | `full`, `summary` | Ch3 3.4.1 |
 | `log.save_final_model` | `true` | bool | n/a |
+| `log.level` | `INFO` | `DEBUG`, `INFO`, `WARNING`: the lowest level kept in `log.txt` and `events.jsonl` (chapter 12). Changes no result, so it is not part of the config hash | Yash Dec 26 |
 
 ## Example `configs/base.yaml` (abridged)
 

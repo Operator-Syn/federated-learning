@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from pydantic import ValidationError
 
@@ -125,3 +127,11 @@ def test_model_size_is_not_user_input() -> None:
         load_config(overrides=["timing.model_size=100"])
     with pytest.raises(ConfigError, match="model_size"):
         build_config({"timing": {"model_size": 100}})
+
+
+def test_the_log_level_does_not_change_the_hash() -> None:
+    """It changes how much a run tells, and ids from before it existed stay valid."""
+    detailed = ResolvedConfig.model_validate({"log": {"level": "DEBUG"}})
+    assert detailed.config_hash() == ResolvedConfig().config_hash()
+    assert "level" not in json.loads(detailed.canonical_json())["log"]
+    assert detailed.to_dict()["log"]["level"] == "DEBUG"

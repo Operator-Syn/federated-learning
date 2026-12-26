@@ -304,3 +304,12 @@ Examples of the hand-made rounds, with a deadline D of 100:
 - **Supporting runs:** `tests/test_engine_attempts.py`, and the parts on failing stations in `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py`. On the real data, planned failures of 15%, 60% and all trainings of the baseline end at the final models that a separate check had worked out before
 
 Entries for later milestones are added in the same format when decisions are made.
+
+## 2026-12-26: One event log for every command
+
+- **Date:** 2026-12-26
+- **Decision:** Every command writes `log.txt` to read and `events.jsonl` to analyse, beside the output they explain. Both hold the same events, written at once, so a command that stops leaves everything up to that point. Modules log through one function (`ambagai.logging.events.log_event`). The rules are in `docs/plan/12-logging-outputs-reporting.md` ("Event log") and hold for later milestones too. `log.level` sets how much is kept; it changes no result, so it is not part of the config hash and earlier condition ids stay the same.
+- **Why:** the tables of a run say what was decided. They do not say how, and they were written only at the end, so a stopped run left nothing to look at.
+- **Assumed:** the file names, the JSON fields, `INFO` as the default level, and numbers rounded to eight digits in the log (the tables keep the exact ones).
+- **Decided by:** Yash (Dec 26: "the logging is the most important aspect of this thesis since we need to understand it - remember that and scan all the completed milestones for logging and implement robust logging")
+- **Supporting runs:** `tests/test_logging_events.py`, `tests/test_logging_files.py`
