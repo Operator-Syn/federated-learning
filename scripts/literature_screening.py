@@ -53,6 +53,18 @@ def title_from_name(name: str) -> str:
     return re.sub(r"^[^\d]*\d{4}[a-z]?\s+-\s+", "", name).removesuffix(".pdf").strip()
 
 
+def read_logged_titles(log: Path) -> dict[str, str]:
+    """Return the title the log already has for each file, empty when there is no log yet.
+
+    A file name writes the colon of a title as `` - ``, because Windows cannot store a colon. The
+    log is where the title is written in full, so a title that stands there is kept.
+    """
+    if not log.exists():
+        return {}
+    with log.open(newline="", encoding="utf-8") as handle:
+        return {row["source_file"]: row["title"] for row in csv.DictReader(handle)}
+
+
 def read_included() -> list[dict[str, str]]:
     """Return the included works as a list, in file order."""
     with INCLUDED.open(newline="", encoding="utf-8") as handle:
@@ -62,6 +74,7 @@ def read_included() -> list[dict[str, str]]:
 def main() -> int:
     """Write the screening log, one row per PDF held in ``docs/``."""
     included = read_included()
+    logged_titles = read_logged_titles(LOG)
     by_file = {row["source_file"]: row for row in included if row["source_file"]}
     pdfs = sorted(path for path in (REPO_ROOT / "docs").rglob("*.pdf") if path.parent.name == "pdf")
     reference = sorted((REPO_ROOT / "docs" / "reference").glob("*.pdf"))
@@ -72,7 +85,7 @@ def main() -> int:
         record = by_file.get(path.name)
         row = {
             "source_file": path.name,
-            "title": title_from_name(path.name),
+            "title": logged_titles.get(path.name) or title_from_name(path.name),
             "year": year_from_name(path.name),
             "category": category,
             "doi": record["doi"] if record else "",
