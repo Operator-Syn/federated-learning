@@ -321,3 +321,14 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Unchanged:** every prepared table is byte for byte the same. The names of the feature files change once, because they carry a hash of the data code, so `ambagai data build` has to run again after this change.
 - **Decided by:** Yash (Dec 26: "scan all the completed milestones for logging and implement robust logging")
 - **Supporting runs:** `tests/test_data_logs.py`; the build on the 31 workbooks, compared with the build before the change
+
+## 2026-12-26: A run's log tells every round, also of a run that was stopped
+
+- **Date:** 2026-12-26
+- **Decision:** A run opens its folder and its event log before it reads the data. Each round is logged when it ends, with everything that happened to every selected station. A stopped run therefore shows every round it played, and a run that cannot start says why. When a stopped run is started again, the logs of the earlier tries stay in `earlier_tries/`. `ambagai run --verbose` shows the rounds on the screen.
+- **New numbers:** the loss of every local epoch and the size of the update per station (`epoch_losses` and `update_size` in `station_rounds.parquet`), and how far the global model moved per round (`model_change` in `rounds.parquet`). They explain what uneven data does to the training and change nothing about it.
+- **Unchanged:** the baseline under S2 (K = 10, 150 rounds, seed 0) ends at the same model on both engines as before.
+- **Size:** about 210 kB per run, so about 340 MB for the 1,640 runs of the study.
+- **Assumed:** the distance over all parameters (L2) as the size of an update.
+- **Decided by:** Yash (Dec 26: "scan all the completed milestones for logging and implement robust logging")
+- **Supporting runs:** `tests/test_run_logs.py`, `tests/test_logging_run_folder.py`, `tests/test_engine_flower.py`
