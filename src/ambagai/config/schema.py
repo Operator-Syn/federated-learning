@@ -276,6 +276,9 @@ class AvailabilityConfig(_Section):
     S4_low_tier_values: list[Annotated[float, Field(ge=0, le=1)]] = Field(
         default_factory=lambda: [0.1, 0.3, 0.5, 0.7], min_length=1
     )
+    S4_low_tier_p: float | None = Field(
+        default=None, description="the sweep value one S4 run uses; needed when that run draws"
+    )
     independent_draws: bool = True
     shared_across_approaches: bool = True
 
@@ -288,6 +291,16 @@ class AvailabilityConfig(_Section):
             "both approaches must see the same availability for a paired comparison",
         )
     )
+
+    @model_validator(mode="after")
+    def _low_tier_value_in_sweep(self) -> AvailabilityConfig:
+        """One S4 run uses one of the sweep's own values (Table 3.2)."""
+        if self.S4_low_tier_p is not None and self.S4_low_tier_p not in self.S4_low_tier_values:
+            raise ValueError(
+                f"availability.S4_low_tier_p {self.S4_low_tier_p} is not in "
+                f"availability.S4_low_tier_values {self.S4_low_tier_values}"
+            )
+        return self
 
 
 # ------------------------------------------------------------------------------------ timing

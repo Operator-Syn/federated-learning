@@ -80,6 +80,7 @@ availability:
   S3_stickiness: 0.9
   S3_initial: bernoulli_tier_p
   S4_low_tier_values: [0.1, 0.3, 0.5, 0.7]
+  S4_low_tier_p: null                # the one value an S4 run uses, from the list above
   independent_draws: true
   shared_across_approaches: true     # must be true
 

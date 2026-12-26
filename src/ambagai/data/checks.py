@@ -32,6 +32,7 @@ from typing import cast
 
 import pandas as pd
 
+from ambagai.availability.tiers import compare_with_chapter3
 from ambagai.config.schema import DataConfig, LabelsConfig, TiersConfig
 from ambagai.data.checklog import FAIL, INFO, PASS, SKIP, Check, CheckLog, DataCheckError
 from ambagai.data.expected import (
@@ -483,31 +484,14 @@ def _default_tiers(data: DataConfig, tier_config: TiersConfig) -> bool:
 def _check_tier_rows(log: CheckLog, summary: pd.DataFrame) -> None:
     """Assert each tier's station count, zero-share range and pooled supplied share.
 
-    The range is the lowest and highest station zero-allocation share in the tier, in percent
-    (Ch3 3.3.4); the pooled supplied share is checked to three decimals (Table 3.2).
+    ``compare_with_chapter3`` holds the rule; this only writes its result to the log.
 
     Args:
         log: The cleaning log to add to.
         summary: One row per tier, from ``tier_summary``.
     """
-    for row in summary.to_dict("records"):
-        tier = str(row["tier"])
-        low, high, n = TIER_RANGES[tier]
-        found = (
-            int(row["stations"]),
-            _round1(float(row["zero_share_min"])),
-            _round1(float(row["zero_share_max"])),
-        )
-        log.expect(
-            _TIERS, f"{tier} tier stations and range (%)", (n, low, high), found, "Ch3 3.3.4"
-        )
-        log.expect(
-            _TIERS,
-            f"{tier} tier pooled supplied share",
-            TIER_SUPPLIED[tier],
-            round(float(row["pooled_supplied_share"]), 3),
-            "Table 3.2",
-        )
+    for row in compare_with_chapter3(summary):
+        log.expect(_TIERS, row.name, row.expected, row.found, row.source)
 
 
 def _check_zero_share_spread(log: CheckLog, tiers: pd.DataFrame) -> None:
