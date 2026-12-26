@@ -11,8 +11,8 @@ Stages and outputs (all git-ignored)::
     checks      data/processed/cleaning_log.md and cleaning_log.json
 
 Each stage writes a ``<stage>.manifest.json`` beside its output with the row count, a hash of the
-config it used and hashes of its inputs and outputs. When none of these changed the stage is
-skipped and its output is read back (``--force`` rebuilds everything). The checks run on every
+config it used (which also covers the source code of the data package, so a code change rebuilds)
+and hashes of its inputs and outputs. When none of these changed the stage is skipped and its output is read back (``--force`` rebuilds everything). The checks run on every
 build, skipped stages included, so the cleaning log always describes the files on disk.
 
 ``data report`` reads the processed data and writes T-data-1, T-data-2 and T-data-3 (the client
@@ -100,9 +100,20 @@ def _sha(path: Path) -> str:
     return digest.hexdigest()
 
 
+def code_hash() -> str:
+    """Hash of the data package's source files (and the tier code it uses)."""
+    package = Path(__file__).resolve().parent
+    files = [*sorted(package.glob("*.py")), package.parent / "availability" / "tiers.py"]
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def _config_hash(*parts: object) -> str:
     text = json.dumps(parts, sort_keys=True, default=str)
-    return hashlib.sha256(f"{STAGE_VERSION}:{text}".encode()).hexdigest()
+    return hashlib.sha256(f"{STAGE_VERSION}:{code_hash()}:{text}".encode()).hexdigest()
 
 
 def _manifest_path(output: Path) -> Path:
