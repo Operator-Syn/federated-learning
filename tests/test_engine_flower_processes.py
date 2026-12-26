@@ -7,7 +7,12 @@ only what needs them. The rest is in ``test_engine_flower.py``.
 from __future__ import annotations
 
 import os
+import signal
+import subprocess
+import sys
 import tempfile
+import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import psutil
@@ -15,10 +20,16 @@ import pytest
 import ray
 
 from ambagai.config.schema import ResolvedConfig
+from ambagai.engine.flower import ending, runtime
 from ambagai.engine.flower.messages import StationFailedError
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.native import NativeEngine
-from tests.engine_faults import KILL_ONCE_VARIABLE, crashes, is_killed_once
+from tests.engine_faults import (
+    KILL_ONCE_VARIABLE,
+    TRAINING_VARIABLE,
+    crashes_beside_a_slow_one,
+    is_killed_once,
+)
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
 
@@ -30,6 +41,11 @@ def ten_rounds(root: Path, *overrides: str) -> ResolvedConfig:
     return small_config(root, "selection.mechanism=baseline_fedavg", "fl.T=10", *overrides)
 
 
+def everyone_online(root: Path) -> ResolvedConfig:
+    """The same run with every station online, so that round 1 keeps both of two workers busy."""
+    return ten_rounds(root, "availability.scenario=S0", "engine.workers=2")
+
+
 def running_processes() -> set[int]:
     """List the living processes this one started, directly or not."""
     children = psutil.Process().children(recursive=True)
@@ -37,17 +53,24 @@ def running_processes() -> set[int]:
 
 
 @pytest.fixture
-def leaves_nothing_behind():  # noqa: ANN201
-    """Check that a run stops its processes, deletes its scratch folder and restores
-    PYTHONPATH."""
-    scratch = Path("/tmp") if Path("/tmp").is_dir() else Path(tempfile.gettempdir())
-    processes, folders = running_processes(), set(scratch.glob("ray-*"))
+def scratch(monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    """Give the runs of one test a place of their own for scratch folders, so that other runs on
+    this computer don't matter. Its path is short, as Ray needs it."""
+    with tempfile.TemporaryDirectory(prefix="t", dir=runtime._SCRATCH_PLACE) as place:
+        monkeypatch.setattr(runtime, "_SCRATCH_PLACE", place)
+        yield Path(place)
+
+
+@pytest.fixture
+def leaves_nothing_behind(scratch: Path) -> Iterator[None]:
+    """Check that no process and no scratch folder is left the moment a run is over, and that
+    PYTHONPATH is what it was."""
+    processes = running_processes()
     python_path = os.environ.get("PYTHONPATH")
     yield
     assert not ray.is_initialized()
-    psutil.wait_procs([psutil.Process(pid) for pid in running_processes() - processes], timeout=10)
     assert running_processes() <= processes
-    assert set(scratch.glob("ray-*")) <= folders
+    assert not list(scratch.iterdir())
     assert os.environ.get("PYTHONPATH") == python_path
 
 
@@ -72,10 +95,75 @@ def test_flower_equals_native_with_any_number_of_workers_and_after_a_kill(
 
 
 def test_an_error_at_a_station_ends_the_run_cleanly(
-    small_dataset: Path, tmp_path: Path, leaves_nothing_behind: None
+    small_dataset: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    leaves_nothing_behind: None,
 ) -> None:
-    """The message names the station, and no folder looks finished."""
-    config = ten_rounds(small_dataset, "engine.workers=2")
+    """Another station is still training when one fails. The message names the station that failed,
+    and no folder looks finished."""
+    monkeypatch.setenv(TRAINING_VARIABLE, str(tmp_path / "training"))
+    config = everyone_online(small_dataset)
     with pytest.raises(StationFailedError, match=r"(?s)round 1: station \d+ failed: .*made up"):
-        FlowerEngine(small_dataset, train=crashes).run(config, 0, tmp_path / "run")
+        FlowerEngine(small_dataset, train=crashes_beside_a_slow_one).run(
+            config, 0, tmp_path / "run"
+        )
     assert not (tmp_path / "run").exists()
+
+
+# Runs the engine in a program of its own, so that a test can stop that program.
+RUN_ALONE = """
+import sys
+from pathlib import Path
+from ambagai.engine.flower import ending, runtime
+from ambagai.engine.flower_adapter import FlowerEngine
+from tests import engine_faults
+from tests.test_engine_flower_processes import everyone_online
+
+root, out, train = Path(sys.argv[1]), Path(sys.argv[2]), getattr(engine_faults, sys.argv[3])
+ending._GRACE_S = float(sys.argv[4])
+runtime._SCRATCH_PLACE = sys.argv[5]
+FlowerEngine(root, train=train).run(everyone_online(root), 0, out)
+"""
+
+
+@pytest.mark.parametrize(
+    ("sent", "train", "grace", "status"),
+    [
+        (signal.SIGINT, "takes_three_seconds", "30", -signal.SIGINT),
+        (signal.SIGTERM, "never_ends", "2", 128 + signal.SIGTERM),
+    ],
+    ids=["ctrl_c", "stop_signal_and_a_stuck_station"],
+)
+def test_a_run_stopped_during_training_ends_and_leaves_nothing_behind(
+    small_dataset: Path,
+    tmp_path: Path,
+    scratch: Path,
+    sent: signal.Signals,
+    train: str,
+    grace: str,
+    status: int,
+) -> None:
+    """The stop comes while two stations are training. The program ends by itself with the usual
+    status, even when a station would train forever. None of its processes is left at that moment,
+    nor its scratch folder."""
+    training, out = tmp_path / "training", tmp_path / "run"
+    program = subprocess.Popen(
+        [sys.executable, "-c", RUN_ALONE, str(small_dataset), str(out), train, grace, str(scratch)],
+        env={**os.environ, TRAINING_VARIABLE: str(training)},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        give_up = time.monotonic() + 90
+        while not training.exists():
+            assert program.poll() is None and time.monotonic() < give_up, "no station trained"
+            time.sleep(0.1)
+        started = psutil.Process(program.pid).children(recursive=True)
+        program.send_signal(sent)
+        assert program.wait(timeout=60) == status
+    finally:
+        program.kill()
+    assert started and not any(ending._is_running(process) for process in started)
+    assert not list(scratch.iterdir())
+    assert not out.exists()
