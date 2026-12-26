@@ -52,7 +52,7 @@ format: ## Apply ruff formatting to Python sources
 notebooks: ## Fail if a notebook would be committed with outputs (judges the stored form)
 	$(UV) run python scripts/check_notebook_outputs.py --stored-form
 
-eda: ## Run the EDA notebook and keep a timestamped PDF snapshot of that run
+eda: ## Run the EDA notebook and keep a timestamped PDF of that run in runs/ (ignored)
 	$(UV) run python scripts/export_eda_snapshot.py
 
 literature: ## Run the literature searches and rebuild the method logs (needs network)
