@@ -107,6 +107,18 @@ def test_the_order_of_return_changes_nothing() -> None:
     assert_same_bytes(first, again)
 
 
+def test_the_order_of_the_weights_changes_nothing() -> None:
+    """Adding numbers of very different sizes in another order can change the last digits."""
+    rng = np.random.default_rng(0)
+    updates = {s: [rng.normal(size=500) * 10.0**s] for s in range(6)}
+    weights = {s: (s + 1) / 21 for s in range(6)}
+    backwards = dict(reversed(weights.items()))
+    model = [np.zeros(500)]
+    assert_same_bytes(
+        weighted_average(model, updates, weights), weighted_average(model, updates, backwards)
+    )
+
+
 def test_an_empty_round_carries_the_model_over() -> None:
     """w(t + 1) = w(t) bit for bit, in arrays of its own."""
     model = made_up_model(4)
