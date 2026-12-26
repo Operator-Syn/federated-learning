@@ -22,7 +22,7 @@ from ambagai.metrics.balanced_accuracy import (
     missing_levels,
 )
 from ambagai.models.base import Classifier
-from ambagai.training.predict import predict, predict_scores
+from ambagai.training.predict import predict, class_scores
 from ambagai.training.stations import PooledExamples
 
 
@@ -121,7 +121,7 @@ def score_validation(model: Classifier, validation: PooledExamples) -> Validatio
         Balanced accuracy, recalls and losses, as the round log takes them.
     """
     labels = validation.examples.labels
-    scores = predict_scores(model, validation.examples)
+    scores = class_scores(model, validation.examples)
     predictions = scores.argmax(axis=1)
     losses = row_losses(scores, labels)
     below, usual, surge = class_recalls(labels, predictions).tolist()
