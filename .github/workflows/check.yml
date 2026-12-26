@@ -33,3 +33,34 @@ jobs:
 
       - name: Run make check
         run: make check
+
+  # File locks, flushing and renaming work differently on Windows, so the test suite runs there too.
+  # The other checks do not depend on the system.
+  windows-runs:
+    name: runs on Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # The names of many papers hold a colon, which Windows does not allow in a file name. Git then
+      # refuses the whole checkout, even with those files left out. This setting lets it go on, and
+      # the papers are left out below.
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.protectNTFS
+      GIT_CONFIG_VALUE_0: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !*.pdf
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install the locked environment
+        run: uv sync --locked --extra dev
+
+      - name: Run the test suite
+        run: uv run pytest -q

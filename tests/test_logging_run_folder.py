@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import signal
 import subprocess
 import sys
 from dataclasses import replace
@@ -15,6 +14,7 @@ import pytest
 from ambagai.config.loader import load_resolved_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging import run_folder
+from ambagai.logging.file_lock import FileLock
 from ambagai.logging.final_model import read_final_model
 from ambagai.logging.provenance import ProvenanceError
 from ambagai.logging.run_folder import (
@@ -112,19 +112,26 @@ def test_a_restarted_run_keeps_nothing_of_the_stopped_one(tmp_path: Path) -> Non
 
 
 def test_a_killed_process_leaves_an_unfinished_run_that_can_restart(tmp_path: Path) -> None:
-    """SIGKILL gives the program no chance to clean up. The lock goes with the process."""
+    """A kill gives the program no chance to clean up. The lock goes with the process."""
     code = (
-        "import os, signal, sys; from pathlib import Path;"
+        "import sys, time; from pathlib import Path;"
         "from ambagai.logging.run_folder import start_run;"
         "from tests.made_up_run import baseline_config, fill_folder;"
         "run = start_run(Path(sys.argv[1]), baseline_config(), 0, {});"
         "fill_folder(run, baseline_config(), 0);"
-        "os.kill(os.getpid(), signal.SIGKILL)"
+        "print('at work', flush=True); time.sleep(60)"
     )
     out_dir = tmp_path / "seed_0"
-    done = subprocess.run([sys.executable, "-c", code, str(out_dir)], cwd=ROOT, check=False)
-    assert done.returncode == -signal.SIGKILL
-    assert names(tmp_path) == ["unfinished_seed_0"]
+    command = [sys.executable, "-c", code, str(out_dir)]
+    with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, text=True) as process:
+        assert process.stdout is not None
+        assert process.stdout.readline() == "at work\n"
+        # The lock works between processes too, not only inside this one.
+        with pytest.raises(RunFolderError, match="another process"):
+            start_run(out_dir, baseline_config(), 0, {})
+        process.kill()
+    assert process.returncode != 0
+    assert names(tmp_path) == ["unfinished_seed_0", "unfinished_seed_0.lock"]
     do_run(out_dir, baseline_config())
     assert names(tmp_path) == ["seed_0"]
 
@@ -142,6 +149,8 @@ def test_a_stop_at_the_very_last_step_is_still_unfinished(
     with pytest.raises(RunFolderError, match="could not move"):
         do_run(tmp_path / "seed_0", baseline_config())
     assert names(tmp_path) == ["unfinished_seed_0"]
+    # The log is closed before the rename, and still has to say why the run ended.
+    assert "ERROR stopped: RunFolderError" in (tmp_path / "unfinished_seed_0/log.txt").read_text()
 
 
 # ---------------------------------------------------------------------------- the same place twice
@@ -153,6 +162,45 @@ def test_a_finished_run_is_never_overwritten(tmp_path: Path, second: ResolvedCon
     with pytest.raises(RunFolderError, match="never overwritten"):
         start_run(out_dir, second, 0, {})
     assert snapshot(out_dir) == before
+    assert names(tmp_path) == ["seed_0"]
+
+
+def test_a_start_that_waited_for_the_last_step_of_another_run_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The other run finishes after the first look and before the lock. The late start stops at once
+    and not after a whole run, and leaves nothing behind."""
+    out_dir, config = tmp_path / "seed_0", baseline_config()
+    real_lock = run_folder._lock_working_folder
+
+    def lock_after_the_other_run(working: Path) -> FileLock:
+        """Let the other run start and finish first."""
+        monkeypatch.setattr(run_folder, "_lock_working_folder", real_lock)
+        do_run(out_dir, config)
+        return real_lock(working)
+
+    monkeypatch.setattr(run_folder, "_lock_working_folder", lock_after_the_other_run)
+    with pytest.raises(RunFolderError, match="never overwritten"):
+        start_run(out_dir, config, 0, {})
+    assert names(tmp_path) == ["seed_0"]
+
+
+def test_only_an_empty_folder_is_removed(tmp_path: Path) -> None:
+    """The step before the rename cannot delete anyone's files."""
+    folder = tmp_path / "seed_0"
+    folder.mkdir()
+    (folder / "notes.txt").write_text("mine")
+    with pytest.raises(OSError):
+        run_folder._remove_empty_folder(folder)
+    assert names(folder) == ["notes.txt"]
+
+
+def test_an_empty_output_folder_can_be_used(tmp_path: Path) -> None:
+    """Someone may make the folder first. Windows does not rename onto it, even when empty."""
+    out_dir = tmp_path / "seed_0"
+    out_dir.mkdir()
+    assert do_run(out_dir, baseline_config()) == out_dir
+    assert missing_files(out_dir, baseline_config()) == []
     assert names(tmp_path) == ["seed_0"]
 
 
@@ -250,7 +298,7 @@ def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
 ) -> None:
     """Every file is flushed first, so a power cut cannot leave the name on empty files."""
     events: list[str] = []
-    real_flush, real_rename = run_folder._flush_to_disk, os.rename
+    real_flush, real_rename = run_folder._flush_file, os.rename
 
     def flush(path: Path) -> None:
         """Note the flush and do it."""
@@ -262,7 +310,7 @@ def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
         events.append("rename")
         real_rename(source, target)
 
-    monkeypatch.setattr(run_folder, "_flush_to_disk", flush)
+    monkeypatch.setattr(run_folder, "_flush_file", flush)
     monkeypatch.setattr(run_folder.os, "rename", rename)
     folder = do_run(tmp_path / "seed_0", baseline_config())
     assert set(names(folder)) <= set(events[: events.index("rename")])

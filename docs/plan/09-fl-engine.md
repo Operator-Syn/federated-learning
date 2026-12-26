@@ -100,7 +100,8 @@ another number than K (or than all candidates when there are fewer than K).
   part and break the comparison between approaches. In M10, with real stations, it does count as not returned.
 - **Stopping a run.** After Ctrl+C or the system's stop signal the stations that are training finish first,
   Flower ends in its usual order, and the program leaves with the usual status (130 and 143). A worker that is
-  still busy 30 seconds later is killed. No process, scratch folder or finished run folder is left.
+  still busy 30 seconds later is killed. No process, scratch folder or finished run folder is left. A second Ctrl+C
+  cuts this clean-up short and can leave a scratch folder (`ray-...`) in the temporary folder.
 - **Speed.** Starting and stopping the workers takes about 15 seconds per run and a round at least 0.1 seconds,
   because Flower looks for new messages ten times a second. A 150-round MLP baseline under S2 with K = 10 took
   about 35 seconds with 3 workers and 15 seconds on the native engine (4 cores, Dec 26).
