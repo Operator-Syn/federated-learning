@@ -187,6 +187,9 @@ def start_provenance(
     Raises:
         ProvenanceError: when a manifest is missing.
     """
+    # Imported here because it loads PyTorch, and the data commands use this module without it.
+    from ambagai.logging.arithmetic import arithmetic_record
+
     return {
         "condition_id": config.condition_id(),
         "config_hash": config.config_hash(),
@@ -196,6 +199,7 @@ def start_provenance(
         "git": code_version(Path(__file__).resolve()),
         "versions": library_versions(),
         "host": host_record(),
+        "arithmetic": arithmetic_record(),
         "data_manifests": manifest_hashes(manifests),
     }
 
