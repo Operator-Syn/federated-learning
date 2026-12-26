@@ -105,6 +105,7 @@ dependencies = [
     { name = "scipy" },
     { name = "statsmodels" },
     { name = "tabulate" },
+    { name = "threadpoolctl" },
     { name = "torch" },
     { name = "typer" },
 ]
@@ -154,6 +155,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.14" },
     { name = "statsmodels", specifier = ">=0.14.4" },
     { name = "tabulate", specifier = ">=0.9" },
+    { name = "threadpoolctl", specifier = ">=3.5" },
     { name = "torch", specifier = ">=2.5" },
     { name = "typer", specifier = ">=0.12" },
 ]
