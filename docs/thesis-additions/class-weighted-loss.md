@@ -150,6 +150,7 @@ The comparison can be repeated with this repository once the round loop of M3 is
 | Part | Place |
 |---|---|
 | The loss of a batch | `batch_loss` in `src/ambagai/training/sgd.py` |
+| The two divisors | `src/ambagai/training/loss_divisors.py` |
 | Class weights | `src/ambagai/training/class_weights.py` |
 | Setting | `train.loss_reduction` in `configs/base.yaml` |
 | Tests | `tests/test_local_training.py`, `tests/test_class_weights.py` |
