@@ -68,6 +68,23 @@ def test_folder_names_are_left_out(text: str, short: str) -> None:
     assert without_folders(text) == short
 
 
+@pytest.mark.parametrize(
+    ("text", "short"),
+    [
+        ("'/home/some one/code/data/x.csv' is missing", "'x.csv' is missing"),
+        ("'/home/some one/x.csv' is missing", "'x.csv' is missing"),
+        ("cannot open /home/some one/code/x.csv", "cannot open x.csv"),
+        ("no room in /home/some one", "no room in ~"),
+    ],
+)
+def test_the_home_folder_is_left_out_too(
+    text: str, short: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A clone in the home folder gives the same words as one anywhere else."""
+    monkeypatch.setattr(Path, "home", lambda: Path("/home/some one"))
+    assert without_folders(text) == short
+
+
 def test_an_error_keeps_the_errors_that_led_to_it() -> None:
     """The details have both, each with its file and line."""
     try:
