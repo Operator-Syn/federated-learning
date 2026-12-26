@@ -1,0 +1,88 @@
+"""Everything about time that is fixed before round 1 of a run, computed in one call.
+
+An engine calls :func:`build_run_timing` once per seed, reads ``round_times`` and ``deadline`` every
+round, and stores the result with :func:`ambagai.timing.timing_file.write_timing`.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from ambagai.config.schema import ResolvedConfig
+from ambagai.timing.draws import StationSpeeds, TimingError, draw_station_speeds
+from ambagai.timing.round_time import (
+    compute_deadline,
+    slower_than_deadline,
+    station_round_times,
+)
+
+
+@dataclass(frozen=True)
+class RunTiming:
+    """The times of one run. Arrays hold one value per station, in client order.
+
+    Attributes:
+        speeds: u(s) and b(s).
+        round_times: d(s), Eq 3.15.
+        deadline: D, Eq 3.16.
+        model_size: B, in bytes.
+    """
+
+    speeds: StationSpeeds
+    round_times: np.ndarray
+    deadline: float
+    model_size: int
+
+    @property
+    def n_slower_than_deadline(self) -> int:
+        """How many stations have d(s) > D (``n_stations_d_gt_D`` in the run files)."""
+        return int(slower_than_deadline(self.round_times, self.deadline).sum())
+
+
+def required_model_size(config: ResolvedConfig) -> int:
+    """Return B, or explain how to set it.
+
+    The size is the model's parameter count times 4 bytes, so 7,000 parameters are 28,000 bytes. It
+    is filled in once a model exists (:meth:`ResolvedConfig.with_model_size`).
+
+    Args:
+        config: the resolved run config.
+
+    Returns:
+        ``timing.model_size``.
+
+    Raises:
+        TimingError: when it has not been filled in.
+    """
+    size = config.timing.model_size
+    if size is None:
+        raise TimingError(
+            "timing.model_size is not set: build the model first, then use "
+            "config.with_model_size(n_parameters)"
+        )
+    return size
+
+
+def build_run_timing(
+    config: ResolvedConfig, n_train: np.ndarray, rng: np.random.Generator
+) -> RunTiming:
+    """Draw the station speeds and derive the round times and the deadline.
+
+    Only the ``timing`` section and ``train.local_epochs`` are read, so two configs that differ in
+    their selection mechanism or availability scenario get the same times from the same seed.
+
+    Args:
+        config: the resolved run config, with ``timing.model_size`` filled in.
+        n_train: n(s), training rows per station, in client order.
+        rng: the seed's timing stream, fresh for this run.
+
+    Returns:
+        The run's times.
+    """
+    model_size = required_model_size(config)
+    speeds = draw_station_speeds(config.timing, len(n_train), rng)
+    round_times = station_round_times(n_train, config.train.local_epochs, speeds, model_size)
+    deadline = compute_deadline(round_times, config.timing)
+    return RunTiming(speeds, round_times, deadline, model_size)
