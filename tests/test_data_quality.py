@@ -509,6 +509,30 @@ def test_a_corrected_count_is_judged_again(workspace: Workspace) -> None:
     assert (flag["cell"], flag["value"], flag["status"]) == (SLIP_CELL, "400", "open")
 
 
+@pytest.mark.parametrize("value", ["inf", "-Infinity", "nan"])
+def test_a_count_that_is_not_finite_is_refused(workspace: Workspace, value: str) -> None:
+    """Python reads "inf" and "nan" as numbers; neither can be a count."""
+    root, overrides = workspace
+    build(config(overrides), root, strict=False)
+    workbook = f"{MEDICINES[0]} V2.xlsx"
+    with pytest.raises(CorrectionError, match="not a finite number"):
+        record_decision(config(overrides), root, workbook, SLIP_CELL, value=value, note="x")
+    # The same value written into the file by hand is refused by the build.
+    path = root / "data" / "raw" / "corrections.yaml"
+    entry = {
+        "workbook": workbook,
+        "sheet": SHEET,
+        "cell": SLIP_CELL,
+        "original": "500",
+        "action": "correct",
+        "value": value,
+        "confirmed_on": "2026-01-01",
+    }
+    path.write_text(json.dumps({"corrections": [entry]}))
+    with pytest.raises(QualityError, match="not a finite number"):
+        build(config(overrides), root, strict=False)
+
+
 def test_an_accepted_cell_stops_the_build_when_the_workbook_changes(
     workspace: Workspace,
 ) -> None:
