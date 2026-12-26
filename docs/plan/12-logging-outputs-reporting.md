@@ -56,7 +56,8 @@ the only record of a run that did not finish. These rules hold for M4 and every 
 same order:
 
 - `log.txt`: one line per event, for a reader. An error adds its traceback below the line.
-- `events.jsonl`: one JSON object per line, for an analysis: `pandas.read_json(path, lines=True)`.
+- `events.jsonl`: one JSON object per line, for an analysis: `ambagai.logging.read_events.read_events(path)`, or
+  `pandas.read_json(path, lines=True)`.
 
 | Field | Meaning |
 |---|---|
@@ -98,15 +99,18 @@ lowest level both files keep (default `INFO`). The screen shows warnings and err
 
 - Logging never changes a result. It draws no random number, and it changes no array.
 - Everything that differs between two equal runs stands in `time` or `clock`, never in `message` or `data`.
-  `ambagai.logging.read_events.without_clock` leaves the two out, and what remains is equal for equal runs.
+  `ambagai.logging.read_events.without_clock` leaves the two out, and what remains is equal for equal runs. It
+  also leaves out the warnings of Python and its libraries (`python_warning`), whose text names a file's place.
 - The files with results are compared byte for byte, so times and facts about the computer never go in them.
 - A line is written at once. A log whose last event is neither the command's own end nor `stopped` is from a
   process that was killed or a computer that went off.
-- A line that cannot be written is reported on the screen and never stops a run.
+- A command does not start when its log files cannot be opened, because nobody could explain its results. Once
+  it runs, a line that cannot be written is reported on the screen and never stops it, also on a full disk.
+- A log that was cut off by a power cut stays readable: the reader passes over the damaged line and names it.
 
 **Rules that keep people's data safe.**
 
-- Log files stay in folders that git ignores: `runs/`, `data/`, `results/tables/`.
+- Git ignores `log.txt` and `events.jsonl` in every folder, wherever an output folder was chosen.
 - A run names stations by position (0 to 46), never by id or name. A log of a data command may name a station's
   id where the event is about that station. No log holds a station's name, except in the text of an error
   about a workbook cell.
