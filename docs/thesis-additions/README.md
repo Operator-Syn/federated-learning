@@ -10,6 +10,7 @@ this folder never edits them.
 | File | What it covers | State |
 |---|---|---|
 | [noisy-sensitivity-run.md](noisy-sensitivity-run.md) | A sensitivity run in which station speeds change every round and late updates are left out | The switch is built; the run comes with the other sensitivity runs (M8); no results yet |
+| [class-weighted-loss.md](class-weighted-loss.md) | What the class-weighted loss of a batch is divided by | Built, and decided by Yash; compared on the validation months |
 
 ## What each file holds
 
