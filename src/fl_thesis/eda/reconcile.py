@@ -10,7 +10,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from ambagai.data.checks import FAIL, window_counts
+from ambagai.data.checklog import FAIL
+from ambagai.data.checks import window_counts
 
 # Data report item -> key of ambagai.data.checks.window_counts.
 SUMMARY_ITEMS = {
