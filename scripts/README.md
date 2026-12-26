@@ -181,10 +181,12 @@ first; it trains nothing and takes seconds.
 ```bash
 uv run ambagai data build
 uv run python scripts/measure_round_noise.py
-uv run python scripts/measure_round_noise.py --parameters 19203   # another model size
+uv run python scripts/measure_round_noise.py --bandwidth 1   # training and upload no longer equal
 ```
 
-It prints totals over all stations, never the figures of one station.
+It prints totals over all stations, never the figures of one station. By default the bandwidth follows from the
+model size, so that training and upload take equal time; `--parameters` alone therefore prints the same table.
+With `--bandwidth` set, the model size does change it.
 
 ## Conventions for new scripts here
 
