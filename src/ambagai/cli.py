@@ -1,10 +1,12 @@
 """``ambagai`` command line (Typer).
 
-Only ``config show`` does real work at M0. Every other command exists so that the interface is
-fixed and discoverable: it validates its config options (when it takes any), then exits with
-status 1 and a message naming the milestone that implements it. A stub never exits 0.
+``config show`` (M0) and ``data build`` / ``data report`` (M1) do real work. Every other command
+exists so that the interface is fixed and discoverable: it validates its config options (when it
+takes any), then exits with status 1 and a message naming the milestone that implements it. A stub
+never exits 0.
 
-Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error.
+Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
+3 data error (raw workbooks missing or unreadable, or a data check failed).
 
 Config options shared by the commands that take them:
 
@@ -44,6 +46,7 @@ app.add_typer(validate_app, name="validate")
 
 EXIT_NOT_IMPLEMENTED = 1
 EXIT_USAGE = 2
+EXIT_DATA = 3
 
 ExperimentOption = Annotated[
     str | None, typer.Option("--experiment", "-e", help="Experiment name in configs/experiments/.")
@@ -106,9 +109,25 @@ def data_build(
     set_: SetOption = None,
     force: Annotated[bool, typer.Option(help="Rebuild even if outputs exist.")] = False,
 ) -> None:
-    """Build interim and processed data from data/raw (M1)."""
-    _resolve(None, config, set_)
-    _not_implemented("data build", "M1")
+    """Build interim and processed data from data/raw and assert every expected count (M1)."""
+    from ambagai.data.checks import DataCheckError
+    from ambagai.data.ingest import IngestError
+    from ambagai.data.pipeline import build
+
+    resolved = _resolve(None, config, set_)
+    try:
+        result = build(resolved, Path.cwd(), force=force)
+    except (DataCheckError, IngestError) as error:
+        _fail(str(error), EXIT_DATA)
+    counts = result.log.counts()
+    typer.echo(f"stages run: {', '.join(result.ran) or 'none'}")
+    typer.echo(f"stages up to date: {', '.join(result.skipped) or 'none'}")
+    typer.echo(
+        f"checks: {counts['pass']} passed, {counts['fail']} failed, {counts['info']} findings, "
+        f"{counts['skipped']} skipped"
+    )
+    typer.echo(f"features: {result.outputs['features']}")
+    typer.echo(f"cleaning log: {result.outputs['cleaning_log']}")
 
 
 @data_app.command("report")
@@ -116,9 +135,16 @@ def data_report(
     config: ConfigOption = None,
     set_: SetOption = None,
 ) -> None:
-    """Write the prepared-dataset summary and characterization tables (M1)."""
-    _resolve(None, config, set_)
-    _not_implemented("data report", "M1")
+    """Write the prepared-dataset summary and characterization tables, T-data-1 to 3 (M1)."""
+    from ambagai.data.pipeline import ReportError, report
+
+    resolved = _resolve(None, config, set_)
+    try:
+        written = report(resolved, Path.cwd())
+    except ReportError as error:
+        _fail(str(error), EXIT_DATA)
+    for path in written.values():
+        typer.echo(f"wrote {path} (and .csv)")
 
 
 @app.command("run")
