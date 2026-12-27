@@ -31,10 +31,11 @@ from ambagai.experiments.check2.measure import (
     measure,
     rounds_to_draw,
 )
-from ambagai.experiments.check2.report import write_files
+from ambagai.experiments.check2.report import CHECK, Findings, write_files
 from ambagai.experiments.check2.rules import (
     chance_rule,
     outage_rule,
+    spread_rule,
     station_rule,
     tier_rule,
     wrong_rule,
@@ -44,13 +45,13 @@ from ambagai.experiments.validation import (
     CheckResult,
     log_check_end,
     log_check_start,
+    trial_reasons,
     validation_folder,
 )
 from ambagai.logging.fingerprint import fingerprint
 from ambagai.training.prepared import find_prepared_data
 from ambagai.training.stations import read_zero_shares
 
-CHECK = "check2"
 # The wrong generators imitate these: one scenario with independent rounds and one with outages.
 _IMITATED = ("S2", "S3")
 
@@ -172,9 +173,12 @@ def run_check2(config: ResolvedConfig, seed: int, root: Path) -> CheckResult:
         station_rule(measured, limits.check2_station_limit),
         tier_rule(measured, limits.check2_tier_limit),
         outage_rule(measured, limits.check2_outage_tolerance),
+        spread_rule(measured, limits.check2_spread_tolerance),
         wrong_rule(rejections),
     )
-    files = write_files(validation_folder(root), config, seed, rules, measured, rejections)
+    trial = trial_reasons(CHECK, config, [seed], config.exp.seeds[:1])
+    findings = Findings(config, seed, rules, measured, rejections, trial)
+    files = write_files(validation_folder(root), findings)
     result = CheckResult(CHECK, rules, files)
     log_check_end(result)
     return result

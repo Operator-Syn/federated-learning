@@ -11,7 +11,7 @@ UV ?= uv
 SPEC_DIR := docs/spec
 
 .DEFAULT_GOAL := help
-.PHONY: help sync spec spec-check spec-audit selftest lint typecheck test format notebooks eda literature literature-check literature-figure literature-provenance literature-trace literature-library-search literature-match check clean
+.PHONY: help sync spec spec-check spec-audit selftest lint typecheck test format notebooks eda literature literature-check literature-figure literature-provenance literature-trace literature-library-search literature-match map-check check clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "\nUsage: make <target>\n\n"} \
@@ -82,7 +82,10 @@ literature-figure: ## Rebuild the flow figure and the process diagram from the m
 literature-match: ## Check every included work against the DOI registries and OpenAlex (needs network)
 	$(UV) run python scripts/openalex_match.py
 
-check: lint typecheck test selftest spec-check spec-audit notebooks literature-check ## Everything that must pass before a commit
+map-check: ## Fail if a tracked file is missing from the onboarding skill's repository map
+	$(UV) run python -B .agents/skills/onboarding/scripts/check_repository_map.py
+
+check: lint typecheck test selftest spec-check spec-audit notebooks literature-check map-check ## Everything that must pass before a commit
 	@printf "\nAll checks passed.\n"
 
 clean: ## Remove build artifacts (spec PDF, LaTeX auxiliaries, caches)
