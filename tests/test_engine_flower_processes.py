@@ -243,12 +243,27 @@ def wait_for(ready: Callable[[], bool], program: subprocess.Popen[bytes]) -> Non
         time.sleep(0.01)
 
 
-def stop_again_and_again(program: subprocess.Popen[bytes]) -> int:
-    """Send the system's stop signal until the program has ended, and return its status."""
+def names_in_the_group_of(program: subprocess.Popen[bytes]) -> set[str]:
+    """Name the processes that get a signal sent to the program's group, as in a terminal."""
+    names = set()
+    for process in psutil.Process(program.pid).children(recursive=True):
+        with suppress(psutil.Error, ProcessLookupError):
+            if os.getpgid(process.pid) == program.pid:
+                names.add(" ".join(process.cmdline()))
+    return names
+
+
+def stop_again_and_again(program: subprocess.Popen[bytes], sent: signal.Signals) -> int:
+    """Send a signal to a program and its group twice, the stop signal again and again until the
+    program has ended, and return its status."""
+    for _ in range(2):
+        os.killpg(program.pid, sent)
+        time.sleep(0.2)
     give_up = time.monotonic() + 60
     while program.poll() is None:
         assert time.monotonic() < give_up, "the program did not end"
-        program.send_signal(signal.SIGTERM)
+        if sent == signal.SIGTERM:
+            program.send_signal(sent)
         time.sleep(0.05)
     return program.returncode
 
@@ -280,15 +295,17 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     grace: str,
 ) -> None:
     """The stop comes while two stations are training, or while Ray starts and has not let Python
-    run for some seconds. The program ends by itself with the usual status, even when a station
-    would train forever, and when the stop signal is repeated until the end. Its log says why. None
-    of its processes is left at that moment, nor one of its temporary folders."""
+    run for some seconds. As in a terminal it goes to the program's whole group, and it is repeated.
+    The program ends by itself with the usual status, even when a station would train forever. Its
+    log says why. None of its processes is left at that moment, nor one of its temporary folders."""
     training, out = tmp_path / "training", tmp_path / "run"
     program = subprocess.Popen(
         [sys.executable, "-c", RUN_ALONE, str(small_dataset), str(out), train, grace, str(scratch)],
         env={**os.environ, TRAINING_VARIABLE: str(training), "TMPDIR": str(scratch)},
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        # A group of its own, so that the signal does not reach the tests as well.
+        start_new_session=True,
     )
     try:
         if moment == "training":
@@ -296,11 +313,9 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
         else:
             wait_for(lambda: is_starting_ray(program), program)
         started = psutil.Process(program.pid).children(recursive=True)
-        if sent == signal.SIGTERM:
-            assert stop_again_and_again(program) == 128 + signal.SIGTERM
-        else:
-            program.send_signal(sent)
-            assert program.wait(timeout=60) == -sent
+        assert not {name for name in names_in_the_group_of(program) if "ray" in name}
+        status = stop_again_and_again(program, sent)
+        assert status == (-sent if sent == signal.SIGINT else 128 + sent)
     finally:
         program.kill()
     assert started and not any(ending._is_running(process) for process in started)
