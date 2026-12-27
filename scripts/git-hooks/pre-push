@@ -1,4 +1,10 @@
 #!/bin/sh
-# Git starts this file; the checks are in pre_push.py.
+# Git starts this file; the check is in pre_push.py.
 . "${0%/*}/project_python.sh"
-run_checks pre_push.py "$@"
+
+# Read git's list of branches here, before any other program can take it.
+branches=$(while IFS= read -r line; do printf '%s\n' "$line"; done)
+# An empty list means that nothing goes out. pre_push.py therefore always gets one, and refuses the
+# push when it does not arrive.
+[ -n "$branches" ] || exit 0
+printf '%s\n' "$branches" | run_checks pre_push.py "$@"
