@@ -52,7 +52,8 @@ level that is hardest to find, is scored on the easier levels only. The low tier
 stations (13 of 16, against 7 of 16 in the high tier), so its mean can be higher although its months are not predicted better. The definition stays Ch3's.
 Beside every tier mean, report `tier_n_flagged`, the number of stations of the tier that lack a level, and
 `tier_recall`, the recall per level over all test months of the tier together, which no missing level can
-raise (`ASSUMPTION`: both are additions to Ch3's list).
+raise (`ASSUMPTION`: both are additions to Ch3's list; explained with draft text in
+`docs/thesis-additions/tier-scores.md`).
 
 ## Time to threshold (Eq 3.19)
 
