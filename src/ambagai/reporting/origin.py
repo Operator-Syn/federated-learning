@@ -34,10 +34,11 @@ def marked_title(title: str, why_trial: Sequence[str]) -> str:
 
 
 def _run_record(run: FinishedRun) -> dict[str, object]:
-    """Name one run, its settings and its result."""
+    """Name one run, the engine that made it, its settings and its result."""
     return {
         "condition_id": run.condition_id,
         "seed": run.seed,
+        "engine": run.config.engine.name,
         "config_hash": run.config_hash,
         "final_model_hash": run.summary["final_model_hash"],
         "has_skipped_trainings": run.summary["has_skipped_trainings"],
