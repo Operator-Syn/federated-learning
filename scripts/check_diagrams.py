@@ -15,7 +15,7 @@ The plan's own diagrams (``docs/plan/``) have three more rules, so that all of t
   styles   the shared styles for "added later" and "not built yet", word for word;
   index    a link from ``docs/plan/16-traceability.md`` to the heading above the diagram.
 
-It also follows every link of the pages that hold a diagram, down to the heading.
+It also follows every link between the pages of ``docs/``, down to the heading.
 
 This reads the subset of Mermaid that the docs use and draws nothing. GitHub is the judge of the
 picture, so look at a new diagram there, in the light and in the dark theme.
@@ -40,6 +40,7 @@ from urllib.parse import unquote
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PLAN = "docs/plan/"
 INDEX = "docs/plan/16-traceability.md"
+FROZEN = "docs/literature/snapshots/"  # dated copies, kept as they were
 CHAPTER_3 = "thesis/chap3/materials_and_methods_main.tex"
 
 MAX_BOXES = 18
@@ -429,8 +430,9 @@ def find_problems(root: Path) -> list[str]:
         if diagram.page.startswith(PLAN):
             wrong += look_problems(diagram, boxes)
         problems += [f"{diagram.place}: {problem}" for problem in wrong]
-    for page in sorted({diagram.page for diagram in diagrams if diagram.page.startswith(PLAN)}):
-        problems += link_problems(root, page, pages[page])
+    for page, text in pages.items():
+        if not page.startswith(FROZEN):
+            problems += link_problems(root, page, text)
     return [*problems, *missing_from_index(diagrams, pages.get(INDEX, ""))]
 
 
