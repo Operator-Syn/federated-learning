@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from ambagai.config.changes import flat_settings
 from ambagai.config.loader import (
     ConfigError,
     condition_id,
@@ -21,6 +22,7 @@ from ambagai.config.loader import (
     save_resolved_config,
 )
 from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.freeze import FROZEN_BY_RUNS
 
 EXPERIMENTS = [
     "tuning", "pilot", "validation_check1", "validation_check2", "validation_check3",
@@ -40,8 +42,13 @@ def write(path: Path, data: dict) -> Path:
     return path
 
 
-def test_base_equals_schema_defaults() -> None:
-    assert load_config() == ResolvedConfig()
+def test_base_equals_schema_defaults_except_what_runs_chose() -> None:
+    base = flat_settings(load_config().model_dump())
+    defaults = flat_settings(ResolvedConfig().model_dump())
+    assert base.keys() == defaults.keys()
+    differs = {key for key, value in base.items() if defaults[key] != value}
+    # Tuning and the pilot change these; the schema keeps the starting values of Table 3.3.
+    assert differs <= set(FROZEN_BY_RUNS)
 
 
 def test_precedence_base_experiment_set(tmp_path: Path) -> None:
