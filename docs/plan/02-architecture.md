@@ -51,6 +51,46 @@ config (yaml) --> experiments.runner --> engine.run(config, seed) --> logging (r
 
 ## The synchronous round (Ch3 3.4.1, 3.4.4, 3.4.5, 3.4.9)
 
+### One round, from check-in to averaging
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    PICK["The mechanism picks K stations<br/>open_round"]
+    ONLINE{"Is the station<br/>online?"}
+    AWAY(["Offline: nothing comes back,<br/>the server waits until D"])
+    TRAIN["Trains on its own records<br/>local_train"]
+    WORKED{"Did the<br/>training work?"}
+    AGAIN["Second try, same start<br/>engine/attempts.py"]
+    SKIP(["Skipped this round,<br/>counted as no answer"])
+    USABLE{"Are all numbers<br/>of its model finite?"}
+    REJECT(["Rejected and logged"])
+    AVERAGE["Average the usable models, Eq 3.6<br/>With none, the old model stays"]
+    SCORE["Score on the validation months, log<br/>the round, next round: close_round"]
+
+    PICK --> ONLINE
+    ONLINE -->|"no"| AWAY
+    ONLINE -->|"yes"| TRAIN
+    TRAIN --> WORKED
+    WORKED -->|"failed once"| AGAIN
+    AGAIN --> WORKED
+    WORKED -->|"failed twice"| SKIP
+    WORKED -->|"yes"| USABLE
+    USABLE -->|"no"| REJECT
+    USABLE -->|"yes"| AVERAGE
+    AVERAGE --> SCORE
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class AGAIN,SKIP,USABLE,REJECT later
+```
+
+Follow one selected station from the top; in a round this happens for all K of them, and the average is taken once, at
+the end. A yellow box was added after the original plan: one failing station must not stop a run
+([09](09-fl-engine.md), "When a station fails"). The steps are in `engine/round_steps.py` and `engine/updates.py`. The
+pseudocode below is the same round in detail.
+
+### The same round as pseudocode
+
 Everything random that both approaches must share is generated before round 1.
 
 ```
