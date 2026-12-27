@@ -63,7 +63,7 @@ def test_a_trial_gives_no_tau_and_says_so(played: tuple[Path, list[str]]) -> Non
     assert not list((root / "results").rglob("tau.json"))
     [log] = (root / "runs/exp1/logs").iterdir()
     [skipped] = [e for e in read_events(log / "events.jsonl") if e["event"] == "tau_skipped"]
-    assert "run with a changed setting: exp.seeds=[0, 1]" in skipped["data"]["why_trial"]
+    assert any(why.startswith("exp.seeds is [0, 1],") for why in skipped["data"]["why_trial"])
 
 
 def test_the_threshold_comes_from_the_s0_runs_alone(played: tuple[Path, list[str]]) -> None:

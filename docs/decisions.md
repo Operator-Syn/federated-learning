@@ -480,6 +480,16 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** Yash (Dec 27: "Do not run the full thing coz it will take time create smaller versions if you must ... I will run the full thing on my laptop")
 - **How:** `docs/run-experiments.md`
 
+## 2026-12-27: Measures and tables that the plan did not have (M4)
+
+- **Date:** 2026-12-27
+- **Decision:** A run's summary has five more fields than chapter 10 listed: the counts of right and wrong predictions (`test_confusion`), the gap between the high and the low tier (`tier_gap_ba`), how many stations of a tier lack a demand level (`tier_n_flagged`), the recall of each level over all test months of a tier (`tier_recall`) and the standard deviation of the participation rates (`sd_u`). Experiment 1 has a second table, T-exp1-tiers, which shows the two tier fields beside the mean station scores.
+- **Why:** chapter 10 asked for the first, the second and the last without naming a field. The two tier fields are an addition to Ch3 3.5.2, because its tier means can mislead: 28 of the 47 stations have no month of some demand level in the test months, November and December 2025, and in the low tier 14 of 16. Such a station is scored on the levels it has, mostly without below usual, the hardest one, so the low tier can score higher without being predicted better. Ch3's definition itself is unchanged.
+- **Assumed:** the entries of 2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`: 10% of 47 stations is 5, a standard deviation over all 47, no value for evenness when nobody took part, station figures that show means over seeds, and when numbers count as results.
+- **For the paper:** draft text for 3.5.1 and 3.5.2 is in `docs/thesis-additions/tier-scores.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_metrics_station_scores.py`, `tests/test_engine_measures.py`, `tests/test_reporting_exp1.py`; six real runs calculated again separately
+
 ## 2026-12-27: Validation check 1 compares both models after equally many training steps (M4)
 
 - **Date:** 2026-12-27

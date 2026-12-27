@@ -36,6 +36,7 @@ from ambagai.config.loader import (
 )
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.events import log_event
+from ambagai.logging.provenance import PROVENANCE_FILE
 from ambagai.logging.run_folder import UNFINISHED_PREFIX
 from ambagai.logging.runlog import ROUNDS_FILE
 from ambagai.logging.summary import SummaryError, read_summary
@@ -106,6 +107,16 @@ class FinishedRun:
         """The tier of every station, by position."""
         text = (self.folder / TIERS_FILE).read_text(encoding="utf-8")
         return [station["tier"] for station in json.loads(text)["stations"]]
+
+    @cached_property
+    def provenance(self) -> dict[str, Any]:
+        """The fields of ``provenance.json``: the code, the packages and the computer of the run."""
+        return json.loads((self.folder / PROVENANCE_FILE).read_text(encoding="utf-8"))
+
+    @property
+    def data_hashes(self) -> dict[str, str]:
+        """The hashes of the prepared data the run read; equal for two runs on the same data."""
+        return self.provenance["data_manifests"]
 
 
 def _count_rounds(path: Path) -> int:
