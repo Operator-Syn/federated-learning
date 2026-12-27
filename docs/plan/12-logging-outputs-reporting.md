@@ -340,7 +340,7 @@ availability and timing hashes. Analysis refuses to run until this passes.
 |---|---|
 | `plan_made` | how many runs there are, how many were finished already, and where the others run |
 | `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
-| `run_finished`, `run_failed` | each run with its validation score, or its error with the traceback |
+| `run_finished`, `run_failed` | each run with its validation score, or its error in one line; the traceback is in the run's own log |
 | `runs_left` | the runs that failed twice, when the experiment cannot be concluded |
 | `runs_come_from` | the code versions and computers behind the runs, with a warning when there is more than one |
 | `setting_scored` | every combination of the tuning grid: rank, mean, spread, the score of each seed, size |
