@@ -6,6 +6,7 @@ import logging
 
 import pytest
 
+from ambagai.logging.events import EVENT_DATA
 from ambagai.logging.finished_run import FinishedRun
 from ambagai.reporting.run_groups import GroupError, group_runs
 from ambagai.reporting.trial import reasons_for_trial
@@ -35,6 +36,8 @@ def test_only_runs_with_the_same_settings_come_together(caplog: pytest.LogCaptur
     [record] = [r for r in caplog.records if r.getMessage().startswith("use 3 runs")]
     assert record.levelname == "WARNING"
     assert "left out 2 with other settings or seeds" in record.getMessage()
+    left_out = {f"{run.condition_id}/seed_{run.seed}" for run in runs[3:]}
+    assert set(getattr(record, EVENT_DATA)["left_out"]) == left_out
 
 
 def test_when_nothing_fits_the_changed_setting_is_named() -> None:
