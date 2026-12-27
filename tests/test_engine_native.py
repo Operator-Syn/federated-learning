@@ -88,9 +88,11 @@ def test_the_noise_files_are_written_and_late_updates_dropped(
     times = np.load(tmp_path / "run" / "round_times.npy")
     deadline = json.loads((tmp_path / "run" / "timing.json").read_text())["D"]
     assert (times > deadline).any()
-    for row, late in zip(rounds.itertuples(), times > deadline, strict=True):
-        assert list(row.timeouts) == np.flatnonzero(late).tolist()
-        assert list(row.returned) == np.flatnonzero(~late).tolist()
+    for timeouts, returned, late in zip(
+        rounds["timeouts"], rounds["returned"], times > deadline, strict=True
+    ):
+        assert list(timeouts) == np.flatnonzero(late).tolist()
+        assert list(returned) == np.flatnonzero(~late).tolist()
 
 
 def test_a_stopped_run_never_looks_complete(
