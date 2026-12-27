@@ -61,7 +61,9 @@ only when both approaches reached tau), and the count of dropped pairs is report
 
 Order dependency: tau needs Experiment 1's S0 baseline runs over the 10 seeds (Eq 3.19), so compute it once and store
 it in `results/tau.json`; later analyses read it from there. The file also has the seeds, their scores and the
-config hash of the condition, so a tau made with other settings can be recognised. The runs themselves cannot
+config hash of the condition, so a tau made with other settings can be recognised.
+It is made only when every seed in `exp.seeds` has a finished run; a tau that was asked for as a trial names the
+missing seeds, and no later analysis reads it as the real one. The runs themselves cannot
 know tau, so `time_to_tau` and `reached_tau` stay null in `summary.json`, and the analysis works them out
 from `rounds.parquet` and `tau.json` (`ASSUMPTION`; a finished run folder is never changed).
 
