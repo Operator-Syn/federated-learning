@@ -103,6 +103,9 @@ All runs that are compared with each other have to come from the same computer: 
 slightly different ways. The last digits of a model then differ, and after 150 rounds a prediction can differ too.
 So don't split the seeds between two laptops, and don't add the runs from the cloud trial.
 
+More seeds can follow later on the same computer. Add `--set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"` to the command of
+step 2, and only the runs of the new seed are done.
+
 This also means that your model hashes need not be the ones in `docs/decisions.md`. Your scores should be close to
 them: the baseline under S2 with seed 0 has 0.721 on the validation months there.
 
