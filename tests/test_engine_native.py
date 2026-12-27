@@ -154,7 +154,7 @@ def test_a_station_shuffles_differently_in_every_round(
     """Its random numbers belong to the station and the round, so no round repeats another."""
     used: dict[str, float] = {}
 
-    def note_stream(model, params, examples, config, rng) -> LocalUpdate:  # noqa: ANN001
+    def note_stream(model, params, examples, config, rng, points=None) -> LocalUpdate:  # noqa: ANN001
         """Keep the first number of the stream instead of training."""
         used[examples.name] = rng.random()
         return LocalUpdate(params, examples.n_rows, 0.0)
@@ -272,9 +272,9 @@ def test_the_mechanism_gets_the_counts_of_earlier_rounds(small_dataset: Path) ->
 def break_stations(monkeypatch: pytest.MonkeyPatch, broken: set[str] | None) -> None:
     """Make the named stations (None: all of them) send a model with one NaN in it."""
 
-    def trains_badly(model, params, examples, config, rng) -> LocalUpdate:  # noqa: ANN001
+    def trains_badly(model, params, examples, config, rng, points=None) -> LocalUpdate:  # noqa: ANN001
         """Train normally, then spoil the result."""
-        update = local_train(model, params, examples, config, rng)
+        update = local_train(model, params, examples, config, rng, points)
         if broken is None or examples.name in broken:
             update.params[0][0, 0] = np.nan
         return update

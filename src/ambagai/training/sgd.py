@@ -141,16 +141,36 @@ def _train_epoch(
     return loss_sum / n_rows
 
 
+def new_optimizer(model: Classifier, config: TrainConfig) -> torch.optim.Optimizer:
+    """Create the optimizer, without any memory of earlier steps.
+
+    Args:
+        model: The model, already on the configured device.
+        config: The ``train`` section.
+
+    Returns:
+        The optimizer over the model's parameters.
+    """
+    return torch.optim.SGD(
+        model.parameters(),
+        lr=config.lr,
+        momentum=config.momentum,
+        weight_decay=config.weight_decay,
+    )
+
+
 def sgd_epochs(
     model: Classifier,
     examples: Examples,
     config: TrainConfig,
     epochs: int,
     rng: np.random.Generator,
+    optimizer: torch.optim.Optimizer | None = None,
 ) -> Iterator[float]:
     """Train a model in place, one epoch per step of the iterator.
 
-    The optimizer is new on every call, so nothing carries over from an earlier round.
+    Without an optimizer from the caller there is a new one on every call, so nothing carries over
+    from an earlier round.
 
     Args:
         model: The model with its starting weights, already on the configured device.
@@ -158,6 +178,8 @@ def sgd_epochs(
         config: The ``train`` section.
         epochs: How many times to go through the records.
         rng: The stream that shuffles the batches.
+        optimizer: The optimizer over the model's parameters, from :func:`new_optimizer`. A training
+            that goes on from a saved point passes the one that has its memory back.
 
     Yields:
         The mean loss of each epoch. The model holds that epoch's weights at that moment. When
@@ -175,12 +197,7 @@ def sgd_epochs(
         class_weights=torch.tensor(class_weights, dtype=torch.float32, device=device),
         divisor=reg.LOSS_REDUCTIONS[config.loss_reduction].resolve(),
     )
-    optimizer = torch.optim.SGD(
-        model.parameters(),
-        lr=config.lr,
-        momentum=config.momentum,
-        weight_decay=config.weight_decay,
-    )
+    optimizer = optimizer or new_optimizer(model, config)
     for _ in range(epochs):
         batches = _batches(examples.n_rows, config.batch_size, rng)
         yield _train_epoch(model, tensors, loss_function, optimizer, batches)

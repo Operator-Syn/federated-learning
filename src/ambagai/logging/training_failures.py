@@ -37,6 +37,10 @@ class FailedAttempt:
         error: the class of the error; empty for the other kinds.
         details: the traceback without folder names. It is for ``log.txt`` only, because it
             differs between engines.
+        epochs_kept: how many finished epochs the next try took over instead of repeating them; 0
+            when it started from the beginning or no try followed.
+        point_problem: why a saved point could not be used, in a few words; empty when nothing went
+            wrong with it.
     """
 
     attempt: int
@@ -44,6 +48,8 @@ class FailedAttempt:
     message: str
     error: str = ""
     details: str = ""
+    epochs_kept: int = 0
+    point_problem: str = ""
 
 
 @dataclass(frozen=True)
@@ -104,6 +110,22 @@ def describe_error(attempt: int, error: Exception) -> FailedAttempt:
 
 
 # ------------------------------------------------------------------------------- what the log says
+def _start_of_the_next(failure: FailedAttempt) -> str:
+    """Say where the try after a failed one began, when that needs saying.
+
+    Args:
+        failure: the failed try.
+
+    Returns:
+        A short text in brackets, or nothing.
+    """
+    if failure.epochs_kept:
+        return f" (continued after epoch {failure.epochs_kept})"
+    if failure.point_problem:
+        return f" (started again, the saved point was not used: {failure.point_problem})"
+    return ""
+
+
 def warn_failures(
     round_number: int,
     failures: Mapping[int, Sequence[FailedAttempt]],
@@ -127,7 +149,7 @@ def warn_failures(
                 _LOG,
                 "training_failed",
                 f"round {round_number}: station {station}, try {failure.attempt} failed "
-                f"({reason}); {end}",
+                f"({reason}); {end}{_start_of_the_next(failure)}",
                 level=logging.WARNING,
                 round=round_number,
                 station=station,
@@ -135,6 +157,8 @@ def warn_failures(
                 kind=failure.kind,
                 error_type=failure.error,
                 followed_by=end,
+                epochs_kept=failure.epochs_kept,
+                point_problem=failure.point_problem,
                 details=failure.details,
             )
 

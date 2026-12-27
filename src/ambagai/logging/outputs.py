@@ -8,6 +8,8 @@ from __future__ import annotations
 import logging
 import sys
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from ambagai.logging.formats import WARNINGS_LOGGER, ScreenFormat, event_name
 
@@ -101,6 +103,30 @@ class ScreenHandler(logging.Handler):
             self.handleError(record)
 
 
+def _screens() -> list[logging.Handler]:
+    """Return the screen output, in a list that is empty when nothing is shown."""
+    return [h for h in logging.getLogger(PACKAGE_LOGGER).handlers if type(h) is ScreenHandler]
+
+
+@contextmanager
+def quiet_screen() -> Iterator[None]:
+    """Show only warnings on the screen inside the block. The log files still get everything.
+
+    For a short piece of work whose every round would push the progress of the long work away.
+
+    Yields:
+        Nothing.
+    """
+    before = [(screen, screen.level) for screen in _screens()]
+    for screen, level in before:
+        screen.setLevel(max(level, logging.WARNING))
+    try:
+        yield
+    finally:
+        for screen, level in before:
+            screen.setLevel(level)
+
+
 def show_on_screen(level: int = logging.WARNING) -> ScreenHandler:
     """Print the package's events from a level up, until the output is detached.
 
@@ -113,8 +139,7 @@ def show_on_screen(level: int = logging.WARNING) -> ScreenHandler:
     Returns:
         The output, for :func:`detach`.
     """
-    screens = [h for h in logging.getLogger(PACKAGE_LOGGER).handlers if type(h) is ScreenHandler]
-    for old in screens:
+    for old in _screens():
         detach(old)
     screen = ScreenHandler(level)
     screen.setFormatter(ScreenFormat())
