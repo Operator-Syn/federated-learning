@@ -67,6 +67,8 @@ def data_overrides(root: Path) -> list[str]:
     return [
         f"data.raw_dir={root / 'data/raw'}",
         f"data.medicine_groups_file={root / 'groups.csv'}",
+        # The dataset is the same whatever window the study uses.
+        "features.input_window=3",
     ]
 
 

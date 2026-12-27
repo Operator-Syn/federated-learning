@@ -38,6 +38,7 @@ make spec                # build the technical specification PDF
 | `docs/` | the source library, its index, and the generated bibliography |
 | `docs/spec/` | **technical specification** — entities, selection policies, metric formulas, parameters, conformance. Not the paper: the paper cites its section numbers |
 | `docs/plan/` | the implementation plan copied into the repository (00 to 16, README, reference); the thesis chapters remain the source of truth |
+| `docs/run-experiments.md` | running a whole experiment on your own computer, from `git pull` to the tables |
 | `docs/windows-setup.md` | from nothing to a first run on Windows |
 | `docs/decisions.md` | dated record of decisions, who made each one and the supporting runs |
 | `docs/thesis-additions/` | explanations and draft text for work that may be added to the thesis |
@@ -157,7 +158,8 @@ names its milestone. `make check` and `make test` are real from M0.
 
 `ambagai exp` runs a whole experiment and goes on where it was after a stop; finished runs are kept. With `--freeze` it
 also writes what it chose into `configs/base.yaml` and `docs/decisions.md`. How it works is in
-[chapter 11](docs/plan/11-experiments.md) of the plan, under "Running an experiment".
+[chapter 11](docs/plan/11-experiments.md) of the plan, under "Running an experiment". The steps for a full experiment on
+your own computer are in [Running an experiment on your own computer](docs/run-experiments.md).
 
 `ambagai run` uses the default engine, Flower, which trains the stations in worker processes.
 `--set engine.name=native` trains them one after another in one process instead. Both write the same

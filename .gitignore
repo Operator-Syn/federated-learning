@@ -31,6 +31,7 @@ runs/
 !data/reference/*.csv
 !results/
 !results/*.csv
+!results/*/tables/*.csv
 # M1 data tables (T-data-1 to T-data-3) are derived from partner records, one row per station
 results/tables/
 # tables and figures of runs with a changed setting or of an unfinished experiment, which are no results

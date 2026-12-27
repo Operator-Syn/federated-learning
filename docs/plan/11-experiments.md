@@ -31,11 +31,15 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 - **Other data:** a run made with another build of the data stops the plan. Whether to keep it is a decision for a person.
 - **A run that fails** gets one more try after the others. If it fails again, the experiment is not concluded:
   no table is written and the message names the run. Five failures in a row stop the plan at once.
+- **How many at once:** as many as the real cores less one and the free memory allow, 2.2 GB for a run on Flower and 1 GB on
+  native. Each gets one worker (`engine.workers`). Measured on 4 cores with Flower: four runs take 62 seconds side by side with one
+  worker each, 87 seconds two at a time, and about 160 seconds one after another. The models are the same. `--workers` sets another number.
 - **Before each run** the plan checks that 300 MB are free on the disk.
 - **Two input windows:** data for other settings than those in `data/processed` is built by itself under
   `data/variants/<hash>/`.
 - **A trial:** with `--set` for anything but `engine.*` and `log.*`, the tables are marked as a trial and go to
-  `results/<name>/trial/`, and nothing can be frozen.
+  `results/<name>/trial/`, nothing can be frozen, and Experiment 1 gives no tau.
+- **The full sets** run on Yash's laptop, by the steps in `docs/run-experiments.md`.
 
 The exit status is 0 when the experiment is concluded, 5 when it is not finished, 3 for missing data and 2 for a wrong option.
 
@@ -46,8 +50,8 @@ The exit status is 0 when the experiment is concluded, 5 when it is not finished
   window {3, 6}. 108 combinations, 324 runs. Rule, ties and how to read small differences: chapter 08, "Tuning".
 - Choose by mean final overall validation BA. Freeze the result into `configs/base.yaml` and record it in
   `docs/decisions.md`. Model option (MLP or LSTM) is compared the same way. Table: T-tune.
-- The runs use the native engine (`configs/experiments/tuning.yaml`). It is twice as fast as Flower on one core per run, and
-  both end at the same models. This says nothing about the engine of the later experiments.
+- The runs use the native engine (`configs/experiments/tuning.yaml`, and `pilot.yaml` for the pilot). It is twice as fast as Flower on one core per run, and
+  both end at the same models. The experiments run on Flower (Yash, Dec 27).
 - The median bandwidth follows from the chosen model and E (T-EXP-02b, formula under Q7 in chapter 15), rounded to three
   digits. The pilot
   and Experiment 1 do not start while it is still the placeholder 1.0.
@@ -88,7 +92,8 @@ These checks confirm the implementation, not the real stations' computing and co
 
 ## Experiment 1: baseline under intermittent connectivity (RQ3, SO4(a))
 
-- Approach: baseline. Scenarios: S0, S1, S2, S3, S4 at 0.1, 0.3, 0.5, 0.7. K = 10, T as fixed. 10 seeds.
+- Approach: baseline. Scenarios: S0, S1, S2, S3, S4 at 0.1, 0.3, 0.5, 0.7. K = 10, T as fixed. 10 seeds. Engine: Flower (Yash,
+  Dec 27).
 - Outputs: participation table (min u, mean u per tier, stations below 0.10), overall test BA, station BA
   per tier, round duration, validation curves per scenario.
 - The S0 runs give BA_base and tau (`results/tau.json`), written when all 80 runs are finished.

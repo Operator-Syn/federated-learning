@@ -201,6 +201,23 @@ It prints totals over all stations, never the figures of one station. By default
 model size, so that training and upload take equal time; `--parameters` alone therefore prints the same table.
 With `--bandwidth` set, the model size does change it.
 
+## `measure_overfitting.py`
+
+Compares the global model on the training and the validation months after every round. The table on overfitting in
+`docs/thesis-additions/tuning-results.md` comes from it. It plays the runs of `ambagai exp pilot` again, on the
+native engine, because a run records no score on the training months. Needs a data build; ten seeds of 300 rounds take
+about two minutes on four cores.
+
+```bash
+uv run ambagai data build
+uv run python scripts/measure_overfitting.py --rounds 300
+uv run python scripts/measure_overfitting.py --seeds 0 1 2 --set train.local_epochs=5
+uv run python scripts/measure_overfitting.py --finished tuning   # the saved final models, one line per model, E and learning rate
+```
+
+It never scores the test months and prints averages over all stations. The last line names the models after the
+study's last round; they have to be the ones in the run folders of the pilot.
+
 ## Conventions for new scripts here
 
 - Print progress and errors to **stderr**, machine-readable results to **stdout**.

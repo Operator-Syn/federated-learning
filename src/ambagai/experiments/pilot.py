@@ -34,6 +34,8 @@ from ambagai.reporting.tables import write_table
 
 _LOG = logging.getLogger(__name__)
 
+_DIGITS = 12
+
 
 @dataclass(frozen=True)
 class Rise:
@@ -61,7 +63,8 @@ class Rise:
     @property
     def still_rising(self) -> bool:
         """What the rule says."""
-        return self.rise > self.min_rise
+        # Rounded, because 0.505 - 0.5 is a little more than 0.005 for a computer.
+        return round(self.rise, _DIGITS) > self.min_rise
 
 
 def end_means(curve: NDArray[np.float64], rule: PilotRule) -> tuple[float, float]:

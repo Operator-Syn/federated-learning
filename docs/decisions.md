@@ -289,7 +289,7 @@ Examples of the hand-made rounds, with a deadline D of 100:
 - **Config hash:** `engine.workers` is no longer part of it, because it changes the speed and none of the results. Ids of runs with the default setting stay as they were; only a run that sets the number of workers gets another id, the one of the same run without it.
 - **Install:** Flower and Ray are normal dependencies now, because a default has to work on a clean clone. The environment grows by about 0.4 GB, to 7 GB. Ray has no build for Windows with Python 3.13, so Windows needs the native engine or WSL.
 - **Assumed:** the entries on failing stations, two engines for one condition, the Flower version, usage reports and parallel runs under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
-- **Still open:** which engine the experiments use, and the comparison of the six software options (Ch3 3.4.8) for the results chapter.
+- **Still open:** which engine the experiments use (answered on 2026-12-27: Flower), and the comparison of the six software options (Ch3 3.4.8) for the results chapter.
 - **Decided by:** Yash (Dec 26: "Keep Flower"; "We should've built flower at this point")
 - **Supporting runs:** `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py` on made-up data. On the real data, both engines: the baseline under S2 (K = 10, 150 rounds, seed 0, and once more on Flower), the LSTM for 30 rounds, the high noise level with late updates dropped for 150 rounds, and K = 47 under S0 for 15 rounds.
 
@@ -364,6 +364,121 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the limit of 5% (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept it together with the rest of the rule.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`, and 40 seeds of four scenarios
+
+## 2026-12-26: Runs work on Windows too
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai run` works on Windows with the same promises as on Linux and macOS: a finished run folder is always complete, a killed run can start again, and two processes cannot work in one folder. The job `runs on Windows` runs the test suite there on every pull request.
+- **Not in the plan:** the plan was written for a Linux computer and asks for no other system.
+- **Why:** one group member uses Windows, and a run stopped there before round 1. The lock, the disk flush and the folder rename it used do not work the same way on Windows.
+- **What a groupmate notices:** on Windows a run needs `--set engine.name=native`, because Flower's simulation has no build there. The feature files get the same name on every system, because Git no longer changes the line endings of the files behind it (`.gitattributes`).
+- **Limit:** a repeat is exact on one computer. Another one can differ in the last digits; see "Exact repeats" under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** suggested while M3 was built and confirmed by Yash (Dec 26: "yes one of them is a windows user")
+- **Supporting runs:** `tests/test_logging_file_lock.py`, `tests/test_logging_run_folder.py`, `tests/test_line_endings.py`
+
+## 2026-12-27: A pull can bring in a changed notebook
+
+- **Date:** 2026-12-27
+- **Decision:** `scripts/setup_notebook_filters.py` also sets `filter.nbstripout.smudge` to `cat`, a command that changes nothing. Outputs are still removed on commit, and a commit still stops when they cannot be removed.
+- **Not in the plan:** it repairs the notebook setup of the scaffold.
+- **Why:** the setup called the filter required but gave Git no command for the way out. Git takes that as a failure, so in every clone that was set up, `git pull` stopped at the first changed notebook, the notebook disappeared from the folder and other files were left half updated.
+- **What a groupmate notices:** a clone that was set up before this day needs one line, once, before its next pull: `git config filter.nbstripout.smudge cat`. The repair for a pull that has already stopped is in `notebooks/README.md`; it starts with a copy of the notebooks, because it drops their outputs.
+- **Decided by:** found by the check of the Git hooks below; it follows Yash's rule for this repository (Dec 26: "Make sure everything is reproducible on a clean clone okay")
+- **Supporting runs:** `tests/test_notebook_filter.py`, on Linux and Windows, and two clones of this repository from before the package was renamed, both repaired with those lines
+
+## 2026-12-27: The Git hooks run with the project's own Python
+
+- **Date:** 2026-12-27
+- **Decision:** the hooks start as a few lines of shell and run their checks with the Python in `.venv`, or with the computer's own when there is no `.venv`. The checks stay the same: a ruff error stops a commit, untidy formatting only warns, and a push to `main` is refused. Without any Python, or when Git's list of branches does not reach the check, the hook stops and says so.
+- **Not in the plan:** it changes the hooks of the scaffold, which started with the computer's `python3`.
+- **Why:** a new Windows computer has no `python3`, so every commit and push failed there after the setup.
+- **What a groupmate notices:** Python need not be installed separately, and a clone that has the hooks needs no new setup. A second worktree needs its own `uv sync` before its first commit.
+- **Decided by:** found while the Windows guide was tried; it follows the same rule of Yash (Dec 26: "Make sure everything is reproducible on a clean clone okay")
+- **Supporting runs:** `tests/test_git_hooks.py`, on Linux and Windows, and commits and pushes on a Windows computer of GitHub without a Python of its own
+
+## 2026-12-27: Model and local training settings chosen by the tuning grid
+
+- **Date:** 2026-12-27
+- **Decision:** `configs/base.yaml` now has `model.name: "mlp"`, `model.mlp.hidden: [64, 32]`, `features.input_window: 6`, `train.local_epochs: 2`, `train.lr: 0.01`, `timing.median_bandwidth: 87.2`.
+- **Rule:** the highest mean pooled validation balanced accuracy after the last round, over the tuning seeds (Ch3 3.4.10, plan chapter 08). The test months were not read.
+- **Chosen:** mlp 64/32, window 6, E 2, lr 0.01: 0.736 (seeds 0.721, 0.765, 0.722), 8,323 parameters.
+- **Second:** mlp 128/64, window 6, E 2, lr 0.01: 0.733 (seeds 0.723, 0.751, 0.724).
+- **Best of each model:** mlp 64/32, window 6, E 2, lr 0.01: 0.736 (seeds 0.721, 0.765, 0.722); lstm 32, window 3, E 5, lr 0.01: 0.723 (seeds 0.739, 0.739, 0.691).
+- **How sure:** 21 other combinations are less than 0.03 behind, which is noise (plan chapter 15); they are at the top of T-tune.
+- **Bandwidth:** 87.2, so that training and upload take equal time at a typical station (Q7, T-EXP-02b).
+- **Decided by:** the rule above; Q7 by Yash (Dec 26)
+- **Supporting runs:** `ambagai exp tuning`, 324 runs: 108 combinations, baseline under S0, K = 10, 150 rounds, engine `native`; table T-tune
+
+## 2026-12-27: Number of training rounds confirmed by the T pilot
+
+- **Date:** 2026-12-27
+- **Decision:** `configs/base.yaml` keeps `fl.T: 150`.
+- **Rule:** raise T while the mean validation score of the last rounds is more than 0.005 above that of the stretch before (`exp.pilot_rule`, an assumption; Ch3 3.4.10 asks whether the score is still rising).
+- **Measured:** T = 150: 0.7254 before, 0.7257 at the end, +0.0003: no longer rising.
+- **Decided by:** the rule above
+- **Supporting runs:** `ambagai exp pilot`, 10 runs of the baseline under S0; table T-pilot
+
+## 2026-12-27: New reference run after the tuning
+
+- **Date:** 2026-12-27
+- **Decision:** the baseline under S2 with seed 0 now ends at model 7f818f621ce1 on both engines (a4686d2fce23 with the starting settings). A change of the code that is meant to leave the results alone has to end there too. To repeat it: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set availability.scenario=S2`, on the same kind of processor.
+- **After an update:** the prepared data has to be built once more with `ambagai data build`, because the input window is part of it. A run stops and says so when that was forgotten.
+- **Decided by:** follows from the settings above
+- **Supporting runs:** one run on `native` and one on `flower`
+
+## 2026-12-27: Overfitting looked for in the chosen settings
+
+- **Date:** 2026-12-27
+- **Decision:** the frozen settings stay. The model does not overfit at round 150, and T is not raised beyond it.
+- **Measured:** the ten pilot runs, played again and scored on both sets. Over rounds 141 to 150 the balanced accuracy is 0.725 on the training months and 0.726 on the validation months. Without a stop at 150 the gap grows from about round 200: 0.756 against 0.727 over rounds 291 to 300.
+- **The other settings:** the final models of all 324 tuning runs, by model, E and learning rate. The gap is largest with E = 5 and a learning rate of 0.1 (0.078 for the perceptron, 0.067 for the LSTM), and about 0 for the perceptron with the chosen E = 2 and 0.01. The reviewer of the pull request measured the same with a script of their own.
+- **The choice itself:** the chosen settings score 0.736 with the three tuning seeds and 0.718 with seven others. The best of 108 combinations is partly the luckiest, so 0.723, the mean of all ten seeds, is the number to report.
+- **Not used:** the test months.
+- **Decided by:** Yash asked for it (Dec 27: "Do not overfit so do what you can to avoid that")
+- **Supporting runs:** `scripts/measure_overfitting.py --rounds 300` and `--finished tuning`; the tables are in `docs/thesis-additions/tuning-results.md`
+
+## 2026-12-27: What tuning, freeze and pilot do that the original plan does not say
+
+- **Date:** 2026-12-27
+- **Decision:** recorded here in one place, because Yash asked for it (Dec 27: "record the things that are not in the original plan to the proper docs/ system").
+
+| Subject | The plan said | What was done | Why |
+|---|---|---|---|
+| Sizes of the LSTM | Sizes for the MLP only; 54 combinations, 162 runs | One layer of 16, 32 or 64 units as well; 108 combinations, 324 runs | Ch3 3.4.7 names both models, and one size against three would favour the MLP. Not confirmed by Yash yet |
+| A tie | Nothing | The model with fewer parameters, then fewer local epochs, then the shorter window | A rule has to exist before the scores are known. It was not needed |
+| Small differences | Nothing | Below 0.03 two combinations are called not told apart | One below-usual validation record moves a score by 0.014 |
+| Two input windows | Compare 3 and 6 months | The plan first checks that both are scored on the same validation records | A longer window could have lost records, and then the scores would not compare |
+| Engine of tuning and pilot | Flower by default | The native engine, named in their two files under `configs/experiments/` | It is faster and gives the same models (S2 with seed 0, compared before and after the choice). The experiments run on Flower (next entry) |
+| Starting values | Freeze into `configs/base.yaml` | The tuning keeps its own starting values in `configs/experiments/tuning.yaml` | Otherwise a freeze would turn every tuning run into a run of another condition |
+| Median bandwidth | A placeholder of 1.0 | 87.2, by the formula that Yash chose on Dec 26, rounded to three digits | Training and upload take equal time at a typical station |
+| T pilot | Raise T to 200 and then 300 while the score rises | The same, with the means taken over the ten seeds together, and a stop at 300 for Yash to decide | The plan did not say how to combine the seeds or where to end |
+| Overfitting | Nothing | Training and validation scores compared after every round | Asked for by Yash |
+| Running the experiments | A planner in M6 | Built in M4: it stops, goes on, repeats a failed run once and sets damaged runs aside | 324 runs need it |
+| Tables | Commit the small outputs | T-tune and T-pilot are committed with the list of runs behind them | They are the evidence for the settings |
+
+- **Decided by:** the reasons in the table; every open one is marked `ASSUMPTION` in `docs/plan/15-assumptions-and-open-questions.md`
+- **Supporting runs:** `ambagai exp tuning`, `ambagai exp pilot`
+
+## 2026-12-27: All experiments run on Flower
+
+- **Date:** 2026-12-27
+- **Decision:** every experiment and sensitivity run uses the `flower` engine, the default in `configs/base.yaml`. `configs/experiments/exp1.yaml` names it as well. The tuning and the pilot stay as they were run, on `native`.
+- **Why Flower:** its stations train in separate worker programs and exchange the model with the server as messages, which is closer to real stations and to the test run planned in M10. A worker can also crash on its own. Which stations are offline and how slow they are comes from this project's own code on both engines, and so do the results: they are the same.
+- **What neither shows:** a real network or a real station computer. Both are simulated from the assumptions of Chapter 3.
+- **Why it can be mixed:** both engines end at the same model for the same settings and seed. One run of the trial of Experiment 1 is compared once more. Within an experiment every run uses Flower.
+- **Cost:** a run takes about twice as long as on the native engine, because Flower passes every model between processes.
+- **Decided by:** Yash (Dec 27: "Default flower", and for all experiments: "Then all the reason to default flower")
+- **Supporting runs:** the comparison in the entry on the reference run above
+
+## 2026-12-27: Full experiments run on Yash's laptop, trials here
+
+- **Date:** 2026-12-27
+- **Decision:** the full sets, starting with the 80 runs of Experiment 1, run on Yash's laptop (Garuda Linux, Ryzen 7, 16 GB). On the cloud computer there is only a small trial: all 8 scenarios with seeds 0 and 1. The tuning (324 runs) and the T pilot (10 runs) were made on the cloud computer and stay as they are.
+- **Why:** Yash does not want to wait for full sets in the cloud. All runs that are compared with each other have to come from one processor, so a set is not split between two computers.
+- **The trial is no result:** it is marked as one, goes to `results/exp1/trial/` and gives no tau.
+- **Mixed on purpose:** the settings were chosen on one processor and are used on another. That changes the last digits of a score and not the choice, whose margin is noise in any case.
+- **Decided by:** Yash (Dec 27: "Do not run the full thing coz it will take time create smaller versions if you must ... I will run the full thing on my laptop")
+- **How:** `docs/run-experiments.md`
 
 ## 2026-12-27: Measures and tables that the plan did not have (M4)
 
