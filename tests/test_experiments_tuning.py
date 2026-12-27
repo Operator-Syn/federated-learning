@@ -22,6 +22,7 @@ from ambagai.experiments.tuning import (
     grid_conditions,
     ranking_table,
 )
+from ambagai.logging.events import EVENT_DATA
 from tests.small_plans import copy_dataset, small_grid, small_overrides
 
 
@@ -163,6 +164,21 @@ def test_a_changed_test_score_changes_nothing(tuned: tuple[Path, list[str], list
     again, _ = run_experiment("tuning", root, overrides, workers=2)
     assert again.lines == lines
     pd.testing.assert_frame_equal(pd.read_csv(table, comment="#"), before)
+
+
+def test_the_last_round_decides_and_not_the_last_ten() -> None:
+    condition = scored("mlp", [32, 16], 0.7, 3000)
+    late = Scored(condition.condition, condition.jobs, [0.69], late_mean=0.75, parameters=3000)
+    last = Scored(condition.condition, condition.jobs, [0.70], late_mean=0.60, parameters=3000)
+    assert ranked(late, last)[0] is last
+
+
+def test_the_log_names_what_is_not_told_apart(caplog: pytest.LogCaptureFixture) -> None:
+    best, close, far = (scored("mlp", [32, 16], mean, 3000) for mean in (0.74, 0.72, 0.70))
+    with caplog.at_level("INFO", logger="ambagai"):
+        tuning._log_choice([best, close, far])
+    chosen = getattr(caplog.records[-1], EVENT_DATA)
+    assert chosen["not_told_apart"] == [close.condition.label]
 
 
 def test_a_table_without_combinations_is_empty() -> None:

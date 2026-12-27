@@ -17,13 +17,10 @@ from itertools import count
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
 from ambagai.experiments.planner import Job
+from ambagai.experiments.run_files import find_damage
 from ambagai.logging.events import log_event
 from ambagai.logging.provenance import PROVENANCE_FILE
-from ambagai.logging.run_folder import missing_files
-from ambagai.logging.runlog import ROUNDS_FILE, round_files
 from ambagai.logging.summary import SUMMARY_FILE
 
 _LOG = logging.getLogger(__name__)
@@ -88,58 +85,6 @@ def _is_empty(folder: Path) -> bool:
     return not folder.exists() or (folder.is_dir() and not any(folder.iterdir()))
 
 
-def _contradiction(job: Job, summary: Mapping[str, Any]) -> str:
-    """Compare a run's own files with each other and with the job.
-
-    Args:
-        job: what the folder should hold.
-        summary: its ``summary.json``.
-
-    Returns:
-        The first thing that does not fit, or nothing.
-    """
-    expected = {
-        "config_hash": job.config.config_hash(),
-        "seed": job.seed,
-        "T": job.config.fl.T,
-    }
-    for name, value in expected.items():
-        if summary[name] != value:
-            return f"{name} in {SUMMARY_FILE} is {summary[name]}, expected {value}"
-    # Read completely, because a table that is cut off or changed fails only while it is read.
-    tables = {
-        name: pd.read_parquet(job.folder / name) for name in round_files(job.config.log.round_level)
-    }
-    rounds = tables[ROUNDS_FILE]
-    if rounds["round"].tolist() != list(range(1, job.config.fl.T + 1)):
-        return f"{ROUNDS_FILE} does not hold rounds 1 to {job.config.fl.T}"
-    if rounds["val_ba"].iloc[-1] != summary["overall_val_ba_final"]:
-        return f"the last score in {ROUNDS_FILE} is not the final score in {SUMMARY_FILE}"
-    return ""
-
-
-def _find_damage(job: Job) -> str:
-    """Look for missing, unreadable and contradicting files.
-
-    Args:
-        job: what the folder should hold.
-
-    Returns:
-        The damage in a few words, or nothing.
-    """
-    if not job.folder.is_dir():
-        return "a file has the name of the run folder"
-    missing = missing_files(job.folder, job.config)
-    if missing:
-        return f"missing or empty: {', '.join(missing)}"
-    try:
-        read_provenance(job.folder)
-        return _contradiction(job, read_summary(job.folder))
-    # Whatever a damaged file makes its reader raise. The folder is kept, so nothing is lost.
-    except Exception as error:  # noqa: BLE001
-        return f"cannot be read ({type(error).__name__})"
-
-
 def inspect_run(job: Job, data_hashes: Mapping[str, str]) -> RunVerdict:
     """Say whether a run is finished and can be used.
 
@@ -153,7 +98,7 @@ def inspect_run(job: Job, data_hashes: Mapping[str, str]) -> RunVerdict:
     """
     if _is_empty(job.folder):
         return RunVerdict(RunState.missing)
-    damage = _find_damage(job)
+    damage = find_damage(job)
     if damage:
         return RunVerdict(RunState.damaged, damage)
     if read_provenance(job.folder)["data_manifests"] != dict(data_hashes):

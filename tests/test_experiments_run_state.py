@@ -7,13 +7,14 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from ambagai.engine.launch import build_engine
-from ambagai.experiments.planner import Job
+from ambagai.experiments.planner import Condition, Job, list_jobs
 from ambagai.experiments.run_state import RunState, inspect_run, set_aside
 from ambagai.logging.provenance import data_manifests, manifest_hashes
-from tests.small_plans import small_job
+from tests.small_plans import small_job, small_overrides
 
 
 @pytest.fixture(scope="module")
@@ -22,6 +23,22 @@ def finished(small_dataset: Path, tmp_path_factory: pytest.TempPathFactory) -> J
     job = small_job(small_dataset, tmp_path_factory.mktemp("finished"))
     build_engine(job.config, small_dataset).run(job.config, job.seed, job.folder)
     return job
+
+
+@pytest.fixture(scope="module")
+def other(small_dataset: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Do a run with another seed, scenario and size, in which a station failed once."""
+    changed = ["availability.scenario=S2", "model.mlp.hidden=[5, 4]", "train.local_epochs=2"]
+    overrides = small_overrides(small_dataset, *changed)
+    [job] = list_jobs(
+        "tuning", [Condition("other")], [1], tmp_path_factory.mktemp("other"), overrides
+    )
+    build_engine(job.config, small_dataset).run(job.config, job.seed, job.folder)
+    failure = {"round": 1, "station": 0, "attempt": 1}
+    path = job.folder / "training_failures.parquet"
+    table = pd.read_parquet(path)
+    pd.DataFrame([failure], columns=table.columns).to_parquet(path)
+    return job.folder
 
 
 @pytest.fixture
@@ -70,10 +87,6 @@ def cut(name: str) -> Callable[[Job], None]:
 DAMAGES: dict[str, tuple[Callable[[Job], None], str]] = {
     "a missing file": (lambda job: (job.folder / "tiers.json").unlink(), "tiers.json"),
     "an empty file": (lambda job: (job.folder / "final_model.pt").write_bytes(b""), "final_model"),
-    "a cut-off table": (cut("rounds.parquet"), "cannot be read"),
-    "a cut-off second table": (cut("station_rounds.parquet"), "cannot be read"),
-    "a cut-off summary": (cut("summary.json"), "cannot be read"),
-    "a cut-off provenance": (cut("provenance.json"), "cannot be read"),
     "another seed": (lambda job: change_summary(job, seed=9), "seed"),
     "other settings": (lambda job: change_summary(job, config_hash="0" * 64), "config_hash"),
     "another score": (lambda job: change_summary(job, overall_val_ba_final=0.99), "last score"),
@@ -90,6 +103,58 @@ def test_a_damaged_run_never_counts(copied: Job, hashes: dict[str, str], name: s
     damage(copied)
     verdict = inspect_run(copied, hashes)
     assert verdict.state is RunState.damaged and reason in verdict.reason
+
+
+FILES = [
+    "config.resolved.yaml",
+    "provenance.json",
+    "availability.npy",
+    "tiers.json",
+    "timing.json",
+    "rounds.parquet",
+    "station_rounds.parquet",
+    "mechanism_state.parquet",
+    "training_failures.parquet",
+    "final_model.pt",
+    "summary.json",
+    "log.txt",
+    "events.jsonl",
+]
+
+
+def test_the_list_of_files_is_complete(finished: Job) -> None:
+    assert sorted(FILES) == sorted(path.name for path in finished.folder.iterdir())
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_a_cut_off_file_is_named(copied: Job, hashes: dict[str, str], name: str) -> None:
+    cut(name)(copied)
+    verdict = inspect_run(copied, hashes)
+    assert verdict.state is RunState.damaged and verdict.reason.startswith(name)
+
+
+# The log files and the mechanism's state have nothing in them that another file repeats. Under S0
+# the tiers and the availability are the same in every run, and so is an empty list of failures.
+@pytest.mark.parametrize(
+    "name",
+    [
+        "config.resolved.yaml",
+        "provenance.json",
+        "timing.json",
+        "rounds.parquet",
+        "station_rounds.parquet",
+        "final_model.pt",
+        "summary.json",
+        "availability.npy",
+        "tiers.json",
+        "training_failures.parquet",
+    ],
+)
+def test_a_file_of_another_run_is_noticed(
+    copied: Job, other: Path, hashes: dict[str, str], name: str
+) -> None:
+    shutil.copy(other / name, copied.folder / name)
+    assert inspect_run(copied, hashes).state is RunState.damaged
 
 
 def test_a_run_that_skipped_a_station_is_repeated(copied: Job, hashes: dict[str, str]) -> None:

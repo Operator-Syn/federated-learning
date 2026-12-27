@@ -352,7 +352,9 @@ availability and timing hashes. Analysis refuses to run until this passes.
 
 | Event | Says |
 |---|---|
-| `plan_made` | how many runs there are, how many were finished already, and where the others run |
+| `plan_made` | the conditions with their settings, the seeds, the engine and how many runs that makes |
+| `runs_found` | how many of the runs are finished, missing, damaged or skipped a station, before each try |
+| `run_set_aside` | a run that is done again: the damaged file, or how many trainings were skipped, and where the old folder is |
 | `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
 | `run_finished`, `run_failed` | each run with its validation score, or its error in one line; the traceback is in the run's own log |
 | `runs_left` | the runs that failed twice, when the experiment cannot be concluded |

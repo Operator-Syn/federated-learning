@@ -106,6 +106,20 @@ def test_only_the_missing_and_the_damaged_run_are_done_again(
     assert (damaged.with_name(f"damaged_{damaged.name}_1") / "summary.json").is_file()
 
 
+def test_a_damaged_run_is_logged_with_its_file_and_done_again(
+    root: Path, overrides: list[str]
+) -> None:
+    run_experiment("tuning", root, overrides, workers=2)
+    settings, model, *_ = finished_folders(root)
+    (settings / "config.resolved.yaml").write_text("fl: {K: 10,")
+    (model / "final_model.pt").write_bytes(b"cut off")
+    run_experiment("tuning", root, overrides, workers=2)
+    events = last_log(root)
+    reasons = [event["data"]["reason"] for event in events if event["event"] == "run_set_aside"]
+    assert len(reasons) == 2 and names(events)["run_finished"] == 2
+    assert reasons[0].startswith("config.resolved.yaml") and reasons[1].startswith("final_model.pt")
+
+
 def test_a_failed_run_gets_one_more_try(
     root: Path, overrides: list[str], marks: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
