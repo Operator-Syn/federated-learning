@@ -740,6 +740,9 @@ class LogConfig(_Section):
     level: Literal["DEBUG", "INFO", "WARNING"] = Field(
         default="INFO", description="the lowest level kept in log.txt and events.jsonl"
     )
+    save_every: int = Field(
+        default=10, ge=0, description="rounds between two saved points of a run; 0 saves none"
+    )
 
 
 # ----------------------------------------------------------------------------------- root
@@ -879,13 +882,13 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     It works on the plain values and not on a :class:`ResolvedConfig`, so the settings of an older
     run can still be checked after the schema got new keys.
 
-    Three keys and one section do not count, because they say nothing new about the condition.
+    Four keys and one section do not count, because they say nothing new about the condition.
     ``timing.model_size`` follows from the model and the features, which are in the config, so
     a run has one hash before and after its model is built. ``engine.workers`` changes how
     long a run takes and none of its results, so a condition has one hash on every computer.
-    ``log.level`` changes how much a run tells about itself, and ``validation`` how a check
-    judges finished runs. Those two are left out instead of emptied, so that ids from before
-    they existed stay the same.
+    ``log.level`` changes how much a run tells about itself, ``log.save_every`` how many rounds of a
+    stopped run are done again, and ``validation`` how a check judges finished runs. Those three are
+    left out instead of emptied, so that ids from before they existed stay the same.
 
     ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
     is in its other settings. They always count with the values they had when the tuning ran
@@ -907,6 +910,7 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload["timing"]["model_size"] = None
     payload["engine"]["workers"] = None
     payload["log"].pop("level", None)
+    payload["log"].pop("save_every", None)
     payload.pop("validation", None)
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
