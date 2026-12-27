@@ -50,7 +50,7 @@ def test_the_schemas_have_the_columns_of_the_plan() -> None:
         "round", "station", "rate", "queue", "probability", "score", "weight_sum",
     ]  # fmt: skip
     assert TRAINING_FAILURES.names == [
-        "round", "station", "attempt", "kind", "error", "message", "outcome",
+        "round", "station", "attempt", "kind", "error", "message", "outcome", "epochs_kept",
     ]  # fmt: skip
 
 
