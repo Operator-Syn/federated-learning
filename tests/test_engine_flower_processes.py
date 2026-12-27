@@ -6,6 +6,7 @@ only what needs them. The rest is in ``test_engine_flower.py``.
 
 from __future__ import annotations
 
+import json
 import os
 import signal
 import subprocess
@@ -40,6 +41,7 @@ from tests.engine_faults import (
 from tests.needs_ray import WITHOUT_RAY
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
+from tests.stopped_runs import points
 
 if TYPE_CHECKING:
     # Imported for real only after ambagai.engine.flower, which switches off Flower's usage reports.
@@ -307,3 +309,90 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     [log] = tmp_path.rglob("log.txt")
     reason = "KeyboardInterrupt" if sent == signal.SIGINT else "StopSignal"
     assert f"stopped: {reason}" in log.read_text()
+
+
+# One run with one worker, as a plan starts several of them at once.
+RUN_ONE_OF_FOUR = """
+import sys
+from pathlib import Path
+from ambagai.engine.flower import runtime
+from ambagai.engine.flower_adapter import FlowerEngine
+from tests.test_engine_flower_processes import one_of_four
+
+root, out, seed = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
+runtime._SCRATCH_PLACE = sys.argv[4]
+FlowerEngine(root).run(one_of_four(root), seed, out)
+"""
+# Long enough that no run is over before all four have been stopped.
+MANY_ROUNDS = 40
+
+
+def one_of_four(root: Path, *overrides: str) -> ResolvedConfig:
+    """Forty rounds with one worker and a saved point after every round."""
+    return ten_rounds(
+        root, f"fl.T={MANY_ROUNDS}", "engine.workers=1", "log.save_every=1", *overrides
+    )
+
+
+def start_four(root: Path, folders: list[Path], scratch: Path) -> list[subprocess.Popen[bytes]]:
+    """Start four runs at the same moment, with the seeds 0 to 3."""
+    # A shell that runs the tests in the background has them ignore Ctrl+C, and a new process
+    # would do the same.
+    before = signal.signal(signal.SIGINT, signal.default_int_handler)
+    programs = [
+        subprocess.Popen(
+            [sys.executable, "-c", RUN_ONE_OF_FOUR, str(root), str(out), str(seed), str(scratch)],
+            env={**os.environ, "TMPDIR": str(scratch)},
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        for seed, out in enumerate(folders)
+    ]
+    signal.signal(signal.SIGINT, before)
+    return programs
+
+
+def cut_the_power(program: subprocess.Popen[bytes]) -> None:
+    """Kill a program and every process it started, all without a warning."""
+    processes = [*psutil.Process(program.pid).children(recursive=True), program]
+    for process in processes:
+        with suppress(psutil.Error):
+            process.kill()
+    program.wait(timeout=60)
+
+
+def test_four_runs_side_by_side_go_on_and_never_mix_their_points(
+    small_dataset: Path, tmp_path: Path, scratch: Path
+) -> None:
+    """All four are stopped in the middle, two by Ctrl+C and two like a power cut, and are started
+    again together. Each ends like a run of its seed that was never stopped, on the native
+    engine."""
+    # As in a plan: one folder of runs of one condition, one folder per seed.
+    folders = [tmp_path / "runs" / f"seed_{seed}" for seed in range(4)]
+    programs = start_four(small_dataset, folders, scratch)
+    try:
+        for program, out in zip(programs, folders, strict=True):
+            wait_for(lambda out=out: len(points(out)) == 2, program)
+        for program in programs[:2]:
+            program.send_signal(signal.SIGINT)
+        for program in programs[2:]:
+            cut_the_power(program)
+        assert [program.wait(timeout=60) for program in programs[:2]] == [-signal.SIGINT] * 2
+        assert not any(out.exists() for out in folders)
+        programs = start_four(small_dataset, folders, scratch)
+        assert [program.wait(timeout=240) for program in programs] == [0] * 4
+    finally:
+        for program in programs:
+            program.kill()
+    for seed, out in enumerate(folders):
+        native = tmp_path / "native" / str(seed)
+        config = one_of_four(small_dataset, "engine.name=native")
+        NativeEngine(small_dataset).run(config, seed, native)
+        assert differing_files(native, out) <= {*ENGINE_FILES, "earlier_tries"}
+        hashes = [
+            json.loads((folder / "summary.json").read_text())["final_model_hash"]
+            for folder in (native, out)
+        ]
+        assert hashes[0] == hashes[1]
+        [went_on] = json.loads((out / "provenance.json").read_text())["continued"]
+        assert 2 <= went_on["after_round"] < MANY_ROUNDS and went_on["saved_by_try"] == 1
