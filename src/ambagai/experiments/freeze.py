@@ -122,35 +122,59 @@ def replace_settings(text: str, settings: Mapping[str, object]) -> str:
 
 
 # ------------------------------------------------------------------------------------- decisions.md
-def decision_entry(title: str, settings: Mapping[str, object], evidence: Sequence[str]) -> str:
+def _in_words(settings: Mapping[str, object]) -> str:
+    """Write settings as in ``base.yaml``, each as code."""
+    return ", ".join(f"`{key}: {json.dumps(value)}`" for key, value in settings.items())
+
+
+def decision_entry(
+    title: str, settings: Mapping[str, object], evidence: Sequence[str], changed: bool = True
+) -> str:
     """Write an entry for ``docs/decisions.md`` in the form of the others.
 
     Args:
         title: what was decided.
         settings: the settings that are fixed.
         evidence: why, one point per line.
+        changed: whether ``base.yaml`` had other values before.
 
     Returns:
         The entry.
     """
     today = date.today().isoformat()
-    values = ", ".join(f"`{key}: {json.dumps(value)}`" for key, value in settings.items())
     return "\n".join(
         [
             f"## {today}: {title}",
             "",
             f"- **Date:** {today}",
-            f"- **Decision:** `configs/base.yaml` now has {values}.",
+            f"- **Decision:** `configs/base.yaml` {'now has' if changed else 'keeps'} "
+            f"{_in_words(settings)}.",
             *evidence,
             "",
         ]
     )
 
 
+def _is_recorded(log: str, title: str, settings: Mapping[str, object]) -> bool:
+    """Whether the newest entry with this title has these settings.
+
+    Args:
+        log: the text of ``docs/decisions.md``.
+        title: what was decided.
+        settings: the settings that are fixed.
+
+    Returns:
+        True when nothing new would be written.
+    """
+    _, found, newest = log.rpartition(f": {title}\n")
+    return bool(found) and f" {_in_words(settings)}." in newest.partition("\n## ")[0]
+
+
 def freeze(title: str, settings: Mapping[str, object], evidence: Sequence[str], root: Path) -> None:
     """Write chosen settings into ``configs/base.yaml`` and the reason into ``docs/decisions.md``.
 
-    Settings that are in the file already change nothing, so freezing twice adds no second entry.
+    A run can also confirm what the file already has. That gets an entry too, but only once, so
+    freezing twice adds nothing.
 
     Args:
         title: what was decided.
@@ -167,17 +191,19 @@ def freeze(title: str, settings: Mapping[str, object], evidence: Sequence[str], 
     base, decisions = config_dir() / "base.yaml", root / DECISIONS_FILE
     old = base.read_text(encoding="utf-8")
     new = replace_settings(old, settings)
-    if new == old:
-        log_event(_LOG, "already_frozen", "base.yaml has the chosen settings already")
-        return
     log = decisions.read_text(encoding="utf-8").rstrip("\n")
-    entry = decision_entry(title, settings, evidence)
+    if new == old and _is_recorded(log, title, settings):
+        log_event(_LOG, "already_frozen", "base.yaml and the decision log have this choice already")
+        return
+    entry = decision_entry(title, settings, evidence, changed=new != old)
     # The reason first: a value without one is worse than a reason that is written twice.
     write_whole(decisions, f"{log}\n\n{entry}".encode())
-    write_whole(base, new.encode("utf-8"))
+    if new != old:
+        write_whole(base, new.encode("utf-8"))
     log_event(
         _LOG,
         "settings_frozen",
-        f"fixed {len(settings)} settings in base.yaml: {title}",
+        f"{'fixed' if new != old else 'confirmed'} {len(settings)} settings in base.yaml: {title}",
         settings=dict(settings),
+        changed=new != old,
     )

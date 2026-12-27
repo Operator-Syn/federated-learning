@@ -56,7 +56,9 @@ def test_nothing_to_do_ends_at_once() -> None:
 
 def test_a_task_that_hangs_is_ended(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("ambagai.experiments.processes._LOOK_SECONDS", 0.2)
+    began = time.monotonic()
     ended = results(["sleep", "ok"], limit=8.0)
+    assert time.monotonic() - began < 60, "nobody ended it"
     assert ended["ok"] is None and "without a result" in str(ended["sleep"])
 
 

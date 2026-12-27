@@ -24,6 +24,7 @@ are notes, not sources, so they are not counted below.
 
 ## Setting up on Windows
 
+[`run-experiments.md`](run-experiments.md) says how to run a whole experiment on your own computer.
 [`windows-setup.md`](windows-setup.md) takes a new Windows computer to a first run. It is a guide, not a source.
 
 ## Bibliography

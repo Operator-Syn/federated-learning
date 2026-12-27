@@ -577,7 +577,7 @@ def exp(
     dry_run: Annotated[bool, typer.Option(help="List the runs without doing them.")] = False,
     workers: Annotated[
         int | None,
-        typer.Option(min=1, help="Runs side by side. Default: one less than the cores."),
+        typer.Option(min=1, help="Runs side by side. Default: what cores and free memory allow."),
     ] = None,
     freeze: Annotated[
         bool,

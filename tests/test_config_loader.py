@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,7 @@ from ambagai.config.loader import (
     resolved_config_path,
     save_resolved_config,
 )
-from ambagai.config.schema import ResolvedConfig
+from ambagai.config.schema import ResolvedConfig, canonical_settings, settings_hash
 from ambagai.experiments.freeze import FROZEN_BY_RUNS
 
 EXPERIMENTS = [
@@ -43,12 +44,10 @@ def write(path: Path, data: dict) -> Path:
 
 
 def test_base_equals_schema_defaults_except_what_runs_chose() -> None:
-    base = flat_settings(load_config().model_dump())
-    defaults = flat_settings(ResolvedConfig().model_dump())
-    assert base.keys() == defaults.keys()
-    differs = {key for key, value in base.items() if defaults[key] != value}
     # Tuning and the pilot change these; the schema keeps the starting values of Table 3.3.
-    assert differs <= set(FROZEN_BY_RUNS)
+    start = flat_settings(ResolvedConfig().model_dump())
+    chosen = [f"{key}={json.dumps(start[key])}" for key in FROZEN_BY_RUNS]
+    assert load_config(overrides=chosen) == ResolvedConfig()
 
 
 def test_precedence_base_experiment_set(tmp_path: Path) -> None:
@@ -137,9 +136,25 @@ def test_another_plan_gives_no_run_another_id() -> None:
     """Which runs there are does not change what one of them does. Everything else of it counts."""
     longer = "exp.pilot_rule.rounds_to_try=[150, 200, 300, 400]"
     sizes = "exp.tuning_grid={lstm_hidden: [8]}"
-    assert load_config(overrides=[longer, sizes]).config_hash() == load_config().config_hash()
-    ids = {load_config(overrides=[text]).config_hash() for text in ("fl.T=400", "exp.seeds=[1]")}
-    assert len(ids | {load_config().config_hash()}) == 3
+    eleventh = "exp.seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+    base = load_config().config_hash()
+    assert load_config(overrides=[longer, sizes, eleventh]).config_hash() == base
+    others = ("fl.T=400", "exp.tuning_seeds=[1]", "model.lstm.hidden_size=8")
+    ids = {load_config(overrides=[text]).config_hash() for text in others}
+    assert len(ids | {base}) == 4
+
+
+def test_a_run_from_before_the_pilot_rule_keeps_its_id() -> None:
+    """Its grid and its seeds count as they stand, because its id was made from them."""
+    old = load_config().to_dict()
+    del old["exp"]["pilot_rule"]
+    ids = set()
+    for grid, seeds in (({"lr": [0.1]}, [0, 1]), ({"lr": [0.1]}, [0]), ({"lr": [0.2]}, [0])):
+        old["exp"] |= {"tuning_grid": grid, "seeds": seeds}
+        text = json.loads(canonical_settings(old))["exp"]
+        assert (text["tuning_grid"], text["seeds"]) == (grid, seeds)
+        ids.add(settings_hash(old))
+    assert len(ids) == 3
 
 
 def test_the_finished_tuning_runs_keep_their_ids() -> None:

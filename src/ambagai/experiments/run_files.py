@@ -20,7 +20,13 @@ import numpy as np
 import pandas as pd
 
 from ambagai.availability.files import AVAILABILITY_FILE, TIERS_FILE
-from ambagai.config.loader import RESOLVED_FILENAME, stored_config_hash
+from ambagai.config.loader import (
+    RESOLVED_FILENAME,
+    ConfigError,
+    load_resolved_config,
+    stored_config_hash,
+)
+from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.planner import Job
 from ambagai.logging.final_model import FINAL_MODEL_FILE, read_final_model
 from ambagai.logging.log_files import EVENTS_FILE, LOG_FILE
@@ -158,12 +164,14 @@ def _check_model(run: RunFiles) -> str:
 def _check_text(name: str) -> Callable[[RunFiles], str]:
     """Make the check of a log file: its last line has to be whole.
 
-    What the lines say depends on ``log.level``, so nothing is compared.
+    What the lines say depends on ``log.level``, so nothing is compared. Whether the file may be
+    empty is decided before, with the missing files.
     """
 
     def check(run: RunFiles) -> str:
-        ends_well = (run.folder / name).read_bytes().endswith(b"\n")
-        return "" if ends_well else "it ends in the middle of a line"
+        content = (run.folder / name).read_bytes()
+        whole = not content or content.endswith(b"\n")
+        return "" if whole else "it ends in the middle of a line"
 
     return check
 
@@ -222,6 +230,26 @@ def _problem_with(name: str, run: RunFiles) -> str:
     return f"{name}: {problem}" if problem else ""
 
 
+def _with_own_log_level(job: Job) -> ResolvedConfig:
+    """Return the job's config with the ``log.level`` that the run itself had.
+
+    The level is not part of a run's id, so a finished run can have another one than the plan. It
+    says whether an empty log is as it should be.
+
+    Args:
+        job: the run.
+
+    Returns:
+        The config. When the run's settings cannot be read it is the job's own, and their check
+        names the damage.
+    """
+    try:
+        level = load_resolved_config(job.folder / RESOLVED_FILENAME).log.level
+    except ConfigError:
+        return job.config
+    return job.config.model_copy(update={"log": job.config.log.model_copy(update={"level": level})})
+
+
 def find_damage(job: Job) -> str:
     """Look for missing, unreadable and contradicting files in a run folder.
 
@@ -233,7 +261,7 @@ def find_damage(job: Job) -> str:
     """
     if not job.folder.is_dir():
         return "a file has the name of the run folder"
-    missing = missing_files(job.folder, job.config)
+    missing = missing_files(job.folder, _with_own_log_level(job))
     if missing:
         return f"missing or empty: {', '.join(missing)}"
     run, expected = RunFiles(job), expected_files(job.config)
