@@ -142,23 +142,30 @@ def test_a_station_without_rows_needs_no_point() -> None:
 
 # ------------------------------------------------------------------------------- whose point it is
 def test_the_key_changes_with_everything_the_result_depends_on() -> None:
-    """Model, inputs, labels, settings, seed, station and round each give another key."""
+    """Layers, dropout, weights, inputs, labels, settings, seed, station and round each give another
+    key."""
     params, examples = [np.zeros((2, 2), dtype=np.float32)], flat_examples(6)
     other_label = Examples(examples.name, examples.inputs, np.roll(examples.labels, 1))
     config = TrainConfig()
     streams = derive_streams(0)
 
+    model = new_model("mlp", 0.2)
+
     def key(
+        model: Classifier = model,
         params: Params = params,
         examples: Examples = examples,
         config: TrainConfig = config,
         rng: np.random.Generator | None = None,
     ) -> str:
         """The key with one thing changed."""
-        return training_key(params, examples, config, rng or streams.local(3, 7))
+        return training_key(model, params, examples, config, rng or streams.local(3, 7))
 
     keys = {
         key(),
+        key(model=new_model("mlp", 0.0)),
+        key(model=new_model("mlp", 0.5)),
+        key(model=new_model("lstm", 0.2)),
         key(params=[params[0] + 1]),
         key(examples=flat_examples(6, seed=1)),
         key(examples=other_label),
@@ -167,7 +174,23 @@ def test_the_key_changes_with_everything_the_result_depends_on() -> None:
         key(rng=streams.local(4, 7)),
         key(rng=streams.local(3, 8)),
     }
-    assert len(keys) == 8 and key() in keys
+    assert len(keys) == 11 and key() in keys
+
+
+@pytest.mark.parametrize("name", ["mlp", "lstm"])
+@pytest.mark.parametrize("other_dropout", [0.0, 0.5])
+def test_the_point_of_a_model_with_another_dropout_is_not_used(
+    tmp_path: Path, name: str, other_dropout: float
+) -> None:
+    """The weights are the same and fit, so only the key can tell the two models apart."""
+    model, other = new_model(name, 0.2), new_model(name, other_dropout)
+    examples = EXAMPLES[name](40)
+    start, store = get_params(model), new_store("file", tmp_path)
+    with pytest.raises(MemoryError):
+        train(other, start, examples, StopsAfter(store, 2))
+    second = StopsAfter(store, None)
+    assert same(train(model, start, examples, second), train(model, start, examples, None))
+    assert second.started_after == 0
 
 
 def test_the_point_of_another_training_is_not_used(tmp_path: Path) -> None:

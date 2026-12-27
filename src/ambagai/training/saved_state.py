@@ -88,21 +88,28 @@ class TrainingPoints(Protocol):
 
 # ------------------------------------------------------------------------------- whose state it is
 def training_key(
-    global_params: Params, examples: Examples, config: TrainConfig, rng: np.random.Generator
+    model: Classifier,
+    global_params: Params,
+    examples: Examples,
+    config: TrainConfig,
+    rng: np.random.Generator,
 ) -> str:
     """Make one code from everything the result of a training depends on.
 
     Args:
-        global_params: the model it starts from.
+        model: the model that is trained. Its description names every layer with its settings, such
+            as the share of units that dropout switches off, which no weight shows.
+        global_params: the weights it starts from.
         examples: the station's rows.
         config: the ``train`` section.
         rng: the stream of this station and round, not used yet. It stands for the seed, the
             station and the round.
 
     Returns:
-        A SHA-256 as text. Any change in one of the four gives another one.
+        A SHA-256 as text. Any change in one of the five gives another one.
     """
     parts = [
+        repr(model),
         fingerprint(*global_params, *examples.inputs, examples.labels),
         config.model_dump_json(),
         json.dumps(rng.bit_generator.state, sort_keys=True),

@@ -15,12 +15,14 @@ from types import ModuleType
 import numpy as np
 import pytest
 
+from ambagai.engine.evaluate import score_validation
 from ambagai.engine.native import NativeEngine
 from ambagai.engine.simulation import load_simulation
 from ambagai.experiments.planner import Condition, PlanError, list_jobs
+from ambagai.logging.final_model import read_final_model
 from ambagai.logging.finished_run import open_run
 from tests.small_dataset import small_config
-from tests.small_plans import small_job
+from tests.small_plans import small_overrides
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "measure_overfitting.py"
 
@@ -82,11 +84,18 @@ def test_the_table_by_hand(script: ModuleType) -> None:
 def test_a_saved_model_is_scored_on_both_sets(
     script: ModuleType, small_dataset: Path, tmp_path: Path
 ) -> None:
-    job = small_job(small_dataset, tmp_path)
+    # Trained enough that the model no longer gives every row the same class.
+    learned = small_overrides(small_dataset, "fl.T=10", "train.lr=0.1")
+    [job] = list_jobs("tuning", [Condition("learned")], [0], tmp_path, learned)
     NativeEngine(small_dataset).run(job.config, job.seed, job.folder)
     scores = script.score_final_model((job, small_dataset))
     curves = script.play_and_score(job.seed, job.config, small_dataset)
     assert (scores.train_ba, scores.val_ba) == (curves.train_ba[-1], curves.val_ba[-1])
+    # Scored once more by hand, so that no set can stand in for the other.
+    simulation = load_simulation(job.config, job.seed, small_dataset)
+    simulation.model.load_state_dict(read_final_model(job.folder))
+    by_hand = score_validation(simulation.model, script.pool(simulation.data.train)).ba
+    assert scores.train_ba == by_hand != scores.val_ba
     path = job.folder / "summary.json"
     path.write_text(json.dumps(json.loads(path.read_text()) | {"overall_val_ba_final": 0.1}))
     with pytest.raises(PlanError, match="something else"):
