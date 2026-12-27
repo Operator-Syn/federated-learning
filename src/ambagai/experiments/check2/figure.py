@@ -7,19 +7,17 @@ every scenario is accepted between -1 and 1.
 
 from __future__ import annotations
 
-from importlib import resources
 from io import BytesIO
 
 import numpy as np
 import pandas as pd
-from matplotlib import style
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 from ambagai.availability.tiers import TIER_NAMES
+from ambagai.reporting.figures import thesis_style
+from ambagai.reporting.looks import TIER_LOOKS
 
-# Colour and marker per tier, so that they stay apart in print and for colour-blind readers.
-_TIER_LOOKS = {"high": ("#257de0", "o"), "medium": ("#f47230", "s"), "low": ("#00b894", "^")}
 _INK, _QUIET = "#333333", "#999999"
 # How wide the stations of a scenario are spread out around its place on the axis.
 _SPREAD = 0.62
@@ -37,9 +35,9 @@ def _draw_shares(axes: Axes, stations: pd.DataFrame) -> None:
     axes.plot([0, 1], [0, 1], color=_QUIET, linewidth=1)
     for tier in TIER_NAMES:
         part = stations[stations["tier"] == tier]
-        colour, marker = _TIER_LOOKS[tier]
+        look = TIER_LOOKS[tier]
         axes.scatter(
-            part["assigned"], part["observed"], s=26, color=colour, marker=marker,
+            part["assigned"], part["observed"], s=26, color=look.colour, marker=look.marker,
             edgecolor="white", linewidth=0.5, label=f"{tier} tier",
         )  # fmt: skip
     axes.set(xlabel="Assigned chance", ylabel="Observed share of rounds online")
@@ -61,9 +59,9 @@ def _draw_limits(axes: Axes, stations: pd.DataFrame) -> None:
     used = _used_share_of_limit(stations)
     for tier in TIER_NAMES:
         chosen = stations["tier"] == tier
-        colour, marker = _TIER_LOOKS[tier]
+        look = TIER_LOOKS[tier]
         axes.scatter(
-            place[chosen], used[chosen], s=16, color=colour, marker=marker,
+            place[chosen], used[chosen], s=16, color=look.colour, marker=look.marker,
             edgecolor="white", linewidth=0.3,
         )  # fmt: skip
     for limit in (-1, 1):
@@ -84,7 +82,7 @@ def draw_figure(stations: pd.DataFrame) -> bytes:
     Returns:
         A PNG. The same rows give the same bytes with the same library versions.
     """
-    with style.context(str(resources.files("ambagai.reporting") / "style.mplstyle")):
+    with thesis_style():
         # Made without pyplot, so no window system is ever looked for.
         figure = Figure(figsize=(11, 4.6), layout="constrained")
         left, right = figure.subplots(1, 2, width_ratios=[1, 1.5])

@@ -1,1 +1,43 @@
-# Matplotlib style for thesis figures (stub, filled in at M6).
+# Matplotlib style of every thesis figure (plan chapter 12). Use it through
+# ambagai.reporting.figures.thesis_style, which also leaves out this computer's own settings.
+
+# Both fonts come with matplotlib, so a figure does not depend on the fonts of the computer.
+font.family: serif
+font.serif: STIXGeneral, DejaVu Serif
+mathtext.fontset: stix
+font.size: 9
+axes.titlesize: 9
+axes.labelsize: 9
+xtick.labelsize: 8
+ytick.labelsize: 8
+legend.fontsize: 8
+
+figure.dpi: 100
+savefig.dpi: 300
+# Text in the PDF stays text.
+pdf.fonttype: 42
+
+# The first three colours are the tiers high, medium and low, in this order. They were checked for
+# the common kinds of colour blindness, every pair of the three (ambagai.reporting.looks).
+axes.prop_cycle: cycler('color', ['257de0', 'f47230', '00b894'])
+text.color: 191919
+axes.labelcolor: 191919
+axes.edgecolor: 999999
+xtick.color: 666666
+ytick.color: 666666
+xtick.labelcolor: 333333
+ytick.labelcolor: 333333
+
+# Nothing around the data that holds no data.
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: True
+axes.axisbelow: True
+axes.titlelocation: left
+grid.color: e6e6e6
+grid.linewidth: 0.6
+axes.linewidth: 0.6
+xtick.major.width: 0.6
+ytick.major.width: 0.6
+lines.linewidth: 1.5
+legend.frameon: False
