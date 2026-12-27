@@ -12,12 +12,13 @@ from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments import tuning
 from ambagai.experiments.bandwidth import equal_time_bandwidth, require_bandwidth, typical_rows
-from ambagai.experiments.planner import PlanError
+from ambagai.experiments.planner import PlanError, list_jobs
 from ambagai.experiments.runner import plan_jobs, run_experiment
 from ambagai.experiments.tuning import (
     Scored,
     best_of_each_model,
     check_same_validation_rows,
+    close_to_first,
     grid_conditions,
     ranking_table,
 )
@@ -48,7 +49,8 @@ def scored(
 ) -> Scored:
     """Make a combination that scored ``mean`` with three seeds."""
     condition = tuning._condition(model, hidden, window, epochs, 0.01)
-    return Scored(condition, [], [mean - 0.01, mean, mean + 0.01], mean, parameters)
+    jobs = list_jobs("tuning", [condition], [0, 1, 2], Path("nowhere"), [])
+    return Scored(condition, jobs, [mean - 0.01, mean, mean + 0.01], mean, parameters)
 
 
 def ranked(*those: Scored) -> list[Scored]:
@@ -60,6 +62,12 @@ def test_the_highest_mean_wins_whatever_the_size() -> None:
     small, large = scored("lstm", 16, 0.70, 2000), scored("mlp", [128, 64], 0.71, 20000)
     assert ranked(small, large)[0] is large
     assert best_of_each_model([large, small]) == {"mlp": large, "lstm": small}
+
+
+def test_close_means_are_named_as_not_told_apart() -> None:
+    best, close, far = (scored("mlp", [32, 16], mean, 3000) for mean in (0.74, 0.72, 0.70))
+    assert close_to_first([best, close, far]) == [close]
+    assert list(ranking_table([best, close, far])["behind_first"]) == pytest.approx([0, 0.02, 0.04])
 
 
 def test_a_tie_goes_to_the_smaller_model_then_to_less_training() -> None:
