@@ -479,3 +479,15 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Mixed on purpose:** the settings were chosen on one processor and are used on another. That changes the last digits of a score and not the choice, whose margin is noise in any case.
 - **Decided by:** Yash (Dec 27: "Do not run the full thing coz it will take time create smaller versions if you must ... I will run the full thing on my laptop")
 - **How:** `docs/run-experiments.md`
+
+## 2026-12-27: Validation check 1 compares both models after equally many training steps (M4)
+
+- **Date:** 2026-12-27
+- **Decision:** `ambagai validate check1` compares federated training under S0, all 47 stations in every round, with training on the pooled records. The pooled model is judged after as many training steps as the federated run takes, about 7 passes over the records. The comparison after equally many passes, 300, which the plan named first, stays in the report beside it.
+- **Why:** the pooled model overfits. Its validation score is highest around pass 11 (0.721) and falls to 0.623 at pass 300, while its score on the training months rises from 0.744 to 0.927.
+- **Both gaps:** the federated model scores 0.733 on the validation months. The pooled one scores 0.719 after equal steps, a gap of 0.014, and 0.625 after equal passes, a gap of 0.108. The limit is 0.05. Mean over 10 seeds, tuned settings.
+- **Against overfitting:** the check logs and reports the pooled model's score on the training and on the validation months after every pass. The best pass is shown and not used, because picking it would tune the pooled model on the validation months. No score of the test months is used.
+- **Also new:** a case in which both models have to be equal (one step per station), three wrong averages that have to be noticed, and a rule that every station took part in every round.
+- **Assumed:** those three and the limit of 0.05. `docs/plan/15-assumptions-and-open-questions.md` lists everything in checks 1 and 2 that is not in the original plan, with what Yash has accepted and what is still open ("Checks 1 and 2 beside the original plan").
+- **Decided by:** Yash (Dec 27, asked whether the two models may be compared at equal training steps: "Do not overfit so do what you can to avoid that and record the things that are not in the original plan to the proper docs/ system")
+- **Supporting runs:** `runs/validation_check1/`, 10 federated runs and 10 pooled trainings; `tests/test_check1_parts.py`, `tests/test_check1_run.py`
