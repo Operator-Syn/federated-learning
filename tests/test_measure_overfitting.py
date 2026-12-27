@@ -6,6 +6,7 @@ It runs here on made-up data, so the tests need no partner data.
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -16,8 +17,10 @@ import pytest
 
 from ambagai.engine.native import NativeEngine
 from ambagai.engine.simulation import load_simulation
+from ambagai.experiments.planner import Condition, PlanError, list_jobs
 from ambagai.logging.finished_run import open_run
 from tests.small_dataset import small_config
+from tests.small_plans import small_job
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "measure_overfitting.py"
 
@@ -74,6 +77,40 @@ def test_the_table_by_hand(script: ModuleType) -> None:
     assert lines[3] == "| 16 to 25 | 0.700 | 0.500 | 0.200 | 0.500 | 0.600 | 0.100 |"
     assert len(lines) == 4
     assert "no model" in script.models(curves, 25)
+
+
+def test_a_saved_model_is_scored_on_both_sets(
+    script: ModuleType, small_dataset: Path, tmp_path: Path
+) -> None:
+    job = small_job(small_dataset, tmp_path)
+    NativeEngine(small_dataset).run(job.config, job.seed, job.folder)
+    scores = script.score_final_model((job, small_dataset))
+    curves = script.play_and_score(job.seed, job.config, small_dataset)
+    assert (scores.train_ba, scores.val_ba) == (curves.train_ba[-1], curves.val_ba[-1])
+    path = job.folder / "summary.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"overall_val_ba_final": 0.1}))
+    with pytest.raises(PlanError, match="something else"):
+        script.score_final_model((job, small_dataset))
+
+
+def test_the_finished_table_by_hand(script: ModuleType) -> None:
+    """Two learning rates with two seeds each: the gaps are 0.2 and 0."""
+    conditions = [Condition(f"lr {rate}", {"train.lr": rate}) for rate in (0.1, 0.01)]
+    jobs = list_jobs("tuning", conditions, [0, 1], Path("nowhere"), [])
+    train = {0.1: 0.8, 0.01: 0.6}
+    scores = [script.FinalScores(job, train[job.config.train.lr], 0.6) for job in jobs]
+    lines = script.finished_table(scores).splitlines()
+    assert lines[2:] == [
+        "| mlp | 2 | 0.01 | 2 | 0.600 | 0.600 | 0.000 |",
+        "| mlp | 2 | 0.1 | 2 | 0.800 | 0.600 | 0.200 |",
+    ]
+
+
+def test_runs_that_are_not_there_are_one_message(
+    script: ModuleType, small_dataset: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["--root", str(small_dataset), "--finished", "tuning"]) == 1
+    assert "324 runs of tuning are not finished" in capsys.readouterr().err
 
 
 def test_missing_data_is_one_message(
