@@ -7,10 +7,10 @@ from typing import Any
 
 import pandas as pd
 
-from ambagai.availability.scenario_label import scenario_settings
-from ambagai.config.changes import as_overrides
 from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.exp1 import scenario_condition
+from ambagai.experiments.planner import as_overrides
 from ambagai.logging.finished_run import FinishedRun
 
 # A run of commit c0 on a processor P with AVX2, and the data it read.
@@ -25,7 +25,7 @@ TIERS = ["high", "medium", "low", "low"]
 
 def config_of(label: str, *overrides: str) -> ResolvedConfig:
     """The config of Experiment 1 under one scenario."""
-    settings = [*overrides, *as_overrides(scenario_settings(label))]
+    settings = [*overrides, *as_overrides(scenario_condition(label).settings)]
     return load_config("exp1", overrides=settings)
 
 
