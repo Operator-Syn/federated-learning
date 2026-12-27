@@ -7,7 +7,7 @@ updates after each round.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 
 import numpy as np
@@ -67,6 +67,14 @@ class StandInSelector:
     def state_for_log(self) -> SelectorState:
         """Report the weights and the answers so far."""
         return {"weights": dict(self.weights), "score": self.answers.copy()}
+
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """The answers so far; everything else is new in every round."""
+        return {"answers": self.answers.copy()}
+
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Take the answers back."""
+        self.answers = state["answers"].copy()
 
 
 @contextmanager
