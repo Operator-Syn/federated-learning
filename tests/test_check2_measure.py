@@ -12,6 +12,7 @@ from ambagai.experiments.check2.assigned import (
     assigned_availability,
     parse_condition,
 )
+from ambagai.experiments.check2.events import outside_its_limit
 from ambagai.experiments.check2.measure import (
     expected_outage,
     finished_outages,
@@ -189,6 +190,28 @@ def test_stations_that_drop_off_together_are_noticed() -> None:
     assert not is_accepted(found)
     rule = spread_rule([found], 0.05)
     assert not rule.passed and rule.found == "furthest +41.4% (S4@0.5)"  # 1 / 0.707 = 1.414
+
+
+def test_the_log_names_the_spread_when_only_that_is_off() -> None:
+    """One draw for two stations: each is online as often and as long as it should be."""
+    shared = np.random.default_rng(0).random((10_000, 1)) < 0.5
+    found = measure("S4@0.5", np.repeat(shared, 2, axis=1), assigned(0.5, 0.5), LIMITS)
+    assert outside_its_limit(found, same_chances=True) == ["the spread of the number online"]
+
+
+def test_the_log_names_everything_that_is_off() -> None:
+    """Two stations that never come back, where the simulator promises other chances too."""
+    never = np.zeros((10_000, 2), dtype=np.bool_)
+    found = measure("S2", never, assigned(0.5, 0.5), LIMITS)
+    assert outside_its_limit(found, same_chances=False) == [
+        "other chances than Table 3.2",
+        "2 of 2 stations",
+        "the average of the tiers low",
+        "the outages of the tiers low",
+        "the spread of the number online",
+    ]
+    fine = measure("S0", ~never, assigned(1.0, 1.0), LIMITS)
+    assert outside_its_limit(fine, same_chances=True) == []
 
 
 def test_stations_that_take_turns_are_noticed_too() -> None:
