@@ -57,6 +57,8 @@ These checks confirm the implementation, not the real stations' computing and co
 - Outputs: participation table (min u, mean u per tier, stations below 0.10), overall test BA, station BA
   per tier, round duration, validation curves per scenario.
 - The S0 runs give BA_base and tau (`results/tau.json`).
+- `ambagai results report --experiment exp1` writes T-exp1, T-exp1-tiers, F-1, F-2 and F-3 from the finished runs.
+  It shows means with intervals and no p values; the paired comparison with S0 is part of the statistics (M6).
 
 ## Experiment 2: configuration of the adapted mechanism (RQ4, SO4(b))
 
@@ -121,7 +123,8 @@ sign and significance.
 | T-tier | Tiers with zero shares and S2 probabilities |
 | T-tune | Tuning grid results |
 | T-val | Validation checks 1 to 4 |
-| T-exp1 | Baseline participation and BA per scenario |
+| T-exp1 | Baseline participation, BA and round duration per scenario |
+| T-exp1-tiers | Baseline per scenario and tier: mean station BA beside the stations that lack a level and the recall of each level |
 | T-exp2 | 13 configurations with feasibility (participation target 0.10, every seed as an `ASSUMPTION`) and choice |
 | T-exp3 | Paired comparison per scenario with Wilcoxon and Holm |
 | T-sens | Robustness table |
