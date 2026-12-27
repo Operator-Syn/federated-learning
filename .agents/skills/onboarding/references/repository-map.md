@@ -151,9 +151,6 @@ numbers in the run are right, only that the committed file has no outputs.
 - **`docs/literature/method/` and `docs/literature/methods/` are two different folders.** The
   singular one holds the method record and its logs; the plural one holds PDFs, under
   `docs/literature/methods/pdf/`.
-- **One ruff ignore is dead.** `pyproject.toml` exempts `src/ambagai_eda/figures.py` from `E402`; the
-  module is `src/ambagai_eda/viz/figures.py`, and `ruff check --select E402` on that file is clean, so
-  the exemption is guarding nothing.
 - **Notebook outputs are stripped by a per-clone git filter.** The filter is registered by
   `scripts/setup_notebook_filters.py`, once per clone; a clone that skipped it can stage a notebook
   with outputs, which is why `make notebooks` judges the stored form separately.
