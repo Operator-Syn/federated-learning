@@ -33,6 +33,8 @@ runs/
 !results/*.csv
 # M1 data tables (T-data-1 to T-data-3) are derived from partner records, one row per station
 results/tables/
+# tables of runs with a changed setting (`ambagai exp <name> --set ...`), which are no results
+results/*/trial/
 *.npy
 *.npz
 *.parquet
