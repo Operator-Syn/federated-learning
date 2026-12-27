@@ -31,6 +31,20 @@ def test_the_rule_compares_rounds_141_to_150_with_126_to_135() -> None:
     assert end_means(rounds, RULE) == (np.mean(range(126, 136)), np.mean(range(141, 151)))
 
 
+def test_with_more_rounds_the_two_stretches_move_to_the_end() -> None:
+    rounds = np.arange(1.0, 201.0)
+    assert end_means(rounds, RULE) == (np.mean(range(176, 186)), np.mean(range(191, 201)))
+
+
+def test_a_curve_that_stops_rising_after_round_150_is_flat_at_200(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    curve = np.r_[np.linspace(0.5, 0.7, 150), np.full(50, 0.7)]
+    for rounds, rising in ((150, True), (200, False)):
+        monkeypatch.setattr(pilot, "score_curve", lambda folder, end=rounds: curve[:end])
+        assert measure_rise(fake_jobs([0, 1]), RULE).still_rising is rising
+
+
 @pytest.mark.parametrize(
     ("slope", "rising"), [(0.0, False), (0.0003, False), (0.0004, True), (-0.001, False)]
 )
