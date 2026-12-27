@@ -200,6 +200,7 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 | Key | Default | Allowed | Source |
 |---|---|---|---|
 | `validation.check1_ba_tolerance` | `0.05` | 0 to 1 | `ASSUMPTION` (chapter 11) |
+| `validation.check1_judged` | `equal_steps` | `equal_steps`, `equal_passes` | Yash Dec 27 (see 15) |
 | `validation.check2_rounds` | `10000` (S3 draws 19 times as many) | int >= 1000 | `ASSUMPTION` (see 15) |
 | `validation.check2_station_limit` | `3.9` standard errors | number > 0 | `ASSUMPTION` (see 15) |
 | `validation.check2_tier_limit` | `0.01` | 0 to 1 | `ASSUMPTION` (chapter 11) |

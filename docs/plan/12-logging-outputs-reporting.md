@@ -92,7 +92,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
-| `validate check2` | `results/validation/logs/<command>_<time in UTC>/` |
+| `validate check1`, `validate check2` | `results/validation/logs/<command>_<time in UTC>/`; every training of check 1 has its own log beside its result in `runs/validation_check1/` too |
 | `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
@@ -166,7 +166,8 @@ face the same conditions must show the same fingerprints here:
 
 Warnings: `rounds_with_nobody_online`, `stations_never_online`, `stations_without_training_rows`. The pooled
 reference of validation check 1 logs `pooled_training_started`, `pooled_epoch_finished` for every epoch and
-`pooled_training_finished`.
+`pooled_training_finished`. Every epoch has the loss, and the balanced accuracy on the training and on the validation
+records.
 
 **What the log says from round 1 on.**
 
@@ -192,10 +193,15 @@ The tables are written when a run ends. Until then `round_finished` is the only 
 that was stopped can still be read up to its last round.
 
 **What a validation check says.** `validation_started` has the limits it judges by, and `validation_finished`
-every rule with its limit, what was found and the verdict. In between, check 2 logs `availability_checked` for
-every scenario, with the result under the original rule and the spread of the number of stations online beside
-it, and `wrong_generator_checked` for every generator that is wrong on purpose. A failed check is a `WARNING`, its report is written all the same, and the
-command ends with exit status 4.
+every rule with its limit, what was found and the verdict. In between, check 1 logs `exact_case_checked`,
+`pooled_trainings_found`, `pooled_training_ended` for every pooled training, the events of an experiment for the
+federated runs, `trainings_compared` with both gaps, the scores of every seed and how long each side trained, and
+`overfitting_looked_for` with the pooled model's scores in training and in validation after every pass. Check 2 logs
+`availability_checked` for every scenario, with the result under the original rule and the spread of the number
+of stations online beside it, and `wrong_generator_checked` for every
+generator that is wrong on purpose. A failed check is a `WARNING`, its report is written all the same, and the
+command ends with exit status 4. Exit status 5 means that a training is missing: the same command keeps the finished
+ones and goes on.
 
 **What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
 shutdown, a job scheduler, `kill`) ended the command, with the reason. The exit status is then 130 for Ctrl+C and
@@ -306,6 +312,7 @@ not.
 | `error` | string | the error's class, for example `MemoryError`; empty for the other kinds |
 | `message` | string | the error's own text without folder names, or a fixed sentence for the other kinds |
 | `outcome` | string | `recovered` (the second try worked) or `skipped` (both failed), the same on every row of that station and round |
+| `epochs_kept` | int | how many finished epochs the next try took over from a saved point instead of repeating them; 0 when it started from the beginning or no try followed |
 
 ## `mechanism_state.parquet` schema
 
@@ -332,7 +339,8 @@ availability and timing hashes. Analysis refuses to run until this passes.
 - `ambagai results report --experiment <experiment>` writes tables as CSV and Markdown
   (`results/<experiment>/tables/`) and figures as PNG and PDF (`results/<experiment>/figures/`), using
   `reporting/style.mplstyle` (serif font, 300 dpi, colour-blind safe palette). The colour and the marker of each tier
-  are in `reporting/looks.py`, for every figure of the project.
+  are in `reporting/looks.py`, for every figure of the project. Every figure is drawn and saved inside `thesis_style()`,
+  also those of the validation checks and the notebooks, so none sets a font or a resolution of its own.
 - A report uses only runs with exactly the settings it was asked for: the experiment's own, changed by `--config` and
   `--set` as they were for the runs. Runs with other settings or seeds are left out and named in the log
   (`runs_grouped`), and runs on another build of the prepared data stop it.

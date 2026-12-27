@@ -396,6 +396,18 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** found while the Windows guide was tried; it follows the same rule of Yash (Dec 26: "Make sure everything is reproducible on a clean clone okay")
 - **Supporting runs:** `tests/test_git_hooks.py`, on Linux and Windows, and commits and pushes on a Windows computer of GitHub without a Python of its own
 
+## 2026-12-27: A station that fails goes on from its last saved point
+
+- **Date:** 2026-12-27
+- **Decision:** A station saves a point after every epoch of its training. When the training fails, the second try goes on after the last saved epoch instead of from the start. The native engine keeps the point in memory. The Flower engine keeps it in a file, because its worker processes can die. "Retry once then skip then log" stays as it is.
+- **Not in the plan:** the plan had the second try start from the beginning. Real stations can lose power in the middle of a training (M10), and they can use the same files.
+- **Exact:** a training that goes on ends with the same bits as one without a break. The baseline under S2 (seed 0, 150 rounds) still ends at the same model on both engines.
+- **Safe:** a point that is damaged, or belongs to another model, round, station, rows or settings, is not used. The try starts again and the log says why.
+- **On record:** `epochs_kept` in `training_failures.parquet`, and the event `training_failed`.
+- **Assumed:** a point after every epoch and none inside one; nothing is saved on a GPU (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
+- **Supporting runs:** `tests/test_checkpoint_point_file.py`, `tests/test_training_saved_state.py`, `tests/test_engine_station_points.py`, and a worker process that is killed on purpose in `tests/test_engine_flower_processes.py`
+
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
 - **Date:** 2026-12-27
@@ -489,6 +501,19 @@ Entries for later milestones are added in the same format when decisions are mad
 - **For the paper:** draft text for 3.5.1 and 3.5.2 is in `docs/thesis-additions/tier-scores.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_metrics_station_scores.py`, `tests/test_engine_measures.py`, `tests/test_reporting_exp1.py`; six real runs calculated again separately
+
+## 2026-12-27: Validation check 1 compares both models after equally many training steps (M4)
+
+- **Date:** 2026-12-27
+- **Decision:** `ambagai validate check1` compares federated training under S0, all 47 stations in every round, with training on the pooled records. The pooled model is judged after as many training steps as the federated run takes, about 7 passes over the records. The comparison after equally many passes, 300, which the plan named first, stays in the report beside it.
+- **Why:** the pooled model overfits. Its validation score is highest around pass 11 (0.721) and falls to 0.623 at pass 300, while its score on the training months rises from 0.744 to 0.927.
+- **Both gaps:** the federated model scores 0.733 on the validation months. The pooled one scores 0.719 after equal steps, a gap of 0.014, and 0.625 after equal passes, a gap of 0.108. The limit is 0.05. Mean over 10 seeds, tuned settings.
+- **Known beforehand:** both gaps had been measured before the choice, with the starting settings: 0.012 after equal steps and 0.103 after equal passes. The choice rests on the overfitting, and the other gap is always reported.
+- **Against overfitting:** the check logs and reports the pooled model's score on the training and on the validation months after every pass. The best pass is shown and not used, because picking it would tune the pooled model on the validation months. No score of the test months is used.
+- **Also new:** a case in which both models have to be equal (one step per station), three wrong averages that have to be noticed, and a rule that every station took part in every round.
+- **Assumed:** those three and the limit of 0.05. `docs/plan/15-assumptions-and-open-questions.md` lists everything in checks 1 and 2 that is not in the original plan, with what Yash has accepted and what is still open ("Checks 1 and 2 beside the original plan").
+- **Decided by:** Yash (Dec 27, asked whether the two models may be compared at equal training steps: "Do not overfit so do what you can to avoid that and record the things that are not in the original plan to the proper docs/ system")
+- **Supporting runs:** `runs/validation_check1/`, 10 federated runs and 10 pooled trainings; `tests/test_check1_parts.py`, `tests/test_check1_run.py`
 
 ## 2026-12-27: A milestone passes on its small version
 

@@ -93,6 +93,7 @@ TRAINING_FAILURES = pa.schema(
         _always("error", pa.string()),
         _always("message", pa.string()),
         _always("outcome", pa.string()),
+        _always("epochs_kept", pa.int32()),
     ]
 )
 

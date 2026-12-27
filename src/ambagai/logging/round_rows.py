@@ -171,6 +171,7 @@ def failure_rows(record: RoundRecord) -> list[Row]:
             "error": failure.error,
             "message": failure.message,
             "outcome": failure_outcome(record, station),
+            "epochs_kept": failure.epochs_kept,
         }
         for station in _stations(record.failures)
         for failure in record.failures[station]

@@ -32,6 +32,7 @@ from ambagai.models.params import Params
 from ambagai.training.examples import Examples
 from ambagai.training.local import LocalUpdate, local_train
 from ambagai.training.prepared import PreparedFiles
+from ambagai.training.saved_state import TrainingPoints
 from ambagai.training.stations import load_station, read_input_shape
 
 # The key under which Flower tells a simulated client which of the clients it is, from 0.
@@ -39,7 +40,7 @@ _POSITION_KEY = "partition-id"
 
 # Trains a model on one station's rows, as ``local_train`` does.
 TrainStation = Callable[
-    [Classifier, Params, Examples, TrainConfig, np.random.Generator], LocalUpdate
+    [Classifier, Params, Examples, TrainConfig, np.random.Generator, TrainingPoints], LocalUpdate
 ]
 
 
@@ -51,7 +52,7 @@ class StationJob:
         files: the prepared data, already checked by the server.
         config_json: the resolved config as text, which unlike the config itself can be a cache key.
         seed: the run's seed.
-        attempts: a folder for the notes on the tries that are going on.
+        attempts: a folder for the notes on the tries that are going on and their saved points.
     """
 
     files: PreparedFiles
@@ -93,7 +94,12 @@ def _station_rows(job: StationJob, station: int) -> Examples:
 
 
 def train_at_station(
-    job: StationJob, station: int, params: Params, round_number: int, train: TrainStation
+    job: StationJob,
+    station: int,
+    params: Params,
+    round_number: int,
+    train: TrainStation,
+    points: TrainingPoints,
 ) -> LocalUpdate:
     """Train the global model at one station.
 
@@ -103,13 +109,14 @@ def train_at_station(
         params: w(t).
         round_number: t.
         train: the training function.
+        points: where the training saves its points, and finds those of an earlier try.
 
     Returns:
         The station's update. The same arguments always give the same one.
     """
     config, model = _open_worker(job)
     rng = derive_streams(job.seed).local(station, round_number)
-    return train(model, params, _station_rows(job, station), config.train, rng)
+    return train(model, params, _station_rows(job, station), config.train, rng, points)
 
 
 def _position(context: Context) -> int:
@@ -151,11 +158,9 @@ def build_client_app(job: StationJob, train: TrainStation = local_train) -> Clie
         """Train the received model, once more if that fails, and send back what came of it."""
         params, round_number, n_rows = unpack_task(message.content)
         station = _position(context)
-        training = train_station(
-            partial(train_at_station, job, station, params, round_number, train),
-            n_rows,
-            AttemptFiles(job.attempts, round_number, station),
-        )
+        attempts = AttemptFiles(job.attempts, round_number, station)
+        one_try = partial(train_at_station, job, station, params, round_number, train, attempts)
+        training = train_station(one_try, n_rows, attempts)
         return Message(pack_training(training), reply_to=message)
 
     return app
