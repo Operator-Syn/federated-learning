@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from ambagai.experiments.processes import Ended
 from ambagai.experiments.validation import CheckResult, validation_folder
 from ambagai.logging.file_lock import FileLock
 from ambagai.logging.log_files import EVENTS_FILE
+from ambagai.logging.outputs import PACKAGE_LOGGER
 from ambagai.logging.read_events import read_events
 from tests.small_dataset import data_overrides, small_config
 
@@ -204,7 +206,10 @@ def test_a_check_that_fails_has_an_exit_status_of_its_own(
 def test_without_data_the_command_ends_with_a_data_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The progress on the screen ends with the command, also after an error."""
     monkeypatch.chdir(tmp_path)
+    before = list(logging.getLogger(PACKAGE_LOGGER).handlers)
     done = CliRunner().invoke(app, ["validate", "check1", "--seed", "0"])
     assert done.exit_code == EXIT_DATA, done.output
     assert "not found" in done.output and "Traceback" not in done.output
+    assert logging.getLogger(PACKAGE_LOGGER).handlers == before
