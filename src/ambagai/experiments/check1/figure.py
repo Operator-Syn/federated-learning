@@ -9,18 +9,17 @@ validation, to show when it starts to overfit.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from importlib import resources
 from io import BytesIO
 
 import numpy as np
 import pandas as pd
-from matplotlib import style
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 from ambagai.experiments.check1.compare import SeedCurves
 from ambagai.experiments.check1.effort import EQUAL_STEPS
 from ambagai.experiments.check1.overfitting import Overfitting
+from ambagai.reporting.figures import thesis_style
 
 # The pooled model's two scores: column, name, colour and line.
 _SIDES = (
@@ -79,18 +78,15 @@ def _draw_curves(axes: Axes, rows: pd.DataFrame, across: str) -> None:
 
 
 def _dress(axes: Axes, title: str, across: str) -> None:
-    """Name the axes and leave out what holds no data."""
-    axes.spines[["top", "right"]].set_visible(False)
-    axes.grid(color="#e6e6e6", linewidth=0.6)
-    axes.set_axisbelow(True)
+    """Say above the panel what it shows, and below it what goes across."""
     axes.set_xlabel(across)
-    axes.set_title(title, loc="left", fontsize=10)
+    axes.set_title(title)
 
 
 def _as_png(figure: Figure) -> bytes:
     """Save a figure with the same bytes for the same content."""
     buffer = BytesIO()
-    figure.savefig(buffer, format="png", dpi=200, metadata={"Software": None})
+    figure.savefig(buffer, format="png", metadata={"Software": None})
     return buffer.getvalue()
 
 
@@ -122,7 +118,7 @@ def draw_training(seeds: Sequence[SeedCurves], found: Overfitting) -> bytes:
         A PNG.
     """
     curve = found.curve
-    with style.context(str(resources.files("ambagai.reporting") / "style.mplstyle")):
+    with thesis_style():
         figure = Figure(figsize=(7.5, 4.2), layout="constrained")
         axes = figure.subplots()
         for name, label, colour, line in _SIDES:
@@ -139,7 +135,7 @@ def draw_training(seeds: Sequence[SeedCurves], found: Overfitting) -> bytes:
         _mark(axes, found.peak, "highest validation trend", sides[1])
         _dress(axes, "Pooled model, mean over the seeds", "Passes over the training records")
         axes.set_ylabel("Balanced accuracy")
-        axes.legend(frameon=False, loc="upper left", fontsize=8)
+        axes.legend(loc="upper left")
         return _as_png(figure)
 
 
@@ -154,7 +150,7 @@ def draw_figure(seeds: Sequence[SeedCurves]) -> bytes:
     """
     rows, effort = curve_rows(seeds), seeds[0].effort
     end = effort.federated_steps
-    with style.context(str(resources.files("ambagai.reporting") / "style.mplstyle")):
+    with thesis_style():
         figure = Figure(figsize=(11, 4.4), layout="constrained")
         left, right = figure.subplots(1, 2, sharey=True)
         _draw_curves(left, rows, "passes")
@@ -163,5 +159,5 @@ def draw_figure(seeds: Sequence[SeedCurves]) -> bytes:
         _dress(left, "Equal passes over the records", "Passes over the training records")
         _dress(right, "Equal training steps", "Training steps of the model")
         left.set_ylabel("Validation balanced accuracy")
-        left.legend(frameon=False, loc="lower right", fontsize=8)
+        left.legend(loc="lower right")
         return _as_png(figure)
