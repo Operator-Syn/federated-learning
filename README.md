@@ -93,16 +93,18 @@ git pull
 ```
 
 If a pull has already stopped with `smudge filter nbstripout failed`, a notebook is missing and some files
-are half updated. This finishes the pull:
+are half updated. This finishes the pull. Run it from the repository's main folder:
 
 ```bash
+cp -r notebooks ../my-notebooks
 git config filter.nbstripout.smudge cat
 git stash -u
 git pull
 ```
 
-`git stash -u` puts away the half-updated files, and with them any work you had not committed.
-[`notebooks/README.md`](notebooks/README.md) says how to get your own files back.
+Keep the copy: `git stash -u` puts away the half-updated files and any work you had not committed, but it drops
+the outputs of notebooks for good. Do not run `git stash pop`; it would mix the old files into the new ones.
+[`notebooks/README.md`](notebooks/README.md#when-a-pull-stops-at-a-notebook) says how to get your own files back.
 
 The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
 (a month header it cannot read, a station name it does not know, text where a count belongs, a
