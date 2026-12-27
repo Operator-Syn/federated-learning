@@ -18,10 +18,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from functools import partial
 
 from ambagai.config.schema import TrainConfig
-from ambagai.engine.attempts import StationTraining, train_station
+from ambagai.engine.attempts import AttemptLog, StationTraining, train_station
 from ambagai.engine.seeds import SeedStreams
 from ambagai.models.base import Classifier
 from ambagai.models.params import Params, distance, is_finite
@@ -80,15 +79,18 @@ def train_stations(
         What became of each station's training, by position.
     """
 
-    def train_from_the_start(station: int) -> LocalUpdate:
-        """Train one station; the stream is new on every call, so a second try is the same."""
-        rng = streams.local(station, round_number)
-        return local_train(model, global_params, train[station], config, rng)
+    def train_one(station: int) -> StationTraining:
+        """Train one station, with a second try when the first fails."""
+        attempts = AttemptLog()
 
-    return {
-        station: train_station(partial(train_from_the_start, station), train[station].n_rows)
-        for station in stations
-    }
+        def one_try() -> LocalUpdate:
+            """Try once. The stream is new on every call, so both tries get the same numbers."""
+            rng = streams.local(station, round_number)
+            return local_train(model, global_params, train[station], config, rng, attempts)
+
+        return train_station(one_try, train[station].n_rows, attempts)
+
+    return {station: train_one(station) for station in stations}
 
 
 def skipped_stations(trainings: Mapping[int, StationTraining]) -> list[int]:
