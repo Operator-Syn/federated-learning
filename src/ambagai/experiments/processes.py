@@ -170,7 +170,8 @@ def _reason(running: _Running[Any]) -> str | None:
     try:
         if running.messages.poll():
             return running.messages.recv()
-    except EOFError:  # it was killed before it could say anything
+    except (EOFError, OSError):
+        # It was killed before it could say anything. Windows reports that as a broken pipe.
         pass
     return f"its process ended without a word (status {running.process.exitcode})"
 
