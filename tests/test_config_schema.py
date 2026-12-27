@@ -48,7 +48,7 @@ def test_k_out_of_range(k: int) -> None:
 
 @pytest.mark.parametrize("k", [1, 47])
 def test_k_bounds_accepted(k: int) -> None:
-    assert make(fl={"K": k}).fl.K == k
+    assert k == make(fl={"K": k}).fl.K
 
 
 @pytest.mark.parametrize("rho", [-0.1, 1.0, 1.5])
