@@ -82,6 +82,17 @@ def test_freezing_twice_adds_nothing(root: Path) -> None:
     assert [path.read_bytes() for path in files] == before
 
 
+def test_a_choice_that_confirms_the_file_is_recorded_once(root: Path) -> None:
+    now = flat_settings(yaml.safe_load(BASE.read_text(encoding="utf-8")))["fl.T"]
+    base, decisions = root / "configs/base.yaml", root / "docs/decisions.md"
+    before = base.read_bytes()
+    freeze("The rounds", {"fl.T": now}, ["- **Rule:** no longer rising"], root)
+    freeze("The rounds", {"fl.T": now}, ["- **Rule:** no longer rising"], root)
+    assert base.read_bytes() == before
+    text = decisions.read_text()
+    assert text.count(": The rounds\n") == 1 and f"keeps `fl.T: {now}`." in text
+
+
 @pytest.mark.parametrize(
     ("settings", "error"),
     [
