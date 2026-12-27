@@ -340,13 +340,15 @@ What the two checks do that Ch3 3.5.5, the first version of chapter 11 or the is
 | 1 | Only the validation curve | Its scores in training and in validation after every pass, and the pass from which it overfits | So that overfitting is seen when it starts | Yes, Dec 27 ("do what you can to avoid that") |
 | 1 | Nothing | A case in which both models have to be equal, and three wrong averages that have to be noticed | A small gap alone does not show that the averaging is right | Not asked yet |
 | 1 | K = 47 | A rule that all 47 stations were averaged in every round | A station that failed would make it another comparison | Not asked yet |
-| 1 | Within 0.05, no reason given | The same limit, for a gap in either direction | A federated model that is much better needs an explanation too | Not asked yet |
-| 2 | Every station inside its own 99% interval | Every station within 3.9 standard errors | With 47 stations correct code fails the first wording in 4 of 10 tries. Its result is shown beside the new one | **Waits for Yash** |
-| 2 | The same number of rounds for every scenario | 190,000 rounds under S3, 10,000 in the others | Under S3 19 rounds tell as much as one independent round | **Waits for Yash** |
-| 2 | Mean outage within 10% of L under S3 | The same in every scenario that has outages | Eq 3.5 with lambda = 0 gives L for the others too | **Waits for Yash** |
-| 2 | Nothing | The number of stations online spreads within 5% of what independent stations give | Stations that go offline together pass every other rule | **Waits for Yash** |
-| 2 | Nothing | The simulator's chances have to equal Table 3.2, written out a second time | A wrong chance is found directly and not only through its effect | **Waits for Yash** |
-| 2 | Nothing | Twelve generators that are wrong on purpose have to be rejected | A check that accepts everything would look the same as a passed one | **Waits for Yash** |
-| 2 | Which seed is not said | The first seed of the study, 0, fixed beforehand; the finished rule was tried on 40 seeds | One draw of 190,000 rounds is enough, and choosing a seed afterwards would be cheating | **Waits for Yash** |
+| 1 | Within 0.05, no reason given | The same limit, for a gap in either direction | A federated model that is much better needs an explanation too | Asked Dec 27, not answered yet |
+| 2 | Every station inside its own 99% interval | Every station within 3.9 standard errors | With 47 stations correct code fails the first wording in 4 of 10 tries. Its result is shown beside the new one | Yes, Dec 27; explained right after the yes |
+| 2 | The same number of rounds for every scenario | 190,000 rounds under S3, 10,000 in the others | Under S3 19 rounds tell as much as one independent round | Yes, Dec 27, with the rule |
+| 2 | Mean outage within 10% of L under S3 | The same in every scenario that has outages | Eq 3.5 with lambda = 0 gives L for the others too | Yes, Dec 27, with the rule |
+| 2 | Nothing | The number of stations online spreads within 5% of what independent stations give | Stations that go offline together pass every other rule | Yes, Dec 27; explained right after the yes |
+| 2 | Nothing | The simulator's chances have to equal Table 3.2, written out a second time | A wrong chance is found directly and not only through its effect | Yes, Dec 27, with the rule |
+| 2 | Nothing | Twelve generators that are wrong on purpose have to be rejected | A check that accepts everything would look the same as a passed one | Yes, Dec 27, with the rule |
+| 2 | Which seed is not said | The first seed of the study, 0, fixed beforehand; the finished rule was tried on 40 seeds | One draw of 190,000 rounds is enough, and choosing a seed afterwards would be cheating | Yes, Dec 27, with the rule |
 | both | Nothing | A check with other settings or seeds is a trial and never replaces the real report | A quick look must not be mistaken for a result | Not asked yet |
 | both | A report and a curve or plot | Also the numbers behind them as CSV, and a log of every use | Everything in a report can be worked out again | Yes for the log, Dec 26 |
+
+How Yash accepted the rule of check 2 on Dec 27: the longer draw under S3 and the limit of 0.01 per tier were explained first, and the answer was "Yes, accept it". The wider limit per station and the test on stations that go online and offline together were explained right after that. Yash answered "address that", and later "as long as everything is properly and visually documented (like mermaid diagrams and all) i am good so i can trace it".
