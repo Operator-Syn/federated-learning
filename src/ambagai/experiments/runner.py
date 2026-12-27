@@ -25,13 +25,14 @@ from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.launch import build_engine
 from ambagai.experiments import plan_events as events
-from ambagai.experiments.catalog import Conclusion, find_experiment
+from ambagai.experiments.catalog import Conclusion, Results, find_experiment
 from ambagai.experiments.data_variants import (
     build_variant,
     data_roots,
     log_variant,
     one_job_per_variant,
 )
+from ambagai.experiments.freeze import freeze
 from ambagai.experiments.planner import Condition, Job, PlanError, experiment_folder, list_jobs
 from ambagai.experiments.processes import work_side_by_side
 from ambagai.experiments.run_state import TO_REPEAT, RunState, RunVerdict, inspect_run, set_aside
@@ -47,6 +48,8 @@ MIN_FREE_BYTES = 300 * 1024 * 1024
 MAX_FAILURES_IN_A_ROW = 5
 TRIES = 2
 RESULTS_FOLDER = "results"
+# Settings that say where and with what a run is done, and nothing about what it does.
+_NOT_A_TRIAL = ("engine.", "log.")
 
 
 class PlanIncompleteError(PlanError):
@@ -319,8 +322,48 @@ def _run_stages(
     return jobs, roots
 
 
+def why_trial(overrides: Sequence[str]) -> list[str]:
+    """Say why the numbers of a plan are not results of the study.
+
+    Args:
+        overrides: ``--set`` values of the user.
+
+    Returns:
+        One reason per setting that differs from the experiment's own; empty when none does.
+    """
+    changed = [text for text in overrides if not text.strip().startswith(_NOT_A_TRIAL)]
+    return [f"run with a changed setting: {text}" for text in changed]
+
+
+def _results_folder(name: str, root: Path, reasons: Sequence[str]) -> Path:
+    """Name the folder for an experiment's results; a trial never replaces the real ones."""
+    folder = root / RESULTS_FOLDER / name
+    return folder / "trial" if reasons else folder
+
+
+def _freeze_choice(name: str, conclusion: Conclusion, root: Path) -> None:
+    """Write what an experiment chose into the base config and the decision log.
+
+    Args:
+        name: the experiment.
+        conclusion: what it found.
+        root: the repository root.
+
+    Raises:
+        PlanError: when it chose nothing, or the files cannot be changed.
+    """
+    if not conclusion.freeze:
+        raise PlanError(f"{name} chose no settings to freeze: {'; '.join(conclusion.lines)}")
+    title = find_experiment(name).decision_title
+    freeze(title, conclusion.freeze, conclusion.evidence, root)
+
+
 def run_experiment(
-    name: str, root: Path, overrides: Sequence[str] = (), workers: int | None = None
+    name: str,
+    root: Path,
+    overrides: Sequence[str] = (),
+    workers: int | None = None,
+    freeze_choice: bool = False,
 ) -> tuple[Conclusion, Path]:
     """Run an experiment to its end and write its tables.
 
@@ -329,6 +372,8 @@ def run_experiment(
         root: the repository root.
         overrides: ``--set`` values of the user.
         workers: how many runs at once; None leaves one core free.
+        freeze_choice: also write the chosen settings into ``configs/base.yaml`` and
+            ``docs/decisions.md``.
 
     Returns:
         The conclusion, and the folder with the plan's log.
@@ -339,12 +384,16 @@ def run_experiment(
     """
     config = load_config(name, overrides=overrides)
     folder, side_by_side = experiment_folder(config, name, root), choose_workers(workers)
-    options = {"set": list(overrides), "workers": side_by_side}
+    options = {"set": list(overrides), "workers": side_by_side, "freeze": freeze_choice}
+    reasons = why_trial(overrides)
+    if freeze_choice and reasons:
+        raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
     with _only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
         jobs, roots = _run_stages(name, config, root, overrides, side_by_side)
         events.log_origins([job.folder for job in jobs])
-        output = root / RESULTS_FOLDER / name
-        output.mkdir(parents=True, exist_ok=True)
-        conclusion = find_experiment(name).conclude(config, jobs, roots, output)
+        results = Results(config, jobs, roots, _results_folder(name, root, reasons), reasons)
+        conclusion = find_experiment(name).conclude(results)
         events.log_conclusion(name, conclusion)
+        if freeze_choice:
+            _freeze_choice(name, conclusion, root)
     return conclusion, log
