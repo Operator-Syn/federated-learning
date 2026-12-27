@@ -408,6 +408,19 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
 - **Supporting runs:** `tests/test_checkpoint_point_file.py`, `tests/test_training_saved_state.py`, `tests/test_engine_station_points.py`, and a worker process that is killed on purpose in `tests/test_engine_flower_processes.py`
 
+## 2026-12-27: A run that was stopped goes on from its last saved round
+
+- **Date:** 2026-12-27
+- **Decision:** A run saves a point every 10 rounds, after the last round, and when it is stopped in good order. The same command goes on from there, with `ambagai run` and `ambagai exp`, on both engines. Before, a run that was in the middle started again from round 1.
+- **Not in the plan:** the plan has no saved points, and Chapter 3 does not mention them. No method and no result changes.
+- **Exact:** the tables, the summary and the final model are the same bytes as without a stop. A run on the real data (baseline, S2, seed 0, 150 rounds) that was killed at round 80 ended at the same model `7f818f621ce1` as one without a stop, on both engines.
+- **Safe:** a point is refused when it is damaged, or when the settings, the seed, the data, the code, the package versions or the processor are not the same. The run then uses the point before it, or starts from round 1, and the log says why. So pulling new code in the middle of an experiment costs the runs that were going their finished rounds.
+- **On record:** `continued` in `provenance.json`, and the events `point_saved`, `run_continued`, `point_refused` and `point_not_saved`. A finished run has no saved points left.
+- **For the mechanisms of M5:** each one has to say what it has learned (`state_to_save`, `restore`; `docs/plan/07-selection-and-aggregation.md`). A test stops and continues every mechanism as soon as it is built.
+- **Assumed:** 10 rounds (`log.save_every`), because 15 points cost 0.18 seconds in a run of 24 to 39 seconds (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
+- **Supporting runs:** `tests/test_engine_run_points.py` (a stop in every round and at every step after the last one, during the writing of a point, again and again, and with the power cut), and in `tests/test_engine_flower_processes.py` four Flower runs side by side that are stopped and go on together
+
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
 - **Date:** 2026-12-27
