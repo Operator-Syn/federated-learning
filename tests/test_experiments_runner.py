@@ -10,14 +10,20 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from collections.abc import Callable, Generator, Sequence
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from ambagai.config.loader import load_config
+from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments import runner
+from ambagai.experiments.capacity import Computer
 from ambagai.experiments.planner import PlanError, experiment_folder
-from ambagai.experiments.runner import PlanIncompleteError, run_experiment, why_trial
+from ambagai.experiments.processes import Ended
+from ambagai.experiments.run_state import RunState, RunVerdict
+from ambagai.experiments.runner import Checked, PlanIncompleteError, run_experiment, why_trial
 from ambagai.logging.file_lock import FileLock
 from ambagai.logging.read_events import Event, read_events
 from tests.small_plans import (
@@ -25,6 +31,7 @@ from tests.small_plans import (
     copy_dataset,
     fail_first_time,
     small_grid,
+    small_job,
     small_overrides,
 )
 
@@ -246,3 +253,36 @@ def run_until_free(root: Path, changed: list[str]) -> None:
         except PlanError:
             assert time.monotonic() < end
             time.sleep(0.5)
+
+
+@pytest.mark.parametrize(("side_by_side", "own", "used"), [(2, None, 1), (1, None, 2), (2, 3, 3)])
+def test_a_run_gets_the_workers_that_were_decided(
+    root: Path, monkeypatch: pytest.MonkeyPatch, side_by_side: int, own: int | None, used: int
+) -> None:
+    """One worker each side by side, two for a single run, and always the config's own number."""
+    seen: list[int | None] = []
+
+    class Engine:
+        """Notes the workers it is given and runs nothing."""
+
+        def run(self, config: ResolvedConfig, *_: object) -> None:
+            seen.append(config.engine.workers)
+
+    def here(
+        work: Callable[[Checked], None], tasks: Sequence[Checked], *_: object
+    ) -> Generator[Ended]:
+        """Do the tasks in this process, where the engine above is known."""
+        for task in tasks:
+            work(task)
+            yield Ended(task, None, 0.0)
+
+    monkeypatch.setattr(runner, "build_engine", lambda *_: Engine())
+    monkeypatch.setattr(runner, "work_side_by_side", here)
+    monkeypatch.setattr("ambagai.experiments.capacity.this_computer", lambda: Computer(8, 11.0))
+    monkeypatch.setattr(runner.events, "log_run_finished", lambda *_: None)
+    job = small_job(root, root)
+    engine = job.config.engine.model_copy(update={"workers": own})
+    job = replace(job, config=job.config.model_copy(update={"engine": engine}))
+    checked = Checked(job, root, RunVerdict(RunState.missing, "not there"))
+    runner.run_all([checked], side_by_side, done=0, total=1)
+    assert seen == [used]
