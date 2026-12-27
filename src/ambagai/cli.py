@@ -1,13 +1,15 @@
 """``ambagai`` command line (Typer).
 
-``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1) and
-``run`` (M3) do real work. Every other command exists so that the interface is fixed and
-discoverable: it validates its config options (when it takes any), then exits with status 1 and a
-message naming the milestone that implements it. A stub never exits 0.
+``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
+``run`` (M3) and ``exp`` for tuning, pilot and exp1 (M4) do real work. Every other command exists so
+that the interface is fixed and discoverable: it validates its config options (when it takes any),
+then exits with status 1 and a message naming the milestone that implements it. A stub never exits
+0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
-cannot use), 130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
+cannot use), 4 an experiment that is not finished (the same command goes on where it stopped),
+130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -22,7 +24,7 @@ docstring can document the arguments for readers of the code without showing up 
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
@@ -38,6 +40,7 @@ from ambagai.stop_signal import stops_in_good_order
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
+    from ambagai.experiments.planner import Job
     from ambagai.logging.summary import RunSummary
 
 app = typer.Typer(
@@ -75,6 +78,7 @@ app.add_typer(validate_app, name="validate")
 EXIT_NOT_IMPLEMENTED = 1
 EXIT_USAGE = 2
 EXIT_DATA = 3
+EXIT_UNFINISHED = 4
 
 ExperimentOption = Annotated[
     str | None, typer.Option("--experiment", "-e", help="Experiment name in configs/experiments/.")
@@ -562,28 +566,82 @@ def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
     typer.echo(f"run folder: {folder}")
 
 
-@app.command("exp", help="Plan and run every condition and seed of a named experiment (M4 onward).")
+@app.command("exp", help="Run every condition and seed of a named experiment, or go on with it.")
 def exp(
-    name: Annotated[str, typer.Argument(help="Experiment name, e.g. exp1 or sensitivity_surge13.")],
+    name: Annotated[str, typer.Argument(help="Experiment name, e.g. tuning, pilot or exp1.")],
     set_: SetOption = None,
-    dry_run: Annotated[bool, typer.Option(help="Plan the runs without executing them.")] = False,
-    workers: Annotated[int | None, typer.Option(help="Parallel runs.")] = None,
+    dry_run: Annotated[bool, typer.Option(help="List the runs without doing them.")] = False,
+    workers: Annotated[
+        int | None,
+        typer.Option(min=1, help="Runs side by side. Default: one less than the cores."),
+    ] = None,
+    freeze: Annotated[
+        bool,
+        typer.Option(help="Write the chosen settings to configs/base.yaml and docs/decisions.md."),
+    ] = False,
 ) -> None:
-    """Plan and run every condition and seed of a named experiment (M4 onward).
+    """Run every condition and seed of a named experiment, or go on with it.
 
-    A stub until M4: it validates the experiment config, then exits with status 1.
+    Finished runs are kept, so the same command goes on after a stop. The tables go to
+    ``results/<name>/``, the runs and the log to ``runs/<name>/``.
 
     Args:
-        name: the experiment name, also used as the experiment overlay.
-        set_: ``key=value`` overrides (``--set``).
-        dry_run: plan the runs without executing them (``--dry-run``).
-        workers: parallel runs (``--workers``).
+        name: the experiment name, also of its YAML in ``configs/experiments/``.
+        set_: ``key=value`` overrides (``--set``). With any but ``engine.*`` and ``log.*`` the
+            tables are marked as a trial and go to ``results/<name>/trial/``.
+        dry_run: list the runs without doing them (``--dry-run``).
+        workers: runs side by side (``--workers``).
+        freeze: write what the experiment chose into the base config (``--freeze``).
 
     Raises:
-        typer.Exit: with ``EXIT_USAGE`` on a config error, otherwise ``EXIT_NOT_IMPLEMENTED``.
+        typer.Exit: with ``EXIT_USAGE`` on a config error, ``EXIT_NOT_IMPLEMENTED`` for an
+            experiment of a later milestone, ``EXIT_DATA`` when the prepared data cannot be used,
+            or ``EXIT_UNFINISHED`` when the experiment could not be finished.
     """
     _resolve(name, None, set_)
-    _not_implemented(f"exp {name}", "M4")
+    # Imported here so that commands which never train stay quick to start.
+    from ambagai.experiments.catalog import EXPERIMENTS
+    from ambagai.experiments.planner import PlanError
+    from ambagai.experiments.runner import plan_jobs, run_experiment, why_trial
+    from ambagai.training.prepared import PreparedDataError
+
+    if name not in EXPERIMENTS:
+        _not_implemented(f"exp {name}", "M6 to M8")
+    overrides, root = set_ or [], Path.cwd()
+    if freeze and why_trial(overrides):
+        _fail("--freeze does not go with a changed setting (--set)", EXIT_USAGE)
+    try:
+        if dry_run:
+            _echo_plan(plan_jobs(name, root, overrides))
+            return
+        # A plan can take hours, so its progress is always shown.
+        show_on_screen(logging.INFO)
+        conclusion, log = run_experiment(name, root, overrides, workers, freeze)
+    except ConfigError as error:
+        _fail(str(error), EXIT_USAGE)
+    except PlanError as error:
+        _fail(str(error), EXIT_UNFINISHED)
+    except (PreparedDataError, LogFolderError) as error:
+        _fail(str(error), EXIT_DATA)
+    for line in [*conclusion.lines, *(f"wrote {path}" for path in conclusion.files)]:
+        typer.echo(line)
+    typer.echo(f"log: {log}")
+
+
+def _echo_plan(jobs: Sequence[Job]) -> None:
+    """Print the conditions of a plan and how many of their runs have a finished folder.
+
+    Args:
+        jobs: the runs.
+    """
+    by_condition: dict[str, list[Job]] = {}
+    for job in jobs:
+        by_condition.setdefault(job.condition.label, []).append(job)
+    for label, runs in by_condition.items():
+        done = sum(job.folder.is_dir() for job in runs)
+        typer.echo(f"{runs[0].config.condition_id()}  {done} of {len(runs)} seeds  {label}")
+    done = sum(job.folder.is_dir() for job in jobs)
+    typer.echo(f"{len(by_condition)} conditions, {len(jobs)} runs, {done} of them done")
 
 
 @results_app.command("check", help="Check that the expected runs are complete and consistent (M4).")
