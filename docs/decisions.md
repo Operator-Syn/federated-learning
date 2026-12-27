@@ -489,3 +489,30 @@ Entries for later milestones are added in the same format when decisions are mad
 - **For the paper:** draft text for 3.5.1 and 3.5.2 is in `docs/thesis-additions/tier-scores.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_metrics_station_scores.py`, `tests/test_engine_measures.py`, `tests/test_reporting_exp1.py`; six real runs calculated again separately
+
+## 2026-12-27: A milestone passes on its small version
+
+- **Date:** 2026-12-27
+- **Decision:** where a milestone needs a full set of runs, its small version is enough to pass it. The point is then marked "passed on the small version", and the full set goes on one list of runs still owed, in `docs/plan/13-milestones-and-checkpoints.md`. The first line is Experiment 1 with its 80 runs.
+- **Not in the plan:** the plan closes a milestone only when every point is met in full.
+- **Why:** the full sets run on Yash's laptop, and the next milestones do not have to wait for them. A small version shows that the code works from the runs to the tables.
+- **What does not change:** the numbers of a small version are no results. They are marked as a trial, give no `results/tau.json` and choose nothing. The issue of a full set stays open until its runs are in.
+- **Assumed:** the list is empty before CP9 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "for something that needs full runs - do the smaller versions and mark them as passed and completed so we can proceed with the other Milestones")
+
+## 2026-12-27: Evidence for checkpoint CP4 (M4, issue #113)
+
+- **Date:** 2026-12-27
+- **Result:** two of the five points are met in full, one passed on the small version, and two are open. The checkpoint is not closed yet.
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| Check 1 and check 2 reports exist and pass, or Yash accepts the deviations | **Open.** Check 2 is built and passes with a changed rule, which Yash still has to accept. Check 1 is in review | The entries on check 2 above; pull request 189 for check 1 |
+| Tuning table exists; E, learning rate, hidden layers, window and T are recorded | **Met in full.** 324 runs and 10 pilot runs: MLP 64/32, window 6, E = 2, learning rate 0.01, T = 150 | `results/tuning/tables/T-tune.md`, `results/pilot/tables/T-pilot.md`, the entries on both above |
+| Median bandwidth set from the chosen model before the first run of Experiment 1 | **Met in full.** 87.2, frozen before the trial below | `configs/base.yaml`, the entry on the chosen settings above |
+| T-exp1 and F-1, F-2, F-3 for the baseline exist; `results/tau.json` is written | **Passed on the small version**, without tau. 16 of 80 runs: 8 scenarios, seeds 0 and 1, on Flower from a clean clone. Both tables and the three figures are made from them and marked as a trial. The full set and tau are owed (#97) | The runs and the tables are kept outside the repository; `docs/plan/13-milestones-and-checkpoints.md` lists what is owed |
+| Yash reviews the first numbers (class shares, balanced accuracy, participation by tier) | **Open** | |
+
+- **The trial:** all 16 runs finished at the first try in 5 minutes 17 seconds, three at a time on 4 cores. No training failed and no station was skipped. The same 16 runs on the native engine end at the same 16 models and validation scores.
+- **What the trial cannot show:** intervals. With two seeds some 95% intervals are wider than the scores themselves, and in F-1 they reach below 0 and above 1.
+- **Supporting runs:** `ambagai exp exp1 --set "exp.seeds=[0,1]"` and `ambagai results report --experiment exp1 --set "exp.seeds=[0,1]"` at 97b222d (runs at a48ff0e)
