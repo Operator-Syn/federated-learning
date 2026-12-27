@@ -91,5 +91,5 @@ def draw_figure(stations: pd.DataFrame) -> bytes:
         _draw_shares(left, stations)
         _draw_limits(right, stations)
         buffer = BytesIO()
-        figure.savefig(buffer, format="png", dpi=200, metadata={"Software": None})
+        figure.savefig(buffer, format="png", metadata={"Software": None})
     return buffer.getvalue()
