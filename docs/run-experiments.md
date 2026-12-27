@@ -125,7 +125,29 @@ before those start.
 uv run ambagai results report --experiment exp1
 ```
 
-Then keep two things:
+### What you get for the report
+
+That one command reads the finished runs and writes everything for the thesis report. It trains nothing, so you can give it
+again at any time. For Experiment 1:
+
+| File in `results/exp1/` | Shows, for each of the 8 scenarios | Answers |
+|---|---|---|
+| `tables/T-exp1` | the lowest participation, the stations below the target of 0.10, balanced accuracy (all stations, per tier, lowest 10%) and round duration | RQ3 |
+| `tables/T-exp1-tiers` | how many stations of a tier lack a demand level, and how much of each level is found | RQ3, to read the tiers in T-exp1 rightly |
+| `figures/F-1` | validation balanced accuracy, round by round | RQ3: how it learns |
+| `figures/F-2` | how often each station took part, by tier | RQ3: who is left out |
+| `figures/F-3` | balanced accuracy of each station, by tier | RQ3: who is predicted less well |
+
+- **Figures** come as a PDF for the paper and as a PNG at 300 dpi. All have the same style, and no title inside the
+  picture, because the thesis puts a caption below it.
+- **Tables** come as a `.md` file to read, with means and 95% intervals, and a `.csv` file with every digit.
+- **Where a number comes from** is in the `.meta.json` file beside each of them.
+- **A trial is marked.** When runs or seeds are missing, or a setting was changed, the files go to `results/exp1/trial/` and say
+  `TRIAL, NOT A RESULT`. Those are not for the report.
+
+### What to send back
+
+Keep two things:
 
 1. **The results, on GitHub.** `results/tau.json` and `results/exp1/`. They hold no station names. Put them on a branch
    and open a pull request. The second command is one line. It commits every file by itself, because in this repository a
@@ -151,4 +173,17 @@ details. A single run has the same two files in its own folder.
 
 ## The other experiments
 
-`exp1` is the first that is ready. The later ones will use the same commands with their own names.
+`exp1` is the first that is ready. The later ones will use the same commands with their own names, and each will end with its
+tables and figures in the same way:
+
+| Experiment | For the report | Answers | State |
+|---|---|---|---|
+| Tuning, `ambagai exp tuning` | T-tune, in `results/tuning/tables/` | which model and settings, before any question | done |
+| Pilot, `ambagai exp pilot` | T-pilot, in `results/pilot/tables/` | whether 150 rounds are enough | done |
+| Experiment 1 | T-exp1, T-exp1-tiers, F-1, F-2, F-3 | RQ3 | ready to run |
+| Experiment 2 | T-exp2, F-4 | RQ4 | planned (M6) |
+| Experiment 3 | T-exp3, F-1 and F-2 with both approaches, F-5, F-6 | RQ5 | planned (M6) |
+| Sensitivity runs | T-sens | RQ5: does the answer hold? | planned (M8) |
+
+Tuning and pilot write their table by themselves when they end. The names are explained in
+[`plan/11-experiments.md`](plan/11-experiments.md#result-tables-and-figures-ch3-355-comparative-tables-participation-plots-station-level-ba-distributions-validation-ba-curves).
