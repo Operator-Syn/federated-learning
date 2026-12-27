@@ -158,7 +158,7 @@ not a code question.
 | Tiers | random tier assignment redrawn per seed in the sensitivity run | `tiers.assignment` |
 | Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
 | Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005 | `exp.pilot_rule` |
-| Validation | check 1 tolerance 0.05 BA; check 2 99% binomial intervals | `validation.*` |
+| Validation | check 1 tolerance 0.05 BA; check 2 limits of 3.9 standard errors per station, 0.01 per tier and 10% of L, over 10,000 independent rounds | `validation.*` |
 | Engine | Flower by default, native gives the same results; deterministic CPU runs | `engine.*` |
 | Early track | Dec 26 to Jan 17 dates for M0 to M4 | `13-milestones-and-checkpoints.md` |
 
@@ -248,3 +248,20 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-26 Parallel runs (for M6): each Flower run starts its own workers, one per core less one by default. When the planner runs several runs side by side, it should set `engine.workers: 1` or use the native engine. Question: which engine should the about 1,640 runs use? One baseline run took about 35 seconds on Flower with 3 workers and 15 seconds on native with one core, with the same results.
 - 2026-12-27 Time to threshold in a run's summary: `time_to_tau` and `reached_tau` stay null in `summary.json`. tau exists only after Experiment 1's S0 runs are finished, a finished run folder is never changed, and a run that read `results/tau.json` would give another summary depending on whether that file was there. Default used: the analysis works both out from `rounds.parquet` and `tau.json`.
 - 2026-12-27 Runs behind tau: `tau.json` is refused when its runs have different settings, are not the baseline under S0, went on without a station that failed, or do not cover every seed in `exp.seeds`. A tau from fewer runs can only be made as a trial, and is refused when it is read as the real one. Default used: as stated.
+- 2026-12-27 Rule of validation check 2 (T-EXP-05). `ASSUMPTION`, for Yash to accept with the results; it replaces the suggestion of 2026-12-26 above, whose reasoning was checked with a separate simulation. Ch3 3.5.5 asks for the comparison and names no limit. What the simulation of a correct generator showed, over 10,000 rounds and 2,000 tries (400 for S2):
+
+  | Rule | S2 | S3 |
+  |---|---|---|
+  | Stations outside their own 99% interval | 1% | 55% |
+  | Tries with all 47 stations inside it | 60% | 0% |
+  | Tries with all stations within 3.9 standard errors (S3: times 4.4) | 99.8% | 99.4% |
+  | Tries with all tier averages within 0.01 | 100% | 92% |
+  | Tries with all mean outages within 10% of L | not measured | 100% |
+
+  So the wording in #94 rejects correct code. Widening the tier limit under S3 as well (0.01 x 4.4 = 0.044) would accept it, but also wrong code: with every chance 0.02 too low 82% of tries passed, and with 0.03 too low 22%. The rule used instead widens nothing. S3 is drawn for 19 times as many rounds, because 19 of its rounds tell as much as one independent round:
+
+  ```
+  (1 + lambda) / (1 - lambda)
+  ```
+
+  With lambda = 0.9 that is 1.9 / 0.1 = 19, so 19 x 10,000 = 190,000 rounds. The same limits then hold for every scenario: 3.9 standard errors per station, 0.01 per tier, 10% of L for the mean outage of a tier. A correct generator passed in 150 of 150 tries, and one with every chance 0.01 too low or one station 0.05 too high failed in 40 of 40. The finished check gave the same picture on 48 seeds: the simulator passed on all, and each of the eight wrong generators was rejected on all. The seed is the first of `exp.seeds` (0), fixed beforehand and not changed after a failure. The report shows the result under the wording of #94 beside it. The stations' chances are compared with Table 3.2 as the config holds it, written out separately from the simulator, so a wrong chance is noticed too.

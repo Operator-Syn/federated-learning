@@ -9,7 +9,8 @@ from ambagai.config.schema import ResolvedConfig
 
 SECTIONS = [
     "data", "labels", "features", "splits", "tiers", "availability", "timing", "model", "train",
-    "fl", "selection", "exp", "exp2", "exp3", "metrics", "stats", "sensitivity", "engine", "log",
+    "fl", "selection", "exp", "exp2", "exp3", "metrics", "stats", "sensitivity",
+    "validation", "engine", "log",
 ]  # fmt: skip
 
 

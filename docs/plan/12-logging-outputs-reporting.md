@@ -90,6 +90,7 @@ output, so each use gets a folder of its own and none is overwritten:
 |---|---|
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
+| `validate check2` | `results/validation/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -183,6 +184,12 @@ those who were not selected. Right after the settings are written, `arithmetic_n
 
 The tables are written when a run ends. Until then `round_finished` is the only record of its rounds, so a run
 that was stopped can still be read up to its last round.
+
+**What a validation check says.** `validation_started` has the limits it judges by, and `validation_finished`
+every rule with its limit, what was found and the verdict. In between, check 2 logs `availability_checked` for
+every scenario, with the result under the original rule beside it, and `wrong_generator_checked` for every
+generator that is wrong on purpose. A failed check is a `WARNING`, its report is written all the same, and the
+command ends with exit status 4.
 
 **What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
 shutdown, a job scheduler, `kill`) ended the command, with the reason. The exit status is then 130 for Ctrl+C and
