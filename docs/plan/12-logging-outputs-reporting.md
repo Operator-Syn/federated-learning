@@ -187,8 +187,8 @@ that was stopped can still be read up to its last round.
 
 **What a validation check says.** `validation_started` has the limits it judges by, and `validation_finished`
 every rule with its limit, what was found and the verdict. In between, check 2 logs `availability_checked` for
-every scenario, with the result under the original rule beside it, and `wrong_generator_checked` for every
-generator that is wrong on purpose. A failed check is a `WARNING`, its report is written all the same, and the
+every scenario, with the result under the original rule and the spread of the number of stations online beside
+it, and `wrong_generator_checked` for every generator that is wrong on purpose. A failed check is a `WARNING`, its report is written all the same, and the
 command ends with exit status 4.
 
 **What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
