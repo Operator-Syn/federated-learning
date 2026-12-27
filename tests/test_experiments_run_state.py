@@ -88,6 +88,8 @@ def cut(name: str) -> Callable[[Job], None]:
 DAMAGES: dict[str, tuple[Callable[[Job], None], str]] = {
     "a missing file": (lambda job: (job.folder / "tiers.json").unlink(), "tiers.json"),
     "an empty file": (lambda job: (job.folder / "final_model.pt").write_bytes(b""), "final_model"),
+    # The run logged at INFO, so its log cannot be empty.
+    "an empty log": (lambda job: (job.folder / "log.txt").write_bytes(b""), "log.txt"),
     "another seed": (lambda job: change_summary(job, seed=9), "seed"),
     "other settings": (lambda job: change_summary(job, config_hash="0" * 64), "config_hash"),
     "another score": (lambda job: change_summary(job, overall_val_ba_final=0.99), "last score"),

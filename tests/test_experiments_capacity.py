@@ -31,6 +31,19 @@ def test_runs_side_by_side_train_with_one_worker_each() -> None:
     assert workers_per_run(1, Computer(1, 11.0)) == 1
 
 
+def test_two_threads_of_one_core_count_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    counts = {False: 8, True: 16}
+    monkeypatch.setattr("psutil.cpu_count", lambda logical=True: counts[logical])
+    assert this_computer().cores == 8
+
+
+def test_a_computer_that_does_not_tell_its_cores_gives_its_threads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("psutil.cpu_count", lambda logical=True: 16 if logical else None)
+    assert this_computer().cores == 16
+
+
 def test_this_computer_can_be_looked_at() -> None:
     found = this_computer()
     assert found.cores >= 1 and found.free_gb > 0
