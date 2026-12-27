@@ -13,12 +13,17 @@ With a mean of 0.70, tau is 0.9 x 0.70 = 0.63.
 
 from __future__ import annotations
 
+import logging
+
 from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.bandwidth import require_bandwidth
 from ambagai.experiments.catalog import Conclusion, Experiment, Results
 from ambagai.experiments.planner import Condition
+from ambagai.logging.events import log_event
 from ambagai.logging.finished_run import open_run
 from ambagai.metrics.tau_file import TAU_FILE, tau_from_runs, write_tau
+
+_LOG = logging.getLogger(__name__)
 
 # The scenario in which every station is always online.
 _FULL_AVAILABILITY = "S0"
@@ -49,16 +54,26 @@ class Experiment1(Experiment):
         return [scenario_condition(label) for label in config.exp3.scenarios]
 
     def conclude(self, results: Results) -> Conclusion:
-        """Write the threshold tau from the S0 runs."""
+        """Write the threshold tau from the S0 runs, unless this is a trial.
+
+        Every later experiment is measured against tau, so it comes from the full set only.
+        """
+        if results.why_trial:
+            log_event(
+                _LOG,
+                "tau_skipped",
+                "a trial gives no tau: " + "; ".join(results.why_trial),
+                why_trial=list(results.why_trial),
+            )
+            return Conclusion(lines=["no tau: this is a trial, and tau needs the full set of runs"])
         reference = [
             open_run(job.folder)
             for job in results.jobs
             if job.condition.label == _FULL_AVAILABILITY
         ]
         tau = tau_from_runs(reference, results.config.metrics.threshold_fraction)
-        # Every later analysis reads results/tau.json, so a trial keeps its own to itself.
-        folder = results.folder if results.why_trial else results.folder.parent
-        path = folder / TAU_FILE
+        # Beside the experiments' own folders, because every one of them reads it.
+        path = results.folder.parent / TAU_FILE
         write_tau(path, tau)
         return Conclusion(
             lines=[
