@@ -40,6 +40,7 @@ class LSTMClassifier(Classifier):
         n_classes: int,
         dropout: float = 0.0,
     ) -> None:
+        """Build the layers."""
         super().__init__()
         self.lstm = nn.LSTM(n_step, hidden_size, num_layers=num_layers, batch_first=True)
         self.dropout = nn.Dropout(dropout)
