@@ -22,10 +22,12 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 
 - **Stopping:** the same command goes on where it was, after Ctrl+C, a crash or a power cut. A finished run is
   never repeated, and two of the same command cannot run at once.
-- **What counts as finished:** a run folder without the prefix `unfinished_`, whose files can all be read, whose
-  config hash is the job's, and which used the prepared data that is there now.
+- **What counts as finished:** a run folder without the prefix `unfinished_`, whose files can all be read and fit each
+  other, whose config hash is the job's, and which used the prepared data that is there now. The hashes of the saved
+  settings and of the final model are worked out again. The rounds, the stations online, the stations that
+  returned, the failures, the tiers and the deadline are compared with the other files.
 - **A damaged folder** is renamed to `damaged_seed_<k>_<n>` and its run is repeated. So is a run that
-  went on without a station after errors (`skipped_station_seed_<k>_<n>`).
+  went on without a station after errors (`skipped_station_seed_<k>_<n>`). The log names the damaged file.
 - **Other data:** a run made with another build of the data stops the plan. Whether to keep it is a decision for a person.
 - **A run that fails** gets one more try after the others. If it fails again, the experiment is not concluded:
   no table is written and the message names the run. Five failures in a row stop the plan at once.
@@ -44,7 +46,10 @@ The exit status is 0 when the experiment is concluded, 5 when it is not finished
   window {3, 6}. 108 combinations, 324 runs. Rule, ties and how to read small differences: chapter 08, "Tuning".
 - Choose by mean final overall validation BA. Freeze the result into `configs/base.yaml` and record it in
   `docs/decisions.md`. Model option (MLP or LSTM) is compared the same way. Table: T-tune.
-- The median bandwidth follows from the chosen model and E (T-EXP-02b, formula under Q7 in chapter 15). The pilot
+- The runs use the native engine (`configs/experiments/tuning.yaml`). It is twice as fast as Flower on one core per run, and
+  both end at the same models. This says nothing about the engine of the later experiments.
+- The median bandwidth follows from the chosen model and E (T-EXP-02b, formula under Q7 in chapter 15), rounded to three
+  digits. The pilot
   and Experiment 1 do not start while it is still the placeholder 1.0.
 
 ## Pilot runs (two separate pilots)
