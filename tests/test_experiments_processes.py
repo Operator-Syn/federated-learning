@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import multiprocessing
 import subprocess
 import sys
 import time
@@ -14,6 +15,8 @@ from ambagai.experiments.processes import work_side_by_side
 from tests.small_plans import do_task
 
 LONG = 300.0
+# The class of a line between two processes on this system.
+PipeConnection = type(multiprocessing.Pipe()[0])
 
 
 def results(tasks: list[str], workers: int = 2, limit: float = LONG) -> dict[str, str | None]:
@@ -34,6 +37,17 @@ def test_one_failure_and_one_death_stop_nobody_else() -> None:
     assert ended["ok"] is None
     assert ended["error"] == "ValueError: a clear reason"
     assert ended["die"] is not None and "status" in ended["die"]
+
+
+def test_a_line_that_broke_is_a_death_without_a_word(monkeypatch: pytest.MonkeyPatch) -> None:
+    # What Windows reports when the process at the other end was killed.
+    def broken(*_: object) -> bool:
+        raise BrokenPipeError(109, "The pipe has been ended")
+
+    monkeypatch.setattr(PipeConnection, "poll", broken)
+    ended = results(["die", "ok"])
+    assert ended["ok"] is None
+    assert ended["die"] is not None and "without a word" in ended["die"]
 
 
 def test_nothing_to_do_ends_at_once() -> None:
