@@ -394,3 +394,35 @@ Entries for later milestones are added in the same format when decisions are mad
 - **After an update:** the prepared data has to be built once more with `ambagai data build`, because the input window is part of it. A run stops and says so when that was forgotten.
 - **Decided by:** follows from the settings above
 - **Supporting runs:** one run on `native` and one on `flower`
+
+## 2026-12-27: Overfitting looked for in the chosen settings
+
+- **Date:** 2026-12-27
+- **Decision:** the frozen settings stay. The model does not overfit at round 150, and T is not raised beyond it.
+- **Measured:** the ten pilot runs, played again and scored on both sets. Over rounds 141 to 150 the balanced accuracy is 0.725 on the training months and 0.726 on the validation months. Without a stop at 150 the gap grows from about round 200: 0.756 against 0.727 over rounds 291 to 300.
+- **The choice itself:** the chosen settings score 0.736 with the three tuning seeds and 0.718 with seven others. The best of 108 combinations is partly the luckiest, so 0.723, the mean of all ten seeds, is the number to report.
+- **Not used:** the test months.
+- **Decided by:** Yash asked for it (Dec 27: "Do not overfit so do what you can to avoid that")
+- **Supporting runs:** `scripts/measure_overfitting.py --rounds 300`; the table is in `docs/thesis-additions/tuning-results.md`
+
+## 2026-12-27: What tuning, freeze and pilot do that the original plan does not say
+
+- **Date:** 2026-12-27
+- **Decision:** recorded here in one place, because Yash asked for it (Dec 27: "record the things that are not in the original plan to the proper docs/ system").
+
+| Subject | The plan said | What was done | Why |
+|---|---|---|---|
+| Sizes of the LSTM | Sizes for the MLP only; 54 combinations, 162 runs | One layer of 16, 32 or 64 units as well; 108 combinations, 324 runs | Ch3 3.4.7 names both models, and one size against three would favour the MLP. Not confirmed by Yash yet |
+| A tie | Nothing | The model with fewer parameters, then fewer local epochs, then the shorter window | A rule has to exist before the scores are known. It was not needed |
+| Small differences | Nothing | Below 0.03 two combinations are called not told apart | One below-usual validation record moves a score by 0.014 |
+| Two input windows | Compare 3 and 6 months | The plan first checks that both are scored on the same validation records | A longer window could have lost records, and then the scores would not compare |
+| Engine of the tuning | Flower by default | The native engine | It is faster and gives the same models (checked on both engines before and after) |
+| Starting values | Freeze into `configs/base.yaml` | The tuning keeps its own starting values in `configs/experiments/tuning.yaml` | Otherwise a freeze would turn every tuning run into a run of another condition |
+| Median bandwidth | A placeholder of 1.0 | 87.2, by the formula that Yash chose on Dec 26 | Training and upload take equal time at a typical station |
+| T pilot | Raise T to 200 and then 300 while the score rises | The same, with the means taken over the ten seeds together, and a stop at 300 for Yash to decide | The plan did not say how to combine the seeds or where to end |
+| Overfitting | Nothing | Training and validation scores compared after every round | Asked for by Yash |
+| Running the experiments | A planner in M6 | Built in M4: it stops, goes on, repeats a failed run once and sets damaged runs aside | 324 runs need it |
+| Tables | Commit the small outputs | T-tune and T-pilot are committed with the list of runs behind them | They are the evidence for the settings |
+
+- **Decided by:** the reasons in the table; every open one is marked `ASSUMPTION` in `docs/plan/15-assumptions-and-open-questions.md`
+- **Supporting runs:** `ambagai exp tuning`, `ambagai exp pilot`
