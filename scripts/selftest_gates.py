@@ -28,6 +28,7 @@ from typing import Any
 
 SCRIPTS = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPTS.parent
+MAP_CHECK = REPO_ROOT / ".agents/skills/onboarding/scripts/check_repository_map.py"
 sys.path.insert(0, str(SCRIPTS))
 
 import check_glossary  # noqa: E402  (must follow the sys.path change)
@@ -1132,6 +1133,40 @@ def literature_figure_present() -> None:
             assert not problems, problems
         finally:
             check_literature_method.FIGURE = original
+
+
+def run_map_check(text: str) -> subprocess.CompletedProcess[str]:
+    """Run the repository map check on another map.
+
+    Args:
+        text: the content of the map.
+
+    Returns:
+        How it ended and what it printed.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "map.md"
+        path.write_text(text, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-B", str(MAP_CHECK), "--map", str(path)],
+            capture_output=True,
+            encoding="utf-8",
+            check=False,
+        )
+
+
+@register("map: a file that is not listed, and a listed one that is gone")
+def map_unlisted_and_missing() -> None:
+    """The gate must name both; it passes everything when it stops reading either side."""
+    text = (MAP_CHECK.parents[1] / "references" / "repository-map.md").read_text(encoding="utf-8")
+    listed = "`src/ambagai/cli.py`"
+    assert listed in text, "the fixture needs a file that the map lists"
+    unlisted = run_map_check(text.replace(listed, "the command line"))
+    assert unlisted.returncode == 1, unlisted.stdout + unlisted.stderr
+    assert "src/ambagai/cli.py" in unlisted.stdout + unlisted.stderr
+    gone = run_map_check(text.replace(listed, f"{listed}, `src/ambagai/no_such_module.py`"))
+    assert gone.returncode == 1, gone.stdout + gone.stderr
+    assert "no_such_module" in gone.stdout + gone.stderr
 
 
 def main() -> int:
