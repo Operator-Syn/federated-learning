@@ -332,7 +332,7 @@ def test_the_best_pooled_epoch_is_the_one_with_the_highest_score(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Of the scores 0.5, 0.7 and 0.6 the second is the best, and neither the first nor the last."""
-    curve = [EpochRecord(epoch, 1.0, ba) for epoch, ba in ((1, 0.5), (2, 0.7), (3, 0.6))]
+    curve = [EpochRecord(epoch, 1.0, 0.9, ba) for epoch, ba in ((1, 0.5), (2, 0.7), (3, 0.6))]
     with caplog.at_level(logging.INFO):
         log_pooled_end(CentralizedRun([np.zeros(2)], curve), seconds=1.0)
     logged = values_of(caplog.records[-1])
