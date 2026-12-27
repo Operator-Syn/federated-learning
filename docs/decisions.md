@@ -489,3 +489,14 @@ Entries for later milestones are added in the same format when decisions are mad
 - **For the paper:** draft text for 3.5.1 and 3.5.2 is in `docs/thesis-additions/tier-scores.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_metrics_station_scores.py`, `tests/test_engine_measures.py`, `tests/test_reporting_exp1.py`; six real runs calculated again separately
+
+## 2026-12-27: The docs have diagrams to trace every part by
+
+- **Date:** 2026-12-27
+- **Decision:** every finished part of the simulation has a Mermaid diagram in the plan page that explains it, and `docs/plan/16-traceability.md` leads to all of them, from the research questions down to one round of one run. Yellow boxes are what was added after the original plan, dashed ones what is not built yet. A new part comes with its diagram and its trace entry (`AGENTS.md`).
+- **Not in the plan:** the plan had tables for tracing and no diagrams.
+- **Why:** Yash wants to be able to trace everything by looking at it.
+- **Kept true by:** `scripts/check_diagrams.py`, which also runs as a test. It checks that every module, file, command, setting, thesis section and equation in a diagram exists, and that no diagram is missing from the entry page. Whether an arrow is right is still for a person to check.
+- **Assumed:** the most that is readable without zooming, 18 boxes and 36 characters in a line (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "as long as everything is properly and visually documented (like mermaid diagrams and all) i am good so i can trace it")
+- **Supporting runs:** `tests/test_diagrams.py`
