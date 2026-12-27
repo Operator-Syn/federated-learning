@@ -122,7 +122,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `model.name` | `mlp` | `mlp`, `lstm` | Ch3 3.4.7 |
 | `model.mlp.hidden` | `[64, 32]` | list; tuning `ASSUMPTION` `[[32,16],[64,32],[128,64]]` | Table 3.3 |
 | `model.mlp.activation` | `relu` | `relu` | `ASSUMPTION` |
-| `model.lstm.hidden_size` | `32` | int | `ASSUMPTION` |
+| `model.lstm.hidden_size` | `32` | int; tuning `ASSUMPTION` `[16, 32, 64]` | Table 3.3 (hidden layers) |
 | `model.lstm.num_layers` | `1` | int | `ASSUMPTION` |
 | `model.dropout` | `0.0` | float | `ASSUMPTION` |
 | `model.n_classes` | `3` | fixed | Ch3 3.4.7 |
@@ -164,6 +164,11 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `exp.seeds` | `[0..9]` | 10 ints | Ch3 3.4.10, 3.5.5 |
 | `exp.tuning_seeds` | `[0, 1, 2]` | ints | `ASSUMPTION` |
 | `exp.tuning_scenario` | `S0` with the baseline | fixed | Ch3 3.4.10 |
+| `exp.tuning_grid.*` | the lists named "tuning" above: `local_epochs`, `lr`, `mlp_hidden`, `lstm_hidden`, `input_window` | lists | Table 3.3; the sizes of the hidden layers are an `ASSUMPTION` |
+| `exp.pilot_rule.averaged_rounds` | `10` | int | `ASSUMPTION` |
+| `exp.pilot_rule.rounds_apart` | `15` (at T = 150: rounds 141 to 150 against 126 to 135) | int | `ASSUMPTION` |
+| `exp.pilot_rule.min_rise` | `0.005` (a larger difference counts as rising) | float | `ASSUMPTION` |
+| `exp.pilot_rule.rounds_to_try` | `[150, 200, 300]` (the values of T, in this order; above the last one Yash decides) | ints that go up | Ch3 3.4.10 for 150, the others `ASSUMPTION` |
 | `exp2.scenario` | `S2` | fixed | Ch3 3.5 |
 | `exp2.exclude_if_rho_gt_K_over_47` | `true` | fixed | Ch3 3.5 |
 | `exp2.participation_target` | `0.10` (every station's successful participation rate; called the "participation target", not the floor) | float | Ch1 RQ4 and SO4(b), Ch3 3.5 Exp 2 |

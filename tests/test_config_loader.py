@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from ambagai.config.changes import flat_settings
 from ambagai.config.loader import (
     ConfigError,
     condition_id,
@@ -21,6 +22,7 @@ from ambagai.config.loader import (
     save_resolved_config,
 )
 from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.freeze import FROZEN_BY_RUNS
 
 EXPERIMENTS = [
     "tuning", "pilot", "validation_check1", "validation_check2", "validation_check3",
@@ -40,8 +42,13 @@ def write(path: Path, data: dict) -> Path:
     return path
 
 
-def test_base_equals_schema_defaults() -> None:
-    assert load_config() == ResolvedConfig()
+def test_base_equals_schema_defaults_except_what_runs_chose() -> None:
+    base = flat_settings(load_config().model_dump())
+    defaults = flat_settings(ResolvedConfig().model_dump())
+    assert base.keys() == defaults.keys()
+    differs = {key for key, value in base.items() if defaults[key] != value}
+    # Tuning and the pilot change these; the schema keeps the starting values of Table 3.3.
+    assert differs <= set(FROZEN_BY_RUNS)
 
 
 def test_precedence_base_experiment_set(tmp_path: Path) -> None:
@@ -124,6 +131,21 @@ def test_hash_stable_and_sensitive() -> None:
     assert config_hash(load_config(overrides=["fl.K=7"])) == config_hash(
         load_config(config=Path(config_dir() / "experiments" / "exp3.yaml"), overrides=["fl.K=7"])
     )
+
+
+def test_another_plan_gives_no_run_another_id() -> None:
+    """Which runs there are does not change what one of them does. Everything else of it counts."""
+    longer = "exp.pilot_rule.rounds_to_try=[150, 200, 300, 400]"
+    sizes = "exp.tuning_grid={lstm_hidden: [8]}"
+    assert load_config(overrides=[longer, sizes]).config_hash() == load_config().config_hash()
+    ids = {load_config(overrides=[text]).config_hash() for text in ("fl.T=400", "exp.seeds=[1]")}
+    assert len(ids | {load_config().config_hash()}) == 3
+
+
+def test_the_finished_tuning_runs_keep_their_ids() -> None:
+    """The first of the 324 runs of Dec 27, 2026. Another id would mean to do them all again."""
+    one = ["model.mlp.hidden=[32, 16]", "train.local_epochs=1", "train.lr=0.1"]
+    assert load_config("tuning", overrides=one).condition_id() == "baseline_fedavg_S0_K10_e2e60403"
 
 
 def test_canonical_json_sorted_keys() -> None:

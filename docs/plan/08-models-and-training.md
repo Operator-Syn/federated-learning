@@ -103,10 +103,26 @@ no station uses.
 ## Tuning (Ch3 3.4.10)
 
 Done once with the baseline under S0. Grid: E in {1, 2, 5}, lr in {0.1, 0.01, 0.001}, hidden layers
-(`ASSUMPTION` grid `[[32,16],[64,32],[128,64]]`), input window in {3, 6}. Choose by mean overall
+(`ASSUMPTION` grid `[[32,16],[64,32],[128,64]]` for the MLP and one layer of 16, 32 or 64 units for the
+LSTM), input window in {3, 6}. Choose by mean overall
 validation BA at round T over the tuning seeds. The chosen values are then fixed for both approaches and
-all scenarios. Batch size 16 is fixed. The model choice (MLP or LSTM) is compared the same way and
-recorded in `docs/decisions.md`; Ch3 leaves this choice to the results chapter.
+all scenarios. Batch size 16 is fixed. The model choice (MLP or LSTM) is compared the same way, in the same
+list, and recorded in `docs/decisions.md`; Ch3 leaves this choice to the results chapter.
+
+- **Size:** 54 combinations for each model, 108 in all, with 3 seeds each: 324 runs.
+- **Ties (`ASSUMPTION`):** the model with fewer parameters, then fewer local epochs, then the shorter window.
+- **Same records:** both input windows have to be scored on the same validation rows. The plan compares the
+  rows before the first run and stops when they differ. In the study's data they are the same 2,058 rows.
+- **Test months:** the choice is made by a module that has no function for reading a test score, and no
+  tuning table, log line or message shows one.
+- **How sure the choice is:** one of the 23 below-usual validation rows is 1/23 of that level's recall, and
+  the recall is a third of the score, so a single row moves it by 1/23/3 = 0.014. Read a difference below
+  about 0.03 as noise. The rule still takes the highest mean, because it was fixed before the first run.
+
+`ambagai exp tuning` runs it and `ambagai exp tuning --freeze` also writes the chosen values, with the median
+bandwidth that follows from them (Q7 in chapter 15), into `configs/base.yaml` and the reason into
+`docs/decisions.md`. The tuning overlay names the starting values itself, so freezing does not turn finished tuning runs into runs
+of another condition.
 
 ## Tests
 
