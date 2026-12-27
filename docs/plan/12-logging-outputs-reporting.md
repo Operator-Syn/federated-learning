@@ -329,7 +329,9 @@ availability and timing hashes. Analysis refuses to run until this passes.
   column of its CSV and in its `.meta.json`, with the reasons.
 - Everything that comes after the runs reads them with `ambagai.logging.finished_run`: `open_run(folder)` for one
   run, `find_runs("runs/exp1")` for all of an experiment. Runs that are not finished are left out and named in the
-  log; a finished folder with a damaged or incomplete summary stops the reading.
+  log; a finished folder with a damaged summary or an unknown field stops the reading. A metric that did not
+  exist yet when a run was made reads as null, and the log names it, so older runs stay usable. A table or figure
+  calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 - A trial, which is an experiment run with `--set` for a setting of the study, has its files in
   `results/<experiment>/trial/`, so it never replaces a result.

@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from ambagai.logging.events import log_event
-from ambagai.logging.finished_run import FinishedRun
+from ambagai.logging.finished_run import FinishedRun, require_fields
 from ambagai.logging.whole_files import write_whole
 from ambagai.metrics.threshold import reference_threshold
 
@@ -129,8 +129,10 @@ def tau_from_runs(runs: Sequence[FinishedRun], fraction: float) -> Tau:
 
     Raises:
         TauFileError: when the runs are not the ones Eq 3.19 asks for.
+        FinishedRunError: when a run has no final validation score.
     """
     _check_reference_runs(runs)
+    require_fields(runs, ["overall_val_ba_final"])
     return make_tau(
         runs[0].condition_id,
         runs[0].config_hash,

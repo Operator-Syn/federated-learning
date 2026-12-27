@@ -176,3 +176,29 @@ def find_runs(experiment_dir: Path) -> list[FinishedRun]:
         unfinished=unfinished,
     )
     return runs
+
+
+def require_fields(runs: Sequence[FinishedRun], names: Sequence[str]) -> None:
+    """Stop when a run has no value for a field that is about to be used.
+
+    A table or figure calls this before it uses a field that every run should have. Otherwise a run
+    without the value, most likely from an older version, would show up as an empty cell or drop
+    out of a mean without a word.
+
+    Args:
+        runs: the runs behind the table or figure.
+        names: the fields of ``summary.json`` it needs.
+
+    Raises:
+        FinishedRunError: naming every such field and its runs.
+    """
+    lacking = {
+        name: [f"{run.condition_id}/seed_{run.seed}" for run in runs if run.summary[name] is None]
+        for name in names
+    }
+    problems = [f"{name} in {', '.join(who)}" for name, who in lacking.items() if who]
+    if problems:
+        raise FinishedRunError(
+            f"these runs lack a value that is needed here: {'; '.join(problems)}. Do them again "
+            "with this version"
+        )

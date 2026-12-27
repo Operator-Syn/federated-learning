@@ -8,7 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from ambagai.logging.finished_run import FinishedRunError, find_runs, open_run
+from ambagai.logging.finished_run import (
+    FinishedRunError,
+    find_runs,
+    open_run,
+    require_fields,
+)
 from ambagai.logging.summary import METRIC_FIELDS, RUN_FIELDS
 from tests.made_up_run import STATIONS, baseline_config, do_run
 
@@ -73,14 +78,12 @@ def test_unfinished_runs_are_left_out_and_named(
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        (lambda summary: summary.pop("min_u"), "missing: min_u"),
-        (lambda summary: summary.update(typo=1), "unknown: typo"),
+        (lambda summary: summary.pop("seed"), "damaged, it lacks seed"),
+        (lambda summary: summary.update(typo=1), "unknown summary fields \\['typo'\\]"),
     ],
 )
-def test_a_summary_with_other_fields_is_refused(
-    tmp_path: Path, change: object, message: str
-) -> None:
-    """A field that is missing must not read as one that was not computed."""
+def test_a_broken_summary_is_refused(tmp_path: Path, change: object, message: str) -> None:
+    """One that does not say which run it is, and one with a field nobody knows."""
     folder = do_run(tmp_path / "exp1/c/seed_0", baseline_config())
     path = folder / "summary.json"
     summary = json.loads(path.read_text())
@@ -107,3 +110,26 @@ def test_a_folder_that_changed_after_the_run_is_refused(tmp_path: Path) -> None:
     summary.unlink()
     with pytest.raises(FinishedRunError, match="not a finished run"):
         open_run(folder)
+
+
+def test_a_run_of_an_older_version_stays_readable(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Fields that came later read as not computed and are named; what needs one stops."""
+    config = baseline_config()
+    for seed in (0, 1):
+        do_run(tmp_path / "exp1/c" / f"seed_{seed}", config, seed)
+    path = tmp_path / "exp1/c/seed_1/summary.json"
+    old = {
+        k: v for k, v in json.loads(path.read_text()).items() if k not in ("min_u", "total_time")
+    }
+    path.write_text(json.dumps(old))
+    with caplog.at_level(logging.INFO, "ambagai"):
+        runs = find_runs(tmp_path / "exp1")
+    [message] = [r.getMessage() for r in caplog.records if "is from before" in r.getMessage()]
+    who = f"{config.condition_id()}/seed_1"
+    assert who in message and "min_u, total_time" in message
+    assert runs[1].summary["min_u"] is None and runs[1].summary["T"] == 12
+    require_fields(runs, ["T", "D"])
+    with pytest.raises(FinishedRunError, match=f"total_time in {who}. Do them again"):
+        require_fields(runs, ["T", "total_time"])

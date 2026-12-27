@@ -8,13 +8,17 @@ M4 (T-MET-06) and the floor fields of M5 fill the rest.
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ambagai.logging.events import log_event
 from ambagai.logging.training_failures import FailureCounts
 from ambagai.logging.whole_files import write_whole
+
+_LOG = logging.getLogger(__name__)
 
 SUMMARY_FILE = "summary.json"
 
@@ -121,27 +125,28 @@ def summary_payload(summary: RunSummary) -> dict[str, object]:
         "has_skipped_trainings": summary.failures.skipped > 0,
         **{name: summary.metrics.get(name) for name in METRIC_FIELDS},
     }
-    # The same check as when the file is read, so a field cannot be forgotten in one place.
-    check_fields(payload)
+    # The same check as when the file is read, so the two lists of names cannot drift apart.
+    _check_names(payload)
     return payload
 
 
-def check_fields(names: Collection[str]) -> None:
-    """Check that a summary has every field and no other.
+def _check_names(names: Collection[str]) -> None:
+    """Check that a summary says which run it is and holds no field with another name.
 
     Args:
         names: the fields of a ``summary.json``.
 
     Raises:
-        SummaryError: naming the fields that are missing or unknown.
+        SummaryError: naming the fields of :data:`RUN_FIELDS` that are missing, or the unknown ones.
     """
-    known = {*RUN_FIELDS, *METRIC_FIELDS}
-    missing, unknown = sorted(known - set(names)), sorted(set(names) - known)
-    if missing or unknown:
+    missing = [name for name in RUN_FIELDS if name not in names]
+    if missing:
+        raise SummaryError(f"the summary is damaged, it lacks {', '.join(missing)}")
+    unknown = sorted(set(names) - {*RUN_FIELDS, *METRIC_FIELDS})
+    if unknown:
         raise SummaryError(
-            f"the summary has other fields than this version writes (missing: "
-            f"{', '.join(missing) or 'none'}; unknown: {', '.join(unknown) or 'none'}); it was "
-            "probably written by another version, so do the run again"
+            f"unknown summary fields {unknown}; the run is from a newer version, or a name was "
+            "mistyped"
         )
 
 
@@ -169,17 +174,44 @@ def write_summary(run_dir: Path, summary: RunSummary) -> Path:
     return path
 
 
+def _add_missing_metrics(summary: dict[str, Any]) -> dict[str, Any]:
+    """Give the metrics that a summary lacks the value None, and say so in the log.
+
+    Args:
+        summary: what the file holds.
+
+    Returns:
+        The summary with every metric field.
+    """
+    missing = [name for name in METRIC_FIELDS if name not in summary]
+    if missing:
+        run = f"{summary['condition_id']}/seed_{summary['seed']}"
+        log_event(
+            _LOG,
+            "summary_from_older_version",
+            f"the summary of {run} is from before {', '.join(missing)} existed; read as not "
+            "computed",
+            run=run,
+            missing=missing,
+        )
+    return summary | dict.fromkeys(missing)
+
+
 def read_summary(run_dir: Path) -> dict[str, Any]:
-    """Read ``summary.json`` back and check that no field is missing.
+    """Read ``summary.json`` back.
+
+    A metric that did not exist yet when the run was made reads as None, the same as one that was
+    not computed, so older runs stay usable for everything that does not need it. What does need
+    it calls :func:`ambagai.logging.finished_run.require_fields` first.
 
     Args:
         run_dir: a finished run folder.
 
     Returns:
-        Field name to value, None for a field that was not computed.
+        Every field with its value, None for a metric that was not computed.
 
     Raises:
-        SummaryError: when the file is missing or damaged, or a field is missing or unknown.
+        SummaryError: when the file is missing or damaged, or holds an unknown field.
     """
     path = run_dir / SUMMARY_FILE
     try:
@@ -188,5 +220,5 @@ def read_summary(run_dir: Path) -> dict[str, Any]:
         raise SummaryError(f"{path} does not exist, so this is not a finished run") from error
     except ValueError as error:
         raise SummaryError(f"{path} is not valid JSON: {error}") from error
-    check_fields(summary)
-    return summary
+    _check_names(summary)
+    return _add_missing_metrics(summary)
