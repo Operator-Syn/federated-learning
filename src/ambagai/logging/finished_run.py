@@ -109,10 +109,14 @@ class FinishedRun:
         return [station["tier"] for station in json.loads(text)["stations"]]
 
     @cached_property
+    def provenance(self) -> dict[str, Any]:
+        """The fields of ``provenance.json``: the code, the packages and the computer of the run."""
+        return json.loads((self.folder / PROVENANCE_FILE).read_text(encoding="utf-8"))
+
+    @property
     def data_hashes(self) -> dict[str, str]:
         """The hashes of the prepared data the run read; equal for two runs on the same data."""
-        text = (self.folder / PROVENANCE_FILE).read_text(encoding="utf-8")
-        return json.loads(text)["data_manifests"]
+        return self.provenance["data_manifests"]
 
 
 def _count_rounds(path: Path) -> int:
