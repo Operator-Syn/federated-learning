@@ -111,6 +111,20 @@ def test_curves_are_compared_with_s0() -> None:
     assert len(alone.lines) == 1
 
 
+def test_the_second_line_is_s0_and_not_the_scenario_itself() -> None:
+    """S0 ends at 0.9 and S2 at 0.7, so a curve that is drawn twice shows."""
+    s0 = group("S0", overall_test_ba=0.9)
+    _, panel = draw_curves([s0, group("S2")], T_INTERVAL).axes
+    own, undisturbed = panel.lines
+    assert list(own.get_ydata()) == pytest.approx([0.4, 0.7])
+    assert list(undisturbed.get_ydata()) == pytest.approx([0.4, 0.9])
+
+
+def test_the_curve_to_compare_with_has_a_colour_of_its_own() -> None:
+    """Neither the grey of the baseline nor the colour of a tier."""
+    assert REFERENCE not in {BASELINE, *(look.colour for look in TIER_LOOKS.values())}
+
+
 def test_participation_is_sorted_and_coloured_by_tier() -> None:
     """The bars fall from 0.3 to 0 and carry the colours high, medium, low, low."""
     [axes] = draw_participation([group("S2")], 0.10).axes
