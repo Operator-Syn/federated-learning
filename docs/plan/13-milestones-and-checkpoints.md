@@ -225,8 +225,8 @@ flowchart TD
 ```
 
 Yellow and dashed: all of it was added after the original plan, and nothing is done yet. The diamond is the step that only
-the owners can take. The rest of T-OSS-05 can go ahead before it; only its sentence on
-the license of contributions waits for the choice.
+the owners can take. The rest of T-OSS-05 can go ahead before it; only its sentence on the license of contributions waits
+for the choice.
 
 T-OSS-11 was added the same day: an installable package, given out with a GitHub release first and perhaps on PyPI later.
 Yash agreed to it for the time when the thesis results are stable. `ASSUMPTION`: that means after CP9. The release draft
