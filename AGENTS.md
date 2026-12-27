@@ -12,6 +12,11 @@ Orient with `.agents/skills/onboarding/SKILL.md` before changing anything.
   It skips the spec audit when `latexmk` is missing, so a green run without LaTeX did not
   audit the PDF.
 - **One file per commit.** Stage by path, never `git add -A` or `git add .`.
+- **Every part has a diagram and a trace entry.** A pull request that adds a part or changes how one
+  works also adds or changes its Mermaid diagram and its row in `docs/plan/16-traceability.md`
+  ("When something new is built" there has the steps and the style). What neither the thesis nor the
+  original plan has is drawn in yellow and gets an entry in `docs/decisions.md` with its reason.
+  `tests/test_diagrams.py` checks that every name in a diagram exists.
 - **Partner data is never committed.** `data/raw/` is git-ignored; keep partner files, station
   names and anything derived from them out of commits, docs and issues.
 - **Clear `PYTHONPATH` in an agent shell.** Run commands as
