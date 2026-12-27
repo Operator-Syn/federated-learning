@@ -17,6 +17,10 @@ Orient with `.agents/skills/onboarding/SKILL.md` before changing anything.
   ("When something new is built" there has the steps and the style). What neither the thesis nor the
   original plan has is drawn in yellow and gets an entry in `docs/decisions.md` with its reason.
   `tests/test_diagrams.py` checks that every name in a diagram exists.
+- **Every experiment ends ready for the report.** One command, `ambagai results report --experiment <name>`, makes
+  its tables and figures from its finished runs: figures as PDF and as PNG at 300 dpi, in the shared style, each with
+  the runs behind it, and marked as a trial when it is not the full set. The pull request that adds an experiment also
+  adds what it gives to `docs/run-experiments.md` and to `docs/plan/16-traceability.md`.
 - **Partner data is never committed.** `data/raw/` is git-ignored; keep partner files, station
   names and anything derived from them out of commits, docs and issues.
 - **Clear `PYTHONPATH` in an agent shell.** Run commands as
