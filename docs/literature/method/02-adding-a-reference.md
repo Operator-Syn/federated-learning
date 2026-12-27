@@ -164,7 +164,7 @@ The nine strings are not typed into a log; they are the `SEARCHES` list at the t
 returned. A new string is a new tuple there — search id, the topic it supplies, and the exact query:
 
 ```python
-("S10", "inclusion-aware aggregation", '"federated learning" "inclusion-aware"'),
+(("S10", "inclusion-aware aggregation", '"federated learning" "inclusion-aware"'),)
 ```
 
 Then `make literature` runs every string against OpenAlex and Crossref, stores one response per
