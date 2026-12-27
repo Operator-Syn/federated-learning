@@ -82,6 +82,19 @@ def test_freezing_twice_adds_nothing(root: Path) -> None:
     assert [path.read_bytes() for path in files] == before
 
 
+def test_a_choice_that_confirms_the_file_is_recorded_once(root: Path) -> None:
+    now = flat_settings(yaml.safe_load(BASE.read_text(encoding="utf-8")))["fl.T"]
+    base, decisions = root / "configs/base.yaml", root / "docs/decisions.md"
+    # As Git for Windows checks it out: a file with nothing to change keeps its line ends too.
+    base.write_bytes(BASE.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    before = base.read_bytes()
+    freeze("The rounds", {"fl.T": now}, ["- **Rule:** no longer rising"], root)
+    freeze("The rounds", {"fl.T": now}, ["- **Rule:** no longer rising"], root)
+    assert base.read_bytes() == before
+    text = decisions.read_text()
+    assert text.count(": The rounds\n") == 1 and f"keeps `fl.T: {now}`." in text
+
+
 @pytest.mark.parametrize(
     ("settings", "error"),
     [
@@ -98,6 +111,12 @@ def test_a_wrong_setting_leaves_both_files_alone(
     with pytest.raises(error):
         freeze("A title", settings, [], root)
     assert [path.read_bytes() for path in files] == before
+
+
+def test_the_new_file_is_read_back_before_it_is_used() -> None:
+    """YAML takes the second of two equal keys, so changing the first one changes nothing."""
+    with pytest.raises(FreezeError, match="more than the chosen settings"):
+        replace_settings("train:\n  lr: 0.01\n  lr: 0.02\n", {"train.lr": 0.1})
 
 
 @pytest.mark.parametrize("line", ["train: {lr: 0.01}\n", "other: 1\n", "train:\n  lr:\n"])

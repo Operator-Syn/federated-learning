@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
@@ -155,6 +156,24 @@ def test_a_file_of_another_run_is_noticed(
 ) -> None:
     shutil.copy(other / name, copied.folder / name)
     assert inspect_run(copied, hashes).state is RunState.damaged
+
+
+def test_a_run_that_had_nothing_to_warn_of_is_finished(
+    small_dataset: Path, tmp_path: Path, hashes: dict[str, str]
+) -> None:
+    quiet = ["log.level=WARNING", "timing.median_bandwidth=80", "model.mlp.hidden=[4, 4]"]
+    [job] = list_jobs(
+        "tuning", [Condition("quiet")], [0], tmp_path, small_overrides(small_dataset, *quiet)
+    )
+    build_engine(job.config, small_dataset).run(job.config, job.seed, job.folder)
+    assert (job.folder / "events.jsonl").read_bytes() == b""
+    assert inspect_run(job, hashes).state is RunState.finished
+    # The level is not part of the id, so a plan that logs more finds the same run.
+    louder = job.config.log.model_copy(update={"level": "INFO"})
+    plan = replace(job, config=job.config.model_copy(update={"log": louder}))
+    assert inspect_run(plan, hashes).state is RunState.finished
+    (job.folder / "events.jsonl").unlink()
+    assert "events.jsonl" in inspect_run(plan, hashes).reason
 
 
 def test_a_run_that_skipped_a_station_is_repeated(copied: Job, hashes: dict[str, str]) -> None:

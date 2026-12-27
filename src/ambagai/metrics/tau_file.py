@@ -122,11 +122,12 @@ def _check_reference_runs(runs: Sequence[FinishedRun]) -> None:
         )
 
 
-def _missing_seeds(runs: Sequence[FinishedRun], trial: bool) -> list[int]:
-    """Compare the seeds of the runs with the planned ones, which every run has in its settings.
+def _missing_seeds(runs: Sequence[FinishedRun], planned: Sequence[int], trial: bool) -> list[int]:
+    """Compare the seeds of the runs with the planned ones.
 
     Args:
         runs: the runs of one condition.
+        planned: the seeds of the plan.
         trial: whether some may be missing.
 
     Returns:
@@ -136,10 +137,12 @@ def _missing_seeds(runs: Sequence[FinishedRun], trial: bool) -> list[int]:
         TauFileError: when a run has a seed that was not planned, or one is missing and this is no
             trial.
     """
-    planned, there = runs[0].config.exp.seeds, {run.seed for run in runs}
+    there = {run.seed for run in runs}
     extra = sorted(there - set(planned))
     if extra:
-        raise TauFileError(f"the runs of seeds {extra} are not in the plan, exp.seeds is {planned}")
+        raise TauFileError(
+            f"the runs of seeds {extra} are not in the plan, exp.seeds is {list(planned)}"
+        )
     missing = [seed for seed in planned if seed not in there]
     if missing and not trial:
         raise TauFileError(
@@ -149,7 +152,12 @@ def _missing_seeds(runs: Sequence[FinishedRun], trial: bool) -> list[int]:
     return missing
 
 
-def tau_from_runs(runs: Sequence[FinishedRun], fraction: float, trial: bool = False) -> Tau:
+def tau_from_runs(
+    runs: Sequence[FinishedRun],
+    fraction: float,
+    trial: bool = False,
+    planned: Sequence[int] | None = None,
+) -> Tau:
     """Work out tau from the finished S0 runs of the baseline.
 
     Args:
@@ -157,6 +165,8 @@ def tau_from_runs(runs: Sequence[FinishedRun], fraction: float, trial: bool = Fa
         fraction: ``metrics.threshold_fraction``.
         trial: accept that seeds are missing, to try something out before all runs are finished.
             The threshold then names the missing ones.
+        planned: the seeds of the plan. By default the ``exp.seeds`` in the settings of the first
+            run, which is the plan as it was when that run was made.
 
     Returns:
         The threshold with its origin.
@@ -166,7 +176,7 @@ def tau_from_runs(runs: Sequence[FinishedRun], fraction: float, trial: bool = Fa
         FinishedRunError: when a run has no final validation score.
     """
     _check_reference_runs(runs)
-    missing_seeds = _missing_seeds(runs, trial)
+    missing_seeds = _missing_seeds(runs, planned or runs[0].config.exp.seeds, trial)
     require_fields(runs, ["overall_val_ba_final"])
     return make_tau(
         runs[0].condition_id,

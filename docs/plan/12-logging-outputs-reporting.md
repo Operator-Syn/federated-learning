@@ -26,11 +26,12 @@ runs/<experiment>/<condition_id>/seed_<k>/
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
-`f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out three keys. `timing.model_size` follows from the model and
+`f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out these keys. `timing.model_size` follows from the model and
 the features, which are hashed, so a run has the same id before and after its model is built. The size
 itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`. `engine.workers` changes
 the speed of a run and none of its results, so a condition has one id on every computer. `log.level` decides how
-much the log holds and nothing else.
+much the log holds and nothing else. The keys that only say which runs there are (`exp.seeds`, `exp.tuning_grid`,
+`exp.pilot_rule`) count with fixed values, so a longer list adds runs and repeats none (chapter 15).
 
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
@@ -121,6 +122,7 @@ adds an output, and nothing in the package uses `print`.
 **Levels.** `DEBUG` is detail for finding a mistake in the code. `INFO` is what happened. `WARNING` is
 something that can affect a result or needs a look. `ERROR` is what stopped the command. `log.level` sets the
 lowest level both files keep (default `INFO`). The screen shows warnings and errors; `--verbose` shows `INFO` too.
+At `WARNING`, a run in which nothing went wrong has two empty log files and is still complete.
 
 **Rules that keep the results safe.**
 
@@ -354,6 +356,7 @@ availability and timing hashes. Analysis refuses to run until this passes.
 | Event | Says |
 |---|---|
 | `plan_made` | the conditions with their settings, the seeds, the engine and how many runs that makes |
+| `runs_at_once` | how many runs go side by side, with the cores and the free memory behind the number |
 | `runs_found` | how many of the runs are finished, missing, damaged or skipped a station, before each try |
 | `run_set_aside` | a run that is done again: the damaged file, or how many trainings were skipped, and where the old folder is |
 | `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
@@ -365,6 +368,7 @@ availability and timing hashes. Analysis refuses to run until this passes.
 | `bandwidth_set` | the four numbers behind the median bandwidth |
 | `rise_measured` | both means of the pilot's rule for each T, the rise, and that of every seed |
 | `tau_written` | tau with the ten scores it comes from |
+| `tau_skipped` | that a trial gives no tau, and what made it a trial |
 | `settings_frozen` | what was written to `configs/base.yaml` |
 | `experiment_concluded` | the result in a few lines and the files written |
 

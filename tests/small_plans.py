@@ -114,7 +114,8 @@ def do_task(task: str) -> None:
     if what == "die":
         os.kill(os.getpid(), getattr(signal, "SIGKILL", signal.SIGTERM))
     if what == "sleep":
-        time.sleep(600)
+        # Longer than any test waits, and short enough that a test notices when nobody ends it.
+        time.sleep(120)
     if what == "mark":
         try:
             Path(detail).with_suffix(".started").touch()

@@ -869,6 +869,10 @@ _PLAN_IN_IDS = {
 }
 
 
+# The same for ``exp.seeds``.
+_SEEDS_IN_IDS = list(range(10))
+
+
 def canonical_settings(settings: Mapping[str, Any]) -> str:
     """Write a config as canonical JSON: sorted keys, no whitespace, baseline rho set to 0.
 
@@ -886,6 +890,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
     is in its other settings. They always count with the values they had when the tuning ran
     (:data:`_PLAN_IN_IDS`), so one more model size or a longer list of T repeats no finished run.
+    The same holds for ``exp.seeds``: the seed of a run is in the name of its folder, so an eleventh
+    seed repeats none of the first ten. The tuning names its own three seeds there, which are also
+    ``exp.tuning_seeds``. That list stays in the id, because the 324 finished runs have it.
 
     Args:
         settings: a complete config as nested dicts, from ``to_dict()`` or a run's
@@ -904,6 +911,8 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
         payload["exp"] |= _PLAN_IN_IDS
+        if payload["exp"]["seeds"] != payload["exp"]["tuning_seeds"]:
+            payload["exp"]["seeds"] = _SEEDS_IN_IDS
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 

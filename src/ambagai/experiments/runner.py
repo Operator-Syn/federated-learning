@@ -12,7 +12,6 @@ and the experiment stays open.
 
 from __future__ import annotations
 
-import os
 import shutil
 from collections import Counter
 from collections.abc import Iterator, Sequence
@@ -25,6 +24,7 @@ from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.launch import build_engine
 from ambagai.experiments import plan_events as events
+from ambagai.experiments.capacity import runs_at_once, workers_per_run
 from ambagai.experiments.catalog import Conclusion, Results, find_experiment
 from ambagai.experiments.data_variants import (
     build_variant,
@@ -72,18 +72,6 @@ class Checked:
 
 
 # ----------------------------------------------------------------------------- before anything runs
-def choose_workers(asked: int | None) -> int:
-    """Decide how many runs go side by side.
-
-    Args:
-        asked: the number the user gave, or None.
-
-    Returns:
-        That number, or one less than the computer has cores, so that it stays usable.
-    """
-    return asked or max(1, (os.cpu_count() or 2) - 1)
-
-
 @contextmanager
 def _only_plan(folder: Path) -> Iterator[None]:
     """Keep a second plan for the same experiment out.
@@ -232,7 +220,7 @@ def run_all(todo: Sequence[Checked], workers: int, done: int, total: int) -> Non
     folder, failures = todo[0].job.folder.parents[1], 0
     folder.mkdir(parents=True, exist_ok=True)
     check_space(folder)
-    work = partial(run_one, engine_workers=max(1, (os.cpu_count() or 1) // workers))
+    work = partial(run_one, engine_workers=workers_per_run(workers))
     with closing(work_side_by_side(work, todo, workers, RUN_LIMIT_SECONDS)) as results:
         for ended in results:
             job = ended.task.job
@@ -371,7 +359,7 @@ def run_experiment(
         name: the experiment.
         root: the repository root.
         overrides: ``--set`` values of the user.
-        workers: how many runs at once; None leaves one core free.
+        workers: how many runs at once; None takes what the cores and the free memory allow.
         freeze_choice: also write the chosen settings into ``configs/base.yaml`` and
             ``docs/decisions.md``.
 
@@ -383,12 +371,13 @@ def run_experiment(
         PlanIncompleteError: when some runs failed twice; no conclusion is drawn then.
     """
     config = load_config(name, overrides=overrides)
-    folder, side_by_side = experiment_folder(config, name, root), choose_workers(workers)
-    options = {"set": list(overrides), "workers": side_by_side, "freeze": freeze_choice}
+    folder = experiment_folder(config, name, root)
+    options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
     reasons = why_trial(overrides)
     if freeze_choice and reasons:
         raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
     with _only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
+        side_by_side = runs_at_once(workers, config.engine.name)
         jobs, roots = _run_stages(name, config, root, overrides, side_by_side)
         events.log_origins([job.folder for job in jobs])
         results = Results(config, jobs, roots, _results_folder(name, root, reasons), reasons)

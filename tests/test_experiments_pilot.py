@@ -79,6 +79,11 @@ def test_the_pilot_waits_for_the_bandwidth(tmp_path: Path) -> None:
     assert len(jobs) == 10 and {job.config.fl.T for job in jobs} == {150}
 
 
+def test_a_rise_of_exactly_the_limit_is_none() -> None:
+    assert not Rise(150, 0.5, 0.505, {}, 0.005).still_rising
+    assert Rise(150, 0.5, 0.50501, {}, 0.005).still_rising
+
+
 def test_no_t_is_chosen_while_the_score_still_rises() -> None:
     conclusion = pilot._conclusion([Rise(300, 0.7, 0.71, {0: 0.01}, 0.005)], 10, [])
     assert not conclusion.freeze and "no T is chosen" in conclusion.lines[-1]

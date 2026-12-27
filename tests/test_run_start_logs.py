@@ -137,8 +137,8 @@ def test_the_log_explains_every_station_time(small_dataset: Path, tmp_path: Path
 def test_the_log_says_that_the_bandwidth_is_not_set_yet(
     small_dataset: Path, tmp_path: Path
 ) -> None:
-    """Until M4 the upload takes nearly all the time. With any other value nothing is said."""
-    _, events = logged_start(small_dataset, tmp_path / "placeholder")
+    """With the starting value the upload takes nearly all the time. Any other says nothing."""
+    _, events = logged_start(small_dataset, tmp_path / "placeholder", "timing.median_bandwidth=1.0")
     [warning] = [e for e in events if e["event"] == "bandwidth_is_a_placeholder"]
     assert warning["level"] == "WARNING" and "M4" in warning["message"]
     assert data_of(events, "speeds_drawn")["drawn_from"]["median_bandwidth"] == 1
