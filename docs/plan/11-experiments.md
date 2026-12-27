@@ -31,11 +31,15 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 - **Other data:** a run made with another build of the data stops the plan. Whether to keep it is a decision for a person.
 - **A run that fails** gets one more try after the others. If it fails again, the experiment is not concluded:
   no table is written and the message names the run. Five failures in a row stop the plan at once.
+- **How many at once:** as many as the real cores less one and the free memory allow, 2.2 GB for a run on Flower and 1 GB on
+  native. Each gets one worker (`engine.workers`). Measured on 4 cores with Flower: four runs take 62 seconds side by side with one
+  worker each, 87 seconds two at a time, and about 160 seconds one after another. The models are the same. `--workers` sets another number.
 - **Before each run** the plan checks that 300 MB are free on the disk.
 - **Two input windows:** data for other settings than those in `data/processed` is built by itself under
   `data/variants/<hash>/`.
 - **A trial:** with `--set` for anything but `engine.*` and `log.*`, the tables are marked as a trial and go to
-  `results/<name>/trial/`, and nothing can be frozen.
+  `results/<name>/trial/`, nothing can be frozen, and Experiment 1 gives no tau.
+- **The full sets** run on Yash's laptop, by the steps in `docs/run-experiments.md`.
 
 The exit status is 0 when the experiment is concluded, 5 when it is not finished, 3 for missing data and 2 for a wrong option.
 
