@@ -11,10 +11,10 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from ambagai.config.changes import as_overrides
 from ambagai.config.loader import load_config
 from ambagai.config.registry import Registry
 from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.planner import as_overrides
 from ambagai.logging.finished_run import FinishedRun, find_runs
 
 
