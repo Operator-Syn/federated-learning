@@ -92,6 +92,10 @@ def run_folder_path(runs_dir: Path, experiment: str, config: ResolvedConfig, see
     return runs_dir / experiment / config.condition_id() / f"seed_{seed}"
 
 
+# With these values of ``log.level`` a run in which nothing went wrong logs nothing.
+_LEVELS_OF_A_QUIET_LOG = ("WARNING", "ERROR")
+
+
 def expected_files(config: ResolvedConfig) -> list[str]:
     """Name the files a complete run folder has under these settings.
 
@@ -114,6 +118,8 @@ def expected_files(config: ResolvedConfig) -> list[str]:
 def missing_files(folder: Path, config: ResolvedConfig) -> list[str]:
     """Return the expected files that are not in a folder or are empty.
 
+    A run that logs warnings only and had none leaves two empty log files, which is as it should be.
+
     Args:
         folder: a run folder.
         config: the run's config.
@@ -122,9 +128,12 @@ def missing_files(folder: Path, config: ResolvedConfig) -> list[str]:
         The names, empty for a complete folder.
     """
 
+    quiet = config.log.level in _LEVELS_OF_A_QUIET_LOG
+
     def is_there(path: Path) -> bool:
-        """Whether the file exists and holds something."""
-        return path.is_file() and path.stat().st_size > 0
+        """Whether the file exists and holds something, or may be empty."""
+        may_be_empty = quiet and path.name in (LOG_FILE, EVENTS_FILE)
+        return path.is_file() and (may_be_empty or path.stat().st_size > 0)
 
     return [name for name in expected_files(config) if not is_there(folder / name)]
 
