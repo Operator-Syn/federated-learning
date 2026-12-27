@@ -850,6 +850,25 @@ def _rho_in_force(mechanism: str, rho: float) -> float:
     return 0.0 if mechanism == "baseline_fedavg" else rho
 
 
+# What stands for these two parts of ``exp`` in every id, whatever a config has there. Never change
+# it, not even when the defaults change: every id would change with it.
+_PLAN_IN_IDS = {
+    "tuning_grid": {
+        "local_epochs": [1, 2, 5],
+        "lr": [0.1, 0.01, 0.001],
+        "mlp_hidden": [[32, 16], [64, 32], [128, 64]],
+        "lstm_hidden": [16, 32, 64],
+        "input_window": [3, 6],
+    },
+    "pilot_rule": {
+        "averaged_rounds": 10,
+        "rounds_apart": 15,
+        "min_rise": 0.005,
+        "rounds_to_try": [150, 200, 300],
+    },
+}
+
+
 def canonical_settings(settings: Mapping[str, Any]) -> str:
     """Write a config as canonical JSON: sorted keys, no whitespace, baseline rho set to 0.
 
@@ -863,6 +882,10 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     ``log.level`` changes how much a run tells about itself, and ``validation`` how a check
     judges finished runs. Those two are left out instead of emptied, so that ids from before
     they existed stay the same.
+
+    ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
+    is in its other settings. They always count with the values they had when the tuning ran
+    (:data:`_PLAN_IN_IDS`), so one more model size or a longer list of T repeats no finished run.
 
     Args:
         settings: a complete config as nested dicts, from ``to_dict()`` or a run's
@@ -878,6 +901,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload["engine"]["workers"] = None
     payload["log"].pop("level", None)
     payload.pop("validation", None)
+    # A run from before the pilot rule existed also had another grid, and keeps its id.
+    if "pilot_rule" in payload.get("exp", {}):
+        payload["exp"] |= _PLAN_IN_IDS
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
