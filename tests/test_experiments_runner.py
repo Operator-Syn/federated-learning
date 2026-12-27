@@ -14,7 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from ambagai.config.loader import load_config
+from ambagai.config.loader import load_config, load_resolved_config
+from ambagai.engine import round_steps
+from ambagai.engine.native import NativeEngine
 from ambagai.experiments import runner
 from ambagai.experiments.planner import PlanError, experiment_folder
 from ambagai.experiments.runner import PlanIncompleteError, run_experiment, why_trial
@@ -27,6 +29,7 @@ from tests.small_plans import (
     small_grid,
     small_overrides,
 )
+from tests.stopped_runs import stop_at
 
 
 @pytest.fixture
@@ -118,6 +121,28 @@ def test_a_damaged_run_is_logged_with_its_file_and_done_again(
     reasons = [event["data"]["reason"] for event in events if event["event"] == "run_set_aside"]
     assert len(reasons) == 2 and names(events)["run_finished"] == 2
     assert reasons[0].startswith("config.resolved.yaml") and reasons[1].startswith("final_model.pt")
+
+
+def test_a_run_stopped_in_the_middle_goes_on_and_counts_like_any_other(
+    root: Path, overrides: list[str]
+) -> None:
+    """The plan goes on from its saved point, and later finds nothing wrong with its folder."""
+    run_experiment("tuning", root, overrides, workers=2)
+    chosen, *others = finished_folders(root)
+    summary = (chosen / "summary.json").read_bytes()
+    config, seed = load_resolved_config(chosen / "config.resolved.yaml"), int(chosen.name[-1])
+    shutil.rmtree(chosen)
+    with pytest.MonkeyPatch.context() as patch:
+        stop_at(patch, round_steps, "check_updates", 2)
+        with pytest.raises(KeyboardInterrupt):
+            NativeEngine(root).run(config, seed, chosen)
+    for _ in range(2):
+        run_experiment("tuning", root, overrides, workers=2)
+    assert names(last_log(root))["run_finished"] == 0, "the second time every run counts as done"
+    assert finished_folders(root) == [chosen, *others]
+    assert (chosen / "summary.json").read_bytes() == summary
+    [went_on] = json.loads((chosen / "provenance.json").read_text())["continued"]
+    assert went_on["after_round"] == 1
 
 
 def test_a_failed_run_gets_one_more_try(
