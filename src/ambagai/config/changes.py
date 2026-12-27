@@ -1,12 +1,17 @@
-"""Say in what a config differs from the base config, so a log shows a run's own settings first."""
+"""Say in what two configs differ, and write settings as ``--set`` takes them."""
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from typing import Any
 
 from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
+
+# Worked out from fl.T and fl.K (plan chapter 04) and never set by hand, so naming them beside the
+# setting they follow from says nothing new.
+_FOLLOW_FROM_OTHERS = ("selection.f3ast.beta", "selection.f3ast.r0")
 
 
 def flat_settings(section: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
@@ -28,6 +33,31 @@ def flat_settings(section: Mapping[str, Any], prefix: str = "") -> dict[str, Any
     return flat
 
 
+def _differences(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict[str, tuple[Any, Any]]:
+    """List the dotted keys whose values differ, with both values; None where one lacks the key."""
+    one, other = flat_settings(left), flat_settings(right)
+    return {
+        key: (one.get(key), other.get(key))
+        for key in sorted(one.keys() | other.keys())
+        if one.get(key) != other.get(key)
+    }
+
+
+def setting_differences(one: ResolvedConfig, other: ResolvedConfig) -> dict[str, tuple[Any, Any]]:
+    """List every setting that keeps two configs from having the same config hash.
+
+    Args:
+        one: a config.
+        other: another one.
+
+    Returns:
+        For each dotted key the value in ``one`` and in ``other``.
+    """
+    # The hash is made from exactly this text, so what it leaves out is no difference here either.
+    found = _differences(json.loads(one.canonical_json()), json.loads(other.canonical_json()))
+    return {key: values for key, values in found.items() if key not in _FOLLOW_FROM_OTHERS}
+
+
 def changed_settings(config: ResolvedConfig) -> dict[str, dict[str, Any]]:
     """List every setting that is not the one in ``configs/base.yaml``.
 
@@ -38,9 +68,20 @@ def changed_settings(config: ResolvedConfig) -> dict[str, dict[str, Any]]:
         For each dotted key its ``base`` and its ``used`` value; a key that only one of them has is
         None on the other side. Derived values are listed too when they changed.
     """
-    base, used = flat_settings(load_config().to_dict()), flat_settings(config.to_dict())
     return {
-        key: {"base": base.get(key), "used": used.get(key)}
-        for key in sorted(base.keys() | used.keys())
-        if base.get(key) != used.get(key)
+        key: {"base": base, "used": used}
+        for key, (base, used) in _differences(load_config().to_dict(), config.to_dict()).items()
     }
+
+
+def as_overrides(settings: Mapping[str, object]) -> list[str]:
+    """Write settings the way ``--set`` takes them.
+
+    Args:
+        settings: dotted key to value.
+
+    Returns:
+        ``key=value`` strings, for example ``["model.mlp.hidden=[64, 32]"]``.
+    """
+    # JSON is also valid YAML, which is how the loader reads the value back.
+    return [f"{key}={json.dumps(value)}" for key, value in settings.items()]
