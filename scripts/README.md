@@ -122,6 +122,7 @@ A hook is two files: the one git starts, a few lines of shell named as git wants
 Python beside it. The shell part is there because a new Windows computer has no Python that git could
 start; Git brings its own shell on every system, and `project_python.sh` finds the Python in `.venv`.
 Without any Python the hook aborts too.
+`pre-push` stops as well when git's list of branches gets lost on the way to its check.
 
 Maintenance: add a hook by writing its checks as another Python file in this directory, copying the
 shell part of `pre-commit` with the new names, making it executable and listing it in `HOOKS` in
