@@ -87,7 +87,8 @@ through Wilcoxon in the same Holm family? Default: yes, one family per experimen
 
 **Q10. Experiment 1 comparisons.** Default: each intermittent scenario against S0 for the baseline, paired by seed.
 
-**Q11. Tuning details.** Hidden-layer grid (default 32/16, 64/32, 128/64) and number of tuning seeds (default 3).
+**Q11. Tuning details.** Hidden-layer grid (default 32/16, 64/32, 128/64 for the MLP, one layer of 16, 32 or 64 units
+for the LSTM) and number of tuning seeds (default 3).
 
 **Q12. Mechanism for initial results.** No mechanism is locked in. Default: F3AST for the first Exp 2 and
 Exp 3, since Ch3 writes out its equations; RBCS-F and E3CS added in M5. Alternative: run Exp 2 for all three
@@ -157,7 +158,8 @@ not a code question.
 | Floor | ties broken at random; counts are selections | `selection.floor.*` |
 | Tiers | random tier assignment redrawn per seed in the sensitivity run | `tiers.assignment` |
 | Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
-| Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005 | `exp.pilot_rule` |
+| Tuning | LSTM sizes 16, 32 and 64 beside the thesis's MLP sizes; a tie goes to the smaller model, then to fewer local epochs, then to the shorter window | `exp.tuning_grid`, `experiments/tuning.py` |
+| Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005; T goes from 150 to 200 to 300 | `exp.pilot_rule` |
 | Validation | check 1 tolerance 0.05 BA; check 2 99% binomial intervals | `validation.*` |
 | Engine | Flower by default, native gives the same results; deterministic CPU runs | `engine.*` |
 | Early track | Dec 26 to Jan 17 dates for M0 to M4 | `13-milestones-and-checkpoints.md` |
@@ -248,3 +250,11 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-26 Parallel runs (for M6): each Flower run starts its own workers, one per core less one by default. When the planner runs several runs side by side, it should set `engine.workers: 1` or use the native engine. Question: which engine should the about 1,640 runs use? One baseline run took about 35 seconds on Flower with 3 workers and 15 seconds on native with one core, with the same results.
 - 2026-12-27 Time to threshold in a run's summary: `time_to_tau` and `reached_tau` stay null in `summary.json`. tau exists only after Experiment 1's S0 runs are finished, a finished run folder is never changed, and a run that read `results/tau.json` would give another summary depending on whether that file was there. Default used: the analysis works both out from `rounds.parquet` and `tau.json`.
 - 2026-12-27 Runs behind tau: `tau.json` is refused when its runs have different settings, are not the baseline under S0, or went on without a station that failed. Default used: as stated.
+- 2026-12-27 LSTM sizes in the tuning grid: Table 3.3 tunes the hidden layers and names no sizes for the LSTM. Default used: one layer of 16, 32 or 64 units, so both models get three sizes and 54 combinations. The LSTM with its starting size of 32 has 6,259 parameters and the MLP with 64/32 has 7,555, while Ch3 3.4.7 calls the LSTM the larger one. For the paper, Yash's to word.
+- 2026-12-27 Ties in the tuning: Ch3 3.4.10 does not say what happens when two combinations have the same mean score. Default used: the model with fewer parameters, then fewer local epochs, then the shorter input window.
+- 2026-12-27 Small differences in the tuning: one of the 23 below-usual validation rows moves a score by 1/23/3 = 0.014, so differences below about 0.03 are noise. The rule still takes the highest mean, because it was fixed before the first run. T-tune shows the spread over the seeds, and what is written about the choice has to say which combinations cannot be told apart from it.
+- 2026-12-27 Pilot rule at another T: the two stretches move with T. The last 10 rounds are compared with the 10 rounds that end 15 rounds earlier, both averaged over the 10 seeds. The values of T are tried in the order 150, 200, 300. If the score still rises at 300, no T is fixed and Yash decides.
+- 2026-12-27 The new keys `exp.pilot_rule` and `exp.tuning_grid.lstm_hidden` are part of the resolved config, so every config hash and condition id changes once. No result exists yet, so nothing has to be redone. The final model of a run does not change.
+- 2026-12-27 Tuning runs keep the starting values: `configs/experiments/tuning.yaml` names the settings that a freeze changes in `configs/base.yaml`, among them T = 150 and the placeholder bandwidth. The bandwidth only changes round durations, which the tuning does not read. Without this, freezing would turn every finished tuning run into a run of another condition.
+- 2026-12-27 A plan and its failures: a run that fails is repeated once after the others, and an experiment with a run missing is not concluded. A finished run that went on without a station after errors is repeated before it counts. A run may take 2 hours. Default used: as stated (chapter 11, "Running an experiment").
+- 2026-12-27 Trials: an experiment run with `--set` for a setting of the study is marked as a trial and kept out of `results/<name>/`. The engine is not such a setting, because both engines give the same results.
