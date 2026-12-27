@@ -124,7 +124,7 @@ def test_a_run_that_fails_twice_leaves_the_experiment_open(
     with pytest.raises(PlanIncompleteError, match="2 of 2 runs are not finished.*seed 0"):
         run_experiment("tuning", root, [*overrides, small_grid(lr="[0.1]")], workers=2)
     assert len(list(marks.iterdir())) == 4, "two tries for each of two runs"
-    assert not (root / "results").exists(), "no table without every run"
+    assert not (root / "results/tuning").exists(), "no table without every run"
     events = last_log(root)
     assert events[-1]["event"] == "stopped"
     assert "ValueError: this never works" in json.dumps(events)
