@@ -42,23 +42,28 @@ def by_tier(run: FinishedRun, values: list[float | None]) -> dict[str, float]:
 
 def test_every_measure_follows_from_the_files(small_dataset: Path, tmp_path: Path) -> None:
     """Counted again from ``rounds.parquet`` and ``tiers.json``."""
-    run, events = do_run(small_dataset, tmp_path / "run", "availability.scenario=S2")
+    # Another target than 0.10, which is also the share of the lowest stations.
+    settings = ("availability.scenario=S2", "exp2.participation_target=0.3")
+    run, events = do_run(small_dataset, tmp_path / "run", *settings)
     summary, rounds = run.summary, run.rounds()
     for field, column in (("u", "aggregated"), ("selection_rate", "selected")):
         counted = np.bincount(np.concatenate(rounds[column].tolist()).astype(int), minlength=47)
         assert summary[field] == (counted / 4).tolist()
     rates = summary["u"]
     assert summary["min_u"] == min(rates) == 0
-    assert summary["n_below_target"] == sum(rate < 0.10 for rate in rates)
+    assert summary["n_below_target"] == sum(rate < 0.3 for rate in rates)
     assert 0 < summary["jain_u"] < 1 and summary["sd_u"] == pytest.approx(np.std(rates))
     for tier, mean in summary["tier_mean_u"].items():
         own = [rate for rate, name in zip(rates, run.tiers, strict=True) if name == tier]
         assert mean == pytest.approx(sum(own) / len(own))
     assert summary["mean_round_duration"] == pytest.approx(rounds["duration"].mean())
     assert summary["total_time"] == rounds["cum_time"].iloc[-1]
-    assert data_of(events, "run_measured")["stations_below_target"] == [
-        station for station, rate in enumerate(rates) if rate < 0.10
+    logged = data_of(events, "run_measured")
+    assert logged["stations_below_target"] == [s for s, rate in enumerate(rates) if rate < 0.3]
+    assert logged["stations_with_lowest_participation"] == [
+        station for station, rate in enumerate(rates) if rate == 0
     ]
+    assert "nobody_ever_took_part" not in {event["event"] for event in events}
 
 
 def test_the_scores_agree_with_each_other(small_dataset: Path, tmp_path: Path) -> None:
@@ -73,7 +78,10 @@ def test_the_scores_agree_with_each_other(small_dataset: Path, tmp_path: Path) -
     assert summary["tier_mean_ba"] == pytest.approx(by_tier(run, summary["station_test_ba"]))
     means = summary["tier_mean_ba"]
     assert summary["tier_gap_ba"] == pytest.approx(means["high"] - means["low"])
-    lowest = sorted(ba for ba in summary["station_test_ba"] if ba is not None)[:5]
+    scores = summary["station_test_ba"]
+    lowest = sorted(ba for ba in scores if ba is not None)[:5]
+    named = data_of(events, "run_measured")["stations_with_lowest_scores"]
+    assert [scores[station] for station in named] == lowest
     assert summary["lowest10_mean_ba"] == pytest.approx(np.mean(lowest))
     flagged = [run.tiers[int(station)] for station in summary["station_ba_flags"]]
     assert summary["tier_n_flagged"] == {t: flagged.count(t) for t in ("high", "medium", "low")}
