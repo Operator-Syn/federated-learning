@@ -289,7 +289,7 @@ Examples of the hand-made rounds, with a deadline D of 100:
 - **Config hash:** `engine.workers` is no longer part of it, because it changes the speed and none of the results. Ids of runs with the default setting stay as they were; only a run that sets the number of workers gets another id, the one of the same run without it.
 - **Install:** Flower and Ray are normal dependencies now, because a default has to work on a clean clone. The environment grows by about 0.4 GB, to 7 GB. Ray has no build for Windows with Python 3.13, so Windows needs the native engine or WSL.
 - **Assumed:** the entries on failing stations, two engines for one condition, the Flower version, usage reports and parallel runs under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
-- **Still open:** which engine the experiments use, and the comparison of the six software options (Ch3 3.4.8) for the results chapter.
+- **Still open:** which engine the experiments use (answered on 2026-12-27: Flower), and the comparison of the six software options (Ch3 3.4.8) for the results chapter.
 - **Decided by:** Yash (Dec 26: "Keep Flower"; "We should've built flower at this point")
 - **Supporting runs:** `tests/test_engine_flower.py` and `tests/test_engine_flower_processes.py` on made-up data. On the real data, both engines: the baseline under S2 (K = 10, 150 rounds, seed 0, and once more on Flower), the LSTM for 30 rounds, the high noise level with late updates dropped for 150 rounds, and K = 47 under S0 for 15 rounds.
 
@@ -417,7 +417,7 @@ Entries for later milestones are added in the same format when decisions are mad
 | A tie | Nothing | The model with fewer parameters, then fewer local epochs, then the shorter window | A rule has to exist before the scores are known. It was not needed |
 | Small differences | Nothing | Below 0.03 two combinations are called not told apart | One below-usual validation record moves a score by 0.014 |
 | Two input windows | Compare 3 and 6 months | The plan first checks that both are scored on the same validation records | A longer window could have lost records, and then the scores would not compare |
-| Engine of tuning and pilot | Flower by default | The native engine, named in their two files under `configs/experiments/` | It is faster and gives the same models (S2 with seed 0, compared before and after the choice). Experiment 1 runs on Flower (next entry) |
+| Engine of tuning and pilot | Flower by default | The native engine, named in their two files under `configs/experiments/` | It is faster and gives the same models (S2 with seed 0, compared before and after the choice). The experiments run on Flower (next entry) |
 | Starting values | Freeze into `configs/base.yaml` | The tuning keeps its own starting values in `configs/experiments/tuning.yaml` | Otherwise a freeze would turn every tuning run into a run of another condition |
 | Median bandwidth | A placeholder of 1.0 | 87.2, by the formula that Yash chose on Dec 26, rounded to three digits | Training and upload take equal time at a typical station |
 | T pilot | Raise T to 200 and then 300 while the score rises | The same, with the means taken over the ten seeds together, and a stop at 300 for Yash to decide | The plan did not say how to combine the seeds or where to end |
@@ -428,13 +428,15 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** the reasons in the table; every open one is marked `ASSUMPTION` in `docs/plan/15-assumptions-and-open-questions.md`
 - **Supporting runs:** `ambagai exp tuning`, `ambagai exp pilot`
 
-## 2026-12-27: Experiment 1 runs on Flower
+## 2026-12-27: All experiments run on Flower
 
 - **Date:** 2026-12-27
-- **Decision:** `configs/experiments/exp1.yaml` names the `flower` engine, the default of the study. The tuning and the pilot stay as they were run, on `native`.
-- **Why it can be mixed:** both engines end at the same model for the same settings and seed. The baseline under S2 with seed 0 is compared once more right before the full set. Within Experiment 1 every run uses Flower.
+- **Decision:** every experiment and sensitivity run uses the `flower` engine, the default in `configs/base.yaml`. `configs/experiments/exp1.yaml` names it as well. The tuning and the pilot stay as they were run, on `native`.
+- **Why Flower:** its stations train in separate worker programs and exchange the model with the server as messages, which is closer to real stations and to the test run planned in M10. A worker can also crash on its own. Which stations are offline and how slow they are comes from this project's own code on both engines, and so do the results: they are the same.
+- **What neither shows:** a real network or a real station computer. Both are simulated from the assumptions of Chapter 3.
+- **Why it can be mixed:** both engines end at the same model for the same settings and seed. One run of the trial of Experiment 1 is compared once more. Within an experiment every run uses Flower.
 - **Cost:** a run takes about twice as long as on the native engine, because Flower passes every model between processes.
-- **Decided by:** Yash (Dec 27: "Default flower")
+- **Decided by:** Yash (Dec 27: "Default flower", and for all experiments: "Then all the reason to default flower")
 - **Supporting runs:** the comparison in the entry on the reference run above
 
 ## 2026-12-27: Full experiments run on Yash's laptop, trials here
