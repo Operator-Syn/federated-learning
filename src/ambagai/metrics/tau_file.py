@@ -11,7 +11,7 @@ import json
 import logging
 import math
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from ambagai.logging.events import log_event
@@ -42,6 +42,7 @@ class Tau:
         config_hash: the hash of its settings.
         seeds: the seeds of the runs.
         final_val_ba: the final validation balanced accuracy of each seed, in the same order.
+        missing_seeds: planned seeds without a run; with one, this tau is a trial and no result.
     """
 
     tau: float
@@ -51,6 +52,7 @@ class Tau:
     config_hash: str
     seeds: list[int]
     final_val_ba: list[float]
+    missing_seeds: list[int] = field(default_factory=list)
 
 
 def make_tau(
@@ -59,6 +61,7 @@ def make_tau(
     seeds: Sequence[int],
     final_val_ba: Sequence[float],
     fraction: float,
+    missing_seeds: Sequence[int] = (),
 ) -> Tau:
     """Work out tau from scores.
 
@@ -68,6 +71,7 @@ def make_tau(
         seeds: one per run.
         final_val_ba: the runs' ``overall_val_ba_final``, in the same order.
         fraction: ``metrics.threshold_fraction``.
+        missing_seeds: planned seeds without a run.
 
     Returns:
         The threshold with its origin.
@@ -89,6 +93,7 @@ def make_tau(
         config_hash=config_hash,
         seeds=list(seeds),
         final_val_ba=list(final_val_ba),
+        missing_seeds=list(missing_seeds),
     )
 
 
@@ -117,12 +122,41 @@ def _check_reference_runs(runs: Sequence[FinishedRun]) -> None:
         )
 
 
-def tau_from_runs(runs: Sequence[FinishedRun], fraction: float) -> Tau:
+def _missing_seeds(runs: Sequence[FinishedRun], trial: bool) -> list[int]:
+    """Compare the seeds of the runs with the planned ones, which every run has in its settings.
+
+    Args:
+        runs: the runs of one condition.
+        trial: whether some may be missing.
+
+    Returns:
+        The planned seeds without a run.
+
+    Raises:
+        TauFileError: when a run has a seed that was not planned, or one is missing and this is no
+            trial.
+    """
+    planned, there = runs[0].config.exp.seeds, {run.seed for run in runs}
+    extra = sorted(there - set(planned))
+    if extra:
+        raise TauFileError(f"the runs of seeds {extra} are not in the plan, exp.seeds is {planned}")
+    missing = [seed for seed in planned if seed not in there]
+    if missing and not trial:
+        raise TauFileError(
+            f"tau is the mean of {len(planned)} runs, and those of seeds {missing} are missing; "
+            "finish them first"
+        )
+    return missing
+
+
+def tau_from_runs(runs: Sequence[FinishedRun], fraction: float, trial: bool = False) -> Tau:
     """Work out tau from the finished S0 runs of the baseline.
 
     Args:
-        runs: one per seed. Whether every planned seed is there is for the caller to check.
+        runs: one per planned seed.
         fraction: ``metrics.threshold_fraction``.
+        trial: accept that seeds are missing, to try something out before all runs are finished.
+            The threshold then names the missing ones.
 
     Returns:
         The threshold with its origin.
@@ -132,6 +166,7 @@ def tau_from_runs(runs: Sequence[FinishedRun], fraction: float) -> Tau:
         FinishedRunError: when a run has no final validation score.
     """
     _check_reference_runs(runs)
+    missing_seeds = _missing_seeds(runs, trial)
     require_fields(runs, ["overall_val_ba_final"])
     return make_tau(
         runs[0].condition_id,
@@ -139,6 +174,7 @@ def tau_from_runs(runs: Sequence[FinishedRun], fraction: float) -> Tau:
         [run.seed for run in runs],
         [run.summary["overall_val_ba_final"] for run in runs],
         fraction,
+        missing_seeds,
     )
 
 
@@ -156,23 +192,44 @@ def write_tau(path: Path, tau: Tau) -> None:
         _LOG,
         "tau_written",
         f"tau {tau.tau:.4f} = {tau.fraction:g} x {tau.ba_base:.4f}, the mean of "
-        f"{len(tau.seeds)} runs of {tau.condition_id}",
+        f"{len(tau.seeds)} runs of {tau.condition_id}"
+        + (f"; only a trial, seeds {tau.missing_seeds} are missing" if tau.missing_seeds else ""),
+        level=logging.WARNING if tau.missing_seeds else logging.INFO,
         **asdict(tau),
     )
 
 
-def read_tau(path: Path) -> Tau:
+def _check_consistent(path: Path, tau: Tau) -> None:
+    """Work a stored tau out again from its own scores.
+
+    Args:
+        path: the file, for the message.
+        tau: what it holds.
+
+    Raises:
+        TauFileError: when the scores give another base or another tau, or do not fit the seeds.
+    """
+    again = make_tau(tau.condition_id, tau.config_hash, tau.seeds, tau.final_val_ba, tau.fraction)
+    if not (math.isclose(tau.tau, again.tau) and math.isclose(tau.ba_base, again.ba_base)):
+        raise TauFileError(
+            f"{path} was changed by hand: its scores give tau {again.tau:.6f} from a mean of "
+            f"{again.ba_base:.6f}, not {tau.tau:.6f} from {tau.ba_base:.6f}"
+        )
+
+
+def read_tau(path: Path, trial: bool = False) -> Tau:
     """Read ``tau.json`` back.
 
     Args:
         path: the file.
+        trial: accept a tau that was made before all of its runs were finished.
 
     Returns:
         The threshold with its origin.
 
     Raises:
-        TauFileError: when the file is missing, is damaged, or its tau is not the fraction of its
-            own base.
+        TauFileError: when the file is missing or damaged, its numbers do not follow from its
+            scores, or it is a trial and that was not asked for.
     """
     if not path.is_file():
         raise TauFileError(
@@ -181,11 +238,14 @@ def read_tau(path: Path) -> Tau:
         )
     try:
         tau = Tau(**json.loads(path.read_text(encoding="utf-8")))
-        expected = reference_threshold(tau.final_val_ba, tau.fraction)
+        _check_consistent(path, tau)
+    except TauFileError:
+        raise
     except (TypeError, ValueError) as error:
         raise TauFileError(f"{path} is not a tau file: {error}") from error
-    if not math.isclose(tau.tau, expected):
+    if tau.missing_seeds and not trial:
         raise TauFileError(
-            f"{path} was changed by hand: its scores give tau {expected:.6f}, not {tau.tau:.6f}"
+            f"{path} is only a trial: the runs of seeds {tau.missing_seeds} were missing when it "
+            "was made. Make it again from all runs"
         )
     return tau
