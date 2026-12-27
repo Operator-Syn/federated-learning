@@ -112,6 +112,22 @@ The loss counts every demand level the same.
 - The loss shows it a little earlier: from round 100 on it falls faster on the training months than on the validation
   months.
 
+The other settings were checked too, from the saved final models of all 324 tuning runs. Each line averages 18 runs, which
+are three sizes, two windows and three seeds. These are the lines with the largest gaps, and the one the choice is from:
+
+| Model | E | Learning rate | Score, training | Score, validation | Training minus validation |
+|---|---|---|---|---|---|
+| Perceptron | 5 | 0.1 | 0.629 | 0.550 | 0.078 |
+| LSTM | 5 | 0.1 | 0.720 | 0.653 | 0.067 |
+| LSTM | 2 | 0.1 | 0.743 | 0.678 | 0.065 |
+| Perceptron | 2 | 0.1 | 0.713 | 0.656 | 0.057 |
+| LSTM | 1 | 0.1 | 0.730 | 0.676 | 0.054 |
+| Perceptron | 5 | 0.01 | 0.749 | 0.719 | 0.030 |
+| **Perceptron** | **2** | **0.01** | **0.728** | **0.729** | **-0.001** |
+
+So the settings that overfit are the ones that train hard in each round: a high learning rate with many local epochs. The
+rule looks at the validation months, so it did not pick one of them.
+
 There is a second kind: the choice itself can fit the validation months, because the best of 108 combinations is
 partly the luckiest. The chosen settings had a mean of 0.736 with the three tuning seeds. The seven other seeds of the pilot gave
 0.718, and all ten together 0.723. So 0.736 is too high as an estimate, and the text should give 0.723. The test months
@@ -124,9 +140,10 @@ uv run ambagai data build
 uv run ambagai exp tuning
 uv run ambagai exp pilot
 uv run python scripts/measure_overfitting.py --rounds 300
+uv run python scripts/measure_overfitting.py --finished tuning
 ```
 
-The tuning takes about an hour with four runs at a time and `--set engine.name=native`. The tables go to `results/tuning/tables/` and
+The tuning takes about an hour with four runs at a time. The tables go to `results/tuning/tables/` and
 `results/pilot/tables/`.
 
 ## Limitations and assumptions
@@ -134,6 +151,8 @@ The tuning takes about an hour with four runs at a time and `--set engine.name=n
 - Three seeds are few. The standard deviation of the first combination, 0.025, is larger than its lead.
 - The LSTM sizes, the noise limit of 0.03 and the limit of the pilot are assumptions
   (`docs/plan/15-assumptions-and-open-questions.md`, 2026-12-27).
+- The validation months serve the tuning, the pilot, tau and the choice in Experiment 2. Both approaches get the same
+  treatment, but a validation score is never the performance to report. The test months are for that.
 - The simulated time per sample is the same for both models. On the computer that ran the tuning, an LSTM with 32
   units took about three times as long as the perceptron, although it has fewer parameters.
 
