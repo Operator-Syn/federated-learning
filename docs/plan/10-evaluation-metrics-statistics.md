@@ -47,7 +47,7 @@ usual 0.50, BA = (0.40 + 0.90 + 0.50) / 3 = 0.60.
 - The lowest 10% of 47 stations are 5 stations: 4.7, rounded up (`ASSUMPTION`).
 
 **A gap between tiers needs its two companions.** Station BA averages over the levels a station has, and more
-than half of the stations have no month of some level in the two test years. A station without below-usual months, the
+than half of the stations have no month of some level in the two test months, November and December 2025. A station without below-usual months, the
 level that is hardest to find, is scored on the easier levels only. The low tier has the largest share of such
 stations (13 of 16, against 7 of 16 in the high tier), so its mean can be higher although its months are not predicted better. The definition stays Ch3's.
 Beside every tier mean, report `tier_n_flagged`, the number of stations of the tier that lack a level, and
