@@ -2,6 +2,33 @@
 
 Source: Ch3 3.4.7, Table 3.3.
 
+## What one station does with the global model
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    GLOBAL["Global model<br/>of this round"]
+    ROWS["Its own records<br/>training/stations.py"]
+    WEIGHTS["Rare levels count more<br/>training/class_weights.py"]
+    EPOCHS["E passes over its records<br/>training/sgd.py"]
+    LOSS["Loss divided by the rows<br/>training/loss_divisors.py"]
+    BACK(["Sent back: the model, its<br/>number of rows, its losses"])
+
+    GLOBAL --> EPOCHS
+    ROWS --> EPOCHS
+    ROWS --> WEIGHTS
+    WEIGHTS --> LOSS
+    LOSS --> EPOCHS
+    EPOCHS --> BACK
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class LOSS later
+```
+
+Read it from the top. The records and the class weights never leave the station. The chosen model is the MLP with
+layers of 64 and 32 (`models/mlp.py`); the LSTM is `models/lstm.py`. What the loss is divided by is yellow because Ch3
+3.4.7 leaves it open: Yash chose the number of rows.
+
 ## Criteria the model must meet (Ch3 3.4.7)
 
 1. Combinable by averaging parameters (Eq 3.6, 3.11).
