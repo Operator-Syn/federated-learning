@@ -1,4 +1,69 @@
-"""Experiment 1: baseline under intermittent connectivity.
+"""Experiment 1: the baseline under intermittent connectivity (RQ3, SO4(a); T-EXP-08).
 
-Stub: not implemented yet (milestone M4, plan chapter 11).
+The availability-blind baseline runs under every scenario of ``exp3.scenarios``, S0 to S4 with four
+low-tier values, K = 10 and ten seeds: 8 conditions, 80 runs. Only the scenario differs (Ch3 3.5).
+
+Its S0 runs give the reference threshold of the study (Eq 3.19), which every later experiment reads
+from ``results/tau.json``::
+
+    tau = 0.9 x (mean final validation balanced accuracy of the S0 runs)
+
+With a mean of 0.70, tau is 0.9 x 0.70 = 0.63.
 """
+
+from __future__ import annotations
+
+from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.bandwidth import require_bandwidth
+from ambagai.experiments.catalog import Conclusion, Experiment, Results
+from ambagai.experiments.planner import Condition
+from ambagai.logging.finished_run import open_run
+from ambagai.metrics.tau_file import TAU_FILE, tau_from_runs, write_tau
+
+# The scenario in which every station is always online.
+_FULL_AVAILABILITY = "S0"
+
+
+def scenario_condition(label: str) -> Condition:
+    """Turn a scenario label into settings.
+
+    Args:
+        label: ``S2``, or ``S4@0.3`` for S4 with a low-tier chance of 0.3.
+
+    Returns:
+        The condition.
+    """
+    scenario, _, low_tier = label.partition("@")
+    settings: dict[str, object] = {"availability.scenario": scenario}
+    if low_tier:
+        settings["availability.S4_low_tier_p"] = float(low_tier)
+    return Condition(label, settings)
+
+
+class Experiment1(Experiment):
+    """The baseline under all eight scenario conditions."""
+
+    def conditions(self, config: ResolvedConfig) -> list[Condition]:
+        """List the scenarios."""
+        require_bandwidth(config)
+        return [scenario_condition(label) for label in config.exp3.scenarios]
+
+    def conclude(self, results: Results) -> Conclusion:
+        """Write the threshold tau from the S0 runs."""
+        reference = [
+            open_run(job.folder)
+            for job in results.jobs
+            if job.condition.label == _FULL_AVAILABILITY
+        ]
+        tau = tau_from_runs(reference, results.config.metrics.threshold_fraction)
+        # Every later analysis reads results/tau.json, so a trial keeps its own to itself.
+        folder = results.folder if results.why_trial else results.folder.parent
+        path = folder / TAU_FILE
+        write_tau(path, tau)
+        return Conclusion(
+            lines=[
+                f"tau: {tau.tau:.4f} = {tau.fraction:g} x {tau.ba_base:.4f}, the mean of "
+                f"{len(tau.seeds)} runs under {_FULL_AVAILABILITY}"
+            ],
+            files=[path],
+        )

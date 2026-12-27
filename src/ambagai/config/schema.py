@@ -513,8 +513,38 @@ _TUNING_GRID_DEFAULT: dict[str, list[Any]] = {
     "local_epochs": [1, 2, 5],
     "lr": [0.1, 0.01, 0.001],
     "mlp_hidden": [[32, 16], [64, 32], [128, 64]],
+    # ASSUMPTION: the chapters give no sizes to try for the LSTM. As many as for the MLP, so that
+    # both models get the same number of tries.
+    "lstm_hidden": [16, 32, 64],
     "input_window": [3, 6],
 }
+
+
+class PilotRule(_Section):
+    """When validation balanced accuracy is still rising at the last round (Ch3 3.4.10).
+
+    ``ASSUMPTION`` on every number: Ch3 raises T "if validation balanced accuracy is still rising at
+    round 150" and does not say how that is judged. With the values below and T = 150, the mean over
+    rounds 141 to 150 is compared with the mean over rounds 126 to 135.
+    """
+
+    averaged_rounds: int = Field(default=10, ge=1, description="rounds in each of the two means")
+    rounds_apart: int = Field(default=15, ge=1, description="how far the earlier mean lies back")
+    min_rise: float = Field(default=0.005, ge=0, description="a larger difference is a rise")
+    rounds_to_try: list[Annotated[int, Field(ge=1)]] = Field(
+        default_factory=lambda: [150, 200, 300], min_length=1, description="values of T"
+    )
+
+    @model_validator(mode="after")
+    def _enough_rounds(self) -> PilotRule:
+        """Require rising values of T, the first of them long enough for both means."""
+        if self.rounds_to_try != sorted(set(self.rounds_to_try)):
+            raise ValueError("exp.pilot_rule.rounds_to_try must go up")
+        if self.rounds_to_try[0] < self.averaged_rounds + self.rounds_apart:
+            raise ValueError(
+                "exp.pilot_rule.rounds_to_try starts with fewer rounds than the rule compares"
+            )
+        return self
 
 
 class ExpConfig(_Section):
@@ -531,6 +561,7 @@ class ExpConfig(_Section):
         default_factory=lambda: {k: list(v) for k, v in _TUNING_GRID_DEFAULT.items()},
         description="Table 3.3 grid (added: the chapters list it but 04 has no key for it)",
     )
+    pilot_rule: PilotRule = Field(default_factory=PilotRule)
 
     @field_validator("seeds", "tuning_seeds")
     @classmethod
@@ -819,6 +850,25 @@ def _rho_in_force(mechanism: str, rho: float) -> float:
     return 0.0 if mechanism == "baseline_fedavg" else rho
 
 
+# What stands for these two parts of ``exp`` in every id, whatever a config has there. Never change
+# it, not even when the defaults change: every id would change with it.
+_PLAN_IN_IDS = {
+    "tuning_grid": {
+        "local_epochs": [1, 2, 5],
+        "lr": [0.1, 0.01, 0.001],
+        "mlp_hidden": [[32, 16], [64, 32], [128, 64]],
+        "lstm_hidden": [16, 32, 64],
+        "input_window": [3, 6],
+    },
+    "pilot_rule": {
+        "averaged_rounds": 10,
+        "rounds_apart": 15,
+        "min_rise": 0.005,
+        "rounds_to_try": [150, 200, 300],
+    },
+}
+
+
 def canonical_settings(settings: Mapping[str, Any]) -> str:
     """Write a config as canonical JSON: sorted keys, no whitespace, baseline rho set to 0.
 
@@ -832,6 +882,10 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     ``log.level`` changes how much a run tells about itself, and ``validation`` how a check
     judges finished runs. Those two are left out instead of emptied, so that ids from before
     they existed stay the same.
+
+    ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
+    is in its other settings. They always count with the values they had when the tuning ran
+    (:data:`_PLAN_IN_IDS`), so one more model size or a longer list of T repeats no finished run.
 
     Args:
         settings: a complete config as nested dicts, from ``to_dict()`` or a run's
@@ -847,6 +901,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload["engine"]["workers"] = None
     payload["log"].pop("level", None)
     payload.pop("validation", None)
+    # A run from before the pilot rule existed also had another grid, and keeps its id.
+    if "pilot_rule" in payload.get("exp", {}):
+        payload["exp"] |= _PLAN_IN_IDS
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 

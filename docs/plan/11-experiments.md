@@ -6,18 +6,51 @@ prepared data, splits, model, local training settings and software stay the same
 ## Order of work
 
 ```
-data build -> tuning (baseline, S0) -> T pilot (baseline, S0) -> validation checks 1, 2
+data build -> tuning (baseline, S0) -> median bandwidth -> T pilot (baseline, S0) -> validation checks 1, 2
            -> Exp 1 -> tau
            -> mechanism implemented -> validation checks 3, 4
            -> Exp 2 pilot (adapted, S2, K = 10, rho = 0.10) -> Exp 2 -> Exp 3 -> sensitivity -> reporting
 ```
 
+## Running an experiment
+
+```bash
+uv run ambagai exp tuning --dry-run     # list the conditions and how many of their runs are done
+uv run ambagai exp tuning --workers 3   # run what is missing, three runs at a time
+uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base.yaml and docs/decisions.md
+```
+
+- **Stopping:** the same command goes on where it was, after Ctrl+C, a crash or a power cut. A finished run is
+  never repeated, and two of the same command cannot run at once.
+- **What counts as finished:** a run folder without the prefix `unfinished_`, whose files can all be read and fit each
+  other, whose config hash is the job's, and which used the prepared data that is there now. The hashes of the saved
+  settings and of the final model are worked out again. The rounds, the stations online, the stations that
+  returned, the failures, the tiers and the deadline are compared with the other files.
+- **A damaged folder** is renamed to `damaged_seed_<k>_<n>` and its run is repeated. So is a run that
+  went on without a station after errors (`skipped_station_seed_<k>_<n>`). The log names the damaged file.
+- **Other data:** a run made with another build of the data stops the plan. Whether to keep it is a decision for a person.
+- **A run that fails** gets one more try after the others. If it fails again, the experiment is not concluded:
+  no table is written and the message names the run. Five failures in a row stop the plan at once.
+- **Before each run** the plan checks that 300 MB are free on the disk.
+- **Two input windows:** data for other settings than those in `data/processed` is built by itself under
+  `data/variants/<hash>/`.
+- **A trial:** with `--set` for anything but `engine.*` and `log.*`, the tables are marked as a trial and go to
+  `results/<name>/trial/`, and nothing can be frozen.
+
+The exit status is 0 when the experiment is concluded, 5 when it is not finished, 3 for missing data and 2 for a wrong option.
+
 ## Tuning (Ch3 3.4.10)
 
 - Baseline, S0, K = 10, T = 150, tuning seeds (`ASSUMPTION` 3).
-- Grid: E {1, 2, 5}; lr {0.1, 0.01, 0.001}; hidden layers (`ASSUMPTION` {32/16, 64/32, 128/64}); window {3, 6}.
+- Grid: E {1, 2, 5}; lr {0.1, 0.01, 0.001}; hidden layers (`ASSUMPTION` MLP {32/16, 64/32, 128/64}, LSTM {16, 32, 64});
+  window {3, 6}. 108 combinations, 324 runs. Rule, ties and how to read small differences: chapter 08, "Tuning".
 - Choose by mean final overall validation BA. Freeze the result into `configs/base.yaml` and record it in
-  `docs/decisions.md`. Model option (MLP or LSTM) is compared the same way.
+  `docs/decisions.md`. Model option (MLP or LSTM) is compared the same way. Table: T-tune.
+- The runs use the native engine (`configs/experiments/tuning.yaml`). It is twice as fast as Flower on one core per run, and
+  both end at the same models. This says nothing about the engine of the later experiments.
+- The median bandwidth follows from the chosen model and E (T-EXP-02b, formula under Q7 in chapter 15), rounded to three
+  digits. The pilot
+  and Experiment 1 do not start while it is still the placeholder 1.0.
 
 ## Pilot runs (two separate pilots)
 
@@ -29,7 +62,9 @@ Ch3 names two pilots, and they are run at different points.
 - Check whether validation BA is still rising at round 150 (`ASSUMPTION` rule: the mean validation BA over
   rounds 141 to 150 exceeds the mean over rounds 126 to 135 by more than 0.005). If so, raise T (for example
   to 200, then 300) and rerun the pilot. Record the final T. The T found here is used by every later run,
-  both approaches included.
+  both approaches included. The two means are taken over the 10 seeds together.
+- The keys are `exp.pilot_rule.*`. At another T the two stretches move with it: the last 10 rounds against the
+  10 that end 15 rounds earlier. If the score still rises at 300, no T is fixed and Yash decides. Table: T-pilot.
 
 ### Experiment 2 pilot (Ch3 3.5, Experiment 2), milestone M6
 
@@ -56,7 +91,7 @@ These checks confirm the implementation, not the real stations' computing and co
 - Approach: baseline. Scenarios: S0, S1, S2, S3, S4 at 0.1, 0.3, 0.5, 0.7. K = 10, T as fixed. 10 seeds.
 - Outputs: participation table (min u, mean u per tier, stations below 0.10), overall test BA, station BA
   per tier, round duration, validation curves per scenario.
-- The S0 runs give BA_base and tau (`results/tau.json`).
+- The S0 runs give BA_base and tau (`results/tau.json`), written when all 80 runs are finished.
 
 ## Experiment 2: configuration of the adapted mechanism (RQ4, SO4(b))
 

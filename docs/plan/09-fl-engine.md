@@ -140,14 +140,14 @@ another number than K (or than all candidates when there are fewer than K).
 
 `engine.run(cfg, seed, out_dir)` runs one condition for one seed and writes one run folder. The command is
 `ambagai run --config configs/experiments/exp1.yaml --seed 0`. It uses `flower`, the default engine;
-`--set engine.name=native` switches to the native one. The experiment planner (M6) expands a YAML into (condition, seed) jobs, skips jobs whose run folder already
-has a complete `summary.json` with the same config hash, and runs the rest in a process pool.
+`--set engine.name=native` switches to the native one. `ambagai exp <name>` runs a whole
+experiment: see "Running an experiment" in chapter 11.
 
 ## Size of the job list (default settings)
 
 | Block | Conditions | Seeds | Runs |
 |---|---|---|---|
-| Tuning (baseline, S0) | 3 E x 3 lr x 3 hidden x 2 windows = 54 (MLP) | 3 | 162 |
+| Tuning (baseline, S0) | 3 E x 3 lr x 3 hidden x 2 windows = 54 for each of 2 models | 3 | 324 |
 | T pilot (baseline, S0, K = 10) | 1 | 10 | 10 |
 | Exp 2 pilot (adapted, S2, K = 10, rho = 0.10; reused as that Exp 2 cell) | 1 | 10 | 10 (counted again in Exp 2) |
 | Validation checks 1 to 4 | about 6 | 10 | about 60 |
@@ -156,7 +156,7 @@ has a complete `summary.json` with the same config hash, and runs the rest in a 
 | Experiment 3 (adapted, 8 scenarios; baseline reused from Exp 1 only if K = 10) | 8 | 10 | 80 |
 | Experiment 3 baseline rerun (only if Exp 2 picks K other than 10) | 8 | 10 | 0 or 80 |
 | Sensitivity (7 variants x Exp 3 with both approaches) | 7 x 16 | 10 | 1,120 |
-| Total | | | about 1,640, or about 1,720 with the baseline rerun |
+| Total | | | about 1,800, or about 1,880 with the baseline rerun |
 
 One MLP run is 150 rounds with up to 15 local trainings of about 200 rows for 2 epochs, plus a pooled
 validation pass per round, which is seconds to a minute on a laptop CPU. The whole plan fits in hours with
