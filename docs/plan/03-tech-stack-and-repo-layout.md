@@ -84,7 +84,7 @@ thesis-fl-sim/
     engine/       launch.py simulation.py round_steps.py run.py native.py flower_adapter.py flower/ conditions.py rounds.py updates.py evaluate.py measures.py determinism.py seeds.py
     metrics/      participation.py balanced_accuracy.py station_scores.py tier_means.py threshold.py tau_file.py duration.py
     stats/        ci.py wilcoxon.py holm.py robustness.py
-    experiments/  planner.py catalog.py runner.py run_state.py run_files.py processes.py data_variants.py scores.py bandwidth.py freeze.py plan_events.py
+    experiments/  planner.py catalog.py capacity.py runner.py run_state.py run_files.py processes.py data_variants.py scores.py bandwidth.py freeze.py plan_events.py
                   tuning.py pilot.py validation.py exp1.py exp2.py exp3.py sensitivity.py
     logging/      runlog.py provenance.py summary.py finished_run.py
     reporting/    tables.py origin.py figures.py style.mplstyle
