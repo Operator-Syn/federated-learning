@@ -76,7 +76,7 @@ thesis-fl-sim/
     cli.py
     config/       schema.py loader.py registry.py
     data/         ingest.py clean.py relabel.py window.py labels.py features.py splits.py clients.py characterize.py checks.py
-    availability/ tiers.py scenarios.py markov.py
+    availability/ tiers.py scenarios.py scenario_label.py markov.py
     timing/       draws.py round_time.py
     models/       base.py inputs.py mlp.py lstm.py build.py torch_seed.py params.py
     training/     prepared.py stations.py examples.py class_weights.py loss_divisors.py sgd.py local.py centralized.py predict.py
@@ -86,7 +86,8 @@ thesis-fl-sim/
     stats/        ci.py wilcoxon.py holm.py robustness.py
     experiments/  planner.py tuning.py pilot.py validation.py exp1.py exp2.py exp3.py sensitivity.py
     logging/      runlog.py provenance.py summary.py finished_run.py
-    reporting/    tables.py origin.py figures.py style.mplstyle
+    reporting/    catalog.py run_groups.py trial.py tables.py interval_cells.py origin.py figures.py looks.py style.mplstyle
+                  exp1.py exp1_tables.py curve_figure.py participation_figure.py station_score_figure.py station_means.py
   tests/
     data/ availability/ timing/ selection/ models/ engine/ metrics/ stats/
     fixtures/                   # tiny synthetic workbooks and client sets, no real records
