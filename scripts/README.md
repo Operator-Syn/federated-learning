@@ -45,8 +45,9 @@ worse than none.
 |---|---|---|
 | `setup_notebook_filters.py` | registers the `nbstripout` git filter in this clone | once per clone, after `uv sync --extra dev` |
 | `setup_git_hooks.py` | points `core.hooksPath` at `scripts/git-hooks/` | once per clone, after `uv sync --extra dev` |
-| `git-hooks/pre-commit` | lint gate: ruff errors block, formatting drift warns | automatic, on every `git commit` |
-| `git-hooks/pre-push` | refuses any push whose remote ref is `refs/heads/main`, deletion included; other branches pass | automatic, on every `git push` |
+| `git-hooks/pre-commit`, `git-hooks/pre_commit.py` | lint gate: ruff errors block, formatting drift warns | automatic, on every `git commit` |
+| `git-hooks/pre-push`, `git-hooks/pre_push.py` | refuses any push whose remote ref is `refs/heads/main`, deletion included; other branches pass | automatic, on every `git push` |
+| `git-hooks/project_python.sh` | finds the Python that runs the hooks: the project's `.venv` first, then the computer's | never by hand — the hooks use it |
 | `nbstripout_safe.py` | the clean-filter/textconv wrapper itself | never by hand — git invokes it |
 | `check_notebook_outputs.py` | fails when a committed notebook still holds outputs | CI, and before pushing if you skipped the filter |
 | `check_glossary.py` | validates `glossary.yml`, then compares its four policy-family identifiers against the registry the implementation actually holds. The module is executed rather than parsed, because a `dict.fromkeys` registry or a key added at runtime is invisible to a literal read, and a module that raises is reported rather than falling back to its source text. Policy names only: entities are not compared. Reports **skipped** while `src/ambagai_eda/federation/policies.py` does not exist, and **fails** if it exists but cannot be executed or holds no registry | after adding, renaming or removing a policy |
@@ -118,9 +119,16 @@ churns diffs and can race an open kernel.
 
 Bypass with `git commit --no-verify` when a commit genuinely needs to go in dirty.
 
-Maintenance: add a hook by dropping another executable in this directory and listing it in `HOOKS` in
-`setup_git_hooks.py`. Keep hooks Python — git runs them through `sh` on Windows, and a Python file
-with a shebang is the portable choice.
+A hook is two files: the one git starts, a few lines of shell named as git wants it, and the checks in
+Python beside it. The shell part is there because a new Windows computer has no Python that git could
+start; Git brings its own shell on every system, and `project_python.sh` finds the Python in `.venv`.
+Without any Python the hook aborts too.
+`pre-push` stops as well when git's list of branches gets lost on the way to its check.
+
+Maintenance: add a hook by writing its checks as another Python file in this directory, copying the
+shell part of `pre-commit` with the new names, making it executable and listing it in `HOOKS` in
+`setup_git_hooks.py`. `tests/test_git_hooks.py` runs the hooks through git without a Python on the search
+path, on Linux and Windows.
 
 ## `check_notebook_outputs.py`
 

@@ -14,17 +14,8 @@ winget install --id Git.Git -e
 winget install --id astral-sh.uv -e
 ```
 
-Close PowerShell and open **Git Bash** from the Start menu. Then install Python with uv:
-
-```bash
-uv python install 3.13 --default
-uv python update-shell
-```
-
-The project's Python comes with step 3 anyway. This one is for the Git hooks, which look for a program
-called `python3`; without it every commit stops. uv prints a warning that `--default` is experimental; it can
-be ignored. Close Git Bash and open it again, so that it finds the new program. `python3 --version` should answer
-`Python 3.13` and a number.
+Close PowerShell and open **Git Bash** from the Start menu. You don't need to install Python: uv brings the
+project's own in step 3.
 
 ## 2. Clone
 
@@ -127,7 +118,7 @@ last digits may differ from someone else's.
 | `Filename too long`, then `Clone succeeded, but checkout failed` | The setting in step 2 was missing. Remove the folder with `rm -rf federated-learning` and clone again with the whole line. |
 | `invalid path` and the name of a paper | The clone is from before 26 December 2026. See the next section. |
 | `uv: command not found` | Close Git Bash and open it again. If it stays, repeat step 1. |
-| `Python was not found; run without arguments to install from the Microsoft Store` at a commit | The two `uv python` lines of step 1 are missing. Run them and open Git Bash again. |
+| `git hook BLOCKED: no Python found` at a commit or push | The environment of step 3 is missing. Run `uv sync --locked --extra dev`. |
 | `Author identity unknown` at a commit | Tell Git who you are, once: `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`. |
 | `smudge filter nbstripout failed` at a `git pull`, and a notebook is gone | The clone was set up before 27 December 2026. Run the four lines under this table. |
 | `make: command not found` | Use the commands in step 6. |
