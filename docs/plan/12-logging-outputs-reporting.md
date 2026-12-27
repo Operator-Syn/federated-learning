@@ -93,6 +93,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 | `validate check2` | `results/validation/logs/<command>_<time in UTC>/` |
+| `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -329,13 +330,22 @@ availability and timing hashes. Analysis refuses to run until this passes.
 ## Aggregation and reporting
 
 - `ambagai results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run).
-- `ambagai results report <experiment>` writes tables as CSV and Markdown (`results/<experiment>/tables/`)
-  and figures as PNG and PDF (`results/<experiment>/figures/`), using `reporting/style.mplstyle`
-  (serif font, 300 dpi, colour-blind safe palette, tiers in a fixed colour order).
+- `ambagai results report --experiment <experiment>` writes tables as CSV and Markdown
+  (`results/<experiment>/tables/`) and figures as PNG and PDF (`results/<experiment>/figures/`), using
+  `reporting/style.mplstyle` (serif font, 300 dpi, colour-blind safe palette). The colour and the marker of each tier
+  are in `reporting/looks.py`, for every figure of the project.
+- A report uses only runs with exactly the settings it was asked for: the experiment's own, changed by `--config` and
+  `--set` as they were for the runs. Runs with other settings or seeds are left out and named in the log
+  (`runs_grouped`), and runs on another build of the prepared data stop it.
+- The numbers are results only when the settings are fixed and the experiment's own, every planned run is there, and
+  no run went on without a station. Until then everything goes into `results/<experiment>/trial/`, which git ignores.
+- Runs from more than one kind of processor, set of package versions or version of the code may stand in one table,
+  but the table and the log (`runs_from_different_sources`) warn of it, because the last digits can differ.
+- The same runs give the same bytes: figures hold no time and no version, and their fonts come with matplotlib.
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
   in the thesis can be traced back to its runs. It has `title`, `trial`, `why_trial`, `code` (git commit and
-  whether files differed from it) and, for each run, its condition, seed, config hash and model hash.
+  whether files differed from it) and, for each run, its condition, seed, engine, config hash and model hash.
 - The CSV keeps every digit; the three decimals are for the Markdown file.
 - A table or figure whose numbers are not results is marked `TRIAL, NOT A RESULT` in its title, in the first
   column of its CSV and in its `.meta.json`, with the reasons.
@@ -349,7 +359,8 @@ availability and timing hashes. Analysis refuses to run until this passes.
   it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 - A trial, which is an experiment run with `--set` for a setting of the study, has its files in
-  `results/<experiment>/trial/`, so it never replaces a result.
+  `results/<experiment>/trial/`, so it never replaces a result. A list of seeds that holds every planned one and more is
+  no trial. `ambagai exp` and `ambagai results report` decide with the same function.
 
 ### What the log of an experiment holds
 

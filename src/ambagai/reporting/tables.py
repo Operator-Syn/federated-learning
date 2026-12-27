@@ -73,6 +73,7 @@ def write_table(
     runs: Sequence[FinishedRun],
     why_trial: Sequence[str] = (),
     notes: Sequence[str] = (),
+    shown: pd.DataFrame | None = None,
 ) -> Path:
     """Write ``<name>.csv``, ``<name>.md`` and ``<name>.meta.json``, replacing earlier ones.
 
@@ -84,6 +85,8 @@ def write_table(
         runs: every run the numbers come from.
         why_trial: why these numbers are not results. With a reason, all three files are marked.
         notes: paragraphs below the Markdown table, such as what an interval means.
+        shown: the table in the form for a reader, when that is another one: a mean with its
+            interval is one cell for a reader and three columns in the CSV.
 
     Returns:
         The path of the Markdown file.
@@ -91,7 +94,8 @@ def write_table(
     folder.mkdir(parents=True, exist_ok=True)
     write_whole(folder / f"{name}.csv", _csv_text(frame, why_trial).encode("utf-8"))
     path = folder / f"{name}.md"
-    write_whole(path, _markdown_text(frame, title, why_trial, notes).encode("utf-8"))
+    for_reader = frame if shown is None else shown
+    write_whole(path, _markdown_text(for_reader, title, why_trial, notes).encode("utf-8"))
     write_origin(folder, name, title, runs, why_trial)
     log_event(
         _LOG,

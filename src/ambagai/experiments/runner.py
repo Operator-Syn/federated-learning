@@ -39,6 +39,7 @@ from ambagai.experiments.run_state import TO_REPEAT, RunState, RunVerdict, inspe
 from ambagai.logging.command_log import command_log
 from ambagai.logging.file_lock import FileLock, LockTakenError
 from ambagai.logging.provenance import data_manifests, manifest_hashes
+from ambagai.reporting.trial import changed_by_hand
 
 # ASSUMPTION: far longer than any run of the study takes. It only ends a run that hangs.
 RUN_LIMIT_SECONDS = 2 * 60 * 60.0
@@ -48,8 +49,6 @@ MIN_FREE_BYTES = 300 * 1024 * 1024
 MAX_FAILURES_IN_A_ROW = 5
 TRIES = 2
 RESULTS_FOLDER = "results"
-# Settings that say where and with what a run is done, and nothing about what it does.
-_NOT_A_TRIAL = ("engine.", "log.")
 
 
 class PlanIncompleteError(PlanError):
@@ -310,17 +309,18 @@ def _run_stages(
     return jobs, roots
 
 
-def why_trial(overrides: Sequence[str]) -> list[str]:
+def why_trial(name: str, overrides: Sequence[str]) -> list[str]:
     """Say why the numbers of a plan are not results of the study.
 
     Args:
+        name: the experiment.
         overrides: ``--set`` values of the user.
 
     Returns:
-        One reason per setting that differs from the experiment's own; empty when none does.
+        One reason per setting that differs from the experiment's own; empty when none does. Seeds
+        beyond the planned ones are no reason.
     """
-    changed = [text for text in overrides if not text.strip().startswith(_NOT_A_TRIAL)]
-    return [f"run with a changed setting: {text}" for text in changed]
+    return changed_by_hand(load_config(name), load_config(name, overrides=overrides))
 
 
 def _results_folder(name: str, root: Path, reasons: Sequence[str]) -> Path:
@@ -373,7 +373,7 @@ def run_experiment(
     config = load_config(name, overrides=overrides)
     folder = experiment_folder(config, name, root)
     options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
-    reasons = why_trial(overrides)
+    reasons = why_trial(name, overrides)
     if freeze_choice and reasons:
         raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
     with _only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:

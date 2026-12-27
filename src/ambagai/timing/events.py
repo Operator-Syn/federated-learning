@@ -57,9 +57,21 @@ def log_speeds(speeds: StationSpeeds, option: str, origin: Mapping[str, object])
 
 
 # ------------------------------------------------------------------- the round times and deadline
+def has_placeholder_bandwidth(config: TimingConfig) -> bool:
+    """Say whether the upload times are still made up, so that no round time is a result.
+
+    Args:
+        config: ``timing``.
+
+    Returns:
+        True until ``timing.median_bandwidth`` has its real value. Speeds from a file do not use it.
+    """
+    return config.option == "lognormal" and config.median_bandwidth == PLACEHOLDER_BANDWIDTH
+
+
 def _warn_placeholder(config: TimingConfig) -> None:
     """Warn that the upload times are not the study's yet, as long as they are not."""
-    if config.option == "lognormal" and config.median_bandwidth == PLACEHOLDER_BANDWIDTH:
+    if has_placeholder_bandwidth(config):
         log_event(
             _LOG,
             "bandwidth_is_a_placeholder",
