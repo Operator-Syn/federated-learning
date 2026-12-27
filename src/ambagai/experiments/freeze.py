@@ -198,7 +198,8 @@ def freeze(title: str, settings: Mapping[str, object], evidence: Sequence[str], 
     entry = decision_entry(title, settings, evidence, changed=new != old)
     # The reason first: a value without one is worse than a reason that is written twice.
     write_whole(decisions, f"{log}\n\n{entry}".encode())
-    write_whole(base, new.encode("utf-8"))
+    if new != old:
+        write_whole(base, new.encode("utf-8"))
     log_event(
         _LOG,
         "settings_frozen",
