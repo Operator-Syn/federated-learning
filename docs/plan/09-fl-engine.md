@@ -133,6 +133,41 @@ E = 5 and a failure in epoch 4, the second try trains epochs 4 and 5 only.
 - **Real stations (M10, T-DEP-06).** The file can be used as it is after a power cut. What M10 has to add is where the
   file is kept and that it is deleted only when the server has the update.
 
+### Saved points of a run
+
+A run saves a point after every 10 rounds (`log.save_every`), after the last one, and when it is stopped in good order
+(Ctrl+C, the system's stop signal, an error). Starting the same run again goes on from there: after a stop in good order
+with the round that was going on, and after a power cut or a kill with the round after the last point. This holds for
+`ambagai run` and for `ambagai exp`, on both engines and on Windows.
+
+| Module | Job |
+|---|---|
+| `engine/run_points.py` | when a point is saved, which file is used and which one is refused |
+| `engine/saved_run.py` | what a run needs to go on: the global model, the random streams, what the mechanism learned, and the rows of all rounds so far |
+| `engine/run_identity.py` | what a point belongs to |
+| `engine/point_events.py` | what the log says about it |
+
+- **Exact.** The tables, the summary and the final model of a run that went on are the same bytes as without a stop.
+  Everything that is fixed before round 1 is not in the point: it is prepared again from the config and the seed, and has
+  to give the same fingerprint. Flower always counts its rounds from 1, so the strategy adds the rounds that were
+  finished before.
+- **Safe.** A file takes its name only when it is whole and on the disk, and it has a checksum. It names the config hash,
+  the seed, the data manifests, the package versions, the processor and its instructions, a hash of the source files of
+  `src/ambagai`, and the start of round 1. When one of them differs, or the file is damaged, the point is refused and
+  deleted and the log says why. Half a run with old code and half with new code could never be repeated. The two newest
+  points are kept, so after a damaged one the run goes on from the one before it. With none left it starts from round 1.
+- **Never mixed.** The points are in the run's own `unfinished_seed_<k>/saved_points/`, which one process holds under a
+  lock. Four Flower runs side by side that are stopped and started again together each end like the native engine's run
+  of the same seed.
+- **On record.** `provenance.json` lists in `continued` after which rounds the run went on. The log has `point_saved`,
+  `run_continued`, `point_refused` and `point_not_saved` (chapter 12).
+- **Gone afterwards.** The points are deleted just before the run gets its final name.
+- **Cost.** 15 points in a run of 150 rounds took 0.18 seconds together, beside 24 seconds of the whole run on native and
+  39 on Flower. The last one is the largest: 21 ms and 164 kB (the baseline under S2 on the real data, Dec 27, 4 cores).
+  A point after every round would cost about 2 seconds in every run to save about 2 seconds in one that lost its power.
+  So 10 stays (`ASSUMPTION`). A disk that takes no point is a warning, and the run goes on.
+- **Not saved.** The part of a round that was finished when the run stopped. A round takes 0.15 to 0.25 seconds.
+
 ## The Flower engine (`engine/flower_adapter.py`)
 
 | Module | Job |
