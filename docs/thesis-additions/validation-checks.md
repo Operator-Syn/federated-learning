@@ -6,9 +6,10 @@ not say how long the centralized model trains, or how close is close enough. Thi
 
 **State:** both checks are built.
 
-- Check 1, how long the centralized model trains: **decided by Yash, Dec 27, 2026.** Its other rules have not been
-  put to Yash yet.
-- Check 2, the whole rule: **not accepted by Yash yet.**
+- Check 1, how long the centralized model trains: **decided by Yash, Dec 27, 2026.** The limit of
+  0.05 has been put to Yash and is not answered yet. Its other rules have not been put to Yash.
+- Check 2: **accepted by Yash, Dec 27, 2026.** The wider limit per station and the test on stations that are online
+  together were explained right after the first yes, and Yash answered "address that" and "i am good".
 
 The full list of what differs from the original plan, with the state of each point, is in
 `docs/plan/15-assumptions-and-open-questions.md` ("Checks 1 and 2 beside the original plan").
@@ -73,6 +74,11 @@ centralized, and the limit is 0.05.
 | Equally many steps, 7 passes | 0.733 | 0.719 | 0.014 | yes |
 | Equally many passes, 300 | 0.733 | 0.625 | 0.108 | no |
 
+**Known beforehand:** equal steps were not chosen blindly. When Yash decided on Dec 27, both gaps had been measured
+with the starting settings, before the tuning: 0.012 after equally many steps and 0.103 after equally many passes. So
+it was known which comparison would pass. The reason for the choice is the overfitting above, and the other gap is
+always reported beside it. The table shows the tuned settings, which were measured after the decision.
+
 ### A case in which nothing may differ
 
 A small gap does not prove that the averaging is right. So the check also plays 20 rounds in which every station takes one
@@ -80,8 +86,6 @@ step over all of its records, without class weights. The averaged model then has
 rounding. It was, and three averages that were wrong on purpose were noticed.
 
 ## Check 2: observed against assigned availability
-
-**Not accepted by Yash yet.**
 
 Each scenario is drawn with the simulator's own code, only for more rounds than a run has: 10,000, and 190,000 in S3.
 There an offline station tends to stay offline, so 19 rounds tell as much as one independent round:
@@ -133,8 +137,6 @@ The simulator passed with seed 0 in all 8 scenario conditions.
 > balanced accuracy on the validation months, averaged over the 10 seeds, is treated as substantial.
 
 ### Section 3.5.5, after the sentence on the observed availability rates
-
-Only once Yash has accepted the rule of check 2.
 
 > The availability of each scenario is drawn for 10,000 rounds, and for 190,000 rounds in S3, where consecutive rounds
 > depend on each other. The observed rate of each station has to lie within 3.9 standard errors of its assigned
