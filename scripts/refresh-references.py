@@ -45,6 +45,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -72,11 +73,12 @@ def fetch(path: str) -> bytes:
         ) from err
 
 
-def fetch_json(path: str):
+def fetch_json(path: str) -> Any:
+    """Return the decoded JSON answer of the local API."""
     return json.loads(fetch(path).decode("utf-8"))
 
 
-def paginate(path: str):
+def paginate(path: str) -> Iterator[dict[str, Any]]:
     """Yield every item from a paginated listing, 100 per page.
 
     The page size the API actually returns drives the loop, not the number of
@@ -117,6 +119,7 @@ def collection_paths() -> dict[str, str]:
 
 
 def is_bibliographic(item: dict[str, Any]) -> bool:
+    """Whether an item is a source and not a file or a note that hangs on one."""
     return item["data"].get("itemType") not in ("attachment", "note")
 
 
@@ -164,6 +167,7 @@ def bibtex_for(key: str) -> str:
 
 
 def main() -> int:
+    """Export the whole library into the BibTeX file and return the exit status."""
     sections = ordered_sections()
     total = sum(len(keys) for _, keys in sections)
     if total == 0:
