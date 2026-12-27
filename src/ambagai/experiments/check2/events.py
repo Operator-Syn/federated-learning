@@ -6,6 +6,7 @@ Stations are positions, never ids. The rules are in ``docs/plan/12-logging-outpu
 from __future__ import annotations
 
 import logging
+from dataclasses import asdict
 
 from ambagai.experiments.check2.measure import Measured, follows_original_rule, is_accepted
 from ambagai.experiments.check2.wrong import Rejection
@@ -31,6 +32,7 @@ def log_condition(measured: Measured, same_chances: bool, code: str) -> None:
         stations_outside_99_interval=int((~measured.stations["inside_interval"]).sum()),
         largest_station_gap=measured.stations["gap"].abs().max(),
         tiers=measured.tiers.to_dict("records"),
+        spread_of_number_online=asdict(measured.spread),
         fingerprint=code,
     )
 
@@ -49,4 +51,5 @@ def log_wrong(rejection: Rejection) -> None:
         rejected=rejection.caught,
         stations_outside=int((~rejection.measured.stations["inside"]).sum()),
         tiers=rejection.measured.tiers.to_dict("records"),
+        spread_of_number_online=asdict(rejection.measured.spread),
     )
