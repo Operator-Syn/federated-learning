@@ -197,6 +197,7 @@ application. M11 changes no research question, method, assumption, experiment or
 waits for something else as well: the thesis results have to be stable first.
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
 flowchart TD
     GO(["Yash says go"]) --> A["T-OSS-01<br/>Audit (#192)"]
     A --> B["T-OSS-02<br/>Public description (#193)"]
@@ -216,9 +217,15 @@ flowchart TD
     I --> J["T-OSS-10<br/>Final report (#201)"]
     J --> K(["CP11 #202"])
     L --> K
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class A,B,C,D,E,F,G,H,I,J,K,L later
+    classDef planned stroke-dasharray:5 4
+    class A,B,C,D,E,F,G,H,I,J,K,L planned
 ```
 
-The diamond is the step that only the owners can take. The rest of T-OSS-05 can go ahead before it; only its sentence on
+Yellow and dashed: all of it was added after the original plan, and nothing is done yet. The diamond is the step that only
+the owners can take. The rest of T-OSS-05 can go ahead before it; only its sentence on
 the license of contributions waits for the choice.
 
 T-OSS-11 was added the same day: an installable package, given out with a GitHub release first and perhaps on PyPI later.
