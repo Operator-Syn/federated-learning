@@ -17,17 +17,19 @@ from ambagai.config.loader import load_config
 from ambagai.engine.native import NativeEngine
 from ambagai.logging.finished_run import FinishedRunError
 from ambagai.logging.run_folder import run_folder_path
+from ambagai.reporting.catalog import ReportInput
 from ambagai.reporting.curve_figure import draw_curves, mean_curve
+from ambagai.reporting.exp1 import write
 from ambagai.reporting.exp1_tables import check_fields, scenario_rows, tier_rows
 from ambagai.reporting.figures import scenario_panels, thesis_style, write_figure
 from ambagai.reporting.interval_cells import cell_text, for_csv, for_reader
-from ambagai.reporting.looks import TIER_LOOKS
+from ambagai.reporting.looks import BASELINE, REFERENCE, TIER_LOOKS
 from ambagai.reporting.participation_figure import draw_participation
 from ambagai.reporting.run_groups import GroupError, RunGroup
 from ambagai.reporting.station_means import common_tiers
 from ambagai.reporting.station_score_figure import draw_station_scores
 from ambagai.stats.ci import mean_interval
-from tests.made_up_results import config_of, made_up_run
+from tests.made_up_results import PROVENANCE, config_of, made_up_run
 from tests.small_dataset import data_overrides
 
 T_INTERVAL = "t_interval_95"
@@ -46,7 +48,10 @@ def test_a_row_of_t_exp1() -> None:
     assert (text["Scenario"], text["Runs"], text["Test BA"]) == ("S2", "3", "0.700 ± 0.248")
     assert text["Round duration / D"] == "0.750 ± 0.000"
     assert text["Stations with u below 0.10"] == "1.000 ± 0.000"
-    assert text["Mean u, low"] == "0.050 ± 0.000"
+    means = [text[f"Mean u, {tier}"] for tier in ("high", "medium", "low")]
+    assert means == ["0.300 ± 0.000", "0.200 ± 0.000", "0.050 ± 0.000"]
+    scores = [text[f"Station BA, {tier}"] for tier in ("high", "medium", "low")]
+    assert scores == ["0.500 ± 0.000", "0.600 ± 0.000", "1.000 ± 0.000"]
     assert text["Station BA, high minus low"] == "-0.500 ± 0.000"
     assert "Stations with d(s) > D" in text
 
@@ -98,6 +103,10 @@ def test_curves_are_compared_with_s0() -> None:
     """S2 has a second line, S0 does not; without S0 there is nothing to compare with."""
     [s0, s2] = draw_curves([group("S0"), group("S2")], T_INTERVAL).axes
     assert (len(s0.lines), len(s2.lines)) == (1, 2)
+    # The line drawn last lies on top. It is the dashed one, or it would be hidden by the other.
+    own, undisturbed = s2.lines
+    assert (own.get_color(), undisturbed.get_color()) == (BASELINE, REFERENCE)
+    assert own.get_zorder() <= undisturbed.get_zorder() and undisturbed.is_dashed()
     [alone] = draw_curves([group("S2", 1)], T_INTERVAL).axes
     assert len(alone.lines) == 1
 
@@ -110,6 +119,37 @@ def test_participation_is_sorted_and_coloured_by_tier() -> None:
     wanted = [TIER_LOOKS[tier].colour for tier in ("high", "medium", "low", "low")]
     assert [to_hex(bar.get_facecolor()) for bar in bars] == wanted
     assert list(axes.lines[0].get_ydata()) == [0.10, 0.10]
+
+
+def mixed_group() -> RunGroup:
+    """Two seeds whose stations are in no order: neither their tiers nor their values are sorted.
+
+    The means over the two seeds are 0.1, 0.4, 0.2 and 0.3 for ``u``, and 0.9, 0.4, 0.6 and 0.5 for
+    the test score. The first seed alone has another order.
+    """
+    first = made_up_run("S2", 0, u=[0.2, 0.3, 0.0, 0.6], station_test_ba=[0.8, 0.5, 0.4, 0.7])
+    second = made_up_run("S2", 1, u=[0.0, 0.5, 0.4, 0.0], station_test_ba=[1.0, 0.3, 0.8, 0.3])
+    for run in (first, second):
+        run.__dict__["tiers"] = ["low", "high", "low", "medium"]
+    return RunGroup("S2", [first, second], [])
+
+
+def test_a_bar_keeps_the_tier_of_its_station_and_the_mean_of_its_seeds() -> None:
+    """After sorting, the bars belong to the stations 1, 3, 2 and 0: high, medium, low, low."""
+    [axes] = draw_participation([mixed_group()], 0.10).axes
+    assert [bar.get_height() for bar in axes.patches] == pytest.approx([0.4, 0.3, 0.2, 0.1])
+    wanted = [TIER_LOOKS[tier].colour for tier in ("high", "medium", "low", "low")]
+    assert [to_hex(bar.get_facecolor()) for bar in axes.patches] == wanted
+
+
+def test_a_point_stands_where_its_score_is_and_not_its_station() -> None:
+    """The low tier has stations 0 (0.9) and 2 (0.6); from left to right the scores rise."""
+    [axes] = draw_station_scores([mixed_group()]).axes
+    points = [i for i in axes.collections if isinstance(i, PathCollection)]
+    places = sorted((float(x), float(y)) for item in points for x, y in item.get_offsets())
+    # Tiers from left to right: high, medium, low.
+    assert [score for _, score in places] == pytest.approx([0.4, 0.5, 0.6, 0.9])
+    assert [round(place) for place, _ in places] == [0, 1, 2, 2]
 
 
 def test_station_scores_show_who_lacks_a_level() -> None:
@@ -163,6 +203,23 @@ def test_a_figure_is_the_same_twice_and_marked_as_a_trial(tmp_path: Path) -> Non
     first, second = draw(tmp_path / "a", []), draw(tmp_path / "b", [])
     assert first == second and first != draw(tmp_path / "c", ["only 3 seeds"])
     assert first[0].startswith(b"\x89PNG") and first[1].startswith(b"%PDF")
+
+
+def test_both_tables_warn_when_the_runs_have_other_sources(tmp_path: Path) -> None:
+    """A run of another processor may stand in the table, but its reader has to know."""
+    config, runs = config_of("S0"), group("S0", 2).runs
+    made_with = "All runs were made with the `flower` engine."
+
+    def texts(folder: Path) -> list[str]:
+        write(folder, ReportInput(config, config, {"S0": config}, runs))
+        return [path.read_text("utf-8") for path in sorted(folder.rglob("T-*.md"))]
+
+    same = texts(tmp_path / "same")
+    assert len(same) == 2 and all(made_with in text and "Warning" not in text for text in same)
+    other = {"processor": "Q", "torch": {"instructions": "AVX2"}}
+    runs[1].__dict__["provenance"] = PROVENANCE | {"arithmetic": other}
+    mixed = texts(tmp_path / "mixed")
+    assert all("**Warning:** these runs come from 2 kinds of processor" in text for text in mixed)
 
 
 # --------------------------------------------------------------------------- the whole command

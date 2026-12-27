@@ -333,7 +333,8 @@ availability and timing hashes. Analysis refuses to run until this passes.
 - `ambagai results report --experiment <experiment>` writes tables as CSV and Markdown
   (`results/<experiment>/tables/`) and figures as PNG and PDF (`results/<experiment>/figures/`), using
   `reporting/style.mplstyle` (serif font, 300 dpi, colour-blind safe palette). The colour and the marker of each tier
-  are in `reporting/looks.py`, for every figure of the project.
+  are in `reporting/looks.py`, for every figure of the project. Every figure is drawn and saved inside `thesis_style()`,
+  also those of the validation checks and the notebooks, so none sets a font or a resolution of its own.
 - A report uses only runs with exactly the settings it was asked for: the experiment's own, changed by `--config` and
   `--set` as they were for the runs. Runs with other settings or seeds are left out and named in the log
   (`runs_grouped`), and runs on another build of the prepared data stop it.

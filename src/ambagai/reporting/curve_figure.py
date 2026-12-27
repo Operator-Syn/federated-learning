@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 import pandas as pd
 from matplotlib.axes import Axes
@@ -17,6 +18,7 @@ from ambagai.stats.ci import mean_interval
 
 # The scenario without any interruption. Its curve is repeated in every panel to compare with.
 _UNDISTURBED = "S0"
+_DASHED: dict[str, Any] = {"color": REFERENCE, "linewidth": 1.0, "linestyle": (0, (4, 2))}
 
 
 def mean_curve(runs: Sequence[FinishedRun], method: str) -> pd.DataFrame:
@@ -48,20 +50,15 @@ def _draw_curve(axes: Axes, curve: pd.DataFrame) -> None:
 
 
 def _draw_undisturbed(axes: Axes, curve: pd.DataFrame) -> None:
-    """Draw the curve of S0 thinly, to compare another scenario with."""
-    axes.plot(curve["round"], curve["mean"], color=REFERENCE, linewidth=0.9, linestyle=(0, (4, 2)))
+    """Draw the curve of S0 dashed and on top, so it stays visible where the two are close."""
+    axes.plot(curve["round"], curve["mean"], **_DASHED)
 
 
 def _add_legend(figure: Figure, compared: bool) -> None:
     """Say what the lines are, below the panels."""
     handles = [Line2D([], [], color=BASELINE, label="Baseline, mean over seeds with 95% interval")]
     if compared:
-        handles.append(
-            Line2D(
-                [], [], color=REFERENCE, linewidth=0.9, linestyle=(0, (4, 2)),
-                label="The same in S0, everyone always online",
-            )
-        )  # fmt: skip
+        handles.append(Line2D([], [], label="The same in S0, everyone always online", **_DASHED))
     figure.legend(handles=handles, loc="outside lower center", ncols=2)
 
 
@@ -79,8 +76,8 @@ def draw_curves(groups: Sequence[RunGroup], method: str) -> Figure:
     compared = _UNDISTURBED in curves and len(curves) > 1
     figure, panels = scenario_panels(list(curves), "Round", "Validation balanced accuracy")
     for axes, (label, curve) in zip(panels, curves.items(), strict=True):
+        _draw_curve(axes, curve)
         if compared and label != _UNDISTURBED:
             _draw_undisturbed(axes, curves[_UNDISTURBED])
-        _draw_curve(axes, curve)
     _add_legend(figure, compared)
     return figure
