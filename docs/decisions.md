@@ -352,7 +352,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The station furthest off uses 69% of its limit, the largest gap of a tier is 0.0018 (limit 0.01), and mean outages are within 0.8% of Eq 3.5 (limit 10%).
 - **Under the wording of issue #94:** S1 and S3 would be rejected, with 1 and 20 of the 47 stations outside their own 99% interval. That wording rejects correct code, so another rule is used.
 - **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Chapter 3 names none.
-- **Decided by:** Yash accepted the rule on Dec 27 ("Yes, accept it"), after it was explained with the longer draw under S3 and the limit of 0.01 per tier; the go-ahead for the next milestones is of Dec 26
+- **Decided by:** Yash accepted the rule on Dec 27 ("Yes, accept it"), after hearing of the longer draw under S3 and the limit of 0.01 per tier. The limit of 3.9 standard errors per station, which is wider than the plan's 99% interval (about 2.6), and the test on stations that go offline together were explained right after that yes. Yash answered "address that", heard that the code on main has both, and then "i am good", as long as everything is documented so that it can be traced. The go-ahead for the next milestones is of Dec 26
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`; the report is rebuilt with one command in about 8 seconds
 
 ## 2026-12-27: Validation check 2 notices stations that go offline together (M4)
@@ -362,7 +362,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Why:** the review of the check found that a generator with one shared draw for all stations passed it. A shared outage would change the experiments a lot. It also found that a check with wider limits replaced the real report.
 - **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The largest difference in spread is 0.9% (S4 at 0.1).
 - **Assumed:** the limit of 5% (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
-- **Decided by:** part of the rule that Yash accepted on Dec 27 (entry above)
+- **Decided by:** explained to Yash right after the yes to the rule on Dec 27; the answers are in the entry above
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`, and 40 seeds of four scenarios
 
 ## 2026-12-26: Runs work on Windows too
@@ -503,16 +503,17 @@ Entries for later milestones are added in the same format when decisions are mad
 ## 2026-12-27: Evidence for checkpoint CP4 (M4, issue #113)
 
 - **Date:** 2026-12-27
-- **Result:** two of the five points are met in full, two passed on the small version, and one is open until check 1 is in. The checkpoint is not closed yet.
+- **Result:** three of the five points are met in full and two passed on the small version. So M4 passes on its small version. The full Experiment 1 and tau are still owed (#97).
 
 | Point | Result | Where it is proved |
 |---|---|---|
-| Check 1 and check 2 reports exist and pass, or Yash accepts the deviations | Check 2: **met in full.** It passes with a changed rule, which Yash accepted on Dec 27 ("Yes, accept it"). Check 1: **open**, in review | The entries on check 2 above; pull request 189 for check 1 |
+| Check 1 and check 2 reports exist and pass, or Yash accepts the deviations | **Met in full.** Check 1 passes over all 10 seeds: federated and pooled training differ by 0.014 in validation balanced accuracy at equally many training steps (limit 0.05, the assumption of plan chapter 11). Check 2 passes with a changed rule, which Yash accepted on Dec 27 | The entries on both checks; `results/validation/`, made again with `ambagai validate check1` and `ambagai validate check2` |
 | Tuning table exists; E, learning rate, hidden layers, window and T are recorded | **Met in full.** 324 runs and 10 pilot runs: MLP 64/32, window 6, E = 2, learning rate 0.01, T = 150 | `results/tuning/tables/T-tune.md`, `results/pilot/tables/T-pilot.md`, the entries on both above |
 | Median bandwidth set from the chosen model before the first run of Experiment 1 | **Met in full.** 87.2, frozen before the trial below | `configs/base.yaml`, the entry on the chosen settings above |
 | T-exp1 and F-1, F-2, F-3 for the baseline exist; `results/tau.json` is written | **Passed on the small version**, without tau. 16 of 80 runs: 8 scenarios, seeds 0 and 1, on Flower from a clean clone. Both tables and the three figures are made from them and marked as a trial. The full set and tau are owed (#97) | The runs and the tables are kept outside the repository; `docs/plan/13-milestones-and-checkpoints.md` lists what is owed |
 | Yash reviews the first numbers (class shares, balanced accuracy, participation by tier) | **Passed on the small version.** On Dec 27 Yash got the participation and balanced accuracy of the trial, with F-2 and T-exp1, and asked whether they fit the thesis. The class shares were confirmed with the tables of M1. The numbers of the full set get a look of their own when they are in | T-exp1, T-exp1-tiers and F-1 to F-3 of the trial; T-data-2 |
 
+- **Checked by:** a separate check from a clean clone: the data build, both checks (check 1 with 2 seeds), the small Experiment 1, its report and all tests pass, and its tables are the same files as the ones of the trial
 - **The trial:** all 16 runs finished at the first try in 5 minutes 17 seconds, three at a time on 4 cores. No training failed and no station was skipped. The same 16 runs on the native engine end at the same 16 models and validation scores.
 - **What the trial cannot show:** intervals. With two seeds some 95% intervals are wider than the scores themselves, and in F-1 they reach below 0 and above 1.
 - **Supporting runs:** `ambagai exp exp1 --set "exp.seeds=[0,1]"` and `ambagai results report --experiment exp1 --set "exp.seeds=[0,1]"` at 97b222d (runs at a48ff0e)
