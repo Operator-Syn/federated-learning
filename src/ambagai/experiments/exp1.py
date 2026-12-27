@@ -71,7 +71,8 @@ class Experiment1(Experiment):
             for job in results.jobs
             if job.condition.label == _FULL_AVAILABILITY
         ]
-        tau = tau_from_runs(reference, results.config.metrics.threshold_fraction)
+        config = results.config
+        tau = tau_from_runs(reference, config.metrics.threshold_fraction, planned=config.exp.seeds)
         # Beside the experiments' own folders, because every one of them reads it.
         path = results.folder.parent / TAU_FILE
         write_tau(path, tau)
