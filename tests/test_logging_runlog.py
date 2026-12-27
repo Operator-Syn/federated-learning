@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from ambagai.logging.round_record import RoundRecord, RoundRecordError, RunFacts
 from ambagai.logging.runlog import RunLog, round_files, table_bytes
 from ambagai.logging.schemas import MECHANISM_STATE, ROUNDS, STATION_ROUNDS, TRAINING_FAILURES
 from tests.made_up_run import STATIONS, baseline_config, draw_run, noisy_config, play_rounds
+from tests.run_folders import differing_files
 
 FACTS = RunFacts(
     n_stations=3, n_rounds=2, deadline=10.0, sees_availability=False, timeout_reachable=False
@@ -148,6 +150,28 @@ def test_a_refused_round_leaves_no_trace() -> None:
     assert (log.n_rounds, log.total_time) == (0, 0.0)
     log.add(simple_round(1))
     assert (log.n_rounds, log.total_time) == (1, 4.0)
+
+
+@pytest.mark.parametrize("last", [0, 1, 7, 12])
+def test_a_log_goes_on_from_the_rows_of_the_rounds_before(tmp_path: Path, last: int) -> None:
+    """The rows go through JSON, as in a saved point, and the tables get the same bytes."""
+    config, streams = noisy_config(0.5), derive_streams(1)
+    availability, _, times = draw_run(config, streams)
+    whole, _ = play_rounds(config, streams, availability.online, times)
+    everything = whole.rows_until(whole.n_rounds)
+
+    again = RunLog(whole.facts)
+    again.restore(json.loads(json.dumps(whole.rows_until(last))))
+    assert again.n_rounds == last
+    again.restore(
+        {name: rows[len(again.rows_until(last)[name]) :] for name, rows in everything.items()}
+    )
+    assert (again.n_rounds, again.total_time) == (whole.n_rounds, whole.total_time)
+    assert again.failure_counts == whole.failure_counts
+    for name, log in (("whole", whole), ("again", again)):
+        (tmp_path / name).mkdir()
+        log.write(tmp_path / name, "full")
+    assert differing_files(tmp_path / "whole", tmp_path / "again") == set()
 
 
 def test_a_run_with_missing_rounds_writes_nothing(tmp_path: Path) -> None:
