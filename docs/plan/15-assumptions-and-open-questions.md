@@ -161,7 +161,7 @@ not a code question.
 | Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
 | Tuning | LSTM sizes 16, 32 and 64 beside the thesis's MLP sizes; a tie goes to the smaller model, then to fewer local epochs, then to the shorter window | `exp.tuning_grid`, `experiments/tuning.py` |
 | Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005; T goes from 150 to 200 to 300 | `exp.pilot_rule` |
-| Validation | check 1 tolerance 0.05 BA after equally many training steps (the steps are Yash's decision); check 2 limits of 3.9 standard errors per station, 0.01 per tier, 10% of L and 5% for the spread of the number online, over 10,000 independent rounds | `validation.*` |
+| Validation | check 1 tolerance 0.05 BA after equally many training steps (both are Yash's decision, Dec 27); check 2 limits of 3.9 standard errors per station, 0.01 per tier, 10% of L and 5% for the spread of the number online, over 10,000 independent rounds | `validation.*` |
 | Engine | Flower by default, native gives the same results; deterministic CPU runs | `engine.*` |
 | Early track | Dec 26 to Jan 17 dates for M0 to M4 | `13-milestones-and-checkpoints.md` |
 
@@ -341,7 +341,7 @@ What the two checks do that Ch3 3.5.5, the first version of chapter 11 or the is
 | 1 | Only the validation curve | Its scores in training and in validation after every pass, and the pass from which it overfits | So that overfitting is seen when it starts | Yes, Dec 27 ("do what you can to avoid that") |
 | 1 | Nothing | A case in which both models have to be equal, and three wrong averages that have to be noticed | A small gap alone does not show that the averaging is right | Not asked yet |
 | 1 | K = 47 | A rule that all 47 stations were averaged in every round | A station that failed would make it another comparison | Not asked yet |
-| 1 | Within 0.05, no reason given | The same limit, for a gap in either direction | A federated model that is much better needs an explanation too | Asked Dec 27, not answered yet |
+| 1 | Within 0.05, no reason given | The same limit, for a gap in either direction | A federated model that is much better needs an explanation too | Yes for the limit, Dec 27 ("Keep 0.05"), asked with the measured 0.014 in hand. That it holds in either direction was not in the question |
 | 2 | Every station inside its own 99% interval | Every station within 3.9 standard errors | With 47 stations correct code fails the first wording in 4 of 10 tries. Its result is shown beside the new one | Yes, Dec 27; explained right after the yes |
 | 2 | The same number of rounds for every scenario | 190,000 rounds under S3, 10,000 in the others | Under S3 19 rounds tell as much as one independent round | Yes, Dec 27, with the rule |
 | 2 | Mean outage within 10% of L under S3 | The same in every scenario that has outages | Eq 3.5 with lambda = 0 gives L for the others too | Yes, Dec 27, with the rule |
