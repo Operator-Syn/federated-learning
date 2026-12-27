@@ -3,6 +3,40 @@
 Source: Ch3 3.2, 3.4.1 to 3.4.6, Eq 3.6 to 3.14. No mechanism is locked in (Ch3 3.2, 3.4.3): build all
 three behind one interface, with the floor as a wrapper that works with any of them.
 
+## Who picks the stations
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    ALL["All 47 stations"]
+    VT["Only the stations that<br/>checked in this round"]
+    BLIND["Baseline: K at random<br/>selection/baseline.py"]
+    FLOOR["Participation floor first, Eq 3.12<br/>selection/floor.py"]
+    RULE["Then the mechanism's own rule<br/>selection/f3ast.py<br/>selection/rbcs_f.py<br/>selection/e3cs.py"]
+    CHOSEN["K stations for this round"]
+    FEDAVG["FedAvg, Eq 3.6<br/>selection/aggregators.py"]
+    OWN["The mechanism's own weights,<br/>for F3AST Eq 3.11"]
+    MODEL(["Next global model"])
+
+    ALL --> BLIND
+    BLIND --> CHOSEN
+    VT --> FLOOR
+    FLOOR --> RULE
+    RULE --> CHOSEN
+    CHOSEN -->|"baseline"| FEDAVG
+    CHOSEN -->|"adapted"| OWN
+    FEDAVG --> MODEL
+    OWN --> MODEL
+
+    classDef planned stroke-dasharray:5 4
+    class VT,FLOOR,RULE,OWN planned
+```
+
+The left way is the baseline, which works since M3. The right way, dashed, is the adapted mechanism: planned for M5
+and not built yet. Only one of the three mechanisms is used in a run. Everything else in a round is the same for both
+ways. One difference is left out: E3CS's own rule may also pick from all 47 (Q5 in
+[15](15-assumptions-and-open-questions.md)).
+
 ## Common rules for every adapted mechanism (Ch3 3.4.2)
 
 1. Selects exactly the same K per round as the baseline (or all candidates if fewer than K).
