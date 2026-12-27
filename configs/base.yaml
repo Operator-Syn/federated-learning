@@ -41,7 +41,7 @@ labels:
   classes: [below_usual, usual, surge]
 
 features:
-  input_window: 3                    # 3 | 6
+  input_window: 6                    # 3 | 6
   lag1_registered: true
   mean_registered_windows: [3, 6]
   median12_positive_registered: true
@@ -89,7 +89,7 @@ timing:
   sigma: 0.75
   clip_percentiles: [5, 95]
   median_time_per_sample: 1.0
-  median_bandwidth: 1.0
+  median_bandwidth: 87.2
   model_size: null                   # derived: n_parameters * 4 bytes
   independent_of_tiers: true
   deadline_rule: fixed_p90           # fixed_p90 | predicted
