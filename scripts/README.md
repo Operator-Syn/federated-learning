@@ -24,10 +24,10 @@ make help      # list every target, generated from the Makefile's own comments
 | `make spec-audit` | builds the PDF and audits it: the symbol each display equation defines must appear in the notation table, and a fixed list of repository-only phrases must not appear in the PDF. Page fill, stranded headings and overfull lines are **reported as notes, never failures** — layout is the author's call | before sending the specification to anyone |
 | `make selftest` | feeds each checker a fixture it must reject, so a gate that has stopped biting fails the build instead of passing everything | whenever a checker or a Makefile target changes |
 | `make eda` | runs `notebooks/01-lrd-eda.ipynb` and renders that run to `runs/eda-snapshots/01-lrd-eda.pdf`. There is one PDF and each run replaces it; the run date and the commit are printed under the title. A run that fails leaves the old PDF as it was. It needs `pandoc` and `xelatex`. The folder is git-ignored, because a render shows values from the partner's records | after changing the notebook, to read the latest run as a PDF |
-| `make lint` | ruff errors only — the tier the pre-commit hook blocks on | before committing |
-| `make typecheck` | basedpyright over `src` and `scripts`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
+| `make lint` | ruff: the rules in `pyproject.toml` (errors, import order, docstrings, types on every function) and whether every Python file is formatted | before committing |
+| `make typecheck` | basedpyright over `src`, `scripts` and `tests`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
 | `make test` | runs the pytest suite under `tests/`, from the config to whole training runs on a small made-up dataset; no partner data | before committing Python, and in `make check` |
-| `make format` | applies `ruff format` to `src`, `scripts` and `tests` | when the hook warns about formatting drift |
+| `make format` | applies `ruff format` to `src`, `scripts`, `tests` and `.agents` | when the hook warns about formatting drift, or `make lint` stops at it |
 | `make notebooks` | notebook storage check, judging the form git would commit | before committing a notebook |
 | `make literature` | runs the literature searches and rebuilds `02-search-log.csv` and `03-screening-log.csv`; needs network access | when the searches are re-run |
 | `make literature-check` | fails when the method logs disagree with the stored search responses, or a held PDF has no row | in `make check` |
@@ -111,7 +111,7 @@ Two tiers, deliberately unequal:
 - `ruff check .` over the repository — **blocks** the commit and prints ruff's own output.
 - `ruff format --check src scripts tests` — **warns** with the files and the fix command, then allows
   the commit. Blocking on formatting teaches people `--no-verify`, which disables the blocking tier
-  too.
+  too. `make check` does stop at it, so a pull request with untidy formatting cannot merge.
 - If ruff cannot be found, the hook aborts: a linter that silently does not run is worse than none.
 
 Formatting is scoped to `src`, `scripts` and `tests` because `ruff format` rewrites notebook JSON, which
