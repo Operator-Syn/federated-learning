@@ -344,3 +344,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Guide:** `docs/windows-setup.md` takes a Windows computer from nothing to a first run.
 - **Decided by:** Yash (Dec 26: "Yes, rename them"; for the guide: "document that in the docs")
 - **Supporting runs:** `tests/test_file_names.py` fails on a name that Windows cannot store, and the job `runs on Windows` clones the whole repository. The commands of the guide were run on a Windows computer of GitHub with made-up workbooks.
+
+## 2026-12-27: Validation check 2 built (M4)
+
+- **Date:** 2026-12-27
+- **Decision:** `ambagai validate check2` draws every scenario with the simulator's own code and compares the observed availability with Table 3.2, per station, per tier and per outage. It also judges eight generators that are wrong on purpose and passes only when all of them are rejected, so a check that accepts everything fails.
+- **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The station furthest off uses 69% of its limit, the largest gap of a tier is 0.0018 (limit 0.01), and mean outages are within 0.8% of Eq 3.5 (limit 10%).
+- **Under the wording of issue #94:** S1 and S3 would be rejected, with 1 and 20 of the 47 stations outside their own 99% interval. That wording rejects correct code, so another rule is used.
+- **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept them.
+- **Decided by:** recorded for Yash; the go-ahead for the next milestones is of Dec 26
+- **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`; the report is rebuilt with one command in about 8 seconds

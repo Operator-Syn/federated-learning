@@ -135,3 +135,11 @@ def test_the_log_level_does_not_change_the_hash() -> None:
     assert detailed.config_hash() == ResolvedConfig().config_hash()
     assert "level" not in json.loads(detailed.canonical_json())["log"]
     assert detailed.to_dict()["log"]["level"] == "DEBUG"
+
+
+def test_the_limits_of_the_checks_do_not_change_the_hash() -> None:
+    """They judge finished runs and change none, so ids from before they existed stay valid."""
+    stricter = ResolvedConfig.model_validate({"validation": {"check1_ba_tolerance": 0.01}})
+    assert stricter.config_hash() == ResolvedConfig().config_hash()
+    assert "validation" not in json.loads(stricter.canonical_json())
+    assert stricter.to_dict()["validation"]["check1_ba_tolerance"] == 0.01
