@@ -52,6 +52,8 @@ _ROW_KEY = ["station_id", "medicine", "period", "y"]
 # Rounds averaged in the column that shows how much the last round alone says.
 _LAST_ROUNDS = 10
 _DIGITS_OF_A_TIE = 12
+# Means closer than this are not told apart (plan chapter 15): about two validation rows.
+_NOISE = 0.03
 # The smallest step of a score: one of the 23 below-usual validation rows is 1/23 of that level's
 # recall, and the recall is a third of the score.
 _NOTES = (
@@ -59,7 +61,8 @@ _NOTES = (
     "the last round, on the pooled validation months. val_ba_sd is the standard deviation over the "
     "seeds. The mean over the last rounds is shown for information.",
     "One of the few below-usual validation rows moves a single score by about 0.014, so neighbours "
-    "in this list are often not really different.",
+    "in this list are often not really different. behind_first says how much lower the mean is "
+    f"than the first one's; below about {_NOISE:g} the difference is noise.",
 )
 
 
@@ -256,6 +259,7 @@ def ranking_table(ranked: Sequence[Scored]) -> pd.DataFrame:
                 "parameters": one.parameters,
                 "val_ba_mean": one.mean,
                 "val_ba_sd": one.spread,
+                "behind_first": ranked[0].mean - one.mean,
                 **{f"seed_{job.seed}": s for job, s in zip(one.jobs, one.scores, strict=True)},
                 f"val_ba_last_{_LAST_ROUNDS}_rounds": one.late_mean,
             }
@@ -277,6 +281,18 @@ def best_of_each_model(ranked: Sequence[Scored]) -> dict[str, Scored]:
     for one in ranked:
         best.setdefault(str(one.setting("model.name")), one)
     return best
+
+
+def close_to_first(ranked: Sequence[Scored]) -> list[Scored]:
+    """Return the combinations whose mean cannot be told apart from the first one's.
+
+    Args:
+        ranked: the combinations in the order of the rule.
+
+    Returns:
+        Those less than ``_NOISE`` behind, without the first.
+    """
+    return [one for one in ranked[1:] if ranked[0].mean - one.mean < _NOISE]
 
 
 def _log_choice(ranked: Sequence[Scored]) -> None:
@@ -309,6 +325,7 @@ def _log_choice(ranked: Sequence[Scored]) -> None:
         mean=chosen.mean,
         ahead_of_the_next=chosen.mean - others[0].mean if others else None,
         next=others[0].condition.label if others else None,
+        not_told_apart=[one.condition.label for one in close_to_first(ranked)],
         best_of_each_model={
             name: {"label": one.condition.label, "mean": one.mean}
             for name, one in best_of_each_model(ranked).items()
@@ -370,6 +387,8 @@ def _evidence(ranked: Sequence[Scored], bandwidth: float) -> list[str]:
         f"- **Chosen:** {_describe(chosen)}, {chosen.parameters:,} parameters.",
         *([f"- **Second:** {_describe(ranked[1])}."] if len(ranked) > 1 else []),
         f"- **Best of each model:** {of_models}.",
+        f"- **How sure:** {len(close_to_first(ranked))} other combinations are less than "
+        f"{_NOISE:g} behind, which is noise (plan chapter 15); they are at the top of T-tune.",
         f"- **Bandwidth:** {bandwidth:g}, so that training and upload take equal time at a typical "
         "station (Q7, T-EXP-02b).",
         "- **Decided by:** the rule above; Q7 by Yash (Dec 26)",
