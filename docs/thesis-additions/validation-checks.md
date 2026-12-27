@@ -7,7 +7,7 @@ not say how long the centralized model trains, or how close is close enough. Thi
 **State:** both checks are built.
 
 - Check 1, how long the centralized model trains: **decided by Yash, Dec 27, 2026.** The limit of
-  0.05 has been put to Yash and is not answered yet. Its other rules have not been put to Yash.
+  0.05 too (Dec 27: "Keep 0.05"), asked after 0.014 had been measured. Its other rules have not been put to Yash.
 - Check 2: **accepted by Yash, Dec 27, 2026.** The wider limit per station and the test on stations that are online
   together were explained right after the first yes, and Yash answered "address that" and "i am good".
 
@@ -118,7 +118,7 @@ The simulator passed with seed 0 in all 8 scenario conditions.
 
 ## Limitations
 
-- **The limits are choices.** The limit of 0.05 in check 1 and those of check 2 come from no source. For check 2 a
+- **The limits are choices.** The limit of 0.05 in check 1, which was kept after the difference was known, and those of check 2 come from no source. For check 2 a
   simulation showed that they accept correct code and reject small mistakes.
 - **Check 1 is not a claim about the methods.** It looks for mistakes in the simulation. It does not show that federated
   training is as good as centralized training in general.
