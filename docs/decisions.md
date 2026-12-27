@@ -500,3 +500,11 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the most that is readable without zooming, 18 boxes and 36 characters in a line (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** Yash (Dec 27: "as long as everything is properly and visually documented (like mermaid diagrams and all) i am good so i can trace it")
 - **Supporting runs:** `tests/test_diagrams.py`
+
+## 2026-12-27: Every experiment ends with tables and figures for the report
+
+- **Date:** 2026-12-27
+- **Decision:** each experiment comes with its tables and figures for the thesis report, made from its finished runs by one command, `ambagai results report`. Figures are written as PDF and as PNG at 300 dpi, all in one style, and everything is marked as a trial when it is not the full set. `docs/run-experiments.md` lists what each experiment gives, and `docs/plan/16-traceability.md` which research question it answers.
+- **Beside the plan:** the plan has the tables, the figures and the command. New is that no experiment counts as built without them.
+- **Decided by:** Yash (Dec 27: "that should be also part of the sop", about getting the figures and tables from the runs for the report)
+- **Supporting runs:** `tests/test_reporting_exp1.py`, `tests/test_figure_style.py`
