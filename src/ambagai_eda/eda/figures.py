@@ -15,12 +15,14 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Patch
 
 from ambagai.availability.tiers import TIER_NAMES
+from ambagai.reporting.looks import TIER_LOOKS
 from ambagai_eda.viz import figures as _backend  # noqa: F401  (selects Agg before drawing)
 
 # Colorblind-checked hues, given to names and never to ranks.
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
-TIER_COLORS: dict[str, str] = dict(zip(TIER_NAMES, (BLUE, AQUA, ORANGE), strict=True))
+# The same as in every other figure of the project.
+TIER_COLORS: dict[str, str] = {tier: look.colour for tier, look in TIER_LOOKS.items()}
 FIELD_NAMES = {"allocation": "Allocation (boxes)", "registered": "Registered patients"}
 
 

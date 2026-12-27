@@ -1,0 +1,234 @@
+"""T-exp1, T-exp1-tiers and F-1 to F-3, from made-up and from real short runs."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from matplotlib.collections import PathCollection
+from matplotlib.colors import to_hex
+from typer.testing import CliRunner
+
+from ambagai.cli import app
+from ambagai.config.loader import load_config
+from ambagai.engine.native import NativeEngine
+from ambagai.logging.finished_run import FinishedRunError
+from ambagai.logging.run_folder import run_folder_path
+from ambagai.reporting.curve_figure import draw_curves, mean_curve
+from ambagai.reporting.exp1_tables import check_fields, scenario_rows, tier_rows
+from ambagai.reporting.figures import scenario_panels, thesis_style, write_figure
+from ambagai.reporting.interval_cells import cell_text, for_csv, for_reader
+from ambagai.reporting.looks import TIER_LOOKS
+from ambagai.reporting.participation_figure import draw_participation
+from ambagai.reporting.run_groups import GroupError, RunGroup
+from ambagai.reporting.station_means import common_tiers
+from ambagai.reporting.station_score_figure import draw_station_scores
+from ambagai.stats.ci import mean_interval
+from tests.made_up_results import config_of, made_up_run
+from tests.small_dataset import data_overrides
+
+T_INTERVAL = "t_interval_95"
+
+
+def group(label: str, n: int = 3, **changed: object) -> RunGroup:
+    """The runs of one scenario with seeds 0 to n - 1."""
+    return RunGroup(label, [made_up_run(label, seed, **changed) for seed in range(n)], [])
+
+
+# ---------------------------------------------------------------------------------- the tables
+def test_a_row_of_t_exp1() -> None:
+    """Test scores 0.6, 0.7 and 0.8 average to 0.7; a round of 9 is 75% of the deadline 12."""
+    [row] = scenario_rows([group("S2")], 0.10, T_INTERVAL)
+    text = {name: cell_text(cell) for name, cell in row.items()}
+    assert (text["Scenario"], text["Runs"], text["Test BA"]) == ("S2", "3", "0.700 ± 0.248")
+    assert text["Round duration / D"] == "0.750 ± 0.000"
+    assert text["Stations with u below 0.10"] == "1.000 ± 0.000"
+    assert text["Mean u, low"] == "0.050 ± 0.000"
+    assert text["Station BA, high minus low"] == "-0.500 ± 0.000"
+    assert "Stations with d(s) > D" in text
+
+
+def test_the_rows_of_the_tiers() -> None:
+    """The low tier leads, and beside it stands that both of its stations lack a level."""
+    high, medium, low = for_reader(tier_rows([group("S2")], T_INTERVAL)).to_dict("records")
+    assert (high["Stations"], medium["Stations"], low["Stations"]) == ("1", "1", "2")
+    assert (low["Station BA"], low["Stations that lack a level"]) == ("1.000 ± 0.000", "2")
+    assert low["Recall, below usual"] == "n/a" and low["Recall, surge"] == "1.000 ± 0.000"
+
+
+def test_the_csv_has_every_digit_and_both_ends() -> None:
+    """One column for a reader is three for a calculation."""
+    rows = scenario_rows([group("S2")], 0.10, T_INTERVAL)
+    [found] = for_csv(rows).to_dict("records")
+    wanted = mean_interval([0.6, 0.7, 0.8])
+    assert found["Test BA"] == pytest.approx(wanted.mean)
+    assert found["Test BA (95% low)"] == pytest.approx(wanted.low)
+    assert found["Test BA (95% high)"] == pytest.approx(wanted.high)
+
+
+def test_how_a_mean_is_written() -> None:
+    """A single seed has no interval, and a long time needs no decimals."""
+    assert cell_text(mean_interval([0.7])) == "0.700"
+    assert cell_text(mean_interval([123862.7])) == "123,863"
+    assert cell_text(mean_interval([90000.0, 90100.0])) == "90,050 ± 635"
+
+
+def test_a_run_from_an_older_version_stops_the_report() -> None:
+    """It has no value for a new field, and an average over the others would hide that."""
+    old = group("S2")
+    old.runs[1].summary["min_u"] = None
+    with pytest.raises(FinishedRunError, match=r"min_u in baseline_fedavg_S2_\w+/seed_1"):
+        check_fields([group("S0"), old])
+
+
+# --------------------------------------------------------------------------------- the figures
+def test_the_curve_leaves_out_rounds_that_were_not_scored() -> None:
+    """Round 2 has no score; round 3 averages 0.6, 0.7 and 0.8."""
+    curve = mean_curve(group("S2").runs, T_INTERVAL)
+    assert curve["round"].tolist() == [1, 3]
+    assert curve["mean"].tolist() == pytest.approx([0.4, 0.7])
+    assert curve["high"].iloc[1] == pytest.approx(0.7 + 4.302653 * 0.1 / 3**0.5)
+    assert np.isnan(mean_curve(group("S2", 1).runs, T_INTERVAL)["low"]).all()
+
+
+def test_curves_are_compared_with_s0() -> None:
+    """S2 has a second line, S0 does not; without S0 there is nothing to compare with."""
+    [s0, s2] = draw_curves([group("S0"), group("S2")], T_INTERVAL).axes
+    assert (len(s0.lines), len(s2.lines)) == (1, 2)
+    [alone] = draw_curves([group("S2", 1)], T_INTERVAL).axes
+    assert len(alone.lines) == 1
+
+
+def test_participation_is_sorted_and_coloured_by_tier() -> None:
+    """The bars fall from 0.3 to 0 and carry the colours high, medium, low, low."""
+    [axes] = draw_participation([group("S2")], 0.10).axes
+    bars = axes.patches
+    assert [bar.get_height() for bar in bars] == pytest.approx([0.3, 0.2, 0.1, 0.0])
+    wanted = [TIER_LOOKS[tier].colour for tier in ("high", "medium", "low", "low")]
+    assert [to_hex(bar.get_facecolor()) for bar in bars] == wanted
+    assert list(axes.lines[0].get_ydata()) == [0.10, 0.10]
+
+
+def test_station_scores_show_who_lacks_a_level() -> None:
+    """Station 2 is hollow; station 3 has no test month, so it has no score and no point."""
+    [axes] = draw_station_scores([group("S2")]).axes
+    points = [i for i in axes.collections if isinstance(i, PathCollection)]
+    shown = sorted(float(y) for item in points for y in item.get_offsets()[:, 1])
+    assert shown == pytest.approx([0.5, 0.6, 1.0])
+    [hollow] = [i for i in points if not len(i.get_facecolor()) and len(i.get_offsets())]
+    assert hollow.get_offsets()[:, 1].tolist() == [1.0]
+
+
+def test_tiers_that_change_with_the_seed_have_no_station_figure() -> None:
+    """The sensitivity run with random tiers: a station has no colour of its own."""
+    runs = group("S2").runs
+    runs[1].__dict__["tiers"] = ["low", "medium", "low", "high"]
+    with pytest.raises(GroupError, match="change their tier"):
+        common_tiers(runs)
+
+
+def test_every_column_of_panels_has_its_numbers() -> None:
+    """Five scenarios leave three places empty in the second row."""
+    _, panels = scenario_panels(["S0", "S1", "S2", "S3", "S4@0.1"], "Round", "Score")
+    assert [axes.get_xlabel() for axes in panels] == ["", "Round", "Round", "Round", "Round"]
+
+
+def test_the_style_has_the_colours_of_the_tiers() -> None:
+    """One order of colours in the style file and in the code, and 300 dpi in a serif font."""
+    from matplotlib import rcParams
+
+    with thesis_style():
+        colours = rcParams["axes.prop_cycle"].by_key()["color"]
+        assert [f"#{colour.lstrip('#')}" for colour in colours] == [
+            look.colour for look in TIER_LOOKS.values()
+        ]
+        assert (rcParams["savefig.dpi"], rcParams["font.family"]) == (300, ["serif"])
+
+
+def test_a_figure_is_the_same_twice_and_marked_as_a_trial(tmp_path: Path) -> None:
+    """The files hold no time and no version; the mark is in the picture and in the meta file."""
+    runs = group("S2").runs
+
+    def draw(folder: Path, why: list[str]) -> list[bytes]:
+        with thesis_style():
+            figure = draw_participation([group("S2")], 0.10)
+            path = write_figure(folder, "F-2", figure, "Title", runs, why)
+        assert bool(figure.get_suptitle()) == bool(why)
+        assert json.loads((folder / "F-2.meta.json").read_text())["trial"] == bool(why)
+        return [path.read_bytes(), path.with_suffix(".pdf").read_bytes()]
+
+    first, second = draw(tmp_path / "a", []), draw(tmp_path / "b", [])
+    assert first == second and first != draw(tmp_path / "c", ["only 3 seeds"])
+    assert first[0].startswith(b"\x89PNG") and first[1].startswith(b"%PDF")
+
+
+# --------------------------------------------------------------------------- the whole command
+SETTINGS = (
+    "engine.name=native",
+    "fl.T=4",
+    'exp3.scenarios=["S0", "S4@0.3"]',
+    "exp.seeds=[0, 1]",
+    "model.mlp.hidden=[8, 4]",
+)
+
+
+def report(*settings: str) -> tuple[int, str]:
+    """Use ``ambagai results report`` for Experiment 1."""
+    options = [part for setting in settings for part in ("--set", setting)]
+    result = CliRunner().invoke(app, ["results", "report", "-e", "exp1", *options])
+    return result.exit_code, result.output
+
+
+def test_the_command_from_runs_to_files(
+    small_dataset: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Three real runs of four: everything is written, marked, and says which run is missing."""
+    monkeypatch.chdir(tmp_path)
+    settings = (*data_overrides(small_dataset), *SETTINGS)
+    status, output = report(*settings)
+    assert status == 3 and "no finished runs yet" in output
+    for label, seed in (("S0", 0), ("S0", 1), ("S4@0.3", 0)):
+        config = config_of(label, *settings)
+        NativeEngine(small_dataset).run(
+            config, seed, run_folder_path(tmp_path / "runs", "exp1", config, seed)
+        )
+    status, output = report(*settings)
+    assert status == 0, output
+    folder = tmp_path / "results/exp1/trial"
+    tables, figures = folder / "tables", folder / "figures"
+    kinds = {"csv", "md", "meta.json"}
+    assert {p.name for p in tables.iterdir()} == {
+        f"{name}.{kind}" for name in ("T-exp1", "T-exp1-tiers") for kind in kinds
+    }
+    assert {p.name for p in figures.iterdir()} == {
+        f"F-{n}.{kind}" for n in (1, 2, 3) for kind in ("png", "pdf", "meta.json")
+    }
+    text = (tables / "T-exp1.md").read_text(encoding="utf-8")
+    assert "TRIAL, NOT A RESULT" in text and "- S4@0.3 has 1 of 2 runs" in text
+    assert "with the `native` engine" in text
+    meta = json.loads((tables / "T-exp1.meta.json").read_text())
+    assert [run["engine"] for run in meta["runs"]] == ["native"] * 3
+    table = pd.read_csv(tables / "T-exp1.csv")
+    assert table["Scenario"].tolist() == ["S0", "S4@0.3"] and table["Runs"].tolist() == [2, 1]
+    assert (table["status"] == "trial").all()
+    assert "BHS" not in "".join(p.read_text("utf-8") for p in folder.rglob("*.m*"))
+    [log] = [p for p in (tmp_path / "results/exp1/logs").iterdir() if "wrote F-3" in
+             (p / "log.txt").read_text(encoding="utf-8")]  # fmt: skip
+    assert "wrote T-exp1-tiers" in (log / "log.txt").read_text(encoding="utf-8")
+
+
+def test_an_experiment_without_a_report_is_named() -> None:
+    """Exit status 2, as for every wrong option."""
+    result = CliRunner().invoke(app, ["results", "report", "-e", "exp2"])
+    assert result.exit_code == 2 and "valid options: exp1" in result.output
+
+
+def test_the_scenarios_are_the_eight_of_the_experiment() -> None:
+    """S0 to S3 and four levels of S4, all with the baseline."""
+    config = load_config("exp1")
+    configs = [config_of(label) for label in config.exp3.scenarios]
+    assert len({one.config_hash() for one in configs}) == 8
+    assert {one.selection.mechanism for one in configs} == {"baseline_fedavg"}

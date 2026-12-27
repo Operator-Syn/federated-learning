@@ -209,8 +209,20 @@ def test_runs_on_other_data_stop_the_plan_and_stay(root: Path, overrides: list[s
 
 
 def test_only_a_changed_setting_makes_a_trial() -> None:
-    assert why_trial(["engine.name=native", "engine.workers=2", "log.level=DEBUG"]) == []
-    assert why_trial(["engine.name=native", "fl.T=5"]) == ["run with a changed setting: fl.T=5"]
+    """The engine, the log and a setting's own value change nothing."""
+    assert why_trial("exp1", ["engine.name=native", "engine.workers=2", "log.level=DEBUG"]) == []
+    assert why_trial("exp1", ["fl.T=150"]) == []
+    [reason] = why_trial("exp1", ["engine.name=native", "fl.T=5"])
+    assert reason == "fl.T is 5, and the experiment's own setting is 150"
+
+
+def test_more_seeds_than_planned_are_no_trial() -> None:
+    """All ten planned seeds and others count as the full set; without one of the ten it is none."""
+    assert why_trial("exp1", ["exp.seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"]) == []
+    assert why_trial("exp1", ["exp.seeds=[11, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]"]) == []
+    for seeds in ("[0, 1]", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"):
+        [reason] = why_trial("exp1", [f"exp.seeds={seeds}"])
+        assert reason.startswith(f"exp.seeds is {seeds}")
 
 
 def test_a_trial_cannot_be_frozen(root: Path, overrides: list[str]) -> None:

@@ -49,6 +49,7 @@ def test_the_files_of_a_table(run: FinishedRun, tmp_path: Path) -> None:
         {
             "condition_id": run.condition_id,
             "seed": 3,
+            "engine": "flower",
             "config_hash": run.config_hash,
             "final_model_hash": run.summary["final_model_hash"],
             "has_skipped_trainings": False,

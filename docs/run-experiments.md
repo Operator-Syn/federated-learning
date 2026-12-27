@@ -105,11 +105,21 @@ All runs that are compared with each other have to come from the same computer: 
 slightly different ways. The last digits of a model then differ, and after 150 rounds a prediction can differ too.
 So don't split the seeds between two laptops, and don't add the runs from the cloud trial.
 
-More seeds can follow later on the same computer. Add `--set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"` to the command of
-step 2, and only the runs of the new seed are done.
-
 This also means that your model hashes need not be the ones in `docs/decisions.md`. Your scores should be close to
 them: the baseline under S2 with seed 0 has 0.721 on the validation months there.
+
+More seeds can follow later on the same computer. The study plans ten (Ch3 3.4.10), so decide on more before you look at
+the results, and not because of them. Add the longer list to the command of step 2 and to the last command, the one for
+the tables. Only the runs of the new seed are done:
+
+```bash
+uv run ambagai exp exp1 --set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"
+uv run ambagai results report --experiment exp1 --set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"
+```
+
+A list with all ten planned seeds and more still counts as the full set. If one of the ten is missing, it is a trial and
+gives no tau. More seeds change tau a little, and all later experiments have to use the same tau, so settle the number
+before those start.
 
 ## 7. The tables, and what to send back
 
@@ -129,7 +139,7 @@ Then keep two things:
    git push -u origin exp1-results
    ```
 
-2. **The runs, off GitHub.** Every later table is made from them. This line packs them into one file of about 25 MB:
+2. **The runs, off GitHub.** Every later table is made from them. This line packs them into one file of about 14 MB:
 
    ```bash
    (cd runs && uv run python -m zipfile -c ../exp1-runs.zip exp1) && mv exp1-runs.zip ~/

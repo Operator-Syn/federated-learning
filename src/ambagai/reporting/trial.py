@@ -1,0 +1,98 @@
+"""Decide whether numbers are results or only a trial, and say why.
+
+The rule: a table or figure is a result only when every planned run is there, with the experiment's
+own settings after they were fixed, and no run had to go on without a station. More seeds than
+planned are welcome, as long as every planned one is among them. Everything else is
+written with the mark of :mod:`ambagai.reporting.origin` and into a folder of its own.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from ambagai.config.changes import setting_differences
+from ambagai.config.schema import ResolvedConfig
+from ambagai.reporting.run_groups import RunGroup
+from ambagai.timing.events import has_placeholder_bandwidth
+
+# Settings that change how a run is done and recorded, and none of its numbers.
+_WITHOUT_EFFECT = ("engine.", "log.")
+_SEEDS = "exp.seeds"
+
+
+def _not_fixed_yet(config: ResolvedConfig) -> list[str]:
+    """Return a reason while the bandwidth, the last setting to be fixed, is the placeholder."""
+    if not has_placeholder_bandwidth(config.timing):
+        return []
+    return ["the model, its settings and the bandwidth are not fixed yet (tuning, M4)"]
+
+
+def _only_adds_seeds(key: str, wanted: Any, found: Any) -> bool:
+    """Whether a changed setting is a list of seeds that still has every planned one."""
+    return key == _SEEDS and set(wanted) <= set(found)
+
+
+def changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
+    """List the settings that make an experiment a trial.
+
+    ``ambagai exp`` and ``ambagai results report`` both decide with this function, so they never
+    disagree about the same runs.
+
+    Args:
+        own: the experiment's own config, without anything given on the command line.
+        used: the config of the runs.
+
+    Returns:
+        One reason for every setting that is not the experiment's own and can change a number.
+    """
+    return [
+        f"{key} is {found}, and the experiment's own setting is {wanted}"
+        for key, (wanted, found) in setting_differences(own, used).items()
+        if not key.startswith(_WITHOUT_EFFECT) and not _only_adds_seeds(key, wanted, found)
+    ]
+
+
+def _incomplete(labels: Sequence[str], n_seeds: int, groups: Mapping[str, RunGroup]) -> list[str]:
+    """Return a reason for every condition without all of its seeds."""
+    counts = {label: len(groups[label].runs) if label in groups else 0 for label in labels}
+    return [
+        f"{label} has {count} of {n_seeds} runs" for label, count in counts.items()
+        if count < n_seeds
+    ]  # fmt: skip
+
+
+def _went_on_without_a_station(groups: Sequence[RunGroup]) -> list[str]:
+    """Return a reason for every run that skipped a station, because it should be repeated."""
+    return [
+        f"{group.label}, seed {run.seed}, went on without a station that failed twice"
+        for group in groups
+        for run in group.runs
+        if run.summary["has_skipped_trainings"]
+    ]
+
+
+def reasons_for_trial(
+    own: ResolvedConfig,
+    used: ResolvedConfig,
+    labels: Sequence[str],
+    groups: Sequence[RunGroup],
+) -> list[str]:
+    """List why the numbers of an experiment are not results yet.
+
+    Args:
+        own: the experiment's own config, without anything given on the command line.
+        used: the config the runs were looked up with.
+        labels: every condition of the experiment.
+        groups: the runs that were found.
+
+    Returns:
+        One reason per line; empty when the numbers are results.
+    """
+    by_label = {group.label: group for group in groups}
+    return [
+        *_not_fixed_yet(used),
+        *changed_by_hand(own, used),
+        *_incomplete(labels, len(used.exp.seeds), by_label),
+        *_went_on_without_a_station(groups),
+    ]
