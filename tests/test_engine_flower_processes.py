@@ -34,6 +34,7 @@ from tests.engine_faults import (
     TRAINING_VARIABLE,
     dies_at_bhs05_and_hangs_at_bhs06,
     fails_at_bhs05_and_bhs06,
+    is_killed_after_epoch_1_at_bhs05,
     is_killed_once,
 )
 from tests.needs_ray import WITHOUT_RAY
@@ -115,6 +116,26 @@ def test_flower_equals_native_with_any_number_of_workers_and_after_a_kill(
     failures = pd.read_parquet(three / FAILURES_FILE)
     assert failures[["attempt", "kind", "outcome"]].to_numpy().tolist() == [
         [1, "worker_died", "recovered"]
+    ]
+
+
+def test_a_killed_worker_s_station_goes_on_after_its_last_epoch(
+    small_dataset: Path, tmp_path: Path, leaves_nothing_behind: None
+) -> None:
+    """The process is killed after station 4 saved epoch 1 of 3, in both rounds. A new process goes
+    on from the file, and the results are those of a run without a failure, byte for byte."""
+    settings = ("fl.K=47", "fl.T=2", "availability.scenario=S0", "engine.workers=2")
+    settings = (*settings, "train.local_epochs=3", "train.momentum=0.9", "model.dropout=0.2")
+    native, killed = tmp_path / "native", tmp_path / "killed"
+    config = ten_rounds(small_dataset, *settings, "engine.name=native")
+    NativeEngine(small_dataset).run(config, 0, native)
+    engine = FlowerEngine(small_dataset, train=is_killed_after_epoch_1_at_bhs05)
+    engine.run(ten_rounds(small_dataset, *settings), 0, killed)
+    assert differing_files(native, killed) <= {*ENGINE_FILES, FAILURES_FILE}
+    failures = pd.read_parquet(killed / FAILURES_FILE)
+    assert failures[["round", "station", "kind", "epochs_kept"]].to_numpy().tolist() == [
+        [1, 4, "worker_died", 1],
+        [2, 4, "worker_died", 1],
     ]
 
 

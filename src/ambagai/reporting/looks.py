@@ -26,8 +26,9 @@ TIER_LOOKS = {
 }
 # The baseline is grey, because the adapted mechanism will stand in front of it (Experiment 3).
 BASELINE = "#4d4d4d"
-# A line to compare with: a target, a limit, another scenario.
-REFERENCE = "#999999"
+# A curve to compare the baseline with. Red stands out from its grey where the two are close, and
+# the other colours of the project mean a tier.
+REFERENCE = "#d6336c"
 INK = "#191919"
 
 

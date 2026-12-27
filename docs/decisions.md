@@ -396,6 +396,18 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** found while the Windows guide was tried; it follows the same rule of Yash (Dec 26: "Make sure everything is reproducible on a clean clone okay")
 - **Supporting runs:** `tests/test_git_hooks.py`, on Linux and Windows, and commits and pushes on a Windows computer of GitHub without a Python of its own
 
+## 2026-12-27: A station that fails goes on from its last saved point
+
+- **Date:** 2026-12-27
+- **Decision:** A station saves a point after every epoch of its training. When the training fails, the second try goes on after the last saved epoch instead of from the start. The native engine keeps the point in memory. The Flower engine keeps it in a file, because its worker processes can die. "Retry once then skip then log" stays as it is.
+- **Not in the plan:** the plan had the second try start from the beginning. Real stations can lose power in the middle of a training (M10), and they can use the same files.
+- **Exact:** a training that goes on ends with the same bits as one without a break. The baseline under S2 (seed 0, 150 rounds) still ends at the same model on both engines.
+- **Safe:** a point that is damaged, or belongs to another model, round, station, rows or settings, is not used. The try starts again and the log says why.
+- **On record:** `epochs_kept` in `training_failures.parquet`, and the event `training_failed`.
+- **Assumed:** a point after every epoch and none inside one; nothing is saved on a GPU (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
+- **Supporting runs:** `tests/test_checkpoint_point_file.py`, `tests/test_training_saved_state.py`, `tests/test_engine_station_points.py`, and a worker process that is killed on purpose in `tests/test_engine_flower_processes.py`
+
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
 - **Date:** 2026-12-27
