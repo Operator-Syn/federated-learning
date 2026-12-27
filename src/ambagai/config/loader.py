@@ -36,7 +36,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from ambagai.config.schema import ResolvedConfig, find_field_problem
+from ambagai.config.schema import ResolvedConfig, find_field_problem, settings_hash
 
 CONFIG_DIR_ENV = "AMBAGAI_CONFIG_DIR"
 RESOLVED_FILENAME = "config.resolved.yaml"
@@ -268,3 +268,22 @@ def save_resolved_config(config: ResolvedConfig, run_dir: str | os.PathLike[str]
 def load_resolved_config(path: str | os.PathLike[str]) -> ResolvedConfig:
     """Read a saved ``config.resolved.yaml`` back into a validated config."""
     return build_config(_read_yaml(Path(path)), [str(path)], allow_derived=True)
+
+
+def stored_config_hash(path: str | os.PathLike[str]) -> str:
+    """Work out the config hash of a saved ``config.resolved.yaml`` from the file alone.
+
+    Args:
+        path: the file.
+
+    Returns:
+        The hash of the settings as they stand in the file, also for a file from before the schema
+        got its newest keys.
+
+    Raises:
+        ConfigError: when the file is missing, is no YAML, or is not a complete config.
+    """
+    try:
+        return settings_hash(_read_yaml(Path(path)))
+    except (KeyError, TypeError) as error:
+        raise ConfigError(f"{path} is not a complete config ({error!r})") from error

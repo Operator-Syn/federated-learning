@@ -118,6 +118,29 @@ def outage_rule(measured: Sequence[Measured], tolerance: float) -> Rule:
     )
 
 
+def spread_rule(measured: Sequence[Measured], tolerance: float) -> Rule:
+    """Judge whether stations go offline on their own and not together.
+
+    Args:
+        measured: the conditions.
+        tolerance: ``validation.check2_spread_tolerance``, for the text.
+
+    Returns:
+        The rule.
+    """
+    judged = [one for one in measured if one.spread.expected > 0]
+    off_by = [100 * (one.spread.observed / one.spread.expected - 1) for one in judged]
+    at = int(np.abs(off_by).argmax()) if judged else None
+    return Rule(
+        name="The number of stations online spreads as if no station depends on another",
+        limit=f"{100 * tolerance:g}% of the spread",
+        found="no station is ever offline"
+        if at is None
+        else f"furthest {off_by[at]:+.1f}% ({judged[at].label})",
+        passed=all(one.spread.inside for one in measured),
+    )
+
+
 def chance_rule(same: Mapping[str, bool]) -> Rule:
     """Judge whether the simulator was given the chances of Table 3.2.
 

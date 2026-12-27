@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 from numpy.typing import NDArray
 
-from ambagai.availability.markov import MarkovOutages
+from ambagai.availability.markov import MarkovOutages, simulate_chain
 from ambagai.availability.scenarios import AvailabilityModel, IndependentDraws
 from ambagai.experiments.check2.assigned import Assigned
 from ambagai.experiments.check2.measure import Measured, is_accepted
@@ -21,6 +21,8 @@ from ambagai.experiments.check2.measure import Measured, is_accepted
 # The smallest mistakes that check 2 promises to notice.
 SMALL_SHIFT = 0.01
 ONE_STATION_SHIFT = 0.05
+SHARED_ROUNDS = 50
+DRIFT, DRIFT_STEPS = 0.05, 10
 
 
 @dataclass(frozen=True)
@@ -77,6 +79,61 @@ def no_outages(assigned: Assigned) -> Assigned:
     return replace(assigned, stickiness=0.0)
 
 
+@dataclass(frozen=True)
+class SharedDraws:
+    """In one round of 50, on average, all stations share one draw, so they drop off together.
+
+    Every station's own chance stays right. A power cut in the whole region would look like this.
+
+    Attributes:
+        assigned: what the scenario should give.
+    """
+
+    assigned: Assigned
+
+    def assigned_probability(self) -> NDArray[np.float64]:
+        """The chances it promises, which are the right ones."""
+        return self.assigned.chances
+
+    def generate(self, rounds: int, rng: np.random.Generator) -> NDArray[np.bool_]:
+        """Draw like the simulator, then copy the first station's draw in the shared rounds."""
+        draws = rng.random((rounds, len(self.assigned.chances)))
+        shared = rng.random(rounds) < 1 / SHARED_ROUNDS
+        draws[shared] = draws[shared][:, :1]
+        return simulate_chain(draws, self.assigned.chances, self.assigned.stickiness)
+
+
+@dataclass(frozen=True)
+class FallingChances:
+    """Every chance falls during the run, from 0.05 above to 0.05 below what it should be.
+
+    The average over the whole run is right.
+
+    Attributes:
+        assigned: what the scenario should give.
+    """
+
+    assigned: Assigned
+
+    def assigned_probability(self) -> NDArray[np.float64]:
+        """The chances it promises, which are right on average."""
+        return self.assigned.chances
+
+    def generate(self, rounds: int, rng: np.random.Generator) -> NDArray[np.bool_]:
+        """Draw ten parts of equal length, each with lower chances than the one before."""
+        chances = self.assigned.chances
+        # A chance near 0 or 1 moves less, so that it stays a chance.
+        reach = np.minimum(DRIFT, np.minimum(chances, 1 - chances))
+        parts = np.array_split(rng.random((rounds, len(chances))), DRIFT_STEPS)
+        steps = np.linspace(1, -1, DRIFT_STEPS)
+        return np.concatenate(
+            [
+                simulate_chain(draws, chances + step * reach, self.assigned.stickiness)
+                for step, draws in zip(steps, parts, strict=True)
+            ]
+        )
+
+
 # Mistakes that any scenario can have, and mistakes that only one with long outages can have.
 _ANY: dict[str, Callable[[Assigned], Assigned]] = {
     f"every chance off by {SMALL_SHIFT}": shifted,
@@ -86,6 +143,11 @@ _ANY: dict[str, Callable[[Assigned], Assigned]] = {
 _STICKY_ONLY: dict[str, Callable[[Assigned], Assigned]] = {
     "outages a fifth too short": short_outages,
     "rounds drawn independently": no_outages,
+}
+# Mistakes that no single station shows.
+_HIDDEN: dict[str, Callable[[Assigned], AvailabilityModel]] = {
+    f"all stations share one draw in 1 of {SHARED_ROUNDS} rounds": SharedDraws,
+    f"every chance falls from {DRIFT} above to {DRIFT} below": FallingChances,
 }
 
 
@@ -97,13 +159,12 @@ def wrong_generators(scenario: str, assigned: Assigned) -> list[WrongGenerator]:
         assigned: what it should give, with different chances per tier.
 
     Returns:
-        Three generators, and two more when the scenario has long outages.
+        Five generators, and two more when the scenario has long outages.
     """
     mistakes = _ANY | (_STICKY_ONLY if assigned.stickiness > 0 else {})
-    return [
-        WrongGenerator(name, scenario, assigned, _generator(change(assigned)))
-        for name, change in mistakes.items()
-    ]
+    models = {name: _generator(change(assigned)) for name, change in mistakes.items()}
+    models |= {name: build(assigned) for name, build in _HIDDEN.items()}
+    return [WrongGenerator(name, scenario, assigned, model) for name, model in models.items()]
 
 
 @dataclass(frozen=True)

@@ -27,8 +27,8 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 | 3.13, 3.14 | F3AST starting rate and rate step | `selection/f3ast.py` |
 | 3.15, 3.16 | station round time and deadline | `timing/round_time.py` |
 | 3.17 | participation rate | `metrics/participation.py` |
-| 3.18 | balanced accuracy | `metrics/balanced_accuracy.py` |
-| 3.19 | threshold tau | `metrics/threshold.py` |
+| 3.18 | balanced accuracy | `metrics/balanced_accuracy.py`; per station and tier `metrics/station_scores.py`, `metrics/tier_means.py` |
+| 3.19 | threshold tau | `metrics/threshold.py`, stored by `metrics/tau_file.py` |
 | 3.20 | round duration | `timing/round_time.py`, `metrics/duration.py` |
 
 ## Tables in Ch3 to config or output
@@ -38,5 +38,5 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 | Table 3.1 Variables of the prepared dataset | `data` outputs, T-data-1 |
 | Table 3.2 Availability scenarios | `configs/scenarios/S0..S4.yaml` |
 | Table 3.3 Settings of the simulation (incl. the Label series row) | `configs/base.yaml`, `04-config-reference.md` |
-| Table 3.4 Evaluation metrics | `metrics/`, `summary.json` |
+| Table 3.4 Evaluation metrics | `metrics/`, put together by `engine/measures.py` into `summary.json` |
 | Table 3.5 Limitations | reported in results notes; sensitivity runs and checks address them |
