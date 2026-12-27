@@ -84,6 +84,28 @@ replaces the steps above:
 git clone -c core.longpaths=true https://github.com/Operator-Syn/federated-learning.git
 ```
 
+A clone that was set up before 27 December 2026 needs one more setting, once. Without it, `git pull` stops
+at the first changed notebook:
+
+```bash
+git config filter.nbstripout.smudge cat
+git pull
+```
+
+If a pull has already stopped with `smudge filter nbstripout failed`, a notebook is missing and some files
+are half updated. This finishes the pull. Run it from the repository's main folder:
+
+```bash
+cp -r notebooks ../my-notebooks
+git config filter.nbstripout.smudge cat
+git stash -u
+git pull
+```
+
+Keep the copy: `git stash -u` puts away the half-updated files and any work you had not committed, but it drops
+the outputs of notebooks for good. Do not run `git stash pop`; it would mix the old files into the new ones.
+[`notebooks/README.md`](notebooks/README.md#when-a-pull-stops-at-a-notebook) says how to get your own files back.
+
 The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
 (a month header it cannot read, a station name it does not know, text where a count belongs, a
 medicine label that differs from the file name, a count far above that station's usual level).
