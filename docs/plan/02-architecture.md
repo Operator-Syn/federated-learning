@@ -62,7 +62,7 @@ flowchart TB
     AWAY(["Offline: nothing comes back,<br/>the server waits until D"])
     TRAIN["Trains on its own records<br/>local_train"]
     WORKED{"Did the<br/>training work?"}
-    AGAIN["Second try, same start<br/>engine/attempts.py"]
+    AGAIN["Second try, from the last saved<br/>point: engine/attempts.py"]
     SKIP(["Skipped this round,<br/>counted as no answer"])
     USABLE{"Are all numbers<br/>of its model finite?"}
     REJECT(["Rejected and logged"])
