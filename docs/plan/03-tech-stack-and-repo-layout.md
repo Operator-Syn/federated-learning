@@ -86,7 +86,7 @@ thesis-fl-sim/
     stats/        ci.py wilcoxon.py holm.py robustness.py
     experiments/  planner.py tuning.py pilot.py validation.py exp1.py exp2.py exp3.py sensitivity.py
     logging/      runlog.py provenance.py summary.py finished_run.py
-    reporting/    catalog.py run_groups.py trial.py tables.py interval_cells.py origin.py figures.py looks.py style.mplstyle
+    reporting/    catalog.py run_groups.py trial.py sources.py tables.py interval_cells.py origin.py figures.py looks.py style.mplstyle
                   exp1.py exp1_tables.py curve_figure.py participation_figure.py station_score_figure.py station_means.py
   tests/
     data/ availability/ timing/ selection/ models/ engine/ metrics/ stats/
