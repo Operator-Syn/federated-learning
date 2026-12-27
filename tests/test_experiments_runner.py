@@ -181,11 +181,9 @@ def test_a_trial_cannot_be_frozen(root: Path, overrides: list[str]) -> None:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such signals")
-@pytest.mark.parametrize(
-    ("sent", "status"), [(signal.SIGINT, 130), (signal.SIGTERM, 143), (signal.SIGKILL, -9)]
-)
+@pytest.mark.parametrize(("name", "status"), [("SIGINT", 130), ("SIGTERM", 143), ("SIGKILL", -9)])
 def test_a_stopped_plan_goes_on_where_it_was(
-    root: Path, small_dataset: Path, sent: signal.Signals, status: int
+    root: Path, small_dataset: Path, name: str, status: int
 ) -> None:
     # Long enough to be stopped in the middle of the second pair of runs.
     changed = small_overrides(
@@ -202,7 +200,7 @@ def test_a_stopped_plan_goes_on_where_it_was(
     while not finished_folders(root):
         assert plan.poll() is None and time.monotonic() < end
         time.sleep(0.05)
-    os.kill(plan.pid, sent)
+    os.kill(plan.pid, getattr(signal, name))
     assert plan.wait(timeout=60) == status
     done = finished_folders(root)
     written = [(folder / "summary.json").stat().st_mtime_ns for folder in done]
