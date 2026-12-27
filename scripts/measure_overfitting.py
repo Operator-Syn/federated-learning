@@ -9,11 +9,15 @@ The numbers in ``docs/thesis-additions/tuning-results.md`` come from this script
 ones of ``ambagai exp pilot``: the same settings and seed give the same model, and the script prints
 its hash to compare. More rounds than the study uses show what would happen after its last one.
 
+With ``--finished tuning`` it scores the saved final models of a finished experiment instead, one
+line for each model, number of local epochs and learning rate.
+
 The test months are never scored. It needs ``ambagai data build`` and prints totals over all
 stations only.
 
 Usage:
     measure_overfitting.py [--rounds T] [--seeds SEED [SEED ...]] [--workers N] [--set KEY=VALUE]
+    measure_overfitting.py --finished tuning [--workers N]
 """
 
 from __future__ import annotations
@@ -37,6 +41,10 @@ from ambagai.engine.evaluate import score_validation
 from ambagai.engine.native import play_round
 from ambagai.engine.round_steps import RoundBook
 from ambagai.engine.simulation import load_simulation
+from ambagai.experiments.planner import Job, PlanError
+from ambagai.experiments.runner import plan_jobs, prepare_data
+from ambagai.experiments.scores import final_score
+from ambagai.logging.final_model import read_final_model
 from ambagai.logging.round_record import ValidationScores
 from ambagai.models.params import params_hash, set_params
 from ambagai.training.examples import Examples
@@ -131,6 +139,91 @@ def play_and_score(seed: int, config: ResolvedConfig, root: Path) -> Curves:
     )
 
 
+@dataclass(frozen=True)
+class FinalScores:
+    """What the final model of one finished run scores.
+
+    Attributes:
+        job: the run.
+        train_ba: balanced accuracy on the pooled training months.
+        val_ba: the same on the pooled validation months.
+    """
+
+    job: Job
+    train_ba: float
+    val_ba: float
+
+
+def score_final_model(place: tuple[Job, Path]) -> FinalScores:
+    """Score the saved model of one finished run on both sets.
+
+    Args:
+        place: the run and the root of the prepared data it read.
+
+    Returns:
+        Its two scores.
+
+    Raises:
+        PlanError: when the validation score is not the one the run recorded.
+    """
+    job, root = place
+    simulation = load_simulation(job.config, job.seed, root)
+    simulation.model.load_state_dict(read_final_model(job.folder))
+    train = score_validation(simulation.model, pool(simulation.data.train))
+    val = score_validation(simulation.model, simulation.data.validation)
+    assert train.ba is not None and val.ba is not None
+    if val.ba != final_score(job.folder):
+        raise PlanError(f"{job.name} scored something else on the validation months when it ran")
+    return FinalScores(job, train.ba, val.ba)
+
+
+def score_finished(experiment: str, root: Path, workers: int) -> list[FinalScores]:
+    """Score every final model of an experiment.
+
+    Args:
+        experiment: its name.
+        root: the folder with ``runs/`` and ``data/``.
+        workers: how many processes at once.
+
+    Returns:
+        The scores in the order of the runs.
+
+    Raises:
+        PlanError: when a run is not there.
+    """
+    jobs = plan_jobs(experiment, root, [])
+    missing = [job.name for job in jobs if not job.folder.is_dir()]
+    if missing:
+        raise PlanError(f"{len(missing)} runs of {experiment} are not finished, e.g. {missing[0]}")
+    places = list(zip(jobs, prepare_data(jobs, root), strict=True))
+    with multiprocessing.get_context("spawn").Pool(workers) as processes:
+        return processes.map(score_final_model, places)
+
+
+def finished_table(scores: Sequence[FinalScores]) -> str:
+    """Average the final scores over everything but the model, E and the learning rate.
+
+    Args:
+        scores: one entry per run.
+
+    Returns:
+        A Markdown table, the smallest gap first.
+    """
+    groups: dict[tuple[str, int, float], list[FinalScores]] = {}
+    for one in scores:
+        config = one.job.config
+        key = (config.model.name, config.train.local_epochs, config.train.lr)
+        groups.setdefault(key, []).append(one)
+    rows = []
+    for (model, epochs, rate), members in groups.items():
+        train = float(np.mean([one.train_ba for one in members]))
+        val = float(np.mean([one.val_ba for one in members]))
+        text = f"| {model} | {epochs} | {rate:g} | {len(members)} | {train:.3f} | {val:.3f} "
+        rows.append((train - val, f"{text}| {train - val:.3f} |"))
+    head = ["| model | E | learning rate | runs | train BA | val BA | gap BA |", "|---" * 7 + "|"]
+    return "\n".join([*head, *(row for _, row in sorted(rows))])
+
+
 def stretch_means(curves: Sequence[Curves], end: int) -> list[float]:
     """Average the ten rounds that end at one round over all seeds.
 
@@ -194,6 +287,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seeds", type=int, nargs="+", help="seeds (default: exp.seeds)")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     parser.add_argument("--set", action="append", default=[], help="KEY=VALUE, as in ambagai run")
+    parser.add_argument("--finished", metavar="EXPERIMENT", help="score its saved final models")
     parser.add_argument("--root", type=Path, default=REPO_ROOT, help="folder with data/processed")
     return parser.parse_args(argv)
 
@@ -227,8 +321,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: --rounds must be at least {STRETCH}", file=sys.stderr)
         return 1
     try:
+        if args.finished:
+            print(finished_table(score_finished(args.finished, args.root, args.workers)))
+            return 0
         curves, config = run(args)
-    except (ConfigError, PreparedDataError) as error:
+    except (ConfigError, PlanError, PreparedDataError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print(table(curves))
