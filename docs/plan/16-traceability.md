@@ -93,6 +93,7 @@ box that is neither yellow nor dashed is from the thesis or from that plan, and 
 | Selection | M3, M5 | [Who picks the stations](07-selection-and-aggregation.md#who-picks-the-stations) | 3.4.1 to 3.4.6 | `tests/test_selection_baseline.py`, `tests/test_selection_aggregators.py` |
 | Training at a station | M3 | [What one station does](08-models-and-training.md#what-one-station-does-with-the-global-model) | 3.4.7 | `tests/test_local_training.py`, `tests/test_class_weights.py` |
 | A training round | M3 | [One round, from check-in to averaging](02-architecture.md#one-round-from-check-in-to-averaging) | 3.4.1, Eq 3.6 | `tests/test_engine_rounds.py`, `tests/test_engine_failed_stations.py` |
+| Saved points of a station | M4 | [Saved points of a station](09-fl-engine.md#saved-points-of-a-station) | not in the thesis | `tests/test_engine_station_points.py`, `tests/test_training_saved_state.py` |
 | Engines | M3 | [Two engines, one result](09-fl-engine.md#two-engines-one-result) | 3.4.8 | `tests/test_engine_flower.py`, `tests/test_engine_paired.py` |
 | Files of a run | M3 | [When each file is written](12-logging-outputs-reporting.md#when-each-file-is-written) | 3.4.1, 3.5.5 | `tests/test_logging_run_folder.py` |
 | Measures | M4 | [From the rounds to the measures](10-evaluation-metrics-statistics.md#from-the-rounds-to-the-measures) | 3.5.1 to 3.5.4, Eq 3.17 to 3.20 | `tests/test_engine_measures.py`, `tests/test_metrics_tau_file.py` |
@@ -101,8 +102,8 @@ box that is neither yellow nor dashed is from the thesis or from that plan, and 
 | Validation check 2 | M4 | [How check 2 decides](11-experiments.md#how-check-2-decides) | 3.5.5 | `tests/test_check2_run.py`, `tests/test_check2_measure.py` |
 | Milestones | all | [Where the milestones stand](13-milestones-and-checkpoints.md#where-the-milestones-stand) | Chapter 4 | none |
 
-Two parts are still in review and get their diagram when they are merged: validation check 1, and the saved points
-from which a stopped station or run goes on.
+Two parts are not merged yet and get their diagram when they are: validation check 1, and the saved points from which a
+whole run goes on after a stop.
 
 ## From a number back to its cause
 
@@ -182,6 +183,7 @@ unless Yash puts it there.
 | The class-weighted loss is divided by the number of rows (Ch3 3.4.7 leaves it open) | `training/loss_divisors.py` | [draft](../thesis-additions/class-weighted-loss.md) | [2026-12-26](../decisions.md#2026-12-26-the-class-weighted-loss-is-divided-by-the-rows-of-the-batch-m3) |
 | A model with broken numbers is left out of the average | `engine/updates.py` | no | [2026-12-26](../decisions.md#2026-12-26-baseline-selection-averaging-and-run-records-built-m3) |
 | A station that fails is tried again, then skipped, and logged | `engine/attempts.py` | no | [2026-12-26](../decisions.md#2026-12-26-a-station-that-fails-is-tried-again-then-skipped-and-always-logged) |
+| A station saves a point after every epoch, and the second try goes on from it | `engine/training_points.py`, `checkpoints/point_file.py` | no | [2026-12-27](../decisions.md#2026-12-27-a-station-that-fails-goes-on-from-its-last-saved-point) |
 | Flower is the default engine, built in M3; the plan had it as an option for M5 | `engine/flower/` | no | [2026-12-26](../decisions.md#2026-12-26-the-flower-engine-built-t-eng-06-issue-71) |
 | One event log for every command, to read and to analyse | `logging/events.py` | no | [2026-12-26](../decisions.md#2026-12-26-one-event-log-for-every-command) |
 | Runs work on Windows too | `logging/file_lock.py` | no | [2026-12-26](../decisions.md#2026-12-26-runs-work-on-windows-too) |
