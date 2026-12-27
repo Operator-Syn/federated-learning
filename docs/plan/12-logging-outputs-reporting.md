@@ -90,6 +90,7 @@ output, so each use gets a folder of its own and none is overwritten:
 |---|---|
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
+| `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -329,6 +330,26 @@ availability and timing hashes. Analysis refuses to run until this passes.
 - Everything that comes after the runs reads them with `ambagai.logging.finished_run`: `open_run(folder)` for one
   run, `find_runs("runs/exp1")` for all of an experiment. Runs that are not finished are left out and named in the
   log; a finished folder with a damaged or incomplete summary stops the reading.
+
+- A trial, which is an experiment run with `--set` for a setting of the study, has its files in
+  `results/<experiment>/trial/`, so it never replaces a result.
+
+### What the log of an experiment holds
+
+| Event | Says |
+|---|---|
+| `plan_made` | how many runs there are, how many were finished already, and where the others run |
+| `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
+| `run_finished`, `run_failed` | each run with its validation score, or its error with the traceback |
+| `runs_left` | the runs that failed twice, when the experiment cannot be concluded |
+| `runs_come_from` | the code versions and computers behind the runs, with a warning when there is more than one |
+| `setting_scored` | every combination of the tuning grid: rank, mean, spread, the score of each seed, size |
+| `setting_chosen` | the rule, the first combination, how far it is ahead, and the best of each model |
+| `bandwidth_set` | the four numbers behind the median bandwidth |
+| `rise_measured` | both means of the pilot's rule for each T, the rise, and that of every seed |
+| `tau_written` | tau with the ten scores it comes from |
+| `settings_frozen` | what was written to `configs/base.yaml` |
+| `experiment_concluded` | the result in a few lines and the files written |
 
 ## Decision and change logs
 
