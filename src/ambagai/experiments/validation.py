@@ -4,6 +4,9 @@ Each check has modules of its own: ``check2_*`` compares observed with assigned 
 check is a list of :class:`Rule`, each with its limit and what was found, so a report always shows
 how close a passed rule was. A check passes only when every rule does.
 
+A check with other settings than those in ``configs/`` is a trial. Its files have ``_trial`` in
+their names, so a quick look with fewer scenarios or a wider limit never replaces the real report.
+
 The reports go to ``results/validation/``, which is git-ignored because they have rows per station.
 Stations are named by position, 0 to 46, never by id.
 """
@@ -17,6 +20,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from ambagai.config.changes import flat_settings
+from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.events import log_event
 from ambagai.logging.whole_files import write_whole
@@ -73,6 +78,63 @@ def validation_folder(root: Path) -> Path:
     return root / "results" / "validation"
 
 
+# ----------------------------------------------------------------------------------------- trials
+def _decides(key: str, check: str) -> bool:
+    """Say whether a setting can change the outcome of a check.
+
+    Args:
+        key: the setting's dotted name.
+        check: the check's name.
+
+    Returns:
+        False for how fast a run is or what it logs, and for the limits of the other check.
+    """
+    section, _, name = key.partition(".")
+    if section == "validation":
+        return name.startswith(check)
+    return section not in ("engine", "log")
+
+
+def trial_reasons(
+    check: str, config: ResolvedConfig, seeds: Sequence[int], usual_seeds: Sequence[int]
+) -> list[str]:
+    """Say in what a check differs from the one the study needs.
+
+    Args:
+        check: the check's name.
+        config: the config it runs with.
+        seeds: its seeds.
+        usual_seeds: the seeds the study needs.
+
+    Returns:
+        The names of the changed settings, and ``seeds`` for other seeds. Empty for the real check.
+    """
+    usual = flat_settings(load_config(experiment=f"validation_{check}").to_dict())
+    used = flat_settings(config.to_dict())
+    changed = [
+        key
+        for key in sorted(usual.keys() | used.keys())
+        if usual.get(key) != used.get(key) and _decides(key, check)
+    ]
+    return changed + (["seeds"] if list(seeds) != list(usual_seeds) else [])
+
+
+def file_stem(check: str, trial: Sequence[str]) -> str:
+    """Return the name of a check's files without their ending: ``check2`` or ``check2_trial``."""
+    return f"{check}_trial" if trial else check
+
+
+def trial_sentence(trial: Sequence[str]) -> str:
+    """Write what makes a check a trial, as a paragraph of its own, or nothing for the real one."""
+    if not trial:
+        return ""
+    names = ", ".join(f"`{name}`" for name in trial)
+    return (
+        f"\n**This is a trial, not the result of the study.** Different from the study: {names}.\n"
+    )
+
+
+# ----------------------------------------------------------------------------------- the reports
 def verdict_word(passed: bool) -> str:
     """Return ``passed`` or ``FAILED``, in capitals so that a failure is not overlooked."""
     return "passed" if passed else "FAILED"

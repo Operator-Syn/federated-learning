@@ -1,8 +1,9 @@
 """Measure an availability matrix beside what was assigned, per station and per tier.
 
 The limits of validation check 2 are applied here. In short: a station may be off by a number of
-standard errors, a tier by a fixed 0.01, and a tier's mean outage by a share of L (Eq 3.5). The
-reasons and the numbers behind the limits are in ``docs/plan/15-assumptions-and-open-questions.md``.
+standard errors, a tier by a fixed 0.01, a tier's mean outage by a share of L (Eq 3.5), and the
+spread of the number of stations online by a share of what independent stations give. The reasons
+and the numbers behind the limits are in ``docs/plan/15-assumptions-and-open-questions.md``.
 """
 
 from __future__ import annotations
@@ -26,6 +27,21 @@ _ROUNDING = 1e-12
 
 
 @dataclass(frozen=True)
+class Spread:
+    """How much the number of stations online changes from round to round (:func:`measure_spread`).
+
+    Attributes:
+        observed: its standard deviation over the rounds.
+        expected: the same when no station depends on another.
+        inside: whether the two are close enough.
+    """
+
+    observed: float
+    expected: float
+    inside: bool
+
+
+@dataclass(frozen=True)
 class Measured:
     """One condition, measured.
 
@@ -34,12 +50,14 @@ class Measured:
         rounds: rounds drawn.
         stations: one row per station (:func:`measure_stations`).
         tiers: one row per tier that has stations (:func:`measure_tiers`).
+        spread: how much the number of stations online changes.
     """
 
     label: str
     rounds: int
     stations: pd.DataFrame
     tiers: pd.DataFrame
+    spread: Spread
 
 
 # ------------------------------------------------------------------------------------- the rounds
@@ -234,6 +252,33 @@ def measure_tiers(
     )
 
 
+def measure_spread(
+    online: NDArray[np.bool_], assigned: Assigned, limits: ValidationConfig
+) -> Spread:
+    """Compare the spread of the number online with that of stations that are independent.
+
+        expected spread = sqrt( sum over s of  p(s) x (1 - p(s)) )
+
+    100 stations with p = 0.5 have 50 online on average, give or take the root of 100 x 0.25 = 25,
+    which is 5. If all of them shared one draw, a round would have either all or none online: still
+    50 on average, but give or take 50. Every station's own share looks right in both cases, so only
+    this measure notices stations that go offline together, and chances that rise and fall together
+    during a run.
+
+    Args:
+        online: booleans of shape ``[rounds, stations]``.
+        assigned: what the condition should give.
+        limits: the ``validation`` section.
+
+    Returns:
+        Both spreads and the verdict. Without any chance strictly between 0 and 1 both are 0.
+    """
+    expected = float(np.sqrt((assigned.chances * (1 - assigned.chances)).sum()))
+    observed = float(online.sum(axis=1).std())
+    limit = limits.check2_spread_tolerance * expected
+    return Spread(observed, expected, abs(observed - expected) <= limit + _ROUNDING)
+
+
 def measure(
     label: str, online: NDArray[np.bool_], assigned: Assigned, limits: ValidationConfig
 ) -> Measured:
@@ -250,7 +295,8 @@ def measure(
     """
     stations = measure_stations(online, assigned, limits)
     tiers = measure_tiers(stations, assigned.stickiness, limits)
-    return Measured(label, len(online), stations, tiers)
+    spread = measure_spread(online, assigned, limits)
+    return Measured(label, len(online), stations, tiers, spread)
 
 
 def follows_original_rule(measured: Measured) -> bool:
@@ -277,10 +323,11 @@ def is_accepted(measured: Measured) -> bool:
         measured: the condition.
 
     Returns:
-        True when every station, every tier and every mean outage is within its limit.
+        True when every station, every tier, every mean outage and the spread is within its limit.
     """
     return bool(
         measured.stations["inside"].all()
         and measured.tiers["inside"].all()
         and measured.tiers["outage_inside"].all()
+        and measured.spread.inside
     )
