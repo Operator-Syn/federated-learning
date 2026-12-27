@@ -35,6 +35,30 @@ class Conclusion:
     files: list[Path] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class Results:
+    """An experiment whose runs are all finished.
+
+    Attributes:
+        config: the experiment's own config.
+        jobs: every run.
+        data_roots: the root of the prepared data each of them read, in the same order.
+        folder: the experiment's results folder.
+        why_trial: why its numbers are not results of the study; empty when they are.
+    """
+
+    config: ResolvedConfig
+    jobs: Sequence[Job]
+    data_roots: Sequence[Path]
+    folder: Path
+    why_trial: Sequence[str] = ()
+
+    @property
+    def tables(self) -> Path:
+        """The folder for its tables (plan chapter 12)."""
+        return self.folder / "tables"
+
+
 class Experiment(ABC):
     """What the runner asks of every experiment."""
 
@@ -87,16 +111,11 @@ class Experiment(ABC):
         return []
 
     @abstractmethod
-    def conclude(
-        self, config: ResolvedConfig, jobs: Sequence[Job], data_roots: Sequence[Path], output: Path
-    ) -> Conclusion:
+    def conclude(self, results: Results) -> Conclusion:
         """Write the experiment's tables and say what came out.
 
         Args:
-            config: the experiment's own config.
-            jobs: every run, all finished.
-            data_roots: the root of the prepared data each job read, in the order of ``jobs``.
-            output: an existing folder for tables and figures.
+            results: the finished experiment.
 
         Returns:
             The conclusion.
