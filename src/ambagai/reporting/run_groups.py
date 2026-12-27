@@ -11,7 +11,7 @@ import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from ambagai.config.changes import setting_differences
+from ambagai.config.changes import hash_differences
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.events import log_event
 from ambagai.logging.finished_run import FinishedRun
@@ -75,9 +75,7 @@ def _nothing_fits(expected: Mapping[str, ResolvedConfig], runs: Sequence[Finishe
     """
     if not runs:
         return "there are no finished runs yet"
-    differences = [
-        setting_differences(config, runs[0].config).items() for config in expected.values()
-    ]
+    differences = [hash_differences(config, runs[0].config).items() for config in expected.values()]
     closest = min(differences, key=len)
     text = ", ".join(f"{key} is {found} instead of {wanted}" for key, (wanted, found) in closest)
     return (
