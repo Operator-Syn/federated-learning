@@ -37,7 +37,7 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 - **Before each run** the plan checks that 300 MB are free on the disk.
 - **Two input windows:** data for other settings than those in `data/processed` is built by itself under
   `data/variants/<hash>/`.
-- **A trial:** with `--set` for anything but `engine.*` and `log.*`, the tables are marked as a trial and go to
+- **A trial:** with `--set` for anything but `engine.*`, `log.*` and seeds beyond the ten planned ones, the tables are marked as a trial and go to
   `results/<name>/trial/`, nothing can be frozen, and Experiment 1 gives no tau.
 - **The full sets** run on Yash's laptop, by the steps in `docs/run-experiments.md`.
 
