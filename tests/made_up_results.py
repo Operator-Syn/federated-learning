@@ -13,6 +13,13 @@ from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.finished_run import FinishedRun
 
+# A run of commit c0 on a processor P with AVX2, and the data it read.
+PROVENANCE = {
+    "data_manifests": {"clients": "a"},
+    "git": {"commit": "c0", "dirty": False},
+    "versions": {"torch": "2"},
+    "arithmetic": {"processor": "P", "torch": {"instructions": "AVX2"}},
+}
 TIERS = ["high", "medium", "low", "low"]
 
 
@@ -69,5 +76,5 @@ def made_up_run(label: str, seed: int, *overrides: str, **changed: object) -> Fi
     """
     config = config_of(label, *overrides)
     run = MadeUpRun(Path("nowhere"), summary_of(config, seed) | changed)
-    run.__dict__.update(config=config, tiers=TIERS, data_hashes={"clients": "a"})
+    run.__dict__.update(config=config, tiers=TIERS, provenance=PROVENANCE)
     return run
