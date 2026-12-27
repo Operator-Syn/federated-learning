@@ -10,6 +10,7 @@ this folder never edits them.
 | File | What it covers | State |
 |---|---|---|
 | [noisy-sensitivity-run.md](noisy-sensitivity-run.md) | A sensitivity run in which station speeds change every round and late updates are left out | The switch is built; the run comes with the other sensitivity runs (M8); no results yet |
+| [validation-checks.md](validation-checks.md) | How the first two validation checks of section 3.5.5 are judged | Built. The comparison of check 1 is decided by Yash; the rule of check 2 still waits for Yash |
 | [class-weighted-loss.md](class-weighted-loss.md) | What the class-weighted loss of a batch is divided by | Built, and decided by Yash; compared on the validation months |
 | [tuning-results.md](tuning-results.md) | What the tuning and the T pilot chose, how sure that is, and the sentences of 3.4.7 and 3.4.9 it touches | Run; the LSTM sizes are an assumption that Yash has not decided on |
 
