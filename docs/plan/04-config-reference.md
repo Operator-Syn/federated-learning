@@ -217,6 +217,7 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 | `log.round_level` | `full` | `full`, `summary` | Ch3 3.4.1 |
 | `log.save_final_model` | `true` | bool | n/a |
 | `log.level` | `INFO` | `DEBUG`, `INFO`, `WARNING`: the lowest level kept in `log.txt` and `events.jsonl` (chapter 12). Changes no result, so it is not part of the config hash | Yash Dec 26 |
+| `log.save_every` | `10` | 0 or more: after how many rounds a run saves a point from which it goes on when it is stopped; 0 saves none (chapter 09, "Saved points of a run"). Changes no result, so it is not part of the config hash | `ASSUMPTION` (see 15) |
 
 ## Example `configs/base.yaml` (abridged)
 
