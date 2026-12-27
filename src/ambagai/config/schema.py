@@ -46,6 +46,7 @@ import hashlib
 import json
 import math
 import re
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
 import yaml
@@ -779,9 +780,7 @@ class ResolvedConfig(_Section):
     @property
     def effective_rho(self) -> float:
         """Floor rho actually in force: the baseline never gets a floor, so 0.0 for it."""
-        if self.selection.mechanism == "baseline_fedavg":
-            return 0.0
-        return self.selection.floor.rho
+        return _rho_in_force(self.selection.mechanism, self.selection.floor.rho)
 
     def with_model_size(self, n_parameters: int) -> ResolvedConfig:
         """Return a copy with ``timing.model_size = n_parameters * 4`` bytes (derived)."""
@@ -795,27 +794,12 @@ class ResolvedConfig(_Section):
         return self.model_dump(mode="json")
 
     def canonical_json(self) -> str:
-        """Canonical JSON: sorted keys, no whitespace, baseline rho normalised to 0.
-
-        Three keys and one section do not count, because they say nothing new about the condition.
-        ``timing.model_size`` follows from the model and the features, which are in the config, so
-        a run has one hash before and after its model is built. ``engine.workers`` changes how
-        long a run takes and none of its results, so a condition has one hash on every computer.
-        ``log.level`` changes how much a run tells about itself, and ``validation`` how a check
-        judges finished runs. Those two are left out instead of emptied, so that ids from before
-        they existed stay the same.
-        """
-        payload = self.to_dict()
-        payload["selection"]["floor"]["rho"] = self.effective_rho
-        payload["timing"]["model_size"] = None
-        payload["engine"]["workers"] = None
-        del payload["log"]["level"]
-        del payload["validation"]
-        return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        """Canonical JSON, see :func:`canonical_settings`."""
+        return canonical_settings(self.to_dict())
 
     def config_hash(self) -> str:
         """SHA-256 hex digest of :meth:`canonical_json`; equal for equivalent configs."""
-        return hashlib.sha256(self.canonical_json().encode("utf-8")).hexdigest()
+        return settings_hash(self.to_dict())
 
     def condition_id(self, hash_length: int = 8) -> str:
         """Short readable name plus hash: ``<mechanism>_<scenario>_K<K>[_rho<rho>]_<hash>``."""
@@ -828,6 +812,54 @@ class ResolvedConfig(_Section):
     def to_yaml(self) -> str:
         """Deterministic YAML of the resolved config (field order, no key sorting)."""
         return yaml.safe_dump(self.to_dict(), sort_keys=False, default_flow_style=None)
+
+
+def _rho_in_force(mechanism: str, rho: float) -> float:
+    """Return the floor a mechanism works with: none for the baseline, whatever is configured."""
+    return 0.0 if mechanism == "baseline_fedavg" else rho
+
+
+def canonical_settings(settings: Mapping[str, Any]) -> str:
+    """Write a config as canonical JSON: sorted keys, no whitespace, baseline rho set to 0.
+
+    It works on the plain values and not on a :class:`ResolvedConfig`, so the settings of an older
+    run can still be checked after the schema got new keys.
+
+    Three keys and one section do not count, because they say nothing new about the condition.
+    ``timing.model_size`` follows from the model and the features, which are in the config, so
+    a run has one hash before and after its model is built. ``engine.workers`` changes how
+    long a run takes and none of its results, so a condition has one hash on every computer.
+    ``log.level`` changes how much a run tells about itself, and ``validation`` how a check
+    judges finished runs. Those two are left out instead of emptied, so that ids from before
+    they existed stay the same.
+
+    Args:
+        settings: a complete config as nested dicts, from ``to_dict()`` or a run's
+            ``config.resolved.yaml``.
+
+    Returns:
+        The JSON text.
+    """
+    payload = json.loads(json.dumps(settings))
+    floor, mechanism = payload["selection"]["floor"], payload["selection"]["mechanism"]
+    floor["rho"] = _rho_in_force(mechanism, floor["rho"])
+    payload["timing"]["model_size"] = None
+    payload["engine"]["workers"] = None
+    payload["log"].pop("level", None)
+    payload.pop("validation", None)
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+def settings_hash(settings: Mapping[str, Any]) -> str:
+    """Return the config hash of a complete config that is given as nested dicts.
+
+    Args:
+        settings: see :func:`canonical_settings`.
+
+    Returns:
+        The SHA-256 hex digest.
+    """
+    return hashlib.sha256(canonical_settings(settings).encode("utf-8")).hexdigest()
 
 
 def _derive(section: BaseModel, field: str, expected: float, path: str, formula: str) -> None:
