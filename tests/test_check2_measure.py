@@ -18,10 +18,12 @@ from ambagai.experiments.check2.measure import (
     follows_original_rule,
     is_accepted,
     measure,
+    measure_spread,
     rounds_per_independent_round,
     rounds_to_draw,
     standard_errors,
 )
+from ambagai.experiments.check2.rules import spread_rule, station_rule, tier_rule
 
 LIMITS = ValidationConfig()
 
@@ -143,3 +145,58 @@ def test_the_original_rule_uses_the_99_percent_interval() -> None:
     row = measure("S4@0.5", online, assigned(0.5), LIMITS).stations.iloc[0]
     assert (row["interval_low"], row["interval_high"]) == pytest.approx((0.4871, 0.5129), abs=2e-4)
     assert row["inside"] and not row["inside_interval"]
+
+
+def exact_shares(*online_rounds: int, rounds: int = 10_000) -> np.ndarray:
+    """A matrix in which each station is online in exactly the given number of rounds."""
+    rng = np.random.default_rng(0)
+    order = rng.random((rounds, len(online_rounds))).argsort(axis=0).argsort(axis=0)
+    return order < np.array(online_rounds)
+
+
+def test_a_tier_can_be_off_while_all_of_its_stations_are_inside() -> None:
+    """16 stations 0.012 too high: each within 3.9 x 0.005 = 0.0195, the tier not within 0.01."""
+    found = measure("S2", exact_shares(*[5_120] * 16), assigned(*[0.5] * 16), LIMITS)
+    assert found.stations["inside"].all() and found.tiers["outage_inside"].all()
+    assert found.tiers["gap"].tolist() == pytest.approx([0.012])
+    assert not is_accepted(found)
+    assert station_rule([found], 3.9).passed and not tier_rule([found], 0.01).passed
+
+
+def test_one_station_off_is_enough_to_fail() -> None:
+    """One of 16 is 0.03 too high, so its tier is only 0.03 / 16 = 0.002 off."""
+    found = measure("S2", exact_shares(*[5_000] * 15, 5_300), assigned(*[0.5] * 16), LIMITS)
+    assert found.stations["inside"].sum() == 15 and found.tiers["inside"].all()
+    assert not is_accepted(found)
+    assert not station_rule([found], 3.9).passed and tier_rule([found], 0.01).passed
+
+
+# ------------------------------------------------------------------------------- stations together
+def test_the_spread_of_independent_stations_worked_out_by_hand() -> None:
+    """Two stations with p = 0.5: root of 0.25 + 0.25 = 0.707."""
+    every_case = np.array([[0, 0], [0, 1], [1, 0], [1, 1]] * 2_500, dtype=np.bool_)
+    spread = measure_spread(every_case, assigned(0.5, 0.5), LIMITS)
+    assert (spread.observed, spread.expected) == pytest.approx((0.5**0.5, 0.5**0.5))
+    assert spread.inside
+
+
+def test_stations_that_drop_off_together_are_noticed() -> None:
+    """Both are online in half of the rounds, as they should be, but always in the same ones."""
+    together = np.array([[0, 0], [1, 1]] * 5_000, dtype=np.bool_)
+    found = measure("S4@0.5", together, assigned(0.5, 0.5), LIMITS)
+    assert found.stations["inside"].all() and found.tiers["inside"].all()
+    assert found.spread.observed == pytest.approx(1.0) and not found.spread.inside
+    assert not is_accepted(found)
+    rule = spread_rule([found], 0.05)
+    assert not rule.passed and rule.found == "furthest +41.4% (S4@0.5)"  # 1 / 0.707 = 1.414
+
+
+def test_stations_that_take_turns_are_noticed_too() -> None:
+    """One online while the other is offline: exactly one per round, so no spread at all."""
+    turns = np.array([[0, 1], [1, 0]] * 5_000, dtype=np.bool_)
+    assert not measure_spread(turns, assigned(0.5, 0.5), LIMITS).inside
+
+
+def test_without_any_chance_there_is_no_spread_to_judge() -> None:
+    always = measure("S0", np.ones((1_000, 2), dtype=np.bool_), assigned(1.0, 1.0), LIMITS)
+    assert always.spread.inside and spread_rule([always], 0.05).passed
