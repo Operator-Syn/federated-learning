@@ -436,3 +436,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Cost:** a run takes about twice as long as on the native engine, because Flower passes every model between processes.
 - **Decided by:** Yash (Dec 27: "Default flower")
 - **Supporting runs:** the comparison in the entry on the reference run above
+
+## 2026-12-27: Full experiments run on Yash's laptop, trials here
+
+- **Date:** 2026-12-27
+- **Decision:** the full sets, starting with the 80 runs of Experiment 1, run on Yash's laptop (Garuda Linux, Ryzen 7, 16 GB). On the cloud computer there is only a small trial: all 8 scenarios with seeds 0 and 1. The tuning (324 runs) and the T pilot (10 runs) were made on the cloud computer and stay as they are.
+- **Why:** Yash does not want to wait for full sets in the cloud. All runs that are compared with each other have to come from one processor, so a set is not split between two computers.
+- **The trial is no result:** it is marked as one, goes to `results/exp1/trial/` and gives no tau.
+- **Mixed on purpose:** the settings were chosen on one processor and are used on another. That changes the last digits of a score and not the choice, whose margin is noise in any case.
+- **Decided by:** Yash (Dec 27: "Do not run the full thing coz it will take time create smaller versions if you must ... I will run the full thing on my laptop")
+- **How:** `docs/run-experiments.md`
