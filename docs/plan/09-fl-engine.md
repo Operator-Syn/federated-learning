@@ -119,10 +119,10 @@ E = 5 and a failure in epoch 4, the second try trains epochs 4 and 5 only.
 - **Exact.** A training that goes on ends with the same bits as one that was never broken off, with dropout and
   momentum too. A point is taken between two epochs, never inside one, because each epoch draws a new order of the
   rows (`ASSUMPTION`: an epoch takes some milliseconds, so half of one is not worth a second kind of state).
-- **Safe.** A point has a checksum and a key. The key is a hash of the global model, the station's rows, the `train`
-  settings and the station's random stream, which stands for the seed, the station and the round. A point that is
-  damaged or has another key is not used: the try starts from the beginning and the log says why. A disk that takes no
-  point does not stop the training either.
+- **Safe.** A point has a checksum and a key. The key is a hash of the layers of the model with their settings, such
+  as dropout, the global model, the station's rows, the `train` settings and the station's random stream, which stands
+  for the seed, the station and the round. A point that is damaged or has another key is not used: the try starts from
+  the beginning and the log says why. A disk that takes no point does not stop the training either.
 - **Logged.** `training_failures.parquet` has `epochs_kept`, and the event log says "continued after epoch 1" or why the
   saved point was not used.
 - **Gone afterwards.** The point is deleted when the station's answer goes out.
