@@ -183,7 +183,7 @@ None of these starts before Yash says so. Details and acceptance are in the GitH
 - [ ] T-OSS-08 `CHANGELOG.md` and a release draft; no tag and no release (#199).
 - [ ] T-OSS-09 Application brief for Yash, kept out of the repository; read the program's page again first (#200).
 - [ ] T-OSS-10 Final report: status of every item, changes, open decisions, check results, blockers (#201).
-- [ ] T-OSS-11 Installable `ambagai` package for GitHub releases, PyPI later: settings and reference files inside, a made-up dataset for a first run, no papers in the archive (#204). Comes before T-OSS-08.
+- [ ] T-OSS-11 Installable `ambagai` package for GitHub releases, PyPI later: settings and reference files inside, a made-up dataset for a first run, no papers in the archive (#204). Only once the thesis results are stable.
 
 ## Documentation and decisions [all milestones]
 
