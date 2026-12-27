@@ -86,12 +86,44 @@ Section 3.4.10 raises T when the validation score is still rising at round 150. 
 settings gave a mean of 0.7254 over rounds 126 to 135 and 0.7257 over rounds 141 to 150. The rise is 0.0003, less than
 the assumed limit of 0.005, so T stays 150.
 
+### Does the model overfit?
+
+A model overfits when it goes on getting better on the months it trains on while it gets no better, or worse, on
+months it has not seen. Yash asked for this check on December 27; the original plan has none. The ten pilot runs
+were played again up to round 300, and the model was scored on the pooled training months and the pooled validation
+months after every round. The first 150 rounds end at the same models as the pilot. Each line averages ten rounds and ten seeds.
+The loss counts every demand level the same.
+
+| Rounds | Score, training | Score, validation | Training minus validation | Loss, training | Loss, validation |
+|---|---|---|---|---|---|
+| 41 to 50 | 0.625 | 0.640 | -0.015 | 0.753 | 0.723 |
+| 91 to 100 | 0.709 | 0.719 | -0.010 | 0.679 | 0.681 |
+| 116 to 125 | 0.721 | 0.726 | -0.005 | 0.648 | 0.663 |
+| **141 to 150** | **0.725** | **0.726** | **-0.001** | **0.636** | **0.666** |
+| 191 to 200 | 0.740 | 0.732 | 0.007 | 0.598 | 0.654 |
+| 241 to 250 | 0.746 | 0.725 | 0.021 | 0.579 | 0.666 |
+| 291 to 300 | 0.756 | 0.727 | 0.029 | 0.559 | 0.672 |
+
+- **At round 150 there is no sign of it.** The model scores the same on both sets, and the validation score has not
+  fallen before the end.
+- **From about round 200 it starts.** The training score goes on rising and the validation score stays where it is, so
+  the gap grows to 0.029 at round 300. The validation score is 0.732 around round 200 and 0.727 around round 300, which is
+  within the noise, so more rounds would add overfitting and no clear gain.
+- The loss shows it a little earlier: from round 100 on it falls faster on the training months than on the validation
+  months.
+
+There is a second kind: the choice itself can fit the validation months, because the best of 108 combinations is
+partly the luckiest. The chosen settings had a mean of 0.736 with the three tuning seeds. The seven other seeds of the pilot gave
+0.718, and all ten together 0.723. So 0.736 is too high as an estimate, and the text should give 0.723. The test months
+were not used for any choice, so the results on them are not affected by this.
+
 ## How to repeat it
 
 ```bash
 uv run ambagai data build
 uv run ambagai exp tuning
 uv run ambagai exp pilot
+uv run python scripts/measure_overfitting.py --rounds 300
 ```
 
 The tuning takes about an hour with four runs at a time and `--set engine.name=native`. The tables go to `results/tuning/tables/` and
@@ -118,8 +150,12 @@ The tuning takes about an hour with four runs at a time and `--set engine.name=n
 >
 > **Results, on the choice of model:** The perceptron with 64 and 32 units, a window of six months, two local epochs and a
 > learning rate of 0.01 had the highest mean balanced accuracy on the validation months (0.736 over three seeds). The best LSTM
-> reached 0.723. The difference is smaller than what two below-usual records can change, so we used the perceptron because of
-> the rule we had set and not because it was clearly better.
+> reached 0.723 with the same seeds. The difference is smaller than what two below-usual records can change, so we used the perceptron because of
+> the rule we had set and not because it was clearly better. With ten seeds the perceptron reached 0.723.
+>
+> **Results, on overfitting:** After 150 rounds the model scored 0.725 on the training months and 0.726 on the validation months,
+> so we saw no overfitting. When we let it train to round 300, the training score rose to 0.756 while the validation score
+> stayed at 0.727.
 
 ## Sources
 
