@@ -417,7 +417,7 @@ Entries for later milestones are added in the same format when decisions are mad
 | A tie | Nothing | The model with fewer parameters, then fewer local epochs, then the shorter window | A rule has to exist before the scores are known. It was not needed |
 | Small differences | Nothing | Below 0.03 two combinations are called not told apart | One below-usual validation record moves a score by 0.014 |
 | Two input windows | Compare 3 and 6 months | The plan first checks that both are scored on the same validation records | A longer window could have lost records, and then the scores would not compare |
-| Engine of tuning and pilot | Flower by default | The native engine, named in their two files under `configs/experiments/` | It is faster and gives the same models (S2 with seed 0, compared before and after the choice). The engine of the later experiments is Yash's choice |
+| Engine of tuning and pilot | Flower by default | The native engine, named in their two files under `configs/experiments/` | It is faster and gives the same models (S2 with seed 0, compared before and after the choice). Experiment 1 runs on Flower (next entry) |
 | Starting values | Freeze into `configs/base.yaml` | The tuning keeps its own starting values in `configs/experiments/tuning.yaml` | Otherwise a freeze would turn every tuning run into a run of another condition |
 | Median bandwidth | A placeholder of 1.0 | 87.2, by the formula that Yash chose on Dec 26, rounded to three digits | Training and upload take equal time at a typical station |
 | T pilot | Raise T to 200 and then 300 while the score rises | The same, with the means taken over the ten seeds together, and a stop at 300 for Yash to decide | The plan did not say how to combine the seeds or where to end |
@@ -427,3 +427,12 @@ Entries for later milestones are added in the same format when decisions are mad
 
 - **Decided by:** the reasons in the table; every open one is marked `ASSUMPTION` in `docs/plan/15-assumptions-and-open-questions.md`
 - **Supporting runs:** `ambagai exp tuning`, `ambagai exp pilot`
+
+## 2026-12-27: Experiment 1 runs on Flower
+
+- **Date:** 2026-12-27
+- **Decision:** `configs/experiments/exp1.yaml` names the `flower` engine, the default of the study. The tuning and the pilot stay as they were run, on `native`.
+- **Why it can be mixed:** both engines end at the same model for the same settings and seed. The baseline under S2 with seed 0 is compared once more right before the full set. Within Experiment 1 every run uses Flower.
+- **Cost:** a run takes about twice as long as on the native engine, because Flower passes every model between processes.
+- **Decided by:** Yash (Dec 27: "Default flower")
+- **Supporting runs:** the comparison in the entry on the reference run above
