@@ -306,6 +306,7 @@ not.
 | `error` | string | the error's class, for example `MemoryError`; empty for the other kinds |
 | `message` | string | the error's own text without folder names, or a fixed sentence for the other kinds |
 | `outcome` | string | `recovered` (the second try worked) or `skipped` (both failed), the same on every row of that station and round |
+| `epochs_kept` | int | how many finished epochs the next try took over from a saved point instead of repeating them; 0 when it started from the beginning or no try followed |
 
 ## `mechanism_state.parquet` schema
 

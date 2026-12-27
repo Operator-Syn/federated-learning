@@ -20,6 +20,7 @@ from ambagai.models.params import Params
 from ambagai.selection.base import SelectionError
 from ambagai.training.examples import Examples
 from ambagai.training.local import LocalUpdate
+from ambagai.training.saved_state import TrainingPoints
 from tests.engine_faults import fails_at_bhs05, trains_badly
 from tests.test_engine_native import baseline_config, prepared
 
@@ -33,10 +34,11 @@ def fails_at_bhs05_and_breaks_at_bhs06(
     examples: Examples,
     config: TrainConfig,
     rng: np.random.Generator,
+    points: TrainingPoints | None = None,
 ) -> LocalUpdate:
     """Station 4 (BHS05) has nothing to send. Station 5 (BHS06) answers, with a broken model."""
     train = trains_badly if examples.name == "BHS06" else fails_at_bhs05
-    return train(model, params, examples, config, rng)
+    return train(model, params, examples, config, rng, points)
 
 
 @pytest.fixture

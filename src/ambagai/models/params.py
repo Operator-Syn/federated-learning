@@ -150,12 +150,29 @@ def set_params(model: nn.Module, params: Params) -> None:
     Raises:
         ParamsError: when the shapes do not fit the model or a value is not a finite number.
     """
+    _check_same_shapes([tuple(t.shape) for t in model.parameters()], params, "the model")
+    if not is_finite(params):
+        raise ParamsError("the parameters to load hold NaN or infinite values")
+    load_params(model, params)
+
+
+def load_params(model: nn.Module, params: Params) -> None:
+    """Load parameters into a model as they are, NaN and infinite values included.
+
+    Only for going on with a training that was saved. Everything else uses :func:`set_params`,
+    which refuses such values.
+
+    Args:
+        model: The model to write to.
+        params: One array per weight or bias.
+
+    Raises:
+        ParamsError: when the shapes do not fit the model.
+    """
     import torch  # here, not at the top: the config layer imports this module without torch
 
     targets = list(model.parameters())
     _check_same_shapes([tuple(t.shape) for t in targets], params, "the model")
-    if not is_finite(params):
-        raise ParamsError("the parameters to load hold NaN or infinite values")
     with torch.no_grad():
         for target, values in zip(targets, params, strict=True):
             target.copy_(torch.tensor(values))
