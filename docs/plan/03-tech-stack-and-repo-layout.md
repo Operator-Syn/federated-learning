@@ -76,7 +76,7 @@ thesis-fl-sim/
     cli.py
     config/       schema.py loader.py registry.py
     data/         ingest.py clean.py relabel.py window.py labels.py features.py splits.py clients.py characterize.py checks.py
-    availability/ tiers.py scenarios.py scenario_label.py markov.py
+    availability/ tiers.py scenarios.py markov.py
     timing/       draws.py round_time.py
     models/       base.py inputs.py mlp.py lstm.py build.py torch_seed.py params.py
     training/     prepared.py stations.py examples.py class_weights.py loss_divisors.py sgd.py local.py centralized.py predict.py
