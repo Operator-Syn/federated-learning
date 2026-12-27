@@ -33,11 +33,14 @@ class EpochRecord:
     Attributes:
         epoch: The epoch, from 1.
         train_loss: Mean training loss of the epoch.
+        train_ba: Balanced accuracy on the training records after it. When it rises while
+            ``val_ba`` falls, the model overfits.
         val_ba: Overall validation balanced accuracy after it (Eq 3.18).
     """
 
     epoch: int
     train_loss: float
+    train_ba: float
     val_ba: float
 
 
@@ -122,7 +125,7 @@ def train_centralized(
 
     Raises:
         TrainingError: when no station has training records, or training runs away.
-        MetricError: when a level is missing from the validation records.
+        MetricError: when a level is missing from the training or the validation records.
     """
     pooled = pool_examples("pooled training records", stations)
     if pooled.n_rows == 0:
@@ -136,8 +139,11 @@ def train_centralized(
     with torch_seeded_from(rng.spawn(1)[0]):
         for epoch, loss in enumerate(sgd_epochs(model, pooled, config, epochs, rng), start=1):
             _require_usable(model, loss, epoch, config.lr)
-            val_ba = balanced_accuracy(validation.labels, predict(model, validation))
-            records.append(EpochRecord(epoch, loss, val_ba))
+            train_ba, val_ba = (
+                balanced_accuracy(rows.labels, predict(model, rows))
+                for rows in (pooled, validation)
+            )
+            records.append(EpochRecord(epoch, loss, train_ba, val_ba))
             log_pooled_epoch(records[-1], one_epoch.seconds)
             one_epoch = Stopwatch()
     run = CentralizedRun(get_params(model), records)

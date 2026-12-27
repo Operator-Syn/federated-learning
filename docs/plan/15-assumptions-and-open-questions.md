@@ -161,7 +161,7 @@ not a code question.
 | Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
 | Tuning | LSTM sizes 16, 32 and 64 beside the thesis's MLP sizes; a tie goes to the smaller model, then to fewer local epochs, then to the shorter window | `exp.tuning_grid`, `experiments/tuning.py` |
 | Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005; T goes from 150 to 200 to 300 | `exp.pilot_rule` |
-| Validation | check 1 tolerance 0.05 BA; check 2 limits of 3.9 standard errors per station, 0.01 per tier and 10% of L, over 10,000 independent rounds | `validation.*` |
+| Validation | check 1 tolerance 0.05 BA after equally many training steps (the steps are Yash's decision); check 2 limits of 3.9 standard errors per station, 0.01 per tier, 10% of L and 5% for the spread of the number online, over 10,000 independent rounds | `validation.*` |
 | Engine | Flower by default, native gives the same results; deterministic CPU runs | `engine.*` |
 | Early track | Dec 26 to Jan 17 dates for M0 to M4 | `13-milestones-and-checkpoints.md` |
 
@@ -299,3 +299,56 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-27 Overfitting: the plan has no check for it. Default used: the chosen settings are scored on the training and the validation months after every round (`scripts/measure_overfitting.py`), with the test months left alone. A gap that grows while the validation score stands still or falls is read as overfitting. At round 150 there is none (0.725 against 0.726); it starts at about round 200, so T is not raised without a rising validation score. Ch3 3.4.10 fixes T beforehand, so a run does not stop early on its own validation score.
 - 2026-12-27 The score of the chosen combination: the best of 108 is partly the luckiest, so its tuning mean of 0.736 (three seeds) is too high. Default used: where a validation score of the chosen settings is needed, the mean of the ten pilot seeds, 0.723. A validation score is never reported as the performance of the model: the validation months serve the tuning, the pilot, tau and the choice of Experiment 2, for both approaches alike. The test months are read by no choice and give the reported scores only. A table of everything in tuning, freeze and pilot that the original plan does not say is in `docs/decisions.md` (2026-12-27).
 - 2026-12-27 Runs side by side: the number follows from the real cores less one and from the free memory, with 2.2 GB for a run on Flower (2.0 measured with one worker), 1 GB on native and 1.5 GB left alone. Each run trains with one worker, and with two when it is the only one. It changes the time and no result.
+- 2026-12-27 How long the pooled model of check 1 trains (T-EXP-04). **Decided by Yash (Dec 27: "Do not overfit so do what you can to avoid that"): equal training steps decide.** Ch3 3.5.5 asks to compare federated with centralized training on the pooled records and does not say how long the centralized model trains. This plan said equal passes. Both are reported with their curves.
+
+  **Equal passes**, the plan's first wording. Every record is used equally often on both sides:
+
+  ```
+  passes = T x E
+  ```
+
+  With T = 150 and E = 2 that is 300 passes.
+
+  **Equal steps.** Both models take equally many training steps. The 47 stations of a round train side by side, all from the same model, and the server averages them. So their steps are not added up. The averaged model moves by the average of the stations' moves, each weighted by its share of the records as in Eq 3.6, and its steps are counted with the same weights:
+
+  ```
+  steps in a round = E x sum over the stations of [ n(s) / N x ceil( n(s) / B ) ]
+  passes           = T x (steps in a round) / ceil( N / B ), rounded, at least 1
+  ```
+
+  n(s) is a station's number of training records, N that of all stations, B the batch size of 16. Two stations with 160 and 32 records take 10 and 2 steps in one local pass. Their shares are 160 / 192 = 0.83 and 32 / 192 = 0.17, so the average moves 0.83 x 10 + 0.17 x 2 = 8.7 steps. With the prepared data and E = 2 a round is 24.2 steps and 150 rounds are 3,635. The pooled model takes 501 steps in one pass, so it gets there after 3,635 / 501 = 7.3, rounded 7 passes. With equal passes it takes 300 x 501 = 150,300 steps, 41 times as many.
+
+  Why not equal passes: the pooled model overfits. With the tuned settings and 10 seeds its validation score, averaged over 5 passes, is highest at pass 11 (0.721) and falls to 0.623 at pass 300, while its score on the training months rises from 0.744 to 0.927. The federated model scored 0.733 on the validation months, the pooled one 0.719 after equal steps (gap 0.014) and 0.625 after equal passes (gap 0.108). The limit is 0.05.
+
+  Not used: stopping the pooled model at its best pass. That would tune it on the validation months, which the federated model is not. The report shows that pass and does nothing with it. Check 1 uses no score of the test months.
+- 2026-12-27 The exact case in check 1. `ASSUMPTION`. A gap within 0.05 cannot show that the simulator averages correctly, because federated and pooled training differ for good reasons: stations take several steps before they are averaged, and each weighs the demand levels by its own records. So the check also plays 20 rounds in which every station takes one step over all of its records without class weights. Then nothing may differ:
+
+  ```
+  sum over the stations of [ n(s) / N x (mean loss of s) ] = mean loss of all N records
+  ```
+
+  Two stations with 3 and 1 records and losses of 6 and 4 in total: 3/4 x 6/3 + 1/4 x 4/1 = 1.5 + 1 = 2.5, and together (6 + 4) / 4 = 2.5. The two models may be apart by 0.01% of the distance they moved, which leaves room for rounding; 0.0002% was found. The same rounds are played with three averages that are wrong on purpose: the largest station counts double, the largest station is left out, every station counts the same. Each has to be noticed.
+- 2026-12-27 Finished trainings of check 1 are used again as long as their settings and the prepared data are the same, also after a change in the code. After a change that alters training, delete `runs/validation_check1/` first. The report names the versions that made the trainings.
+
+## Checks 1 and 2 beside the original plan
+
+What the two checks do that Ch3 3.5.5, the first version of chapter 11 or the issues #93 and #94 did not say. The numbers behind each reason are in the entries above. Text for the paper is in `docs/thesis-additions/validation-checks.md`.
+
+| Check | The plan said | What is done | Why | Accepted by Yash |
+|---|---|---|---|---|
+| 1 | The pooled model trains for T x E = 300 passes | It is judged after equally many training steps, about 7 passes; 300 passes are shown beside it | After 300 passes it has overfitted, which widens the gap | Yes, Dec 27 |
+| 1 | Only the validation curve | Its scores in training and in validation after every pass, and the pass from which it overfits | So that overfitting is seen when it starts | Yes, Dec 27 ("do what you can to avoid that") |
+| 1 | Nothing | A case in which both models have to be equal, and three wrong averages that have to be noticed | A small gap alone does not show that the averaging is right | Not asked yet |
+| 1 | K = 47 | A rule that all 47 stations were averaged in every round | A station that failed would make it another comparison | Not asked yet |
+| 1 | Within 0.05, no reason given | The same limit, for a gap in either direction | A federated model that is much better needs an explanation too | Asked Dec 27, not answered yet |
+| 2 | Every station inside its own 99% interval | Every station within 3.9 standard errors | With 47 stations correct code fails the first wording in 4 of 10 tries. Its result is shown beside the new one | Yes, Dec 27; explained right after the yes |
+| 2 | The same number of rounds for every scenario | 190,000 rounds under S3, 10,000 in the others | Under S3 19 rounds tell as much as one independent round | Yes, Dec 27, with the rule |
+| 2 | Mean outage within 10% of L under S3 | The same in every scenario that has outages | Eq 3.5 with lambda = 0 gives L for the others too | Yes, Dec 27, with the rule |
+| 2 | Nothing | The number of stations online spreads within 5% of what independent stations give | Stations that go offline together pass every other rule | Yes, Dec 27; explained right after the yes |
+| 2 | Nothing | The simulator's chances have to equal Table 3.2, written out a second time | A wrong chance is found directly and not only through its effect | Yes, Dec 27, with the rule |
+| 2 | Nothing | Twelve generators that are wrong on purpose have to be rejected | A check that accepts everything would look the same as a passed one | Yes, Dec 27, with the rule |
+| 2 | Which seed is not said | The first seed of the study, 0, fixed beforehand; the finished rule was tried on 40 seeds | One draw of 190,000 rounds is enough, and choosing a seed afterwards would be cheating | Yes, Dec 27, with the rule |
+| both | Nothing | A check with other settings or seeds is a trial and never replaces the real report | A quick look must not be mistaken for a result | Not asked yet |
+| both | A report and a curve or plot | Also the numbers behind them as CSV, and a log of every use | Everything in a report can be worked out again | Yes for the log, Dec 26 |
+
+How Yash accepted the rule of check 2 on Dec 27: the longer draw under S3 and the limit of 0.01 per tier were explained first, and the answer was "Yes, accept it". The wider limit per station and the test on stations that go online and offline together were explained right after that. Yash answered "address that", and later "as long as everything is properly and visually documented (like mermaid diagrams and all) i am good so i can trace it".
