@@ -444,7 +444,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decision:** the frozen settings stay. The model does not overfit at round 150, and T is not raised beyond it.
 - **Measured:** the ten pilot runs, played again and scored on both sets. Over rounds 141 to 150 the balanced accuracy is 0.725 on the training months and 0.726 on the validation months. Without a stop at 150 the gap grows from about round 200: 0.756 against 0.727 over rounds 291 to 300.
 - **The other settings:** the final models of all 324 tuning runs, by model, E and learning rate. The gap is largest with E = 5 and a learning rate of 0.1 (0.078 for the perceptron, 0.067 for the LSTM), and about 0 for the perceptron with the chosen E = 2 and 0.01. The reviewer of the pull request measured the same with a script of their own.
-- **The choice itself:** the chosen settings score 0.736 with the three tuning seeds and 0.718 with seven others. The best of 108 combinations is partly the luckiest, so 0.723, the mean of all ten seeds, is the number to report.
+- **The choice itself:** the chosen settings score 0.736 with the three tuning seeds and 0.718 with seven others. The best of 108 combinations is partly the luckiest, so 0.723, the mean of all ten seeds, is the validation score to quote for them. It is an estimate for the choice and not the performance of the study, which comes from the test months.
 - **Not used:** the test months.
 - **Decided by:** Yash asked for it (Dec 27: "Do not overfit so do what you can to avoid that")
 - **Supporting runs:** `scripts/measure_overfitting.py --rounds 300` and `--finished tuning`; the tables are in `docs/thesis-additions/tuning-results.md`
