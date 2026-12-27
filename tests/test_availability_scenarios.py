@@ -7,6 +7,8 @@ are fixed, so a test that passes once always passes.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pytest
 from numpy.typing import NDArray
@@ -36,7 +38,7 @@ def config_with(**availability: object) -> ResolvedConfig:
     return ResolvedConfig.model_validate({"availability": availability})
 
 
-def simulate(seed: int = 0, rounds: int = ROUNDS, **availability: object) -> NDArray[np.bool_]:
+def simulate(seed: int = 0, rounds: int = ROUNDS, **availability: Any) -> NDArray[np.bool_]:
     """Draw one scenario's matrix for the 47 made-up stations."""
     model = build_scenario(config_with(**availability), TIERS)
     return model.generate(rounds, derive_streams(seed).availability)
@@ -59,7 +61,7 @@ def outage_lengths(online: NDArray[np.bool_]) -> NDArray[np.int64]:
 
 @pytest.mark.parametrize(("settings", "chances"), INDEPENDENT)
 def test_independent_scenarios_have_the_table_3_2_rates(
-    settings: dict[str, object], chances: dict[str, float]
+    settings: dict[str, Any], chances: dict[str, float]
 ) -> None:
     """Every station's online share over 10,000 rounds is within 4 standard errors of its p."""
     online = simulate(**settings)
