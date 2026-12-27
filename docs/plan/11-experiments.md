@@ -21,7 +21,8 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 ```
 
 - **Stopping:** the same command goes on where it was, after Ctrl+C, a crash or a power cut. A finished run is
-  never repeated, and two of the same command cannot run at once.
+  never repeated, a run that was in the middle goes on from its last saved point (chapter 09, "Saved points of a run"),
+  and two of the same command cannot run at once.
 - **What counts as finished:** a run folder without the prefix `unfinished_`, whose files can all be read and fit each
   other, whose config hash is the job's, and which used the prepared data that is there now. The hashes of the saved
   settings and of the final model are worked out again. The rounds, the stations online, the stations that
@@ -29,7 +30,7 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 - **A damaged folder** is renamed to `damaged_seed_<k>_<n>` and its run is repeated. So is a run that
   went on without a station after errors (`skipped_station_seed_<k>_<n>`). The log names the damaged file.
 - **Other data:** a run made with another build of the data stops the plan. Whether to keep it is a decision for a person.
-- **A run that fails** gets one more try after the others. If it fails again, the experiment is not concluded:
+- **A run that fails** gets one more try after the others, which goes on from the last saved point. If it fails again, the experiment is not concluded:
   no table is written and the message names the run. Five failures in a row stop the plan at once.
 - **How many at once:** as many as the real cores less one and the free memory allow, 2.2 GB for a run on Flower and 1 GB on
   native. Each gets one worker (`engine.workers`). Measured on 4 cores with Flower: four runs take 62 seconds side by side with one
