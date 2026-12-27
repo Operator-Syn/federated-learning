@@ -12,7 +12,9 @@ import time
 from collections import Counter
 from pathlib import Path
 
+import pandas as pd
 import pytest
+import yaml
 
 from ambagai.config.loader import load_config, load_resolved_config
 from ambagai.engine import round_steps
@@ -121,6 +123,24 @@ def test_a_damaged_run_is_logged_with_its_file_and_done_again(
     reasons = [event["data"]["reason"] for event in events if event["event"] == "run_set_aside"]
     assert len(reasons) == 2 and names(events)["run_finished"] == 2
     assert reasons[0].startswith("config.resolved.yaml") and reasons[1].startswith("final_model.pt")
+
+
+def test_a_run_from_before_the_saved_points_still_counts(root: Path, overrides: list[str]) -> None:
+    """Such a run has no ``log.save_every``, no ``continued`` and no ``epochs_kept``. Someone who
+    updates the code in the middle of an experiment keeps all finished runs."""
+    run_experiment("tuning", root, overrides, workers=2)
+    for folder in finished_folders(root):
+        settings = yaml.safe_load((folder / "config.resolved.yaml").read_text())
+        del settings["log"]["save_every"]
+        (folder / "config.resolved.yaml").write_text(yaml.safe_dump(settings))
+        record = json.loads((folder / "provenance.json").read_text())
+        del record["continued"]
+        (folder / "provenance.json").write_text(json.dumps(record))
+        failures = pd.read_parquet(folder / "training_failures.parquet")
+        failures.drop(columns="epochs_kept").to_parquet(folder / "training_failures.parquet")
+    before = finished_folders(root)
+    run_experiment("tuning", root, overrides, workers=2)
+    assert names(last_log(root))["run_finished"] == 0 and finished_folders(root) == before
 
 
 def test_a_run_stopped_in_the_middle_goes_on_and_counts_like_any_other(
