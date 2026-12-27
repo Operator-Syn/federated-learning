@@ -367,3 +367,20 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Bandwidth:** 87.2, so that training and upload take equal time at a typical station (Q7, T-EXP-02b).
 - **Decided by:** the rule above; Q7 by Yash (Dec 26)
 - **Supporting runs:** `ambagai exp tuning`, 324 runs: 108 combinations, baseline under S0, K = 10, 150 rounds, engine `native`; table T-tune
+
+## 2026-12-27: Number of training rounds confirmed by the T pilot
+
+- **Date:** 2026-12-27
+- **Decision:** `configs/base.yaml` keeps `fl.T: 150`.
+- **Rule:** raise T while the mean validation score of the last rounds is more than 0.005 above that of the stretch before (`exp.pilot_rule`, an assumption; Ch3 3.4.10 asks whether the score is still rising).
+- **Measured:** T = 150: 0.7254 before, 0.7257 at the end, +0.0003: no longer rising.
+- **Decided by:** the rule above
+- **Supporting runs:** `ambagai exp pilot`, 10 runs of the baseline under S0; table T-pilot
+
+## 2026-12-27: New reference run after the tuning
+
+- **Date:** 2026-12-27
+- **Decision:** the baseline under S2 with seed 0 now ends at model 7f818f621ce1 on both engines (a4686d2fce23 with the starting settings). A change of the code that is meant to leave the results alone has to end there too. To repeat it: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set availability.scenario=S2`, on the same kind of processor.
+- **After an update:** the prepared data has to be built once more with `ambagai data build`, because the input window is part of it. A run stops and says so when that was forgotten.
+- **Decided by:** follows from the settings above
+- **Supporting runs:** one run on `native` and one on `flower`
