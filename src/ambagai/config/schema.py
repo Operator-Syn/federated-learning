@@ -46,7 +46,7 @@ import hashlib
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Annotated, Any, Literal
 
 import yaml
@@ -118,7 +118,7 @@ class _Section(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-def _must_be_true(path: str, why: str):
+def _must_be_true(path: str, why: str) -> Callable[[bool], bool]:
     """Build a field validator that rejects anything but ``True``."""
 
     def check(value: bool) -> bool:
