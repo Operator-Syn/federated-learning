@@ -7,11 +7,11 @@ and carries the mark.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from ambagai.availability.scenario_label import scenario_settings
 from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.exp1 import scenario_condition
 from ambagai.reporting.catalog import Report, ReportInput
 from ambagai.reporting.curve_figure import draw_curves
 from ambagai.reporting.exp1_tables import check_fields, scenario_rows, tier_rows
@@ -40,7 +40,7 @@ _ABOUT_TIERS = (
 )
 
 
-def scenario_conditions(config: ResolvedConfig) -> dict[str, dict[str, object]]:
+def scenario_conditions(config: ResolvedConfig) -> dict[str, Mapping[str, object]]:
     """List the conditions of Experiment 1: the baseline in every scenario.
 
     Args:
@@ -49,7 +49,7 @@ def scenario_conditions(config: ResolvedConfig) -> dict[str, dict[str, object]]:
     Returns:
         For each scenario's short name the settings that make it.
     """
-    return {label: scenario_settings(label) for label in config.exp3.scenarios}
+    return {label: scenario_condition(label).settings for label in config.exp3.scenarios}
 
 
 def _write_tables(
