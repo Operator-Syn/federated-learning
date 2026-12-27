@@ -9,7 +9,8 @@ Behaviour:
   because a lint error is a defect, not a matter of taste.
 - ``ruff format --check`` as a **warning only**: it lists the files that would change and
   the command to fix them, then lets the commit through. Formatting drift is worth
-  seeing on every commit but not worth blocking a thesis mid-sentence.
+  seeing on every commit but not worth blocking a thesis mid-sentence. ``make check`` stops at
+  it, so it is repaired before a pull request merges.
 - A missing ruff aborts the commit. A linter that silently does not run is worse than no
   hook, because it reports success it did not earn.
 
@@ -115,7 +116,7 @@ def main() -> int:
         sys.stderr.write(formatting.stdout)
         sys.stderr.write(formatting.stderr)
         print(file=sys.stderr)
-        print("apply it with: uv run ruff format .", file=sys.stderr)
+        print("apply it with: make format", file=sys.stderr)
         print(BANNER, file=sys.stderr)
 
     return 0
