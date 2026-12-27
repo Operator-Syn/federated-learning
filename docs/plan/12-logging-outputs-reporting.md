@@ -335,11 +335,13 @@ availability and timing hashes. Analysis refuses to run until this passes.
   (`runs_grouped`), and runs on another build of the prepared data stop it.
 - The numbers are results only when the settings are fixed and the experiment's own, every planned run is there, and
   no run went on without a station. Until then everything goes into `results/<experiment>/trial/`, which git ignores.
+- Runs from more than one kind of processor, set of package versions or version of the code may stand in one table,
+  but the table and the log (`runs_from_different_sources`) warn of it, because the last digits can differ.
 - The same runs give the same bytes: figures hold no time and no version, and their fonts come with matplotlib.
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
   in the thesis can be traced back to its runs. It has `title`, `trial`, `why_trial`, `code` (git commit and
-  whether files differed from it) and, for each run, its condition, seed, config hash and model hash.
+  whether files differed from it) and, for each run, its condition, seed, engine, config hash and model hash.
 - The CSV keeps every digit; the three decimals are for the Markdown file.
 - A table or figure whose numbers are not results is marked `TRIAL, NOT A RESULT` in its title, in the first
   column of its CSV and in its `.meta.json`, with the reasons.
