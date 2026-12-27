@@ -90,6 +90,7 @@ output, so each use gets a folder of its own and none is overwritten:
 |---|---|
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
+| `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 | `validate check2` | `results/validation/logs/<command>_<time in UTC>/` |
 | `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
 
@@ -353,6 +354,28 @@ availability and timing hashes. Analysis refuses to run until this passes.
   a number like any other. The hash is worked out from the settings file alone, so runs from before the newest
   config keys stay readable. A metric that did not exist yet when a run was made reads as null, and the log names
   it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
+
+- A trial, which is an experiment run with `--set` for a setting of the study, has its files in
+  `results/<experiment>/trial/`, so it never replaces a result.
+
+### What the log of an experiment holds
+
+| Event | Says |
+|---|---|
+| `plan_made` | the conditions with their settings, the seeds, the engine and how many runs that makes |
+| `runs_found` | how many of the runs are finished, missing, damaged or skipped a station, before each try |
+| `run_set_aside` | a run that is done again: the damaged file, or how many trainings were skipped, and where the old folder is |
+| `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
+| `run_finished`, `run_failed` | each run with its validation score, or its error in one line; the traceback is in the run's own log |
+| `runs_left` | the runs that failed twice, when the experiment cannot be concluded |
+| `runs_come_from` | the code versions and computers behind the runs, with a warning when there is more than one |
+| `setting_scored` | every combination of the tuning grid: rank, mean, spread, the score of each seed, size |
+| `setting_chosen` | the rule, the first combination, how far it is ahead, and the best of each model |
+| `bandwidth_set` | the four numbers behind the median bandwidth |
+| `rise_measured` | both means of the pilot's rule for each T, the rise, and that of every seed |
+| `tau_written` | tau with the ten scores it comes from |
+| `settings_frozen` | what was written to `configs/base.yaml` |
+| `experiment_concluded` | the result in a few lines and the files written |
 
 ## Decision and change logs
 

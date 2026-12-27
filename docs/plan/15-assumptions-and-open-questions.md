@@ -87,7 +87,8 @@ through Wilcoxon in the same Holm family? Default: yes, one family per experimen
 
 **Q10. Experiment 1 comparisons.** Default: each intermittent scenario against S0 for the baseline, paired by seed.
 
-**Q11. Tuning details.** Hidden-layer grid (default 32/16, 64/32, 128/64) and number of tuning seeds (default 3).
+**Q11. Tuning details.** Hidden-layer grid (default 32/16, 64/32, 128/64 for the MLP, one layer of 16, 32 or 64 units
+for the LSTM) and number of tuning seeds (default 3).
 
 **Q12. Mechanism for initial results.** No mechanism is locked in. Default: F3AST for the first Exp 2 and
 Exp 3, since Ch3 writes out its equations; RBCS-F and E3CS added in M5. Alternative: run Exp 2 for all three
@@ -157,7 +158,8 @@ not a code question.
 | Floor | ties broken at random; counts are selections | `selection.floor.*` |
 | Tiers | random tier assignment redrawn per seed in the sensitivity run | `tiers.assignment` |
 | Statistics | t-based 95% CI; exact two-sided Wilcoxon; pairs dropped when one side never reaches tau | `stats.*` |
-| Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005 | `exp.pilot_rule` |
+| Tuning | LSTM sizes 16, 32 and 64 beside the thesis's MLP sizes; a tie goes to the smaller model, then to fewer local epochs, then to the shorter window | `exp.tuning_grid`, `experiments/tuning.py` |
+| Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005; T goes from 150 to 200 to 300 | `exp.pilot_rule` |
 | Validation | check 1 tolerance 0.05 BA; check 2 limits of 3.9 standard errors per station, 0.01 per tier and 10% of L, over 10,000 independent rounds | `validation.*` |
 | Engine | Flower by default, native gives the same results; deterministic CPU runs | `engine.*` |
 | Early track | Dec 26 to Jan 17 dates for M0 to M4 | `13-milestones-and-checkpoints.md` |
@@ -279,3 +281,14 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
   ```
 
   Under S2 the sum is 16 x 0.107 + 15 x 0.165 + 16 x 0.249 = 8.2, and its root is 2.9: about 33 of the 47 stations are online, give or take 2.9. The spread found has to be within 5% of this. With 40 seeds a correct generator was at most 1.9% off, in S1, S2, S3 and S4@0.1. Two more wrong generators have to be rejected now. In one, all stations share a draw in 1 of 50 rounds, which made the spread 13% to 31% too large. In the other every chance falls during the run, from 0.05 above to 0.05 below what it should be, which made it 10% to 15% too large. Both were rejected for all 40 seeds under S2 and S3; with seed 0 no other limit noticed them. Not noticed: a single station whose chance changes during the run while its average stays right.
+- 2026-12-27 LSTM sizes in the tuning grid: Table 3.3 tunes the hidden layers and names no sizes for the LSTM. Default used: one layer of 16, 32 or 64 units, so both models get three sizes and 54 combinations. The LSTM with its starting size of 32 has 6,259 parameters and the MLP with 64/32 has 7,555, while Ch3 3.4.7 calls the LSTM the larger one. For the paper, Yash's to word.
+- 2026-12-27 Ties in the tuning: Ch3 3.4.10 does not say what happens when two combinations have the same mean score. Default used: the model with fewer parameters, then fewer local epochs, then the shorter input window.
+- 2026-12-27 Small differences in the tuning: one of the 23 below-usual validation rows moves a score by 1/23/3 = 0.014, so differences below about 0.03 are noise. The rule still takes the highest mean, because it was fixed before the first run. T-tune shows the spread over the seeds, and what is written about the choice has to say which combinations cannot be told apart from it.
+- 2026-12-27 Pilot rule at another T: the two stretches move with T. The last 10 rounds are compared with the 10 rounds that end 15 rounds earlier, both averaged over the 10 seeds. The values of T are tried in the order 150, 200, 300. If the score still rises at 300, no T is fixed and Yash decides.
+- 2026-12-27 The new keys `exp.pilot_rule` and `exp.tuning_grid.lstm_hidden` change every config hash and condition id once. No result exists yet, so nothing has to be redone. The final model of a run does not change.
+- 2026-12-27 The plan is not part of a run's id: `exp.tuning_grid` and `exp.pilot_rule` say which runs there are, and what one run does is in its other settings. In the hash they always stand with today's values. So a T above 300 or another model size, if Yash asks for one, adds runs and repeats none. Two runs that differ never share an id, because their own T and model size count. `exp.seeds` and `exp.tuning_seeds` still count.
+- 2026-12-27 Engine of the tuning: native, named in `configs/experiments/tuning.yaml`. The plan's default is Flower. The native engine takes about half the time per run with one core for each, and both ended at the same model whenever they were compared (S2, seed 0, before and after the choice). The engine is part of a run's id, so the 324 runs count only for this engine. It does not decide the engine of the later experiments.
+- 2026-12-27 The median bandwidth is rounded to three digits, 87.2 instead of 87.15. A typical station then trains for 382 time units and uploads for 381.8.
+- 2026-12-27 Tuning runs keep the starting values: `configs/experiments/tuning.yaml` names the settings that a freeze changes in `configs/base.yaml`, among them T = 150 and the placeholder bandwidth. The bandwidth only changes round durations, which the tuning does not read. Without this, freezing would turn every finished tuning run into a run of another condition.
+- 2026-12-27 A plan and its failures: a run that fails is repeated once after the others, and an experiment with a run missing is not concluded. A finished run that went on without a station after errors is repeated before it counts. A run may take 2 hours. Default used: as stated (chapter 11, "Running an experiment").
+- 2026-12-27 Trials: an experiment run with `--set` for a setting of the study is marked as a trial and kept out of `results/<name>/`. The engine is not such a setting, because both engines give the same results.

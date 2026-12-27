@@ -30,6 +30,8 @@ def in_git_repo() -> bool:
         "data/raw/records.csv",
         "data/interim/cells.parquet",
         "data/processed/labelled.parquet",
+        "data/variants/0123456789ab/data/raw/workbook",
+        "results/exp1/trial/tables/T-exp1.md",
         "runs/exp1/seed0/config.resolved.yaml",
         "runs/exp1/participation.csv",
         "results/tables/client_characterization.md",
