@@ -1,9 +1,10 @@
 """``ambagai`` command line (Typer).
 
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1) and
-``run`` (M3) and ``validate check2`` (M4) do real work. Every other command exists so that the
-interface is fixed and discoverable: it validates its config options (when it takes any), then exits
-with status 1 and a message naming the milestone that implements it. A stub never exits 0.
+``run`` (M3), ``validate check2`` and ``results report`` (M4) do real work. Every other command
+exists so that the interface is fixed and discoverable: it validates its config options (when it
+takes any), then exits with status 1 and a message naming the milestone that implements it. A stub
+never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
@@ -635,23 +636,56 @@ def results_collect(
     _not_implemented("results collect", "M4")
 
 
-@results_app.command("report", help="Render tables and figures from collected results (M6).")
+@results_app.command(
+    "report", help="Write the tables and figures of an experiment from its finished runs (M4)."
+)
 def results_report(
-    experiment: ExperimentOption = None,
-    out_dir: Annotated[Path | None, typer.Option(help="Where tables and figures go.")] = None,
+    experiment: Annotated[
+        str, typer.Option("--experiment", "-e", help="Experiment name, e.g. exp1.")
+    ],
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    out_dir: Annotated[
+        Path | None,
+        typer.Option(help="Where tables and figures go. Default: results/<experiment>."),
+    ] = None,
+    verbose: VerboseOption = False,
 ) -> None:
-    """Render tables and figures from collected results (M6).
+    """Write the tables and figures of an experiment from its finished runs (M4).
 
-    A stub until M6: it exits with status 1.
+    Trains nothing. Settings that were changed for the runs with ``--set`` have to be given here
+    too, because only runs with exactly these settings are used. Numbers that are not results yet
+    go into a folder ``trial`` and are marked.
 
     Args:
         experiment: experiment name (``--experiment``).
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
         out_dir: where tables and figures go (``--out-dir``).
+        verbose: also show the log on the screen (``--verbose``).
 
     Raises:
-        typer.Exit: always, with ``EXIT_NOT_IMPLEMENTED``.
+        typer.Exit: with ``EXIT_USAGE`` on a config error or for an experiment without a report, or
+            ``EXIT_DATA`` when the finished runs are missing, damaged or cannot be compared.
     """
-    _not_implemented("results report", "M6")
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.config.registry import UnknownOptionError
+    from ambagai.logging.finished_run import FinishedRunError
+    from ambagai.reporting.catalog import REPORTS, read_input, write_report
+    from ambagai.reporting.run_groups import GroupError
+
+    try:
+        REPORTS.validate(experiment)
+    except UnknownOptionError as error:
+        _fail(str(error), EXIT_USAGE)
+    resolved = _resolve(experiment, config, set_)
+    output = out_dir or Path.cwd() / "results" / experiment
+    options = {"experiment": experiment, "config": config, "set": set_, "out_dir": out_dir}
+    errors = (FinishedRunError, GroupError)
+    with _logged(output, "results-report", resolved, options, errors, verbose):
+        data = read_input(experiment, Path.cwd(), config, set_ or [])
+        for path in write_report(experiment, output, data):
+            typer.echo(f"wrote {path}")
 
 
 def _validate_command(check: str, milestone: str) -> Callable[..., None]:
