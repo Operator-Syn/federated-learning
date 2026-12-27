@@ -133,6 +133,21 @@ def test_hash_stable_and_sensitive() -> None:
     )
 
 
+def test_another_plan_gives_no_run_another_id() -> None:
+    """Which runs there are does not change what one of them does. Everything else of it counts."""
+    longer = "exp.pilot_rule.rounds_to_try=[150, 200, 300, 400]"
+    sizes = "exp.tuning_grid={lstm_hidden: [8]}"
+    assert load_config(overrides=[longer, sizes]).config_hash() == load_config().config_hash()
+    ids = {load_config(overrides=[text]).config_hash() for text in ("fl.T=400", "exp.seeds=[1]")}
+    assert len(ids | {load_config().config_hash()}) == 3
+
+
+def test_the_finished_tuning_runs_keep_their_ids() -> None:
+    """The first of the 324 runs of Dec 27, 2026. Another id would mean to do them all again."""
+    one = ["model.mlp.hidden=[32, 16]", "train.local_epochs=1", "train.lr=0.1"]
+    assert load_config("tuning", overrides=one).condition_id() == "baseline_fedavg_S0_K10_e2e60403"
+
+
 def test_canonical_json_sorted_keys() -> None:
     text = load_config().canonical_json()
     assert " " not in text.split('"data"')[0]
