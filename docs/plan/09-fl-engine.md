@@ -109,6 +109,22 @@ Yash, Dec 27: "Don't forget to implement check pointing so stations can seamless
 point that they have". A station saves a point after every epoch, and the second try goes on from the last one. With
 E = 5 and a failure in epoch 4, the second try trains epochs 4 and 5 only.
 
+```mermaid
+flowchart TD
+    start(["Station gets the global model"]) --> look{"Saved point with<br/>the same key?"}
+    look -- "none, or refused<br/>(the log says why)" --> first["Start at epoch 1"]
+    look -- "yes, after epoch e" --> later["Take back weights, momentum,<br/>random states and losses;<br/>go on with epoch e + 1"]
+    first --> epoch["Train one epoch"]
+    later --> epoch
+    epoch -- "worked" --> save["Save a point"]
+    save --> more{"Epochs left?"}
+    more -- "yes" --> epoch
+    more -- "no" --> answer(["Send the update,<br/>delete the point"])
+    epoch -- "error, dead process<br/>or no answer" --> tries{"First try?"}
+    tries -- "yes: note the failure" --> look
+    tries -- "no: note the failure" --> skip(["Round goes on<br/>without the station"])
+```
+
 | Module | Job |
 |---|---|
 | `checkpoints/point_file.py` | the file format of a saved point: whole and exact, or refused |
@@ -140,6 +156,42 @@ A run saves a point after every 10 rounds (`log.save_every`), after the last one
 (Ctrl+C, the system's stop signal, an error). Starting the same run again goes on from there: after a stop in good order
 with the round that was going on, and after a power cut or a kill with the round after the last point. This holds for
 `ambagai run` and for `ambagai exp`, on both engines and on Windows.
+
+```mermaid
+flowchart TD
+    start(["ambagai run or ambagai exp"]) --> done{"Finished folder<br/>seed_k there?"}
+    done -- "yes" --> nothing(["A plan skips it,<br/>ambagai run refuses"])
+    done -- "no" --> prepare["Work in unfinished_seed_k;<br/>prepare data, availability, times<br/>and first model from the seed"]
+    prepare --> newest{"Newest saved point:<br/>whole, and from the same<br/>settings, seed, data and code?"}
+    newest -- "no: the log says why" --> older{"The point before it?"}
+    older -- "no" --> one["Start at round 1"]
+    older -- "yes" --> goon
+    newest -- "yes, after round t" --> goon["Take back model, random streams,<br/>mechanism and rows of rounds 1 to t;<br/>go on with round t + 1"]
+    one --> round["Play one round"]
+    goon --> round
+    round --> due{"10th round<br/>or the last?"}
+    due -- "yes" --> save["Save a point,<br/>keep the two newest"]
+    due -- "no" --> left{"Rounds left?"}
+    save --> left
+    left -- "yes" --> round
+    left -- "no" --> finish(["Score, write the files,<br/>delete the points,<br/>take the name seed_k"])
+    round -. "Ctrl+C, stop signal or error:<br/>save the last whole round" .-> stopped(["Stopped: the same<br/>command goes on"])
+    round -. "power cut or kill:<br/>nothing more is saved" .-> stopped
+    stopped -.-> start
+```
+
+To trace a step, from the picture to the code, the log and the test:
+
+| Step | Code | In the log | Test |
+|---|---|---|---|
+| save a point | `RunPoints._after_round` | `point_saved`, or `point_not_saved` when the disk refuses | `test_the_log_tells_the_whole_story` |
+| save when stopped | `RunPoints.saved_when_stopped` | `point_saved` with the reason, then `stopped` | `test_a_run_stopped_in_any_round_plays_only_the_rounds_that_are_left` |
+| choose a point | `RunPoints.open_book`, `check_identity` | `point_refused` with the reason | `test_a_damaged_point_is_refused_and_the_one_before_it_is_used` |
+| go on | `go_to` in `engine/saved_run.py` | `run_continued`, and `continued` in `provenance.json` | `test_a_run_whose_power_is_cut_goes_on_from_the_last_point` |
+| play only what is left | `RoundBook.rounds_left` | `round_finished`, each round once in the tables | `test_a_run_stopped_after_its_last_round_plays_none_again` |
+| finish | `RunFolder.finish` | `command_finished` | `test_saved_points_outlast_a_stop_and_go_when_the_run_is_finished` |
+
+The tests are in `tests/test_engine_run_points.py`, the last one in `tests/test_logging_run_folder.py`.
 
 | Module | Job |
 |---|---|
