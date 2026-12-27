@@ -44,6 +44,34 @@ is exact on the same machine and library versions; another processor or torch ve
 
 ## The rounds, shared by both engines
 
+### Two engines, one result
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    BEFORE["Same start for both: data, outages,<br/>speeds, first model<br/>engine/simulation.py"]
+    OPEN["Pick the stations of the round<br/>open_round"]
+    NATIVE["native: trains them one after<br/>another, in one program<br/>engine/native.py"]
+    FLOWER["flower: trains them side by side,<br/>in worker programs<br/>engine/flower/"]
+    CLOSE["Average in the order they were<br/>picked, score, log: close_round"]
+    AFTER["Test score once, run folder<br/>engine/run.py"]
+
+    BEFORE --> OPEN
+    OPEN -->|"engine.name: native"| NATIVE
+    OPEN -->|"engine.name: flower"| FLOWER
+    NATIVE --> CLOSE
+    FLOWER --> CLOSE
+    CLOSE -->|"next round"| OPEN
+    CLOSE -->|"after round T"| AFTER
+```
+
+The two engines differ only in the middle row. They end at the same model because everything around that row is one
+piece of code, a station trains with the same function (`training/local.py`) and the same random numbers for its seed,
+station and round, and the models are averaged in the order of the selection and not in the order in which they come
+in. Flower is the default for all experiments (Yash, Dec 27).
+
+### Which module does what
+
 | Module | Job |
 |---|---|
 | `engine/launch.py` | picks the engine named in `engine.name` and the run folder |
