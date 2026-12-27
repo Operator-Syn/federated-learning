@@ -106,6 +106,7 @@ def check_nbstripout(interpreter: Path, script: Path) -> None:
 
 
 def main() -> int:
+    """Set up the notebook filter in this clone and return the exit status."""
     root = repo_root()
     script = root / WRAPPER
     if not script.is_file():
