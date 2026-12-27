@@ -120,7 +120,7 @@ def is_done(job: PooledJob, data_hashes: Mapping[str, str]) -> bool:
         record = read_pooled(job.folder)
     except (OSError, ValueError):
         return False
-    has_all = all(MEASURES <= one.keys() for one in record.get("curve", [{}]))
+    has_all = all(one.keys() >= MEASURES for one in record.get("curve", [{}]))
     return has_all and record.get("data_manifests") == dict(data_hashes)
 
 
