@@ -21,6 +21,7 @@ ambagai/                      # Python package (name is a suggestion)
   models/       MLP, LSTM (registry), parameter (de)serialization, model size B
   training/     local trainer (SGD, class-weighted CE), centralized trainer, class weights
   selection/    baseline, f3ast, rbcs_f, e3cs, participation floor wrapper, aggregators
+  checkpoints/  the file format of a saved point, from which stopped work goes on
   engine/       shared round steps, the Flower engine (default) and the native one (reference)
   metrics/      participation, balanced accuracy (overall, per station, per tier), time to threshold, round duration
   stats/        mean and 95% CI, Wilcoxon signed-rank, Holm correction, robustness check
