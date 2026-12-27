@@ -612,7 +612,7 @@ def exp(
     if name not in EXPERIMENTS:
         _not_implemented(f"exp {name}", "M6 to M8")
     overrides, root = set_ or [], Path.cwd()
-    if freeze and why_trial(overrides):
+    if freeze and why_trial(name, overrides):
         _fail("--freeze does not go with a changed setting (--set)", EXIT_USAGE)
     try:
         if dry_run:
