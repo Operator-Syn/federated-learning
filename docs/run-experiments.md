@@ -79,8 +79,10 @@ uv run ambagai exp exp1 --dry-run
 Press Ctrl+C once and wait a few seconds. To go on, give the same command as in step 2 again.
 
 A finished run is never lost and never done twice. That also holds after a crash, an empty battery or a closed terminal.
-A run that was in the middle starts again from its first round, which costs at most a minute or two for each run
-that was going.
+A run that was in the middle goes on too. After Ctrl+C it goes on with the round it was in. After a crash or an empty
+battery it goes on from its last saved point, so it does at most ten rounds again, which takes a few seconds. The
+results are the same as without a stop. If you pull new code or build other data in between, such a run starts from its
+first round, and its log says why.
 
 ## 5. What the messages mean
 
