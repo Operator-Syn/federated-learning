@@ -111,6 +111,12 @@ def test_a_wrong_setting_leaves_both_files_alone(
     assert [path.read_bytes() for path in files] == before
 
 
+def test_the_new_file_is_read_back_before_it_is_used() -> None:
+    """YAML takes the second of two equal keys, so changing the first one changes nothing."""
+    with pytest.raises(FreezeError, match="more than the chosen settings"):
+        replace_settings("train:\n  lr: 0.01\n  lr: 0.02\n", {"train.lr": 0.1})
+
+
 @pytest.mark.parametrize("line", ["train: {lr: 0.01}\n", "other: 1\n", "train:\n  lr:\n"])
 def test_a_file_in_another_form_is_not_guessed_at(line: str) -> None:
     with pytest.raises(PlanError, match="base.yaml"):
