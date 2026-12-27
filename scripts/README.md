@@ -33,7 +33,8 @@ make help      # list every target, generated from the Makefile's own comments
 | `make literature-check` | fails when the method logs disagree with the stored search responses, or a held PDF has no row | in `make check` |
 | `make literature-figure` | rebuilds `literature-flow.svg` from the method logs; the check fails when the figure's counts disagree with them | after any log changes |
 | `make literature-match` | checks every included work against the DOI registries and OpenAlex, rewriting `05-openalex-match.csv`; needs network access | after the bibliography changes |
-| `make check` | `lint` + `typecheck` + `test` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` | the pre-commit gate, by hand |
+| `make map-check` | fails when a tracked file is missing from `.agents/skills/onboarding/references/repository-map.md`, or the map names one that is gone | after adding, renaming or removing a file, and in `make check` |
+| `make check` | `lint` + `typecheck` + `test` + `selftest` + `spec-check` + `spec-audit` + `notebooks` + `literature-check` + `map-check` | the pre-commit gate, by hand |
 | `make clean` | removes the spec PDF, LaTeX auxiliaries, ruff/pytest caches and `__pycache__` | when the tree looks cluttered |
 
 The target list is generated from the `##` comments in the root `Makefile`, so the comments *are* the

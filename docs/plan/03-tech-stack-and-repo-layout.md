@@ -81,8 +81,8 @@ thesis-fl-sim/
     models/       base.py inputs.py mlp.py lstm.py build.py torch_seed.py params.py
     training/     prepared.py stations.py examples.py class_weights.py loss_divisors.py sgd.py local.py centralized.py predict.py
     selection/    base.py baseline.py f3ast.py rbcs_f.py e3cs.py floor.py aggregators.py
-    engine/       launch.py simulation.py round_steps.py run.py native.py flower_adapter.py flower/ conditions.py rounds.py updates.py evaluate.py determinism.py seeds.py
-    metrics/      participation.py balanced_accuracy.py threshold.py tau_file.py duration.py
+    engine/       launch.py simulation.py round_steps.py run.py native.py flower_adapter.py flower/ conditions.py rounds.py updates.py evaluate.py measures.py determinism.py seeds.py
+    metrics/      participation.py balanced_accuracy.py station_scores.py tier_means.py threshold.py tau_file.py duration.py
     stats/        ci.py wilcoxon.py holm.py robustness.py
     experiments/  planner.py catalog.py runner.py run_state.py processes.py data_variants.py scores.py bandwidth.py freeze.py plan_events.py
                   tuning.py pilot.py validation.py exp1.py exp2.py exp3.py sensitivity.py

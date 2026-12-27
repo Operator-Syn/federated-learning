@@ -354,3 +354,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept them.
 - **Decided by:** recorded for Yash; the go-ahead for the next milestones is of Dec 26
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`; the report is rebuilt with one command in about 8 seconds
+
+## 2026-12-27: Validation check 2 notices stations that go offline together (M4)
+
+- **Date:** 2026-12-27
+- **Decision:** Check 2 also compares the spread of the number of stations online with that of independent stations, within 5%. Two more generators that are wrong on purpose have to be rejected, twelve in all. A check with other settings or another seed than the study's is a trial, says so, and writes to `check2_trial.*`.
+- **Why:** the review of the check found that a generator with one shared draw for all stations passed it. A shared outage would change the experiments a lot. It also found that a check with wider limits replaced the real report.
+- **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The largest difference in spread is 0.9% (S4 at 0.1).
+- **Assumed:** the limit of 5% (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept it together with the rest of the rule.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`, and 40 seeds of four scenarios

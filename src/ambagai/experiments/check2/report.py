@@ -1,13 +1,14 @@
 """Write the report, the table and the figure of validation check 2.
 
 ``check2.md`` is for a reader, ``check2.csv`` has one row per station and scenario, and
-``check2.png`` shows both. None of them has a time in it, so the same seed and settings give the
-same files.
+``check2.png`` shows both; a trial has ``_trial`` in the names. None of them has a time in it, so
+the same seed and settings give the same files.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
 
@@ -17,13 +18,41 @@ from ambagai.config.schema import ResolvedConfig, ValidationConfig
 from ambagai.experiments.check2.figure import draw_figure
 from ambagai.experiments.check2.measure import Measured, follows_original_rule, is_accepted
 from ambagai.experiments.check2.wrong import Rejection
-from ambagai.experiments.validation import Rule, rules_table, verdict_word, write_report
+from ambagai.experiments.validation import (
+    Rule,
+    file_stem,
+    rules_table,
+    trial_sentence,
+    verdict_word,
+    write_report,
+)
 from ambagai.logging.whole_files import write_whole
 
-REPORT, TABLE, FIGURE = "check2.md", "check2.csv", "check2.png"
+CHECK = "check2"
 
 # The text of the report, with a {name} for every number and table.
 TEMPLATE = "report_template.md"
+
+
+@dataclass(frozen=True)
+class Findings:
+    """Everything the report is made from.
+
+    Attributes:
+        config: the check's config.
+        seed: the seed.
+        rules: the rules with their outcomes.
+        measured: every condition, at least one.
+        rejections: how the wrong generators were judged.
+        trial: what makes this check a trial; empty for the real one.
+    """
+
+    config: ResolvedConfig
+    seed: int
+    rules: Sequence[Rule]
+    measured: Sequence[Measured]
+    rejections: Sequence[Rejection]
+    trial: Sequence[str] = ()
 
 
 def _share_text(value: float) -> str:
@@ -41,6 +70,10 @@ def _scenario_rows(measured: Sequence[Measured]) -> pd.DataFrame:
                 f"{m.stations['inside'].sum()}/{len(m.stations)}" for m in measured
             ],
             "Largest gap": [_share_text(m.stations["gap"].abs().max()) for m in measured],
+            "Online per round": [
+                f"{m.stations['observed'].sum():.1f} ± {m.spread.observed:.2f}" for m in measured
+            ],
+            "Independent": [f"± {m.spread.expected:.2f}" for m in measured],
             "Result": [verdict_word(is_accepted(m)) for m in measured],
             "Outside own 99% interval": [
                 f"{(~m.stations['inside_interval']).sum()}/{len(m.stations)}" for m in measured
@@ -83,6 +116,7 @@ def _wrong_rows(rejections: Sequence[Rejection]) -> pd.DataFrame:
             "Stations outside": [(~r.measured.stations["inside"]).sum() for r in rejections],
             "Tiers outside": [(~r.measured.tiers["inside"]).sum() for r in rejections],
             "Outages outside": [(~r.measured.tiers["outage_inside"]).sum() for r in rejections],
+            "Spread": ["inside" if r.measured.spread.inside else "outside" for r in rejections],
             "Result": ["rejected" if r.caught else "ACCEPTED" for r in rejections],
         }
     )
@@ -104,34 +138,27 @@ def _sticky_example(limits: ValidationConfig, stickiness: float) -> str:
     )
 
 
-def report_text(
-    config: ResolvedConfig,
-    seed: int,
-    rules: Sequence[Rule],
-    measured: Sequence[Measured],
-    rejections: Sequence[Rejection],
-) -> str:
+def report_text(findings: Findings, figure: str) -> str:
     """Write the whole report.
 
     Args:
-        config: the check's config.
-        seed: the seed.
-        rules: the rules with their outcomes.
-        measured: every condition, at least one.
-        rejections: how the wrong generators were judged.
+        findings: the findings.
+        figure: the figure's file name.
 
     Returns:
         Markdown.
     """
+    config, measured = findings.config, findings.measured
     limits, n_stations = config.validation, len(measured[0].stations)
     example_error = (0.25 / limits.check2_rounds) ** 0.5
     template = resources.files(__package__).joinpath(TEMPLATE).read_text(encoding="utf-8")
     return template.format(
-        verdict=verdict_word(all(rule.passed for rule in rules)),
-        seed=seed,
+        verdict=verdict_word(all(rule.passed for rule in findings.rules)),
+        trial=trial_sentence(findings.trial),
+        seed=findings.seed,
         conditions=len(measured),
         n_stations=n_stations,
-        rules=rules_table(rules),
+        rules=rules_table(findings.rules),
         rounds=limits.check2_rounds,
         example_error=example_error,
         station_limit=limits.check2_station_limit,
@@ -140,38 +167,30 @@ def report_text(
         scenarios=_table(_scenario_rows(measured)),
         tier_limit=limits.check2_tier_limit,
         outage=100 * limits.check2_outage_tolerance,
+        spread=100 * limits.check2_spread_tolerance,
         all_inside=100 * 0.99**n_stations,
         tiers=_table(_tier_rows(measured)),
-        wrong=_table(_wrong_rows(rejections)),
-        figure=FIGURE,
+        wrong=_table(_wrong_rows(findings.rejections)),
+        figure=figure,
     )
 
 
-def write_files(
-    folder: Path,
-    config: ResolvedConfig,
-    seed: int,
-    rules: Sequence[Rule],
-    measured: Sequence[Measured],
-    rejections: Sequence[Rejection],
-) -> tuple[Path, ...]:
-    """Write the three files, replacing those of an earlier check.
+def write_files(folder: Path, findings: Findings) -> tuple[Path, ...]:
+    """Write the three files, replacing those of an earlier check of the same kind.
 
     Args:
         folder: ``results/validation``.
-        config: the check's config.
-        seed: the seed.
-        rules: the rules with their outcomes.
-        measured: every condition, at least one.
-        rejections: how the wrong generators were judged.
+        findings: the findings.
 
     Returns:
         The report, the table and the figure.
     """
-    stations = stack_stations(measured)
-    report = write_report(folder / REPORT, report_text(config, seed, rules, measured, rejections))
-    table = write_report(folder / TABLE, stations.to_csv(index=False, lineterminator="\n"))
-    figure = folder / FIGURE
+    stem = file_stem(CHECK, findings.trial)
+    stations = stack_stations(findings.measured)
+    figure = folder / f"{stem}.png"
+    report = write_report(folder / f"{stem}.md", report_text(findings, figure.name))
+    csv = stations.to_csv(index=False, lineterminator="\n")
+    table = write_report(folder / f"{stem}.csv", csv)
     write_whole(figure, draw_figure(stations))
     return report, table, figure
 

@@ -1,8 +1,8 @@
 """The run-level results in ``summary.json`` (plan chapter 10, "Run-level summary fields").
 
-Every field of chapter 10 is in the file from the start. A field nobody has computed is null, so a
-reader can tell "not computed" from "forgotten". M3 fills what a run knows by itself; the metrics of
-M4 (T-MET-06) and the floor fields of M5 fill the rest.
+Every field of chapter 10 is in the file. A field without a value is null, and only those in
+:data:`MAY_BE_EMPTY` can be: an engine calls :func:`empty_metrics` before it writes the file, so a
+measure that somebody forgot stops the run instead of looking like one that does not apply.
 """
 
 from __future__ import annotations
@@ -43,15 +43,20 @@ METRIC_FIELDS = (
     "overall_val_ba_final",
     "val_ba_curve",
     "per_class_recall",
+    "test_confusion",
     "station_test_ba",
     "station_ba_flags",
     "tier_mean_ba",
+    "tier_gap_ba",
+    "tier_n_flagged",
+    "tier_recall",
     "lowest10_mean_ba",
     "u",
     "min_u",
     "n_below_target",
     "n_below_rho",
     "tier_mean_u",
+    "sd_u",
     "jain_u",
     "selection_rate",
     "floor_slot_share",
@@ -61,6 +66,17 @@ METRIC_FIELDS = (
     "mean_round_duration",
     "total_time",
 )
+
+# The metrics that a finished run may leave empty, and why. Any other empty one is a mistake.
+MAY_BE_EMPTY = {
+    "tier_gap_ba": "the high or the low tier has no station with test rows",
+    "jain_u": "no station was ever part of the average",
+    "n_below_rho": "no participation floor is in force",
+    "floor_slot_share": "no participation floor is in force",
+    "floor_violations": "validation check 3 counts them (M5)",
+    "time_to_tau": "tau is made from the finished S0 runs, so the analysis works this out",
+    "reached_tau": "tau is made from the finished S0 runs, so the analysis works this out",
+}
 
 
 class SummaryError(ValueError):
@@ -148,6 +164,25 @@ def _check_names(names: Collection[str]) -> None:
             f"unknown summary fields {unknown}; the run is from a newer version, or a name was "
             "mistyped"
         )
+
+
+def empty_metrics(metrics: Mapping[str, object]) -> dict[str, str]:
+    """List the metrics of a finished run that have no value, each with the reason.
+
+    Args:
+        metrics: the metrics an engine worked out.
+
+    Returns:
+        Field name to reason, from :data:`MAY_BE_EMPTY`.
+
+    Raises:
+        SummaryError: when a metric that every run has is missing.
+    """
+    empty = [name for name in METRIC_FIELDS if metrics.get(name) is None]
+    forgotten = [name for name in empty if name not in MAY_BE_EMPTY]
+    if forgotten:
+        raise SummaryError(f"the run did not work out {', '.join(forgotten)}")
+    return {name: MAY_BE_EMPTY[name] for name in empty}
 
 
 def write_summary(run_dir: Path, summary: RunSummary) -> Path:

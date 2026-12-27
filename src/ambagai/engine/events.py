@@ -11,8 +11,11 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
+import numpy as np
+
+from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.events import log_event
 from ambagai.logging.round_record import (
     RoundRecord,
@@ -23,6 +26,9 @@ from ambagai.logging.round_record import (
     unreachable_stations,
 )
 from ambagai.logging.runlog import RunLog
+from ambagai.metrics.duration import summarize_durations
+from ambagai.metrics.participation import stations_below
+from ambagai.metrics.station_scores import lowest_stations
 from ambagai.models.params import Params, params_hash
 
 if TYPE_CHECKING:
@@ -170,7 +176,64 @@ def log_scores(validation: ValidationScores, test: TestScores) -> None:
         f"final model: test balanced accuracy {test.ba:.3f}, validation {validation.ba:.3f}",
         test_ba=test.ba,
         test_recalls=test.recalls,
+        test_confusion=test.confusion,
         test_ba_by_station=test.station_ba,
+        test_confusion_by_station=test.station_confusion,
         levels_missing_at_station=test.station_missing,
         validation=asdict(validation),
     )
+
+
+# ----------------------------------------------------------------------------------- the measures
+# The values of single stations are in ``final_model_scored`` and in ``summary.json`` already.
+_BY_STATION = ("u", "selection_rate", "station_test_ba", "station_ba_flags")
+
+
+def _tier_text(means: Mapping[str, float | None]) -> str:
+    """Say the three tier means: ``high 0.203, medium 0.156, low 0.103``."""
+    return ", ".join(
+        f"{tier} {'none' if mean is None else format(mean, '.3f')}" for tier, mean in means.items()
+    )
+
+
+def _warn_nobody_took_part(rates: Sequence[float]) -> None:
+    """Warn when no update was averaged in the whole run, so the model is still the first one."""
+    if any(rates):
+        return
+    log_event(
+        _LOG,
+        "nobody_ever_took_part",
+        "no station was part of the average in any round, so the final model is the untrained "
+        "first one and its scores say nothing about training",
+        level=logging.WARNING,
+    )
+
+
+def log_measures(
+    measures: Mapping[str, Any], empty: Mapping[str, str], config: ResolvedConfig, rounds: RunLog
+) -> None:
+    """Log the measures of the run and which stations are behind the lowest ones.
+
+    Args:
+        measures: the chapter 10 fields that were worked out.
+        empty: the fields without a value, each with the reason.
+        config: the run's config, for the limits that were used.
+        rounds: the finished rounds.
+    """
+    rates, target = np.asarray(measures["u"]), config.exp2.participation_target
+    below, share = stations_below(rates, target), config.metrics.lowest_station_share
+    log_event(
+        _LOG,
+        "run_measured",
+        f"lowest participation rate {measures['min_u']:.3f}; {len(below)} of {len(rates)} "
+        f"stations below {target:g}; participation by tier: {_tier_text(measures['tier_mean_u'])}; "
+        f"station scores by tier: {_tier_text(measures['tier_mean_ba'])}",
+        participation_target=target,
+        stations_with_lowest_participation=np.flatnonzero(rates == rates.min()),
+        stations_below_target=below,
+        stations_with_lowest_scores=lowest_stations(measures["station_test_ba"], share),
+        durations=asdict(summarize_durations(rounds.column("duration"), rounds.facts.deadline)),
+        **{name: value for name, value in measures.items() if name not in _BY_STATION},
+        left_empty=dict(empty),
+    )
+    _warn_nobody_took_part(measures["u"])

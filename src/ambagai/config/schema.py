@@ -714,6 +714,12 @@ class ValidationConfig(_Section):
     check2_outage_tolerance: float = Field(
         default=0.10, gt=0, lt=1, description="how far a tier's mean outage may be off, of L"
     )
+    check2_spread_tolerance: float = Field(
+        default=0.05,
+        gt=0,
+        lt=1,
+        description="how far the spread of the number online may be off, of its expected spread",
+    )
 
 
 # --------------------------------------------------------------------------- engine and log

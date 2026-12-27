@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -101,6 +101,24 @@ class RunLog:
             recovered=self._n_trainings_failed - self._n_skipped,
             skipped=self._n_skipped,
         )
+
+    def column(self, name: str) -> list[Any]:
+        """Return one column of ``rounds.parquet`` so far.
+
+        The measures of a run take their numbers from here and those of a finished run from the
+        file, so both go through the same functions.
+
+        Args:
+            name: a column of :data:`ambagai.logging.schemas.ROUNDS`.
+
+        Returns:
+            One value per round.
+
+        Raises:
+            KeyError: when there is no such column.
+        """
+        ROUNDS.field(name)
+        return [row[name] for row in self._rounds]
 
     def reasons_by_station(self) -> dict[str, list[int]]:
         """Count, for every station, how often each outcome followed its selection.

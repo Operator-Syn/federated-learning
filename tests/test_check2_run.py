@@ -16,11 +16,18 @@ from typer.testing import CliRunner
 from ambagai.availability.markov import MarkovOutages
 from ambagai.availability.scenarios import S2, S3, IndependentDraws
 from ambagai.cli import EXIT_CHECK_FAILED, EXIT_DATA, app
+from ambagai.config.loader import load_config
 from ambagai.config.registry import SCENARIOS
 from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.check2.assigned import Assigned
 from ambagai.experiments.check2.run import run_check2
-from ambagai.experiments.check2.wrong import WrongGenerator, wrong_generators
-from ambagai.experiments.validation import CheckResult, validation_folder
+from ambagai.experiments.check2.wrong import (
+    FallingChances,
+    SharedDraws,
+    WrongGenerator,
+    wrong_generators,
+)
+from ambagai.experiments.validation import CheckResult, trial_reasons, validation_folder
 from ambagai.logging.log_files import EVENTS_FILE
 from ambagai.logging.read_events import read_events
 from tests.small_dataset import data_overrides, small_config
@@ -56,7 +63,7 @@ def break_scenario() -> Iterator[Callable[[str, str], None]]:
 # ------------------------------------------------------------------------- the simulator as it is
 def test_the_real_simulator_passes_every_rule(finished: CheckResult) -> None:
     assert finished.passed, [rule for rule in finished.rules if not rule.passed]
-    assert len(finished.rules) == 5
+    assert len(finished.rules) == 6
 
 
 def test_the_table_has_every_station_of_every_scenario(finished: CheckResult) -> None:
@@ -82,6 +89,41 @@ def test_the_same_seed_gives_the_same_files(finished: CheckResult, small_dataset
     assert [path.read_bytes() for path in again.files] == before
 
 
+# ----------------------------------------------------------------------------------------- trials
+def test_the_studys_own_settings_are_no_trial() -> None:
+    config = load_config(experiment="validation_check2")
+    assert trial_reasons("check2", config, [0], [0]) == []
+
+
+@pytest.mark.parametrize(
+    ("setting", "reasons"),
+    [
+        ("exp3.scenarios=[S2]", ["exp3.scenarios"]),
+        ("validation.check2_station_limit=5", ["validation.check2_station_limit"]),
+        ("validation.check1_ba_tolerance=0.1", []),  # the limit of the other check
+        ("engine.name=native", []),  # both engines give the same results
+        ("log.level=DEBUG", []),
+    ],
+)
+def test_a_changed_setting_makes_a_trial(setting: str, reasons: list[str]) -> None:
+    config = load_config(experiment="validation_check2", overrides=[setting])
+    assert trial_reasons("check2", config, [0], [0]) == reasons
+
+
+def test_another_seed_makes_a_trial() -> None:
+    config = load_config(experiment="validation_check2")
+    assert trial_reasons("check2", config, [7], [0]) == ["seeds"]
+
+
+def test_a_trial_says_so_and_leaves_the_real_report_alone(finished: CheckResult) -> None:
+    """The made-up dataset is a changed setting, so every check of this file is a trial."""
+    assert [path.name for path in finished.files] == [
+        "check2_trial.md", "check2_trial.csv", "check2_trial.png",
+    ]  # fmt: skip
+    text = finished.files[0].read_text(encoding="utf-8")
+    assert "This is a trial, not the result of the study" in text and "`data.raw_dir`" in text
+
+
 # ------------------------------------------------------------------------------ broken simulators
 def low_tier_as_medium(config: ResolvedConfig, tiers: tuple[str, ...]) -> IndependentDraws:
     """S2 that treats the low tier like the medium one, and says so in its own chances."""
@@ -91,6 +133,11 @@ def low_tier_as_medium(config: ResolvedConfig, tiers: tuple[str, ...]) -> Indepe
 def forgets_the_outages(config: ResolvedConfig, tiers: tuple[str, ...]) -> IndependentDraws:
     """S3 with the right averages but independent rounds."""
     return IndependentDraws(S3(config, tiers).probabilities)
+
+
+def shares_its_draws(config: ResolvedConfig, tiers: tuple[str, ...]) -> SharedDraws:
+    """S2 in which, now and then, all stations are online or offline together."""
+    return SharedDraws(Assigned(tiers, S2(config, tiers).probabilities, 0.0))
 
 
 class Swapped(MarkovOutages):
@@ -111,6 +158,7 @@ def mixes_up_the_chances(config: ResolvedConfig, tiers: tuple[str, ...]) -> Swap
     ("scenario", "broken", "failing"),
     [
         ("S2", "low_tier_as_medium", "The simulator assigns the chances of Table 3.2"),
+        ("S2", "shares_its_draws", "The number of stations online spreads as if no station"),
         ("S3", "forgets_the_outages", "Each tier's outages last as long as Eq 3.5 says"),
         ("S3", "mixes_up_the_chances", "Each station's observed share is close"),
     ],
@@ -137,25 +185,26 @@ def test_a_check_that_accepts_everything_fails(small_dataset: Path) -> None:
         "validation.check2_station_limit=1000",
         "validation.check2_tier_limit=0.9",
         "validation.check2_outage_tolerance=0.99",
+        "validation.check2_spread_tolerance=0.99",
     )
     result = run_check2(wide, 0, small_dataset)
-    assert [rule.passed for rule in result.rules] == [True, True, True, True, False]
+    assert [rule.passed for rule in result.rules] == [True, True, True, True, True, False]
     assert "accepted: " in result.rules[-1].found
 
 
 def test_every_wrong_generator_differs_from_the_right_one(small_dataset: Path) -> None:
-    """Chances stay between 0 and 1, and only a scenario with long outages has all five."""
-    from ambagai.experiments.check2.assigned import Assigned
-
+    """Chances stay between 0 and 1, and only a scenario with long outages has all seven."""
     tiers = ("high",) * 16 + ("medium",) * 15 + ("low",) * 16
     chances = np.array([0.878] * 16 + [0.791] * 15 + [0.469] * 16)
 
     def differs(wrong: WrongGenerator) -> bool:
+        if isinstance(wrong.model, SharedDraws | FallingChances):
+            return True  # its chances are right on average, which is why it is hard to notice
         other = getattr(wrong.model, "stickiness", 0.0)
         same_chances = np.array_equal(wrong.model.assigned_probability(), chances)
         return not same_chances or other != wrong.assigned.stickiness
 
-    for stickiness, number in ((0.0, 3), (0.9, 5)):
+    for stickiness, number in ((0.0, 5), (0.9, 7)):
         wrong = wrong_generators("S", Assigned(tiers, chances, stickiness))
         assert len(wrong) == number and all(differs(one) for one in wrong)
         for one in wrong:

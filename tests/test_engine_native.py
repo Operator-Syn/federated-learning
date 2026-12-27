@@ -74,7 +74,7 @@ def test_a_run_writes_its_whole_folder(small_dataset: Path, tmp_path: Path, mode
     assert written["overall_val_ba_final"] == rounds["val_ba"].iloc[-1]
     assert written["total_time"] == pytest.approx(rounds["duration"].sum())
     assert len(written["station_test_ba"]) == 47
-    assert written["min_u"] is None  # M4 fills the participation fields
+    assert len(written["u"]) == 47 and written["min_u"] == min(written["u"])
 
 
 def test_the_noise_files_are_written_and_late_updates_dropped(

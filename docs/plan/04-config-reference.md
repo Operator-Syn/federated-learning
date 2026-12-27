@@ -194,7 +194,8 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 ## validation (limits of checks 1 and 2, Ch3 3.5.5)
 
 They decide how a check judges finished numbers and change no run, so they are not part of the config hash.
-The log of each check records the values it used.
+The log of each check records the values it used. A check with other settings than those in `configs/` is a trial:
+its report says so and its files are named `check2_trial.*`, so it never replaces the real one.
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
@@ -203,6 +204,7 @@ The log of each check records the values it used.
 | `validation.check2_station_limit` | `3.9` standard errors | number > 0 | `ASSUMPTION` (see 15) |
 | `validation.check2_tier_limit` | `0.01` | 0 to 1 | `ASSUMPTION` (chapter 11) |
 | `validation.check2_outage_tolerance` | `0.10` of L | 0 to 1 | `ASSUMPTION` (chapter 11) |
+| `validation.check2_spread_tolerance` | `0.05` of the spread of independent stations | 0 to 1 | `ASSUMPTION` (see 15) |
 
 ## engine, logging, reproducibility
 
