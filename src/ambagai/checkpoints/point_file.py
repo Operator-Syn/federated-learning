@@ -151,17 +151,18 @@ def unpack_point(data: bytes) -> PointContent:
 
 
 # ------------------------------------------------------------------------------------ as a file
-def write_point(path: Path, content: PointContent) -> None:
+def write_point(path: Path, content: PointContent, durable: bool = False) -> None:
     """Write a point, completely or not at all, in place of an older one.
 
     Args:
         path: the file; its folder must exist.
         content: the point.
+        durable: wait until the disk has it, so that it is there after a power cut.
 
     Raises:
         OSError: when the disk refuses. An older file is still there then.
     """
-    write_whole(path, pack_point(content))
+    write_whole(path, pack_point(content), durable)
 
 
 def read_point(path: Path) -> PointContent | None:
