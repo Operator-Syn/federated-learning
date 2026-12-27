@@ -139,6 +139,20 @@ Then keep two things:
 If something went wrong, the newest folder in `runs/exp1/logs/` has the story: `log.txt` to read and `events.jsonl` with the
 details. A single run has the same two files in its own folder.
 
+## The two validation checks
+
+They show that the simulation works before the experiments are compared. With the data built as in step 1:
+
+```bash
+uv run ambagai validate check1
+uv run ambagai validate check2
+```
+
+Check 1 compares training over the stations with training on all records together. It does 10 runs on Flower and 10
+trainings without stations, about 9 minutes on the cloud computer with four at a time. Add `--seed 0` for a small version
+of about 3 minutes. It can be stopped and started again like an experiment. Check 2 only draws who is online and takes
+about 10 seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
+
 ## The other experiments
 
 `exp1` is the first that is ready. The later ones will use the same commands with their own names.
