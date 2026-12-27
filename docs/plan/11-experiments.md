@@ -46,7 +46,7 @@ The exit status is 0 when the experiment is concluded, 5 when it is not finished
   window {3, 6}. 108 combinations, 324 runs. Rule, ties and how to read small differences: chapter 08, "Tuning".
 - Choose by mean final overall validation BA. Freeze the result into `configs/base.yaml` and record it in
   `docs/decisions.md`. Model option (MLP or LSTM) is compared the same way. Table: T-tune.
-- The runs use the native engine (`configs/experiments/tuning.yaml`). It is twice as fast as Flower on one core per run, and
+- The runs use the native engine (`configs/experiments/tuning.yaml`, and `pilot.yaml` for the pilot). It is twice as fast as Flower on one core per run, and
   both end at the same models. This says nothing about the engine of the later experiments.
 - The median bandwidth follows from the chosen model and E (T-EXP-02b, formula under Q7 in chapter 15), rounded to three
   digits. The pilot
