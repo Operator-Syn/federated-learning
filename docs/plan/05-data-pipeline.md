@@ -2,6 +2,47 @@
 
 Source: Ch3 3.3 to 3.3.3, Table 3.1, Appendix A, `data-check/` scripts, EDA prompt of Dec 17.
 
+## From the workbooks to the station files
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    RAW(["31 workbooks<br/>data/raw/"])
+    READ["1 Read every block<br/>data/ingest.py"]
+    FIX(["Recorded decisions about typos<br/>corrections.yaml"])
+    CLEAN["2, 3 Clean, set month and year<br/>data/clean.py, data/relabel.py"]
+    WINDOW["4 Keep 2024 and 2025<br/>data/window.py"]
+    LABEL["5, 7 Give each month a level<br/>data/labels.py, data/splits.py"]
+    FEATURE["6 Inputs from earlier months only<br/>data/features.py"]
+    CLIENT["8 One folder per station<br/>data/clients.py"]
+    OUT(["47 station folders, and all stations<br/>together for validation and test"])
+    REPORT(["9 T-data-1, T-data-2, T-data-3<br/>ambagai data report"])
+    CHECKS["10 Counts compared with the thesis<br/>data/checks.py"]
+    LOG(["cleaning_log.md"])
+    QUALITY(["Odd cells, listed and not changed<br/>quality_report.md"])
+
+    RAW --> READ
+    READ -->|"753 blocks, 35,391 cells"| CLEAN
+    FIX --> CLEAN
+    CLEAN --> WINDOW
+    WINDOW -->|"729 blocks, 34,263 cells"| LABEL
+    LABEL -->|"12,133 months with a level"| FEATURE
+    FEATURE --> CLIENT
+    CLIENT --> OUT
+    LABEL --> REPORT
+    CLIENT --> CHECKS
+    CHECKS --> LOG
+    WINDOW --> QUALITY
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class FIX,QUALITY later
+```
+
+Read it from the top; the numbers are the stages of the table below, and the counts on the arrows are what `ambagai
+data build` finds. The 12,133 months are 8,009 for training, 2,058 for validation and 2,066 for testing. The checks
+look at the output of every stage, not only at the last one. Yellow boxes were added after the original plan
+([16](16-traceability.md#how-to-read-the-diagrams)).
+
 ## Stages
 
 | Stage | Module | Input | Output |
@@ -88,6 +129,38 @@ Misspellings: "Janaury 2025" (Losartan 100 mg) and "Otober 2024" (Simvastatin 40
 | Records with no allocation, two stations (names withheld) | 47 of 729 / 668 of 729 | Ch1 1.2 |
 
 ## 4. Demand labels (Ch3 3.3.1, 3.3.2)
+
+### How a month gets its level
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    X["Count of this month, X<br/>one station, one medicine"]
+    BLANK{"Is the cell<br/>blank?"}
+    ZERO{"Is it 0?"}
+    HISTORY{"6 or more positive months<br/>in the 12 before?"}
+    COMPARE{"X beside M, the middle<br/>value of those months"}
+    NONE(["No level<br/>and not a target"])
+    FLAG(["No level, but later months<br/>see it as not supplied"])
+    BELOW(["Below usual"])
+    USUAL(["Usual"])
+    SURGE(["Surge"])
+
+    X --> BLANK
+    BLANK -->|"yes"| NONE
+    BLANK -->|"no"| ZERO
+    ZERO -->|"yes"| FLAG
+    ZERO -->|"no"| HISTORY
+    HISTORY -->|"no"| NONE
+    HISTORY -->|"yes"| COMPARE
+    COMPARE -->|"under 0.7 x M"| BELOW
+    COMPARE -->|"0.7 to 1.5 x M"| USUAL
+    COMPARE -->|"over 1.5 x M"| SURGE
+```
+
+Follow one month from the top. Only months of 2025 are targets, and 2024 serves as history. January to August are for
+training, September and October for validation, November and December for testing. The rules are Ch3 3.3.2 (Eq 3.3 and
+3.4), in `data/labels.py`; the formulas follow.
 
 Reference allocation (Eq 3.1, 3.2):
 
