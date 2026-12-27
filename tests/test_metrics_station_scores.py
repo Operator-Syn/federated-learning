@@ -40,6 +40,13 @@ def test_a_tenth_of_the_stations_is_rounded_up(n: int, wanted: int) -> None:
     assert lowest_stations([1 - i / 100 for i in range(n)], 0.10) == list(range(n))[::-1][:wanted]
 
 
+def test_only_stations_with_a_score_are_counted_and_rounding_adds_none() -> None:
+    """10% of 10 scores is 1, not 2 of 11 stations; 0.07 x 100 comes out a hair above 7."""
+    assert lowest_stations([None, *[0.5 + i / 100 for i in range(10)]], 0.10) == [1]
+    assert 0.07 * 100 > 7
+    assert len(lowest_stations([0.5] * 100, 0.07)) == 7
+
+
 def test_the_mean_of_the_lowest() -> None:
     """Eleven scores, so 2 stations: (0.2 + 0.3) / 2 = 0.25. The one without a score is no 0."""
     scores = [0.9, 0.3, None, 0.2, *[0.8] * 8]
