@@ -511,7 +511,8 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Known beforehand:** both gaps had been measured before the choice, with the starting settings: 0.012 after equal steps and 0.103 after equal passes. The choice rests on the overfitting, and the other gap is always reported.
 - **Against overfitting:** the check logs and reports the pooled model's score on the training and on the validation months after every pass. The best pass is shown and not used, because picking it would tune the pooled model on the validation months. No score of the test months is used.
 - **Also new:** a case in which both models have to be equal (one step per station), three wrong averages that have to be noticed, and a rule that every station took part in every round.
-- **Assumed:** those three and the limit of 0.05. `docs/plan/15-assumptions-and-open-questions.md` lists everything in checks 1 and 2 that is not in the original plan, with what Yash has accepted and what is still open ("Checks 1 and 2 beside the original plan").
+- **The limit of 0.05:** Yash keeps it (Dec 27: "Keep 0.05"). The question named the 0.014 that had been measured, and that the thesis gives no number.
+- **Assumed:** those three. `docs/plan/15-assumptions-and-open-questions.md` lists everything in checks 1 and 2 that is not in the original plan, with what Yash has accepted and what is still open ("Checks 1 and 2 beside the original plan").
 - **Decided by:** Yash (Dec 27, asked whether the two models may be compared at equal training steps: "Do not overfit so do what you can to avoid that and record the things that are not in the original plan to the proper docs/ system")
 - **Supporting runs:** `runs/validation_check1/`, 10 federated runs and 10 pooled trainings; `tests/test_check1_parts.py`, `tests/test_check1_run.py`
 
