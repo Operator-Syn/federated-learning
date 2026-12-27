@@ -354,3 +354,16 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept them.
 - **Decided by:** recorded for Yash; the go-ahead for the next milestones is of Dec 26
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`; the report is rebuilt with one command in about 8 seconds
+
+## 2026-12-27: Model and local training settings chosen by the tuning grid
+
+- **Date:** 2026-12-27
+- **Decision:** `configs/base.yaml` now has `model.name: "mlp"`, `model.mlp.hidden: [64, 32]`, `features.input_window: 6`, `train.local_epochs: 2`, `train.lr: 0.01`, `timing.median_bandwidth: 87.2`.
+- **Rule:** the highest mean pooled validation balanced accuracy after the last round, over the tuning seeds (Ch3 3.4.10, plan chapter 08). The test months were not read.
+- **Chosen:** mlp 64/32, window 6, E 2, lr 0.01: 0.736 (seeds 0.721, 0.765, 0.722), 8,323 parameters.
+- **Second:** mlp 128/64, window 6, E 2, lr 0.01: 0.733 (seeds 0.723, 0.751, 0.724).
+- **Best of each model:** mlp 64/32, window 6, E 2, lr 0.01: 0.736 (seeds 0.721, 0.765, 0.722); lstm 32, window 3, E 5, lr 0.01: 0.723 (seeds 0.739, 0.739, 0.691).
+- **How sure:** 21 other combinations are less than 0.03 behind, which is noise (plan chapter 15); they are at the top of T-tune.
+- **Bandwidth:** 87.2, so that training and upload take equal time at a typical station (Q7, T-EXP-02b).
+- **Decided by:** the rule above; Q7 by Yash (Dec 26)
+- **Supporting runs:** `ambagai exp tuning`, 324 runs: 108 combinations, baseline under S0, K = 10, 150 rounds, engine `native`; table T-tune
