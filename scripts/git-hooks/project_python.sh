@@ -9,8 +9,10 @@ find_python() {
     root=$(git rev-parse --show-toplevel) || return 1
     # .venv/bin is the place on Linux and macOS, .venv/Scripts on Windows
     for candidate in "$root/.venv/bin/python" "$root/.venv/Scripts/python.exe" python3 python; do
-        # run it, because a program with the right name may still not be Python 3
-        if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1; then
+        # Run it, because a program with the right name may still not be Python 3. It gets no input:
+        # what git sends to the hook is for the checks alone.
+        if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 9))' \
+            </dev/null >/dev/null 2>&1; then
             printf '%s\n' "$candidate"
             return 0
         fi
