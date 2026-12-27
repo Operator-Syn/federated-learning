@@ -20,6 +20,7 @@ import yaml
 
 from ambagai.config.changes import flat_settings
 from ambagai.config.loader import build_config, config_dir
+from ambagai.experiments.planner import PlanError
 from ambagai.logging.events import log_event
 from ambagai.logging.whole_files import write_whole
 
@@ -41,7 +42,7 @@ FROZEN_BY_RUNS = (
 )
 
 
-class FreezeError(RuntimeError):
+class FreezeError(PlanError):
     """The settings could not be written. The message says why; no file was changed."""
 
 
