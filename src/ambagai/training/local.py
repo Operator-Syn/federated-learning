@@ -127,6 +127,6 @@ def local_train(
         else:
             # Making the child above left the stream itself where it was, so the key is the same
             # at every try.
-            key = training_key(global_params, examples, config, rng)
+            key = training_key(model, global_params, examples, config, rng)
             losses = _train_from_point(model, examples, config, rng, points, key)
     return LocalUpdate(get_params(model), examples.n_rows, float(np.mean(losses)), tuple(losses))
