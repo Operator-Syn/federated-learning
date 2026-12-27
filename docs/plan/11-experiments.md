@@ -5,14 +5,81 @@ prepared data, splits, model, local training settings and software stay the same
 
 ## Order of work
 
-```
-data build -> tuning (baseline, S0) -> median bandwidth -> T pilot (baseline, S0) -> validation checks 1, 2
-           -> Exp 1 -> tau
-           -> mechanism implemented -> validation checks 3, 4
-           -> Exp 2 pilot (adapted, S2, K = 10, rho = 0.10) -> Exp 2 -> Exp 3 -> sensitivity -> reporting
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    DATA["Prepare the data<br/>ambagai data build"]
+    TUNE["Tuning, 324 runs<br/>ambagai exp tuning"]
+    BASE(["Model, E, learning rate and window<br/>fixed in configs/base.yaml"])
+    PILOT["Are 150 rounds enough? 10 runs<br/>ambagai exp pilot"]
+    CHECK12["Validation checks 1 and 2"]
+    EXP1["Experiment 1, 80 runs<br/>ambagai exp exp1"]
+    TAU(["Threshold tau<br/>results/tau.json"])
+    BUILD["Adapted mechanism and floor,<br/>validation checks 3 and 4"]
+    EXP2["Pilot of Experiment 2, then<br/>Experiment 2: K and the floor"]
+    EXP3["Experiment 3<br/>baseline against adapted"]
+    SENS["Sensitivity runs"]
+
+    DATA --> TUNE
+    TUNE --> BASE
+    BASE --> PILOT
+    PILOT --> CHECK12
+    CHECK12 --> EXP1
+    EXP1 --> TAU
+    CHECK12 --> BUILD
+    BUILD --> EXP2
+    EXP2 --> EXP3
+    TAU --> EXP3
+    EXP3 --> SENS
+
+    classDef planned stroke-dasharray:5 4
+    class BUILD,EXP2,EXP3,SENS planned
 ```
 
+Read it from the top. A box uses the results of the boxes that point to it. The dashed boxes are not built yet (M5, M6
+and M8). Tuning, freezing and the median bandwidth are described in [08](08-models-and-training.md), "Tuning".
+
 ## Running an experiment
+
+### What the planner does with every run
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    START(["ambagai exp exp1"])
+    LIST["List every condition and seed<br/>experiments/planner.py"]
+    LOOK{"What is in the<br/>run's folder?"}
+    ASIDE["Move the folder aside,<br/>nothing is deleted"]
+    RUN["Do the run, several side by side<br/>experiments/processes.py"]
+    ALL{"All runs<br/>finished?"}
+    OPEN(["Not finished: the same<br/>command goes on from here"])
+    REAL{"Own settings,<br/>all seeds?"}
+    TAU(["results/tau.json"])
+    TRIAL(["Trial: no tau, and never<br/>shown as a result"])
+    DATA(["Stop: made from other<br/>prepared data"])
+
+    START --> LIST
+    LIST --> LOOK
+    LOOK -->|"nothing yet"| RUN
+    LOOK -->|"finished"| ALL
+    LOOK -->|"damaged, or skipped a station"| ASIDE
+    LOOK -->|"other data"| DATA
+    ASIDE --> RUN
+    RUN --> ALL
+    ALL -->|"no, after a second try"| OPEN
+    OPEN --> START
+    ALL -->|"yes"| REAL
+    REAL -->|"yes"| TAU
+    REAL -->|"no"| TRIAL
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class ASIDE,TRIAL later
+```
+
+Follow one run from the top. It does not matter why the command was stopped: when it starts again it looks at every
+folder first, keeps the finished runs and does the others (`experiments/runner.py`, `experiments/run_state.py`). A run
+that was stopped half way starts again from its first round. Yellow marks what the original plan did not have. Tuning
+and pilot use the same planner and write their own tables instead of tau.
 
 ```bash
 uv run ambagai exp tuning --dry-run     # list the conditions and how many of their runs are done
@@ -89,6 +156,41 @@ Ch3 names two pilots, and they are run at different points.
 | 4 | Mechanism behaves as its reference study describes, under controlled conditions | F3AST: with rho = 0, the rate estimates track realized selection frequencies, low-rate stations get larger aggregation weights, and the toy setting from Ribero et al. (2023) shows the expected pattern (transcribe the setting from the paper); RBCS-F and E3CS: their published guarantees (queue-backed long-term rate, minimum probability) hold on synthetic availability | `check4.md` |
 
 These checks confirm the implementation, not the real stations' computing and connectivity (Ch3 3.5.5).
+
+### How check 2 decides
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    DRAW["Draw 8 scenarios for 10,000 rounds<br/>or more, with the simulator's code"]
+    WRONG["Draw 12 versions that are<br/>wrong on purpose<br/>experiments/check2/wrong.py"]
+    MEASURE["Compare with Table 3.2<br/>experiments/check2/measure.py"]
+    PLANNED["Each tier within 0.01<br/>Mean outage, Eq 3.5, within 10%"]
+    ADDED["Chances exactly as in Table 3.2<br/>Each station: 3.9 standard errors<br/>Spread of number online within 5%"]
+    CAUGHT["All 12 wrong versions rejected"]
+    ALL{"Do all six<br/>rules hold?"}
+    PASS(["Passed<br/>results/validation/check2.md"])
+    FAIL(["FAILED, exit status 4,<br/>with the same report"])
+
+    DRAW --> MEASURE
+    WRONG --> MEASURE
+    MEASURE --> PLANNED
+    MEASURE --> ADDED
+    MEASURE --> CAUGHT
+    PLANNED --> ALL
+    ADDED --> ALL
+    CAUGHT --> ALL
+    ALL -->|"yes"| PASS
+    ALL -->|"no"| FAIL
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class WRONG,ADDED,CAUGHT later
+```
+
+Read it from the top; the command is `ambagai validate check2`. The three boxes in the middle hold the six rules, each
+with the largest difference it accepts. The yellow boxes are not in the original plan: its limit per station rejected
+correct code, and nothing would have noticed stations that go offline together
+([15](15-assumptions-and-open-questions.md), entries of 2026-12-27 on validation check 2).
 
 ## Experiment 1: baseline under intermittent connectivity (RQ3, SO4(a))
 
