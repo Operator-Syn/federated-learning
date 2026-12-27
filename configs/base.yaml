@@ -189,6 +189,13 @@ sensitivity:
     round_noise_low: {timing.per_round_jitter: 0.2, timing.timeout_reachable: true}
     round_noise_high: {timing.per_round_jitter: 0.5, timing.timeout_reachable: true}
 
+validation:                          # limits of validation checks 1 and 2; not part of the config hash
+  check1_ba_tolerance: 0.05          # ASSUMPTION, plan 11
+  check2_rounds: 10000               # ASSUMPTION, plan 15; S3 draws 19 times as many
+  check2_station_limit: 3.9          # ASSUMPTION, plan 15; in standard errors
+  check2_tier_limit: 0.01            # ASSUMPTION, plan 11
+  check2_outage_tolerance: 0.10      # ASSUMPTION, plan 11; share of L
+
 engine:
   name: flower                       # flower | native | nvflare (default flower since 2026-12-25)
   workers: null                      # null = cpu_count - 1

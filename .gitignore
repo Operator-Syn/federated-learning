@@ -33,6 +33,8 @@ runs/
 !results/*.csv
 # M1 data tables (T-data-1 to T-data-3) are derived from partner records, one row per station
 results/tables/
+# Reports of `ambagai validate`: they hold one row per station and are rebuilt by one command
+results/validation/
 *.npy
 *.npz
 *.parquet

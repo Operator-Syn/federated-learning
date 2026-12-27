@@ -93,16 +93,18 @@ git pull
 ```
 
 If a pull has already stopped with `smudge filter nbstripout failed`, a notebook is missing and some files
-are half updated. This finishes the pull:
+are half updated. This finishes the pull. Run it from the repository's main folder:
 
 ```bash
+cp -r notebooks ../my-notebooks
 git config filter.nbstripout.smudge cat
 git stash -u
 git pull
 ```
 
-`git stash -u` puts away the half-updated files, and with them any work you had not committed.
-[`notebooks/README.md`](notebooks/README.md) says how to get your own files back.
+Keep the copy: `git stash -u` puts away the half-updated files and any work you had not committed, but it drops
+the outputs of notebooks for good. Do not run `git stash pop`; it would mix the old files into the new ones.
+[`notebooks/README.md`](notebooks/README.md#when-a-pull-stops-at-a-notebook) says how to get your own files back.
 
 The build also writes `data/processed/quality_report.md`, a list of cells worth knowing about
 (a month header it cannot read, a station name it does not know, text where a count belongs, a
@@ -119,6 +121,9 @@ uv run ambagai data accept "Workbook name.xlsx" P6 --note "checked with the heal
 Decisions go in `corrections.yaml` inside the dataset folder, so copy the folder with that file
 in it to a new computer. Without the file the build says "none found" and keeps every value as
 typed.
+
+After the build, `uv run ambagai validate check2` compares the simulated availability with Table 3.2 and writes
+its report, table and figure to `results/validation/`.
 
 Everything the build writes (`data/interim/`, `data/processed/`, including the station id map
 and the 47 client folders, and `results/tables/`) is rebuilt from the dataset folder alone, and two
@@ -143,7 +148,7 @@ names its milestone. `make check` and `make test` are real from M0.
 | M1 Data pipeline | `ambagai data build` then `ambagai data report` |
 | M2 Availability and timing | `make test` (availability and timing tests) |
 | M3 Models, training, engine, baseline | after `ambagai data build`: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set availability.scenario=S2` |
-| M4 First results | `ambagai exp tuning`, `ambagai exp pilot`, `ambagai validate check1`, `ambagai exp exp1`, `ambagai results check --experiment exp1` |
+| M4 First results | `ambagai validate check2`; still to come: `ambagai exp tuning`, `ambagai exp pilot`, `ambagai validate check1`, `ambagai exp exp1`, `ambagai results check --experiment exp1` |
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results collect --experiment exp3`, `ambagai results report --experiment exp3` |
 | M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout |
