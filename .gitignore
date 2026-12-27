@@ -35,6 +35,9 @@ runs/
 results/tables/
 # Reports of `ambagai validate`: they hold one row per station and are rebuilt by one command
 results/validation/
+# Numbers that are not results yet, and the logs of the reports
+results/**/trial/
+results/**/logs/
 *.npy
 *.npz
 *.parquet
