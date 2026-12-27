@@ -208,6 +208,9 @@ def test_the_command_from_runs_to_files(
     }
     text = (tables / "T-exp1.md").read_text(encoding="utf-8")
     assert "TRIAL, NOT A RESULT" in text and "- S4@0.3 has 1 of 2 runs" in text
+    assert "with the `native` engine" in text
+    meta = json.loads((tables / "T-exp1.meta.json").read_text())
+    assert [run["engine"] for run in meta["runs"]] == ["native"] * 3
     table = pd.read_csv(tables / "T-exp1.csv")
     assert table["Scenario"].tolist() == ["S0", "S4@0.3"] and table["Runs"].tolist() == [2, 1]
     assert (table["status"] == "trial").all()
