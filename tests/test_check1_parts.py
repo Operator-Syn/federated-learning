@@ -104,6 +104,14 @@ def test_the_gap_is_the_difference_of_the_means_over_seeds() -> None:
     assert compare(EQUAL_STEPS, seeds).scores["pooled"].tolist() == [0.65, 0.65]
 
 
+def test_the_last_round_counts_and_not_the_best_one() -> None:
+    """Picking the best round would choose the federated model on the validation months."""
+    one = curves(0, 0.70, {1: 0.65, 2: 0.6, 3: 0.60})
+    peaked = pd.DataFrame({"round": [1, 2, 3], "val_ba": [0.50, 0.80, 0.70], "n_averaged": 47})
+    result = compare(EQUAL_STEPS, [replace(one, federated=peaked)])
+    assert result.scores["federated"].tolist() == [0.70]
+
+
 def _both(federated: float) -> dict[str, Comparison]:
     """Both comparisons: the pooled model has 0.70 for equal steps and 0.60 for equal passes."""
     seeds = [curves(0, federated, {1: 0.70, 2: 0.65, 3: 0.60})]
