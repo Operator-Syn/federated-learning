@@ -36,7 +36,7 @@ import typer
 from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.command_log import LogFolderError, command_log
-from ambagai.logging.outputs import show_on_screen
+from ambagai.logging.outputs import detach, show_on_screen
 from ambagai.stop_signal import stops_in_good_order
 
 if TYPE_CHECKING:
@@ -618,9 +618,8 @@ def exp(
         if dry_run:
             _echo_plan(plan_jobs(name, root, overrides))
             return
-        # A plan can take hours, so its progress is always shown.
-        show_on_screen(logging.INFO)
-        conclusion, log = run_experiment(name, root, overrides, workers, freeze)
+        with _progress_on_screen():
+            conclusion, log = run_experiment(name, root, overrides, workers, freeze)
     except ConfigError as error:
         _fail(str(error), EXIT_USAGE)
     except PlanError as error:
@@ -630,6 +629,20 @@ def exp(
     for line in [*conclusion.lines, *(f"wrote {path}" for path in conclusion.files)]:
         typer.echo(line)
     typer.echo(f"log: {log}")
+
+
+@contextmanager
+def _progress_on_screen() -> Iterator[None]:
+    """Show what a plan does while it works, because it can take hours.
+
+    Yields:
+        Nothing; the screen is taken off again at the end.
+    """
+    screen = show_on_screen(logging.INFO)
+    try:
+        yield
+    finally:
+        detach(screen)
 
 
 def _echo_plan(jobs: Sequence[Job]) -> None:
