@@ -659,6 +659,31 @@ class SensitivityConfig(_Section):
     variants: dict[str, dict[str, Any]] = Field(default_factory=_default_variants)
 
 
+# ------------------------------------------------------------------------------- validation checks
+class ValidationConfig(_Section):
+    """Limits of validation checks 1 and 2 (Ch3 3.5.5). Every value is an ``ASSUMPTION`` (plan 15).
+
+    They decide how a check judges finished numbers and change no run, so this section is not part
+    of the config hash.
+    """
+
+    check1_ba_tolerance: float = Field(
+        default=0.05, gt=0, lt=1, description="largest accepted gap in final validation BA"
+    )
+    check2_rounds: int = Field(
+        default=10_000, ge=1_000, description="independent rounds drawn per scenario"
+    )
+    check2_station_limit: float = Field(
+        default=3.9, gt=0, description="standard errors a station's observed share may be off"
+    )
+    check2_tier_limit: float = Field(
+        default=0.01, gt=0, lt=1, description="how far a tier's observed share may be off"
+    )
+    check2_outage_tolerance: float = Field(
+        default=0.10, gt=0, lt=1, description="how far a tier's mean outage may be off, of L"
+    )
+
+
 # --------------------------------------------------------------------------- engine and log
 class EngineConfig(_Section):
     """Round-loop engine (Ch3 3.4.8)."""
@@ -700,6 +725,7 @@ class ResolvedConfig(_Section):
     metrics: MetricsConfig = Field(default_factory=MetricsConfig)
     stats: StatsConfig = Field(default_factory=StatsConfig)
     sensitivity: SensitivityConfig = Field(default_factory=SensitivityConfig)
+    validation: ValidationConfig = Field(default_factory=ValidationConfig)
     engine: EngineConfig = Field(default_factory=EngineConfig)
     log: LogConfig = Field(default_factory=LogConfig)
 
@@ -765,18 +791,20 @@ class ResolvedConfig(_Section):
     def canonical_json(self) -> str:
         """Canonical JSON: sorted keys, no whitespace, baseline rho normalised to 0.
 
-        Three keys do not count, because they say nothing new about the condition.
+        Three keys and one section do not count, because they say nothing new about the condition.
         ``timing.model_size`` follows from the model and the features, which are in the config, so
         a run has one hash before and after its model is built. ``engine.workers`` changes how
         long a run takes and none of its results, so a condition has one hash on every computer.
-        ``log.level`` changes how much a run tells about itself. It is left out instead of emptied,
-        so that ids from before it existed stay the same.
+        ``log.level`` changes how much a run tells about itself, and ``validation`` how a check
+        judges finished runs. Those two are left out instead of emptied, so that ids from before
+        they existed stay the same.
         """
         payload = self.to_dict()
         payload["selection"]["floor"]["rho"] = self.effective_rho
         payload["timing"]["model_size"] = None
         payload["engine"]["workers"] = None
         del payload["log"]["level"]
+        del payload["validation"]
         return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
     def config_hash(self) -> str:

@@ -1,13 +1,14 @@
 """``ambagai`` command line (Typer).
 
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1) and
-``run`` (M3) do real work. Every other command exists so that the interface is fixed and
-discoverable: it validates its config options (when it takes any), then exits with status 1 and a
-message naming the milestone that implements it. A stub never exits 0.
+``run`` (M3) and ``validate check2`` (M4) do real work. Every other command exists so that the
+interface is fixed and discoverable: it validates its config options (when it takes any), then exits
+with status 1 and a message naming the milestone that implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
-cannot use), 130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
+cannot use), 4 a validation check that ran to its end and did not pass, 130 stopped with Ctrl+C,
+143 stopped by the computer (:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -38,6 +39,7 @@ from ambagai.stop_signal import stops_in_good_order
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
+    from ambagai.experiments.validation import CheckResult
     from ambagai.logging.summary import RunSummary
 
 app = typer.Typer(
@@ -75,6 +77,7 @@ app.add_typer(validate_app, name="validate")
 EXIT_NOT_IMPLEMENTED = 1
 EXIT_USAGE = 2
 EXIT_DATA = 3
+EXIT_CHECK_FAILED = 4
 
 ExperimentOption = Annotated[
     str | None, typer.Option("--experiment", "-e", help="Experiment name in configs/experiments/.")
@@ -87,6 +90,7 @@ SetOption = Annotated[
     list[str] | None,
     typer.Option("--set", "-s", help="Override a config key, e.g. --set fl.K=5. Repeatable."),
 ]
+SeedOption = Annotated[int | None, typer.Option("--seed", min=0, help="Run a single seed.")]
 VerboseOption = Annotated[
     bool, typer.Option("--verbose", "-v", help="Also show on the screen what the log is told.")
 ]
@@ -653,7 +657,7 @@ def results_report(
 def _validate_command(check: str, milestone: str) -> Callable[..., None]:
     """Make the stub command for one validation check (Ch3 3.5.5).
 
-    The four checks share their options and behaviour, so one factory builds all of them.
+    They share their options and behaviour, so one factory builds all of them.
 
     Args:
         check: the check name, ``check1`` to ``check4``; its config overlay is
@@ -667,7 +671,7 @@ def _validate_command(check: str, milestone: str) -> Callable[..., None]:
     def command(
         config: ConfigOption = None,
         set_: SetOption = None,
-        seed: Annotated[int | None, typer.Option("--seed", help="Run a single seed.")] = None,
+        seed: SeedOption = None,
     ) -> None:
         """Validate the check's config, then exit with status 1.
 
@@ -686,8 +690,58 @@ def _validate_command(check: str, milestone: str) -> Callable[..., None]:
     return command
 
 
-# Register validate check1 to check4 with the milestone that implements each.
-for _check, _milestone in (("check1", "M4"), ("check2", "M4"), ("check3", "M5"), ("check4", "M5")):
+@validate_app.command(
+    "check2", help="Compare observed with assigned availability in every scenario (M4)."
+)
+def validate_check2(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Run validation check 2 and write its report under ``results/validation/``.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: the seed to draw with (``--seed``); the first of ``exp.seeds`` by default.
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, ``EXIT_DATA`` when the prepared data
+            cannot be used, or ``EXIT_CHECK_FAILED`` when the check does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check2.run import run_check2
+    from ambagai.experiments.validation import validation_folder
+    from ambagai.training.prepared import PreparedDataError
+
+    resolved, root = _resolve("validation_check2", config, set_), Path.cwd()
+    chosen = resolved.exp.seeds[0] if seed is None else seed
+    options = {"config": config, "set": set_, "seed": chosen}
+    folder = validation_folder(root)
+    with _logged(folder, "validate-check2", resolved, options, (PreparedDataError,), verbose):
+        result = run_check2(resolved, chosen, root)
+        _echo_check(result)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
+def _echo_check(result: CheckResult) -> None:
+    """Print the outcome of a validation check and where its report is.
+
+    Args:
+        result: the finished check.
+    """
+    from ambagai.experiments.validation import verdict_word
+
+    for rule in result.rules:
+        typer.echo(f"{verdict_word(rule.passed)}: {rule.name}: {rule.found} (limit: {rule.limit})")
+    typer.echo(f"{result.check} {verdict_word(result.passed)}; report: {result.files[0]}")
+
+
+# Register the checks that are not built yet with the milestone that implements each.
+for _check, _milestone in (("check1", "M4"), ("check3", "M5"), ("check4", "M5")):
     validate_app.command(_check, help=f"Run validation {_check} (needs {_milestone}).")(
         _validate_command(_check, _milestone)
     )
