@@ -77,9 +77,25 @@ def test_complete_runs_with_fixed_settings_are_results() -> None:
     assert reasons(["S0"], both("S0", *native), *native) == []
 
 
+def test_the_seeds_decide_about_a_trial_although_the_hash_leaves_them_out() -> None:
+    """Fewer than the ten planned seeds are a trial, also when all of the shorter list are there."""
+    own = config_of("S0", FROZEN)
+
+    def reasons_with(seeds: list[int]) -> list[str]:
+        used = config_of("S0", FROZEN, f"exp.seeds={seeds}")
+        assert used.config_hash() == own.config_hash()
+        runs = [made_up_run("S0", seed, FROZEN) for seed in seeds]
+        return reasons_for_trial(own, used, ["S0"], group_runs({"S0": used}, seeds, runs))
+
+    assert reasons_with(list(range(10))) == reasons_with(list(range(12))) == []
+    [reason] = reasons_with([0, 1])
+    assert reason.startswith("exp.seeds is [0, 1], and the experiment's own setting is [0, 1, 2,")
+
+
 def test_every_reason_for_a_trial() -> None:
     """Not fixed yet, changed by hand, missing runs and a run without one of its stations."""
-    text = "\n".join(reasons(["S0"], both("S0")))
+    placeholder = "timing.median_bandwidth=1.0"
+    text = "\n".join(reasons(["S0"], both("S0", placeholder), placeholder))
     assert "not fixed yet" in text and "timing.median_bandwidth is 1.0" in text
     short = (FROZEN, "fl.T=20")
     assert reasons(["S0"], both("S0", *short), *short) == [
