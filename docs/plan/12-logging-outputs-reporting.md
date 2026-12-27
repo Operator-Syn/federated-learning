@@ -91,6 +91,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 | `validate check2` | `results/validation/logs/<command>_<time in UTC>/` |
+| `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -325,9 +326,16 @@ availability and timing hashes. Analysis refuses to run until this passes.
 ## Aggregation and reporting
 
 - `ambagai results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run).
-- `ambagai results report <experiment>` writes tables as CSV and Markdown (`results/<experiment>/tables/`)
-  and figures as PNG and PDF (`results/<experiment>/figures/`), using `reporting/style.mplstyle`
-  (serif font, 300 dpi, colour-blind safe palette, tiers in a fixed colour order).
+- `ambagai results report --experiment <experiment>` writes tables as CSV and Markdown
+  (`results/<experiment>/tables/`) and figures as PNG and PDF (`results/<experiment>/figures/`), using
+  `reporting/style.mplstyle` (serif font, 300 dpi, colour-blind safe palette). The colour and the marker of each tier
+  are in `reporting/looks.py`, for every figure of the project.
+- A report uses only runs with exactly the settings it was asked for: the experiment's own, changed by `--config` and
+  `--set` as they were for the runs. Runs with other settings or seeds are left out and named in the log
+  (`runs_grouped`), and runs on another build of the prepared data stop it.
+- The numbers are results only when the settings are fixed and the experiment's own, every planned run is there, and
+  no run went on without a station. Until then everything goes into `results/<experiment>/trial/`, which git ignores.
+- The same runs give the same bytes: figures hold no time and no version, and their fonts come with matplotlib.
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
   in the thesis can be traced back to its runs. It has `title`, `trial`, `why_trial`, `code` (git commit and
