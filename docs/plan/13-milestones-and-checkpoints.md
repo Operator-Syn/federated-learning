@@ -15,6 +15,50 @@ result is written in `docs/decisions.md`.
 
 ## Overview
 
+### Where the milestones stand
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    M0["M0 Scaffold: done"]
+    M1["M1 Data: done"]
+    M2["M2 Availability, timing: done"]
+    M3["M3 Models, rounds: done"]
+    M4["M4 Measures, checks 1 and 2,<br/>tuning, Experiment 1: in work"]
+    FULL(["Waits for the full run:<br/>Experiment 1, 80 runs"])
+    TAU(["tau"])
+    M5["M5 Adapted mechanism, floor,<br/>checks 3 and 4"]
+    M6["M6 Statistics, first<br/>Experiments 2 and 3"]
+    M7["M7 Full Experiments 1 to 3"]
+    M8["M8 Sensitivity runs"]
+    M9["M9 Final tables and figures"]
+    M10["M10 Test run at real stations"]
+
+    M0 --> M1
+    M1 --> M2
+    M2 --> M3
+    M3 --> M4
+    M4 --> FULL
+    FULL --> TAU
+    TAU -->|"needed by Experiment 3"| M6
+    M4 --> M5
+    M5 --> M6
+    M6 --> M7
+    M7 --> M8
+    M8 --> M9
+    M9 --> M10
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class M10,FULL later
+    classDef planned stroke-dasharray:5 4
+    class M5,M6,M7,M8,M9,M10 planned
+```
+
+Read it from the top; state of 2026-12-27. Dashed milestones are planned. Yellow marks what was added after the
+original plan: M10, and the full run of Experiment 1 on Yash's laptop, while only a small trial of it runs elsewhere.
+The numbers of the trial are no results. M5 does not have to wait for the full run, but Experiment 3 needs the tau
+that comes from it.
+
 | Milestone | Early track | Ch4 weeks | Objective and RQ | Gate |
 |---|---|---|---|---|
 | M0 Scaffold | Dec 26 to Dec 27 | before W1 | all | CP0 |
