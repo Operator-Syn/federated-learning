@@ -129,7 +129,7 @@ last digits may differ from someone else's.
 | `uv: command not found` | Close Git Bash and open it again. If it stays, repeat step 1. |
 | `Python was not found; run without arguments to install from the Microsoft Store` at a commit | The two `uv python` lines of step 1 are missing. Run them and open Git Bash again. |
 | `Author identity unknown` at a commit | Tell Git who you are, once: `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`. |
-| `smudge filter nbstripout failed` at a `git pull`, and a notebook is gone | The clone was set up before 27 December 2026. Run the three lines under this table. |
+| `smudge filter nbstripout failed` at a `git pull`, and a notebook is gone | The clone was set up before 27 December 2026. Run the four lines under this table. |
 | `make: command not found` | Use the commands in step 6. |
 | `Failed to spawn: ambagai` | You are in another folder. Go back with `cd ~/federated-learning`. |
 | `31 workbook(s) listed in data/lrd-manifest.json are missing` | The dataset folder is not inside `data/raw/`. Repeat step 5. |
@@ -139,18 +139,22 @@ last digits may differ from someone else's.
 
 The warning `LF will be replaced by CRLF` is harmless.
 
-For a pull that stopped at a notebook:
+For a pull that stopped at a notebook, from the `federated-learning` folder:
 
 ```bash
+cp -r notebooks ../my-notebooks
 git config filter.nbstripout.smudge cat
 git stash -u
 git pull
 ```
 
-The first line is the missing setting. A clone that was set up before 27 December 2026 needs it once, best before
-its next pull; then the middle line is not needed. That line puts away the files the pull had half updated, and with
-them any work you had not committed; [`notebooks/README.md`](../notebooks/README.md) says how to get your own files
-back.
+The second line is the missing setting. A clone that was set up before 27 December 2026 needs it once, best before
+its next pull; then only the second and the last line are needed.
+
+Keep the copy that the first line makes. `git stash -u` puts away the files the pull had half updated and any work
+you had not committed, but it drops the outputs of notebooks for good. Do not run `git stash pop`; it would mix the
+old files into the new ones. [`notebooks/README.md`](../notebooks/README.md#when-a-pull-stops-at-a-notebook) says how
+to get your own files back.
 
 ## Clones from before 26 December 2026
 
