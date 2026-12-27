@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 import yaml
@@ -46,7 +47,7 @@ def test_config_show_prints_valid_yaml_with_derived_values() -> None:
     assert set(data) == set(ResolvedConfig.model_fields)
 
 
-def test_config_show_applies_config_and_repeated_set(tmp_path) -> None:
+def test_config_show_applies_config_and_repeated_set(tmp_path: Path) -> None:
     overlay = tmp_path / "o.yaml"
     overlay.write_text("fl: {T: 100}\n")
     result = runner.invoke(
@@ -125,7 +126,9 @@ def test_unimplemented_commands_fail_loudly(args: list[str], milestone: str) -> 
     assert "Traceback" not in result.output
 
 
-def test_exp_lists_its_runs_without_starting_one(tmp_path, monkeypatch) -> None:
+def test_exp_lists_its_runs_without_starting_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, ["exp", "tuning", "--dry-run"])
     assert result.exit_code == 0, result.output
@@ -144,7 +147,7 @@ def test_exp_lists_its_runs_without_starting_one(tmp_path, monkeypatch) -> None:
     ],
 )
 def test_exp_says_why_it_does_not_start(
-    args: list[str], status: int, needle: str, tmp_path, monkeypatch
+    args: list[str], status: int, needle: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, args)
