@@ -489,3 +489,14 @@ Entries for later milestones are added in the same format when decisions are mad
 - **For the paper:** draft text for 3.5.1 and 3.5.2 is in `docs/thesis-additions/tier-scores.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_metrics_station_scores.py`, `tests/test_engine_measures.py`, `tests/test_reporting_exp1.py`; six real runs calculated again separately
+
+## 2026-12-27: Open-source readiness is a milestone of its own (M11)
+
+- **Date:** 2026-12-27
+- **Decision:** a new milestone, M11, prepares the repository for an application to OpenAI's Codex for Open Source program: an audit, a public description that matches the code, the license question, contribution and security documents, a check of the setup, an installable Python package, a release draft, the application brief and a final report. Yash wrote the brief and added the package. Only the milestone and its issues (#192 to #202, #204) exist so far; the work starts when Yash says so.
+- **Not in the plan:** the original plan ends at M9, and M10 was added on Dec 26.
+- **What does not change:** no research question, method, assumption, experiment or result. M11 is not part of the thesis.
+- **For people to decide:** the license belongs to all owners of the code, so no LICENSE file is added before they approve one. Tags, releases and the application itself are Yash's.
+- **Assumed:** M11 needs no other milestone first, and its changes come as branches and pull requests (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "This issue is for another milestone and I want you to create them"; "Yes, add it to M11" for the package)
+- **Supporting runs:** none (planning only)
