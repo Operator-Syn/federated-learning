@@ -88,7 +88,8 @@ whether it needs the network or LaTeX. The three a reader runs directly are
 `tests/test_notebook_filter.py`) and
 `scripts/selftest_gates.py` (feeds each checker a fixture it must reject).
 `scripts/measure_round_noise.py` reproduces the lateness table in `docs/thesis-additions/noisy-sensitivity-run.md`
-and needs a data build.
+and needs a data build. `scripts/measure_overfitting.py` reproduces the comparison of training and validation scores in
+`docs/thesis-additions/tuning-results.md` and needs one too.
 
 ## Worked traces
 
