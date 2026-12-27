@@ -1,13 +1,15 @@
 """Decide whether numbers are results or only a trial, and say why.
 
 The rule: a table or figure is a result only when every planned run is there, with the experiment's
-own settings after they were fixed, and no run had to go on without a station. Everything else is
+own settings after they were fixed, and no run had to go on without a station. More seeds than
+planned are welcome, as long as every planned one is among them. Everything else is
 written with the mark of :mod:`ambagai.reporting.origin` and into a folder of its own.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 from ambagai.config.changes import setting_differences
 from ambagai.config.schema import ResolvedConfig
@@ -16,6 +18,7 @@ from ambagai.timing.events import has_placeholder_bandwidth
 
 # Settings that change how a run is done and recorded, and none of its numbers.
 _WITHOUT_EFFECT = ("engine.", "log.")
+_SEEDS = "exp.seeds"
 
 
 def _not_fixed_yet(config: ResolvedConfig) -> list[str]:
@@ -25,12 +28,28 @@ def _not_fixed_yet(config: ResolvedConfig) -> list[str]:
     return ["the model, its settings and the bandwidth are not fixed yet (tuning, M4)"]
 
 
-def _changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
-    """Return a reason for every setting that is not the experiment's own."""
+def _only_adds_seeds(key: str, wanted: Any, found: Any) -> bool:
+    """Whether a changed setting is a list of seeds that still has every planned one."""
+    return key == _SEEDS and set(wanted) <= set(found)
+
+
+def changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
+    """List the settings that make an experiment a trial.
+
+    ``ambagai exp`` and ``ambagai results report`` both decide with this function, so they never
+    disagree about the same runs.
+
+    Args:
+        own: the experiment's own config, without anything given on the command line.
+        used: the config of the runs.
+
+    Returns:
+        One reason for every setting that is not the experiment's own and can change a number.
+    """
     return [
         f"{key} is {found}, and the experiment's own setting is {wanted}"
         for key, (wanted, found) in setting_differences(own, used).items()
-        if not key.startswith(_WITHOUT_EFFECT)
+        if not key.startswith(_WITHOUT_EFFECT) and not _only_adds_seeds(key, wanted, found)
     ]
 
 
@@ -73,7 +92,7 @@ def reasons_for_trial(
     by_label = {group.label: group for group in groups}
     return [
         *_not_fixed_yet(used),
-        *_changed_by_hand(own, used),
+        *changed_by_hand(own, used),
         *_incomplete(labels, len(used.exp.seeds), by_label),
         *_went_on_without_a_station(groups),
     ]
