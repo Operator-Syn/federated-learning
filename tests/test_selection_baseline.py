@@ -143,6 +143,14 @@ def test_a_model_from_a_station_that_did_not_return_is_refused(returned: list[in
         selector.aggregate(model, {3: model}, [3, 4], returned)
 
 
+def test_the_baseline_learns_nothing_that_a_saved_point_needs() -> None:
+    """Its choices depend on the random stream alone, which the round loop saves."""
+    selector, _ = started_baseline()
+    assert selector.state_to_save() == {}
+    selector.restore({})
+    assert len(selector.select(5, EVERYONE, [], 10, NO_COUNTS, np.random.default_rng(0))) == 10
+
+
 def test_a_round_before_reset_is_refused() -> None:
     """The message names the missing call."""
     selector = BaselineFedAvg(SelectionConfig())
