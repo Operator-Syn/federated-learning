@@ -25,6 +25,43 @@ runs/<experiment>/<condition_id>/seed_<k>/
   earlier_tries/<n>/       # only after a stopped run was started again: the two logs of each stopped try
 ```
 
+### When each file is written
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    FIRST["The run starts in a folder named<br/>unfinished_seed_0"]
+    LOGS(["log.txt and events.jsonl<br/>one line per event, at once"])
+    SETTINGS(["config.resolved.yaml<br/>provenance.json"])
+    FIXED(["availability.npy, tiers.json<br/>timing.json"])
+    ROUNDS["Rounds 1 to T<br/>round_finished in the log"]
+    TABLES(["rounds.parquet<br/>station_rounds.parquet<br/>mechanism_state.parquet"])
+    FAILS(["training_failures.parquet"])
+    END(["final_model.pt, summary.json"])
+    WHOLE{"Is every<br/>file there?"}
+    DONE(["Renamed to seed_0:<br/>a finished run"])
+    STOPPED(["Stopped: the name stays, and<br/>the log says up to which round"])
+
+    FIRST --> LOGS
+    LOGS --> SETTINGS
+    SETTINGS --> FIXED
+    FIXED --> ROUNDS
+    ROUNDS --> TABLES
+    TABLES --> FAILS
+    FAILS --> END
+    END --> WHOLE
+    WHOLE -->|"yes"| DONE
+    ROUNDS -->|"stopped"| STOPPED
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class LOGS,FAILS later
+```
+
+Read it from the top, in the order of time. A folder without the word unfinished is therefore always a complete run.
+The yellow files were added after the original plan: the event log in two forms (the plan had a plain `log.txt`), and
+the table of failed trainings. Two files more, `round_times.npy` and `round_noise.json`, exist only in the runs with
+noise. The code is `logging/run_folder.py`.
+
 `condition_id` is a short readable name plus a hash of the resolved config, for example
 `f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out these keys. `timing.model_size` follows from the model and
 the features, which are hashed, so a run has the same id before and after its model is built. The size
