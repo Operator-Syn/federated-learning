@@ -253,6 +253,8 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-27 Nobody ever took part: Jain's index is 0 divided by 0 then. Default used: no value, and a warning in the log.
 - 2026-12-27 Floor audit: a run without a participation floor has no value for `n_below_rho` and `floor_slot_share`. A 0 would read as a floor that was kept.
 - 2026-12-27 Runs behind tau: `tau.json` is refused when its runs have different settings, are not the baseline under S0, went on without a station that failed, or do not cover every seed in `exp.seeds`. A tau from fewer runs can only be made as a trial, and is refused when it is read as the real one. Default used: as stated.
+- 2026-12-27 Figures of single stations (F-2, F-3): a bar or point is the mean of one station over the seeds, because 10 seeds with 47 stations each do not fit into one panel. The lowest rate within single runs, which the participation target is about, is in T-exp1. Default used: as stated.
+- 2026-12-27 Results and trials: numbers count as results only when the settings are fixed (the bandwidth is no longer the placeholder) and the experiment's own, every planned seed and scenario has a run, and no run went on without a station. Default used: anything else is marked as a trial and kept out of git.
 - 2026-12-27 Rule of validation check 2 (T-EXP-05). `ASSUMPTION`, for Yash to accept with the results; it replaces the suggestion of 2026-12-26 above, whose reasoning was checked with a separate simulation. Ch3 3.5.5 asks for the comparison and names no limit. What the simulation of a correct generator showed, over 10,000 rounds and 2,000 tries (400 for S2):
 
   | Rule | S2 | S3 |
