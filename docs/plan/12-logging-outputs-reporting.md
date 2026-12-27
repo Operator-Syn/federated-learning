@@ -328,7 +328,19 @@ availability and timing hashes. Analysis refuses to run until this passes.
   (serif font, 300 dpi, colour-blind safe palette, tiers in a fixed colour order).
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
-  in the thesis can be traced back to its runs.
+  in the thesis can be traced back to its runs. It has `title`, `trial`, `why_trial`, `code` (git commit and
+  whether files differed from it) and, for each run, its condition, seed, config hash and model hash.
+- The CSV keeps every digit; the three decimals are for the Markdown file.
+- A table or figure whose numbers are not results is marked `TRIAL, NOT A RESULT` in its title, in the first
+  column of its CSV and in its `.meta.json`, with the reasons.
+- Everything that comes after the runs reads them with `ambagai.logging.finished_run`: `open_run(folder)` for one
+  run, `find_runs("runs/exp1")` for all of an experiment. Runs that are not finished are left out and named in the
+  log. Opening a run compares its three main files, also when only a score is read afterwards: the settings must
+  have the config hash of the summary, and `rounds.parquet` its number of rounds. A run that is damaged or changed,
+  has an unknown field, or lies in the folder of another seed or condition stops the reading, because it would give
+  a number like any other. The hash is worked out from the settings file alone, so runs from before the newest
+  config keys stay readable. A metric that did not exist yet when a run was made reads as null, and the log names
+  it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 ## Decision and change logs
 
