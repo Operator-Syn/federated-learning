@@ -49,7 +49,7 @@ def register(name: str) -> Callable[[Callable[[], None]], Callable[[], None]]:
     return wrapper
 
 
-def expect_exit(function, *args, **kwargs) -> bool:
+def expect_exit(function: Callable[..., object], *args: Any, **kwargs: Any) -> bool:
     """Return True when the call raises SystemExit; the gate refusing is the point."""
     try:
         function(*args, **kwargs)
@@ -114,7 +114,7 @@ def spec_call_sites_fail_loudly() -> None:
     """
     original_run = check_spec.run
 
-    def failing(cmd, **kwargs):
+    def failing(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(cmd, 23, "", "boom")
 
     try:
@@ -326,7 +326,7 @@ def notebooks_git_read_failures() -> None:
             CompletedProcess = original.CompletedProcess
 
             @staticmethod
-            def run(*_args, **_kwargs):
+            def run(*_args: Any, **_kwargs: Any) -> subprocess.CompletedProcess[bytes]:
                 code, out, err = remaining.pop(0)
                 return original.CompletedProcess([], code, out, err)
 
@@ -645,7 +645,7 @@ def notebooks_unknown_stored_form() -> None:
 
 def literature_row(**overrides: str) -> dict[str, str]:
     """Return one included-work row that passes every rule, before `overrides` bend it."""
-    row = {field: "" for field in check_literature_method.INCLUDED_FIELDS}
+    row = dict.fromkeys(check_literature_method.INCLUDED_FIELDS, "")
     row.update(
         {
             "n": "1",
@@ -685,7 +685,7 @@ def literature_stored(
 
 def literature_search_row(**overrides: str) -> dict[str, str]:
     """Return one search-log row that passes every rule, before `overrides` bend it."""
-    row = {field: "" for field in check_literature_method.SEARCH_FIELDS}
+    row = dict.fromkeys(check_literature_method.SEARCH_FIELDS, "")
     row.update(
         {
             "search_id": "S1",
@@ -842,7 +842,7 @@ def literature_match_coverage() -> None:
     problems: list[str] = []
     findings: list[str] = []
     included = [literature_row(n="1"), literature_row(n="2", title="Second work")]
-    verdict = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    verdict = dict.fromkeys(check_literature_method.MATCH_FIELDS, "")
     verdict.update({"n": "1", "verdict": "exact"})
     check_literature_method.check_match([verdict], included, problems, findings)
     assert problems, "a match report covering one of two included works was accepted"
@@ -851,7 +851,7 @@ def literature_match_coverage() -> None:
 @register("literature: an unknown verdict fails, a known one is reported")
 def literature_match_verdicts() -> None:
     """The vocabulary is the point: a free-text verdict cannot be counted or acted on."""
-    verdict = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    verdict = dict.fromkeys(check_literature_method.MATCH_FIELDS, "")
     verdict.update({"n": "1", "verdict": "looks fine"})
     problems: list[str] = []
     check_literature_method.check_match([verdict], [literature_row(n="1")], problems, [])
@@ -871,7 +871,7 @@ def literature_match_verdicts() -> None:
 @register("literature: an unindexed work with no traced URL fails")
 def literature_web_coverage() -> None:
     """'Not indexed' is a finding, not an ending: a reader still has to be able to check it."""
-    match = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    match = dict.fromkeys(check_literature_method.MATCH_FIELDS, "")
     match.update({"n": "1", "verdict": "not_indexed"})
     problems: list[str] = []
     check_literature_method.check_web([], [match], problems, [])
@@ -881,9 +881,9 @@ def literature_web_coverage() -> None:
 @register("literature: a traced URL needs an engine, a query and evidence")
 def literature_web_fields() -> None:
     """Recording a URL without saying how it was found is not a trace."""
-    match = {field: "" for field in check_literature_method.MATCH_FIELDS}
+    match = dict.fromkeys(check_literature_method.MATCH_FIELDS, "")
     match.update({"n": "1", "verdict": "not_indexed"})
-    row = {field: "" for field in check_literature_method.WEB_FIELDS}
+    row = dict.fromkeys(check_literature_method.WEB_FIELDS, "")
     row.update(
         {
             "n": "1",
