@@ -514,3 +514,14 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** those three and the limit of 0.05. `docs/plan/15-assumptions-and-open-questions.md` lists everything in checks 1 and 2 that is not in the original plan, with what Yash has accepted and what is still open ("Checks 1 and 2 beside the original plan").
 - **Decided by:** Yash (Dec 27, asked whether the two models may be compared at equal training steps: "Do not overfit so do what you can to avoid that and record the things that are not in the original plan to the proper docs/ system")
 - **Supporting runs:** `runs/validation_check1/`, 10 federated runs and 10 pooled trainings; `tests/test_check1_parts.py`, `tests/test_check1_run.py`
+
+## 2026-12-27: ruff and basedpyright check formatting, docstrings, types and the tests too
+
+- **Date:** 2026-12-27
+- **Decision:** `make check`, and with it every pull request, also stops at untidy formatting (`ruff format --check`), at a missing docstring outside the tests (ruff's D1 rules), at a function without types on its arguments or its return (ANN), at a few needless detours (C4, SIM), and at type errors in `tests/`, on the same level as `src/`. Both versions are fixed in `uv.lock`, so every computer gives the same result.
+- **Not in the plan:** chapter 03 named ruff for linting and formatting, and mypy as an option. ruff's formatting was only a warning, and basedpyright took the place of mypy without a record.
+- **Left out on purpose:** docstrings in tests, where the name says what is checked (about 200 have none); `Any` as a type, for values read from YAML or JSON; formatting of notebooks, which would disturb an open one; and the other rule sets of ruff, which would have changed many files for little.
+- **What a groupmate notices:** `make format` tidies everything. The hook at a commit still only warns about formatting, so a commit is never held up by it.
+- **Cost:** `make check` takes about two seconds longer.
+- **Decided by:** Yash (Dec 27: "use ruff llinter basedpywright for consistency and linting"); the choice of rules is an assumption
+- **Supporting runs:** none; no program behaves differently
