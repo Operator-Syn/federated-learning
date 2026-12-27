@@ -193,11 +193,12 @@ Added on December 27, 2026 (Yash). It prepares the repository for an application
 program. The aim is a credible, maintainable and reproducible open-source research project, and not only a good
 application. M11 changes no research question, method, assumption, experiment or reported result. It has no due date.
 
-**Order.** M11 needs no other milestone, so it can start whenever Yash says so. Nothing in it starts before that.
+**Order.** M11 can start whenever Yash says so, and nothing in it starts before that. Only the Python package (T-OSS-11)
+waits for something else as well: the thesis results have to be stable first.
 
 ```mermaid
 flowchart TD
-    GO([Yash says go]) --> A["T-OSS-01<br/>Audit (#192)"]
+    GO(["Yash says go"]) --> A["T-OSS-01<br/>Audit (#192)"]
     A --> B["T-OSS-02<br/>Public description (#193)"]
     A --> C["T-OSS-03<br/>Who owns what (#194)"]
     A --> E["T-OSS-05<br/>Contributing and conduct (#196)"]
@@ -205,20 +206,24 @@ flowchart TD
     A --> G["T-OSS-07<br/>Setup and tests (#198)"]
     C --> D{"T-OSS-04<br/>Owners choose<br/>the license (#195)"}
     D --> L["T-OSS-11<br/>Installable package (#204)"]
-    L --> H["T-OSS-08<br/>Release draft (#199)"]
+    S(["Thesis results are stable (CP9)"]) --> L
+    D --> H["T-OSS-08<br/>Release draft (#199)"]
     B --> H
     E --> H
     F --> H
     G --> H
     H --> I["T-OSS-09<br/>Application brief (#200)"]
     I --> J["T-OSS-10<br/>Final report (#201)"]
-    J --> K([CP11 #202])
+    J --> K(["CP11 #202"])
+    L --> K
 ```
 
 The diamond is the step that only the owners can take. The rest of T-OSS-05 can go ahead before it; only its sentence on
 the license of contributions waits for the choice.
 
 T-OSS-11 was added the same day: an installable package, given out with a GitHub release first and perhaps on PyPI later.
+Yash agreed to it for the time when the thesis results are stable. `ASSUMPTION`: that means after CP9. The release draft
+does not wait for the package, which goes with the first release made after it is ready. CP11 needs both.
 
 Deliverables (T-OSS-01 to T-OSS-11 in `14-todos.md`): the audit `docs/OPEN_SOURCE_READINESS_AUDIT.md`; a public
 description that matches the code; a record of who owns what; the license decision; a contribution guide, a code of
@@ -230,10 +235,12 @@ Limits, from Yash's brief:
 - No LICENSE file before the owners approve one, and no tag or release without Yash's word.
 - Nothing is made up: no users, credentials, endorsements, statistics or results. Facts, assumptions and open
   questions are kept apart.
-- No dataset, partner information or secret goes into the repository. The application brief holds personal details, so it
-  goes to Yash directly and stays out of the repository.
+- No dataset or partner information goes into the repository.
 - Each item of the final report is Complete, Partially complete, Requires maintainer approval, Not applicable or Not
   verified.
+
+Added here, not in the brief: the application brief holds personal details, so it goes to Yash directly and stays out of
+the repository, and so does any secret or private detail that a check finds.
 
 CP11 acceptance:
 - [ ] `docs/OPEN_SOURCE_READINESS_AUDIT.md` exists, and every item has one of the five status words and evidence that can be opened.
