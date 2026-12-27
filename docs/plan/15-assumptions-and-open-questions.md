@@ -80,6 +80,7 @@ training rows of a typical station (the median, 191) and u is 1.0. With the defa
 30,220 / (191 x 2 x 1) = 30,220 / 382 = 79, the 80 in the table. The code keeps 1.0 until then, so round times
 from runs made before that step follow option 1. The step is T-EXP-02b in `14-todos.md`. It changes round times
 only: with Q18 as answered, it changes no update, participation rate or accuracy, so the tuning runs stay valid.
+Done on Dec 27, 2026: the tuning chose 8,323 parameters and E = 2, so b = 33,292 / 382 = 87.2.
 
 **Q9. Holm family and extra tested metrics.** The outperform rule fixes two tests per scenario (minimum
 participation, overall BA). Do station-level BA (low-tier mean), time to threshold and round duration also go
