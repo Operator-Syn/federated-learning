@@ -1,10 +1,10 @@
 """``ambagai`` command line (Typer).
 
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
-``run`` (M3), ``exp`` for tuning, pilot and exp1 and ``validate check2`` (M4) do real work. Every
-other command exists so that the interface is fixed and discoverable: it validates its config
-options (when it takes any), then exits with status 1 and a message naming the milestone that
-implements it. A stub never exits 0.
+``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1`` and ``validate check2`` (M4)
+do real work. Every other command exists so that the interface is fixed and discoverable: it
+validates its config options (when it takes any), then exits with status 1 and a message naming the
+milestone that implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
@@ -761,6 +761,62 @@ def _validate_command(check: str, milestone: str) -> Callable[..., None]:
     return command
 
 
+WorkersOption = Annotated[
+    int | None,
+    typer.Option(
+        "--workers",
+        min=1,
+        help="Trainings side by side. Default: what cores and free memory allow.",
+    ),
+]
+
+
+@validate_app.command(
+    "check1", help="Compare federated training of all stations with pooled training (M4)."
+)
+def validate_check1(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    workers: WorkersOption = None,
+) -> None:
+    """Run validation check 1 and write its report under ``results/validation/``.
+
+    Finished trainings in ``runs/validation_check1/`` are used again, so a stopped check goes on
+    where it was.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: a single seed for a quick try (``--seed``); all of ``exp.seeds`` by default.
+        workers: how many trainings at once (``--workers``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, ``EXIT_DATA`` when the prepared data
+            cannot be used, ``EXIT_UNFINISHED`` when a training could not be finished, or
+            ``EXIT_CHECK_FAILED`` when the check does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check1.run import run_check1
+    from ambagai.experiments.planner import PlanError
+    from ambagai.experiments.validation import validation_folder
+    from ambagai.training.prepared import PreparedDataError
+
+    resolved, root = _resolve("validation_check1", config, set_), Path.cwd()
+    seeds = resolved.exp.seeds if seed is None else [seed]
+    options = {"config": config, "set": set_, "seeds": seeds, "workers": workers}
+    folder = validation_folder(root)
+    try:
+        # The trainings take minutes, so their progress is always shown.
+        with _logged(folder, "validate-check1", resolved, options, (PreparedDataError,), True):
+            result = run_check1(resolved, seeds, root, workers)
+            _echo_check(result)
+    except PlanError as error:
+        _fail(str(error), EXIT_UNFINISHED)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
 @validate_app.command(
     "check2", help="Compare observed with assigned availability in every scenario (M4)."
 )
@@ -812,7 +868,7 @@ def _echo_check(result: CheckResult) -> None:
 
 
 # Register the checks that are not built yet with the milestone that implements each.
-for _check, _milestone in (("check1", "M4"), ("check3", "M5"), ("check4", "M5")):
+for _check, _milestone in (("check3", "M5"), ("check4", "M5")):
     validate_app.command(_check, help=f"Run validation {_check} (needs {_milestone}).")(
         _validate_command(_check, _milestone)
     )
