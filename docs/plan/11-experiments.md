@@ -47,7 +47,7 @@ The exit status is 0 when the experiment is concluded, 5 when it is not finished
 - Choose by mean final overall validation BA. Freeze the result into `configs/base.yaml` and record it in
   `docs/decisions.md`. Model option (MLP or LSTM) is compared the same way. Table: T-tune.
 - The runs use the native engine (`configs/experiments/tuning.yaml`, and `pilot.yaml` for the pilot). It is twice as fast as Flower on one core per run, and
-  both end at the same models. This says nothing about the engine of the later experiments.
+  both end at the same models. Experiment 1 runs on Flower.
 - The median bandwidth follows from the chosen model and E (T-EXP-02b, formula under Q7 in chapter 15), rounded to three
   digits. The pilot
   and Experiment 1 do not start while it is still the placeholder 1.0.
@@ -88,7 +88,8 @@ These checks confirm the implementation, not the real stations' computing and co
 
 ## Experiment 1: baseline under intermittent connectivity (RQ3, SO4(a))
 
-- Approach: baseline. Scenarios: S0, S1, S2, S3, S4 at 0.1, 0.3, 0.5, 0.7. K = 10, T as fixed. 10 seeds.
+- Approach: baseline. Scenarios: S0, S1, S2, S3, S4 at 0.1, 0.3, 0.5, 0.7. K = 10, T as fixed. 10 seeds. Engine: Flower (Yash,
+  Dec 27).
 - Outputs: participation table (min u, mean u per tier, stations below 0.10), overall test BA, station BA
   per tier, round duration, validation curves per scenario.
 - The S0 runs give BA_base and tau (`results/tau.json`), written when all 80 runs are finished.
