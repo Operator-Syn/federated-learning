@@ -137,6 +137,38 @@ Yash, Dec 27: "Don't forget to implement check pointing so stations can seamless
 point that they have". A station saves a point after every epoch, and the second try goes on from the last one. With
 E = 5 and a failure in epoch 4, the second try trains epochs 4 and 5 only.
 
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    EPOCH["Trains one epoch<br/>training/local.py"]
+    SAVE["Saves a point after it<br/>engine/training_points.py"]
+    LAST{"Was it the<br/>last epoch?"}
+    SENT(["Model sent back,<br/>point deleted"])
+    FAILS["The first try fails"]
+    USABLE{"Is there a whole point<br/>of this same training?"}
+    GOON["Second try goes on after<br/>the last saved epoch"]
+    ANEW["Second try starts from<br/>the beginning"]
+    NOTED(["epochs_kept in<br/>training_failures.parquet"])
+
+    EPOCH --> SAVE
+    SAVE --> LAST
+    LAST -->|"no, next epoch"| EPOCH
+    LAST -->|"yes"| SENT
+    EPOCH -->|"error, or the worker died"| FAILS
+    FAILS --> USABLE
+    USABLE -->|"yes"| GOON
+    USABLE -->|"no"| ANEW
+    GOON --> NOTED
+    ANEW --> NOTED
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class SAVE,FAILS,USABLE,GOON,ANEW,NOTED later
+```
+
+Start at the top: that loop is a normal training, and the right side happens only when the first try fails. All of the
+yellow part was added after the original plan. Both ways of the second try end at the same model; going on only saves
+time. When the second try fails too, the station is skipped, as described above.
+
 | Module | Job |
 |---|---|
 | `checkpoints/point_file.py` | the file format of a saved point: whole and exact, or refused |
