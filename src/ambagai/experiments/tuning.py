@@ -24,11 +24,13 @@ import pandas as pd
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.bandwidth import equal_time_bandwidth, typical_rows
-from ambagai.experiments.catalog import Conclusion, Experiment
+from ambagai.experiments.catalog import Conclusion, Experiment, Results
 from ambagai.experiments.planner import Condition, Job, PlanError
 from ambagai.experiments.scores import final_score, parameter_count, score_curve
 from ambagai.logging.events import log_event
+from ambagai.logging.finished_run import open_run
 from ambagai.models.params import BYTES_PER_PARAMETER
+from ambagai.reporting.tables import write_table
 from ambagai.training.prepared import read_json
 
 _LOG = logging.getLogger(__name__)
@@ -50,6 +52,15 @@ _ROW_KEY = ["station_id", "medicine", "period", "y"]
 # Rounds averaged in the column that shows how much the last round alone says.
 _LAST_ROUNDS = 10
 _DIGITS_OF_A_TIE = 12
+# The smallest step of a score: one of the 23 below-usual validation rows is 1/23 of that level's
+# recall, and the recall is a third of the score.
+_NOTES = (
+    "The rule looks at val_ba_mean alone: the mean over the seeds of the balanced accuracy after "
+    "the last round, on the pooled validation months. val_ba_sd is the standard deviation over the "
+    "seeds. The mean over the last rounds is shown for information.",
+    "One of the few below-usual validation rows moves a single score by about 0.014, so neighbours "
+    "in this list are often not really different.",
+)
 
 
 # ----------------------------------------------------------------------------------------- the grid
@@ -241,7 +252,7 @@ def ranking_table(ranked: Sequence[Scored]) -> pd.DataFrame:
                 "hidden": _hidden_text(one.setting(_HIDDEN_OF[model][1])),
                 "input_window": one.setting("features.input_window"),
                 "local_epochs": one.setting("train.local_epochs"),
-                "lr": one.setting("train.lr"),
+                "lr": f"{one.setting('train.lr'):g}",
                 "parameters": one.parameters,
                 "val_ba_mean": one.mean,
                 "val_ba_sd": one.spread,
@@ -385,23 +396,21 @@ class Tuning(Experiment):
         """Make sure that both input windows are scored on the same validation rows."""
         check_same_validation_rows(data_roots)
 
-    def conclude(
-        self, config: ResolvedConfig, jobs: Sequence[Job], data_roots: Sequence[Path], output: Path
-    ) -> Conclusion:
+    def conclude(self, results: Results) -> Conclusion:
         """Rank the combinations, write T-tune and choose the first."""
-        from ambagai.logging.finished_run import open_run
-        from ambagai.reporting.tables import write_table
-
+        jobs = results.jobs
         ranked = score_conditions(jobs)
         _log_choice(ranked)
         chosen = ranked[0]
-        bandwidth = bandwidth_for(chosen, data_roots[jobs.index(chosen.jobs[0])])
-        files = write_table(
-            output,
+        bandwidth = bandwidth_for(chosen, results.data_roots[jobs.index(chosen.jobs[0])])
+        table = write_table(
+            results.tables,
             "T-tune",
             ranking_table(ranked),
             title="Tuning grid of the baseline under S0, best validation score first",
             runs=[open_run(job.folder) for job in jobs],
+            why_trial=results.why_trial,
+            notes=_NOTES,
         )
         return Conclusion(
             lines=[
@@ -411,5 +420,5 @@ class Tuning(Experiment):
             ],
             freeze={**chosen.condition.settings, "timing.median_bandwidth": bandwidth},
             evidence=_evidence(ranked, bandwidth),
-            files=list(files),
+            files=[table],
         )
