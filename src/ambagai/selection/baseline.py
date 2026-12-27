@@ -6,7 +6,7 @@ floor.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 
@@ -165,3 +165,14 @@ class BaselineFedAvg:
     def state_for_log(self) -> SelectorState:
         """Return the weights of the round's average, the only state the baseline has."""
         return {"weights": dict(self._weights)}
+
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """Return nothing: the baseline does not learn, and its stream is saved by the loop."""
+        return {}
+
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Do nothing: ``reset`` has set everything.
+
+        Args:
+            state: empty.
+        """
