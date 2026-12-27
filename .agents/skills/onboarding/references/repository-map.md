@@ -84,7 +84,8 @@ exploratory analysis).
 Tooling lives under `scripts/`, one row per script in `scripts/README.md` with its preconditions and
 whether it needs the network or LaTeX. The three a reader runs directly are
 `scripts/setup_git_hooks.py` (points `core.hooksPath` at the committed hook),
-`scripts/setup_notebook_filters.py` (registers the output-stripping filter) and
+`scripts/setup_notebook_filters.py` (registers the output-stripping filter, tested by
+`tests/test_notebook_filter.py`) and
 `scripts/selftest_gates.py` (feeds each checker a fixture it must reject).
 `scripts/measure_round_noise.py` reproduces the lateness table in `docs/thesis-additions/noisy-sensitivity-run.md`
 and needs a data build.

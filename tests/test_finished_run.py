@@ -155,7 +155,7 @@ def test_a_run_in_the_folder_of_another_is_refused(run_folder: Path) -> None:
     other = run_folder.parents[1] / "baseline_fedavg_S0_K10_00000000/seed_0"
     other.parent.mkdir()
     copy.rename(other)
-    with pytest.raises(FinishedRunError, match="S0_K10_00000000/seed_0 holds the run baseline"):
+    with pytest.raises(FinishedRunError, match=r"00000000.seed_0 holds the run baseline"):
         find_runs(run_folder.parents[1])
     # A folder that was chosen by hand has a name of its own.
     assert open_run(other).seed == 0

@@ -112,6 +112,36 @@ filter is still the one that matters — it keeps what git stores and the diffs 
 workflow only catches what slipped through someone else's clone. A clean filter does not rewrite your
 working file, so the notebook on disk keeps its outputs until something strips it.
 
+### When a pull stops at a notebook
+
+`smudge filter nbstripout failed` means that the clone was set up before 27 December 2026. The filter needs a
+command for the way out of git too, and the setup script did not register one, so git stopped at the first
+changed notebook, removed it from the folder and left other files half updated. These lines finish the pull. Run
+them from the repository's main folder:
+
+```bash
+cp -r notebooks ../my-notebooks
+git config filter.nbstripout.smudge cat
+git stash -u
+git pull
+```
+
+The setting is what the setup script registers now, so the script need not run again.
+
+`git stash -u` puts away the half-updated files and any work you had not committed, also new files placed straight in
+`results/`. It takes the outputs out of edited and new notebooks for good, which is why the first line copies the
+notebooks. Your own notebooks come back from `../my-notebooks`, and other files one by one. The list also names the
+files the pull had half updated; take only your own:
+
+```bash
+git stash show -u --name-only                      # what was put away
+git checkout 'stash@{0}' -- path/of/a/file         # a file that git already knew
+git checkout 'stash@{0}^3' -- path/of/a/new/file   # a new file
+```
+
+Do not run `git stash pop`. It would bring the half-updated files back on top of the new ones, with a conflict in many
+of them. `git stash drop` removes what was put away, once you have everything.
+
 ## Conventions
 
 - **One notebook per question**, numbered in the order you expect to run them (`01-…`, `02-…`).
