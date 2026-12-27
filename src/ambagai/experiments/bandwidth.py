@@ -10,6 +10,10 @@ from collections.abc import Mapping
 
 import numpy as np
 
+from ambagai.config.schema import ResolvedConfig
+from ambagai.experiments.planner import PlanError
+from ambagai.timing.events import PLACEHOLDER_BANDWIDTH
+
 _SIGNIFICANT_DIGITS = 3
 
 
@@ -47,3 +51,20 @@ def equal_time_bandwidth(
     """
     exact = model_bytes / (rows * local_epochs * time_per_sample)
     return float(f"{exact:.{_SIGNIFICANT_DIGITS}g}")
+
+
+def require_bandwidth(config: ResolvedConfig) -> None:
+    """Stop an experiment whose round times would mean nothing yet.
+
+    Args:
+        config: the experiment's config.
+
+    Raises:
+        PlanError: when the bandwidth is still the placeholder from before the tuning.
+    """
+    timing = config.timing
+    if timing.option == "lognormal" and timing.median_bandwidth == PLACEHOLDER_BANDWIDTH:
+        raise PlanError(
+            "timing.median_bandwidth is not set yet, so uploads would take nearly all of a round; "
+            "run `ambagai exp tuning --freeze` first"
+        )
