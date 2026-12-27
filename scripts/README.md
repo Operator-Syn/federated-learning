@@ -212,6 +212,7 @@ about two minutes on four cores.
 uv run ambagai data build
 uv run python scripts/measure_overfitting.py --rounds 300
 uv run python scripts/measure_overfitting.py --seeds 0 1 2 --set train.local_epochs=5
+uv run python scripts/measure_overfitting.py --finished tuning   # the saved final models, one line per model, E and learning rate
 ```
 
 It never scores the test months and prints averages over all stations. The last line names the models after the
