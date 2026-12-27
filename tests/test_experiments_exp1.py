@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from ambagai.config.loader import load_config
 from ambagai.experiments.catalog import Results
 from ambagai.experiments.exp1 import Experiment1, scenario_condition
 from ambagai.experiments.planner import PlanError
 from ambagai.experiments.runner import plan_jobs, run_experiment
 from ambagai.experiments.scores import final_score
 from ambagai.logging.read_events import read_events
-from ambagai.metrics.tau_file import read_tau
+from ambagai.metrics.tau_file import TauFileError, read_tau
 from tests.small_plans import copy_dataset, small_overrides
 
 BANDWIDTH = "timing.median_bandwidth=79.1"
@@ -70,6 +72,10 @@ def test_the_threshold_comes_from_the_s0_runs_alone(played: tuple[Path, list[str
     # The same runs as if nothing had been changed by hand.
     results = Results(jobs[0].config, jobs, [root] * len(jobs), root / "results/exp1")
     conclusion = Experiment1().conclude(results)
+    # A longer plan than the one the runs were made with waits for its other seeds.
+    longer = replace(results, config=load_config("exp1", overrides=["exp.seeds=[0, 1, 2]"]))
+    with pytest.raises(TauFileError, match=r"seeds \[2\] are missing"):
+        Experiment1().conclude(longer)
     scores = [final_score(job.folder) for job in jobs if job.condition.label == "S0"]
     tau = read_tau(root / "results/tau.json")
     assert tau.final_val_ba == scores and len(jobs) == 6
