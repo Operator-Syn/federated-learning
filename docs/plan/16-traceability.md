@@ -6,6 +6,9 @@ milestone, and that nothing is built without a reason in the thesis. Sections re
 M10 (real deployment) has no row on purpose. It starts after the evaluation is frozen at CP9 and answers no
 research question, so nothing it produces is reported as a thesis result (Yash, Dec 26, `docs/decisions.md`).
 
+M11 (open-source readiness) has no row in the table below for the same reason (Yash, Dec 27). Its tasks trace back to
+Yash's brief instead, in "Open-source brief to task" at the end.
+
 | RQ | Objective | Ch3 | Modules | Config keys | Metrics | Experiment / check | Outputs | Milestone |
 |---|---|---|---|---|---|---|---|---|
 | RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 | `docs/mechanism_review.md`, `check4.md` | M5 |
@@ -40,3 +43,19 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 | Table 3.3 Settings of the simulation (incl. the Label series row) | `configs/base.yaml`, `04-config-reference.md` |
 | Table 3.4 Evaluation metrics | `metrics/`, put together by `engine/measures.py` into `summary.json` |
 | Table 3.5 Limitations | reported in results notes; sensitivity runs and checks address them |
+
+## Open-source brief to task (M11)
+
+Yash's brief of Dec 27 has seven phases and asks for one final report. No task here answers a research question.
+
+| Part of the brief | Task | Issue | What comes out |
+|---|---|---|---|
+| Phase 1, repository audit | T-OSS-01 | #192 | `docs/OPEN_SOURCE_READINESS_AUDIT.md` |
+| Phase 2, project identity | T-OSS-02 | #193 | README, description and topics |
+| Phase 3, licensing audit | T-OSS-03, T-OSS-04 | #194, #195 | record of owners and licenses; the owners' decision |
+| Phase 4, documentation and governance | T-OSS-05, T-OSS-06, T-OSS-08 | #196, #197, #199 | contribution guide and code of conduct; security policy; changelog |
+| Phase 5, engineering readiness | T-OSS-06, T-OSS-07 | #197, #198 | scan for secrets and private data; checked setup, tests and reproduction |
+| Phase 6, release readiness | T-OSS-08 | #199 | release draft, no tag |
+| Phase 7, application | T-OSS-09 | #200 | brief for Yash, outside the repository |
+| Not in the brief: Yash's wish for a Python package, Dec 27 | T-OSS-11 | #204 | wheel for a GitHub release, made-up dataset, example |
+| Final report | T-OSS-10 | #201 | final state of the audit file |
