@@ -114,7 +114,6 @@ STUBS = [
     (["results", "collect", "participation", "balanced_accuracy"], "M4"),
     (["results", "report"], "M6"),
     (["validate", "check1"], "M4"),
-    (["validate", "check2"], "M4"),
     (["validate", "check3", "--seed", "1"], "M5"),
     (["validate", "check4"], "M5"),
 ]
@@ -140,7 +139,7 @@ def test_exp_lists_its_runs_without_starting_one(tmp_path, monkeypatch) -> None:
     ("args", "status", "needle"),
     [
         (["exp", "nope"], 2, "unknown experiment"),
-        (["exp", "exp1", "--set", "timing.median_bandwidth=1.0"], 4, "tuning --freeze"),
+        (["exp", "exp1", "--set", "timing.median_bandwidth=1.0"], 5, "tuning --freeze"),
         (["exp", "tuning", "--freeze", "--set", "fl.T=5"], 2, "--freeze does not go"),
         (["exp", "tuning", "--workers", "0"], 2, "workers"),
         (["exp", "tuning", "--set", "fl.Kk=4"], 2, "unknown config key"),

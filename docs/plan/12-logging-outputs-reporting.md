@@ -91,6 +91,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
+| `validate check2` | `results/validation/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -184,6 +185,12 @@ those who were not selected. Right after the settings are written, `arithmetic_n
 
 The tables are written when a run ends. Until then `round_finished` is the only record of its rounds, so a run
 that was stopped can still be read up to its last round.
+
+**What a validation check says.** `validation_started` has the limits it judges by, and `validation_finished`
+every rule with its limit, what was found and the verdict. In between, check 2 logs `availability_checked` for
+every scenario, with the result under the original rule beside it, and `wrong_generator_checked` for every
+generator that is wrong on purpose. A failed check is a `WARNING`, its report is written all the same, and the
+command ends with exit status 4.
 
 **What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
 shutdown, a job scheduler, `kill`) ended the command, with the reason. The exit status is then 130 for Ctrl+C and
@@ -329,9 +336,12 @@ availability and timing hashes. Analysis refuses to run until this passes.
   column of its CSV and in its `.meta.json`, with the reasons.
 - Everything that comes after the runs reads them with `ambagai.logging.finished_run`: `open_run(folder)` for one
   run, `find_runs("runs/exp1")` for all of an experiment. Runs that are not finished are left out and named in the
-  log; a finished folder with a damaged summary or an unknown field stops the reading. A metric that did not
-  exist yet when a run was made reads as null, and the log names it, so older runs stay usable. A table or figure
-  calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
+  log. Opening a run compares its three main files, also when only a score is read afterwards: the settings must
+  have the config hash of the summary, and `rounds.parquet` its number of rounds. A run that is damaged or changed,
+  has an unknown field, or lies in the folder of another seed or condition stops the reading, because it would give
+  a number like any other. The hash is worked out from the settings file alone, so runs from before the newest
+  config keys stay readable. A metric that did not exist yet when a run was made reads as null, and the log names
+  it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 - A trial, which is an experiment run with `--set` for a setting of the study, has its files in
   `results/<experiment>/trial/`, so it never replaces a result.

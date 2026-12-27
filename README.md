@@ -100,6 +100,9 @@ Decisions go in `corrections.yaml` inside the dataset folder, so copy the folder
 in it to a new computer. Without the file the build says "none found" and keeps every value as
 typed.
 
+After the build, `uv run ambagai validate check2` compares the simulated availability with Table 3.2 and writes
+its report, table and figure to `results/validation/`.
+
 Everything the build writes (`data/interim/`, `data/processed/`, including the station id map
 and the 47 client folders, and `results/tables/`) is rebuilt from the dataset folder alone, and two
 clean builds give byte-identical tables. Without the workbooks, `make check` still passes (the
@@ -123,7 +126,7 @@ names its milestone. `make check` and `make test` are real from M0.
 | M1 Data pipeline | `ambagai data build` then `ambagai data report` |
 | M2 Availability and timing | `make test` (availability and timing tests) |
 | M3 Models, training, engine, baseline | after `ambagai data build`: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set availability.scenario=S2` |
-| M4 First results | `ambagai exp tuning --freeze`, `ambagai exp pilot --freeze`, `ambagai validate check1`, `ambagai exp exp1`, `ambagai results check --experiment exp1` |
+| M4 First results | `ambagai exp tuning --freeze`, `ambagai exp pilot --freeze`, `ambagai validate check2`, `ambagai exp exp1`; still to come: `ambagai validate check1`, `ambagai results check --experiment exp1` |
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results collect --experiment exp3`, `ambagai results report --experiment exp3` |
 | M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout |

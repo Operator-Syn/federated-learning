@@ -12,7 +12,7 @@ import logging
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from ambagai.logging.events import log_event
 from ambagai.logging.training_failures import FailureCounts
@@ -197,6 +197,11 @@ def _add_missing_metrics(summary: dict[str, Any]) -> dict[str, Any]:
     return summary | dict.fromkeys(missing)
 
 
+def _refuse_number(text: str) -> NoReturn:
+    """Refuse NaN and infinity, which are no JSON although Python reads them. No run writes them."""
+    raise ValueError(f"{text} is not a number")
+
+
 def read_summary(run_dir: Path) -> dict[str, Any]:
     """Read ``summary.json`` back.
 
@@ -215,7 +220,7 @@ def read_summary(run_dir: Path) -> dict[str, Any]:
     """
     path = run_dir / SUMMARY_FILE
     try:
-        summary = json.loads(path.read_text(encoding="utf-8"))
+        summary = json.loads(path.read_text(encoding="utf-8"), parse_constant=_refuse_number)
     except FileNotFoundError as error:
         raise SummaryError(f"{path} does not exist, so this is not a finished run") from error
     except ValueError as error:

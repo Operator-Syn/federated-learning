@@ -77,6 +77,7 @@ def run_of(seed: int, score: float, skipped: bool = False, **sections: dict[str,
     data = {
         "selection": {"mechanism": "baseline_fedavg"},
         "availability": {"scenario": "S0"},
+        "exp": {"seeds": [0, 1]},
         **sections,
     }
     config = ResolvedConfig.model_validate(data)
@@ -108,11 +109,47 @@ def test_tau_of_the_reference_runs() -> None:
         ([run_of(0, 0.7), run_of(1, 0.7, fl={"K": 5})], "exactly one condition"),
         ([run_of(0, 0.7, availability={"scenario": "S2"})], "not from baseline_fedavg_S2"),
         ([run_of(0, 0.7, selection={"mechanism": "f3ast"})], "not from f3ast_S0"),
-        ([run_of(0, 0.7), run_of(4, 0.7, skipped=True)], r"seeds \[4\]"),
-        ([run_of(0, 0.7), run_of(0, 0.7)], "one score per seed"),
+        ([run_of(0, 0.7), run_of(1, 0.7, skipped=True)], r"seeds \[1\]"),
+        ([run_of(0, 0.7), run_of(1, 0.7), run_of(4, 0.7)], r"seeds \[4\] are not in the plan"),
+        ([run_of(1, 0.7)], r"those of seeds \[0\] are missing"),
+        ([run_of(0, 0.7), run_of(0, 0.7), run_of(1, 0.7)], "one score per seed"),
     ],
 )
 def test_other_runs_give_no_tau(runs: list[FinishedRun], message: str) -> None:
     """A tau from the wrong runs would be wrong in every later comparison."""
     with pytest.raises(TauFileError, match=message):
         tau_from_runs(runs, 0.9)
+
+
+def test_a_tau_from_fewer_runs_is_a_trial_and_stays_one(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """It has to be asked for when it is made and again when it is read."""
+    tau = tau_from_runs([run_of(1, 0.7)], 0.9, trial=True)
+    assert (tau.seeds, tau.missing_seeds) == ([1], [0])
+    path = tmp_path / "tau.json"
+    write_tau(path, tau)
+    assert caplog.records[-1].levelname == "WARNING"
+    assert "only a trial, seeds [0] are missing" in caplog.records[-1].getMessage()
+    with pytest.raises(TauFileError, match=r"only a trial: the runs of seeds \[0\]"):
+        read_tau(path)
+    assert read_tau(path, trial=True) == tau
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"ba_base": 0.8}, "changed by hand"),
+        ({"seeds": [0]}, "one score per seed"),
+        ({"final_val_ba": [0.68, 7.2]}, "not a tau file"),
+    ],
+)
+def test_a_tau_file_must_agree_with_itself(
+    tmp_path: Path, change: dict[str, object], message: str
+) -> None:
+    """Another base, a seed without a score, and a score that is none."""
+    path = tmp_path / "tau.json"
+    write_tau(path, example())
+    path.write_text(json.dumps(json.loads(path.read_text()) | change))
+    with pytest.raises(TauFileError, match=message):
+        read_tau(path)

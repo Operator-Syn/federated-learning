@@ -35,6 +35,8 @@ runs/
 results/tables/
 # tables of runs with a changed setting (`ambagai exp <name> --set ...`), which are no results
 results/*/trial/
+# Reports of `ambagai validate`: they hold one row per station and are rebuilt by one command
+results/validation/
 *.npy
 *.npz
 *.parquet

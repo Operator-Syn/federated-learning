@@ -1,0 +1,145 @@
+"""The arithmetic of validation check 2 on matrices small enough to count by hand (T-EXP-05)."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from ambagai.config.schema import ResolvedConfig, ValidationConfig
+from ambagai.experiments.check2.assigned import (
+    Assigned,
+    UnknownScenarioError,
+    assigned_availability,
+    parse_condition,
+)
+from ambagai.experiments.check2.measure import (
+    expected_outage,
+    finished_outages,
+    follows_original_rule,
+    is_accepted,
+    measure,
+    rounds_per_independent_round,
+    rounds_to_draw,
+    standard_errors,
+)
+
+LIMITS = ValidationConfig()
+
+
+def assigned(*chances: float, stickiness: float = 0.0, tier: str = "low") -> Assigned:
+    """What a condition should give some stations of one tier."""
+    return Assigned((tier,) * len(chances), np.array(chances), stickiness)
+
+
+def column(*online: int) -> np.ndarray:
+    """One station's rounds, 1 for online."""
+    return np.array(online, dtype=np.bool_)[:, None]
+
+
+# --------------------------------------------------------------------------------- what to expect
+@pytest.mark.parametrize(
+    ("label", "expected"),
+    [
+        ("S0", [1.0, 1.0, 1.0]),
+        ("S1", [0.7, 0.7, 0.7]),
+        ("S2", [0.878, 0.791, 0.469]),
+        ("S3", [0.878, 0.791, 0.469]),
+        ("S4@0.1", [0.878, 0.791, 0.1]),
+        ("S4@0.7", [0.878, 0.791, 0.7]),
+    ],
+)
+def test_the_chances_are_those_of_table_3_2(label: str, expected: list[float]) -> None:
+    found = assigned_availability(
+        ResolvedConfig(), parse_condition(label), ("high", "medium", "low")
+    )
+    assert found.chances.tolist() == expected
+    assert found.stickiness == (0.9 if label == "S3" else 0.0)
+
+
+def test_a_scenario_nobody_described_stops_the_check() -> None:
+    """A new scenario must not pass because nothing is known about it."""
+    with pytest.raises(UnknownScenarioError, match="S9"):
+        assigned_availability(ResolvedConfig(), parse_condition("S9"), ("low",))
+
+
+# ------------------------------------------------------------------------------------- the rounds
+def test_nineteen_sticky_rounds_count_as_one() -> None:
+    assert rounds_per_independent_round(0.9) == pytest.approx(19)
+    assert rounds_to_draw(10_000, 0.9) == 190_000
+    assert rounds_to_draw(10_000, 0.0) == 10_000
+
+
+def test_the_limit_is_the_same_with_and_without_long_outages() -> None:
+    """That is the point of drawing more rounds. For p = 0.5: root of 0.25 / 10,000 = 0.005."""
+    independent = standard_errors(assigned(0.5), 10_000)
+    sticky = standard_errors(assigned(0.5, stickiness=0.9), 190_000)
+    assert independent == pytest.approx([0.005])
+    assert sticky == pytest.approx([0.005])
+
+
+# ------------------------------------------------------------------------------------ the outages
+@pytest.mark.parametrize(
+    ("rounds", "outages", "length"),
+    [
+        ((0, 0, 1, 0, 1, 0), 2, 3),  # the last outage is still running
+        ((1, 1, 1), 0, 0),
+        ((0, 0, 0), 0, 0),  # never came back, so no length is known
+        ((0, 1), 1, 1),
+        ((1, 0, 0), 0, 0),
+        ((1, 0, 1, 1), 1, 1),
+    ],
+)
+def test_only_finished_outages_count(rounds: tuple[int, ...], outages: int, length: int) -> None:
+    count, total = finished_outages(column(*rounds))
+    assert (count.tolist(), total.tolist()) == ([outages], [length])
+
+
+def test_the_expected_outage_is_equation_3_5() -> None:
+    assert expected_outage(0.469, 0.9) == pytest.approx(21.32, abs=0.01)
+    assert expected_outage(0.5, 0.0) == 2
+    assert np.isnan(expected_outage(1.0, 0.0)) and np.isnan(expected_outage(0.0, 0.0))
+
+
+# ------------------------------------------------------------------------------------- the limits
+def test_a_station_that_is_always_online_may_not_miss_one_round() -> None:
+    """Its limit is 0, as in S0."""
+    online = np.ones((10_000, 2), dtype=np.bool_)
+    assert is_accepted(measure("S0", online, assigned(1.0, 1.0), LIMITS))
+    online[5, 1] = False
+    broken = measure("S0", online, assigned(1.0, 1.0), LIMITS)
+    assert broken.stations["inside"].tolist() == [True, False]
+    assert not is_accepted(broken) and not follows_original_rule(broken)
+
+
+def test_a_station_that_is_never_online_is_judged_too() -> None:
+    """The config allows a chance of 0. There is no finished outage then, and none is expected."""
+    online = np.zeros((10_000, 1), dtype=np.bool_)
+    assert is_accepted(measure("S4", online, assigned(0.0), LIMITS))
+
+
+def test_outages_that_never_end_are_rejected() -> None:
+    """A station that should come back half of the time, and does not, has no outage to measure."""
+    online = np.zeros((10_000, 1), dtype=np.bool_)
+    row = measure("S2", online, assigned(0.5), LIMITS).tiers.iloc[0]
+    assert np.isnan(row["mean_outage"]) and not row["outage_inside"]
+
+
+def test_the_gap_of_a_station_is_compared_with_its_own_limit() -> None:
+    """Over 10,000 rounds with p = 0.5 the limit is 3.9 x 0.005 = 0.0195."""
+    rng = np.random.default_rng(0)
+    for off_by, inside in ((195, True), (196, False)):
+        online = np.zeros((10_000, 1), dtype=np.bool_)
+        online[rng.permutation(10_000)[: 5_000 + off_by]] = True
+        row = measure("S4@0.5", online, assigned(0.5), LIMITS).stations.iloc[0]
+        assert row["limit"] == pytest.approx(0.0195)
+        assert row["gap"] == pytest.approx(off_by / 10_000)
+        assert bool(row["inside"]) is inside
+
+
+def test_the_original_rule_uses_the_99_percent_interval() -> None:
+    """For p = 0.5 and 10,000 rounds: 2.576 x 0.005 = 0.0129 on either side."""
+    online = np.zeros((10_000, 1), dtype=np.bool_)
+    online[np.random.default_rng(0).permutation(10_000)[:5_150]] = True
+    row = measure("S4@0.5", online, assigned(0.5), LIMITS).stations.iloc[0]
+    assert (row["interval_low"], row["interval_high"]) == pytest.approx((0.4871, 0.5129), abs=2e-4)
+    assert row["inside"] and not row["inside_interval"]
