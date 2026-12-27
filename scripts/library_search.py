@@ -169,7 +169,7 @@ def write_log(entries: list[dict[str, Any]]) -> Path:
 
 def words(text: str) -> set[str]:
     """Return the significant words of a title."""
-    return {word for word in re.findall(r"[a-z]{4,}", text.lower())}
+    return set(re.findall(r"[a-z]{4,}", text.lower()))
 
 
 def find(entry_records: list[tuple[str, list[dict[str, Any]]]], doi: str, title: str) -> list[str]:
@@ -185,10 +185,10 @@ def find(entry_records: list[tuple[str, list[dict[str, Any]]]], doi: str, title:
             if wanted and record_doi and record_doi == wanted:
                 hits.append(search_id)
                 break
-            if not wanted and len(wanted_words) >= 4:
-                if len(wanted_words & words(record.get("title") or "")) >= 4:
-                    hits.append(search_id)
-                    break
+            shared_words = wanted_words & words(record.get("title") or "")
+            if not wanted and len(shared_words) >= 4:
+                hits.append(search_id)
+                break
     return sorted(set(hits))
 
 
