@@ -35,7 +35,7 @@ def test_a_draw_gives_k_different_stations_in_order(k: int) -> None:
         drawn = draw_uniform(STATIONS, k, rng)
         assert len(set(drawn)) == k
         assert drawn == sorted(drawn)
-        assert 0 <= drawn[0] and drawn[-1] < STATIONS
+        assert drawn[0] >= 0 and drawn[-1] < STATIONS
 
 
 @pytest.mark.parametrize("k", [0, 48, -1])
