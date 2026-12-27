@@ -19,6 +19,7 @@ from ambagai.reporting.figures import thesis_style, write_figure
 from ambagai.reporting.interval_cells import Row, for_csv, for_reader
 from ambagai.reporting.participation_figure import draw_participation
 from ambagai.reporting.run_groups import RunGroup, group_runs
+from ambagai.reporting.sources import warn_of_sources
 from ambagai.reporting.station_score_figure import draw_station_scores
 from ambagai.reporting.tables import write_table
 from ambagai.reporting.trial import reasons_for_trial
@@ -68,6 +69,12 @@ def _write_tables(
     runs, method = [run for group in groups for run in group.runs], config.stats.ci
     target = config.exp2.participation_target
 
+    # The engine is part of the settings, so all runs of a report have the same one.
+    about_runs = [
+        f"All runs were made with the `{config.engine.name}` engine.",
+        *warn_of_sources(runs),
+    ]
+
     def table(name: str, rows: Sequence[Row], title: str, *notes: str) -> Path:
         return write_table(
             folder, name, for_csv(rows), title, runs, why_trial, notes, shown=for_reader(rows)
@@ -80,6 +87,7 @@ def _write_tables(
             "T-exp1: the baseline in each scenario",
             _ABOUT_MEANS,
             "Read the station scores of the tiers together with T-exp1-tiers.",
+            *about_runs,
         ),
         table(
             "T-exp1-tiers",
@@ -87,6 +95,7 @@ def _write_tables(
             "T-exp1-tiers: how well each tier is predicted",
             _ABOUT_MEANS,
             _ABOUT_TIERS,
+            *about_runs,
         ),
     ]
 
