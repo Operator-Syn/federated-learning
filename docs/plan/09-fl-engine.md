@@ -77,8 +77,9 @@ Yash, Dec 26: retry once, then skip, then log. An error at a station never stops
 (`engine/attempts.py`). A station fails when its training raises an error, its worker process dies, it does
 not finish in time, or it reports another number of training rows than the server counted.
 
-1. **Second try.** The station trains once more in the same round, from the same global model, rows, seed and
-   round number. A passing problem therefore leaves every result as if nothing had happened.
+1. **Second try.** The station trains once more in the same round, with the same global model, rows, seed and
+   round number. It goes on after the last epoch that was saved, or starts again when nothing usable was saved
+   ("Saved points of a station" below). A passing problem therefore leaves every result as if nothing had happened.
 2. **Skip.** After two failed tries the round goes on without the station. To the server and the mechanism it
    looks like a station that did not answer: not in `returned`, no averaging weight, not counted as taking part
    (Eq 3.17). When every station fails, the global model carries over as in an empty round.
@@ -102,6 +103,36 @@ at all.
 The loop also stops when a mechanism returns a wrong selection: a station twice, one that is not a candidate, or
 another number than K (or than all candidates when there are fewer than K).
 
+### Saved points of a station
+
+Yash, Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing
+point that they have". A station saves a point after every epoch, and the second try goes on from the last one. With
+E = 5 and a failure in epoch 4, the second try trains epochs 4 and 5 only.
+
+| Module | Job |
+|---|---|
+| `checkpoints/point_file.py` | the file format of a saved point: whole and exact, or refused |
+| `training/saved_state.py` | what a training needs to go on: weights, the optimizer's memory, the two random states, the losses so far |
+| `engine/training_points.py` | where the point is kept: in memory (native) or in a file (Flower, whose worker processes can die) |
+| `engine/attempts.py` | the two tries, and the note of what the second one took over |
+
+- **Exact.** A training that goes on ends with the same bits as one that was never broken off, with dropout and
+  momentum too. A point is taken between two epochs, never inside one, because each epoch draws a new order of the
+  rows (`ASSUMPTION`: an epoch takes some milliseconds, so half of one is not worth a second kind of state).
+- **Safe.** A point has a checksum and a key. The key is a hash of the global model, the station's rows, the `train`
+  settings and the station's random stream, which stands for the seed, the station and the round. A point that is
+  damaged or has another key is not used: the try starts from the beginning and the log says why. A disk that takes no
+  point does not stop the training either.
+- **Logged.** `training_failures.parquet` has `epochs_kept`, and the event log says "continued after epoch 1" or why the
+  saved point was not used.
+- **Gone afterwards.** The point is deleted when the station's answer goes out.
+- **Cost.** About 0.5 ms per training in memory and 1.5 to 2 ms in a file of 28 kB, beside about 16 ms of training on 200
+  rows (Dec 27, 4 cores). Whole runs took as long as before within the usual variation on both engines.
+- **CPU only.** With `train.device: cuda` nothing is saved, because dropout draws from the GPU's own generator, and no GPU
+  was there to test it. The second try then starts from the beginning.
+- **Real stations (M10, T-DEP-06).** The file can be used as it is after a power cut. What M10 has to add is where the
+  file is kept and that it is deleted only when the server has the update.
+
 ## The Flower engine (`engine/flower_adapter.py`)
 
 | Module | Job |
@@ -110,7 +141,7 @@ another number than K (or than all candidates when there are fewer than K).
 | `engine/flower/messages.py` | what the server and a station send each other: the model and the round, and the trained model, n(s) and the losses back |
 | `engine/flower/station.py` | the station's side: reads its own rows and trains with `training/local.py` |
 | `engine/flower/strategy.py` | the server's side: a Flower `Strategy` around the shared round steps |
-| `engine/flower/attempt_files.py` | keeps note of a station's tries in files, so that they are still known after a worker process died |
+| `engine/flower/attempt_files.py` | keeps note of a station's tries, and its saved point, in files, so that they are still there after a worker process died |
 | `engine/flower/grid.py` | waits for the replies of a round, and has the busy workers killed when none comes |
 | `engine/flower/runtime.py` | starts Flower's simulation with `engine.workers` processes |
 | `engine/flower/ending.py` | makes sure that it always ends and leaves no process behind, also after an error or an interrupt |
@@ -124,7 +155,8 @@ another number than K (or than all candidates when there are fewer than K).
   the first model as round 0 and its scoring at the stations are not used.
 - **Data stays at the station.** Messages hold model parameters, the round number, n(s) and the losses, never rows.
 - **Failures.** A worker process that dies is started again and its station gets its second try. When no reply
-  comes for 10 minutes, the workers that are still busy are killed, which ends that try in the same way. See
+  comes for 10 minutes, the workers that are still busy are killed, which ends that try in the same way. The new
+  process finds the saved point in a file and goes on from there. See
   "When a station fails" above.
 - **Stopping a run.** After Ctrl+C or the system's stop signal the stations that are training finish first,
   Flower ends in its usual order, and the program leaves with the usual status (130 and 143). A worker that is
