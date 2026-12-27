@@ -126,12 +126,13 @@ E = 5 and a failure in epoch 4, the second try trains epochs 4 and 5 only.
 - **Logged.** `training_failures.parquet` has `epochs_kept`, and the event log says "continued after epoch 1" or why the
   saved point was not used.
 - **Gone afterwards.** The point is deleted when the station's answer goes out.
-- **Cost.** About 0.5 ms per training in memory and 1.5 to 2 ms in a file of 28 kB, beside about 16 ms of training on 200
+- **Cost.** About 0.5 ms per training in memory and 1.5 to 2 ms in a file (39 kB for the chosen model), beside about 16 ms of training on 200
   rows (Dec 27, 4 cores). Whole runs took as long as before within the usual variation on both engines.
 - **CPU only.** With `train.device: cuda` nothing is saved, because dropout draws from the GPU's own generator, and no GPU
   was there to test it. The second try then starts from the beginning.
-- **Real stations (M10, T-DEP-06).** The file can be used as it is after a power cut. What M10 has to add is where the
-  file is kept and that it is deleted only when the server has the update.
+- **Real stations (M10, T-DEP-06).** The same file can serve after a power cut. Here the file is not flushed to the
+  disk, because the simulation only has to survive a process that dies. So M10 has to write it with `durable=True`,
+  as the points of a run are, choose where it is kept, and delete it only when the server has the update.
 
 ### Saved points of a run
 
@@ -179,6 +180,7 @@ with the round that was going on, and after a power cut or a kill with the round
 | `engine/flower/attempt_files.py` | keeps note of a station's tries, and its saved point, in files, so that they are still there after a worker process died |
 | `engine/flower/grid.py` | waits for the replies of a round, and has the busy workers killed when none comes |
 | `engine/flower/runtime.py` | starts Flower's simulation with `engine.workers` processes |
+| `engine/flower/own_group.py` | keeps a signal that is meant for the run away from Ray's processes |
 | `engine/flower/ending.py` | makes sure that it always ends and leaves no process behind, also after an error or an interrupt |
 
 - **Same results as native.** Stations train in parallel and answer in any order. The updates are averaged in
@@ -197,8 +199,13 @@ with the round that was going on, and after a power cut or a kill with the round
   Flower ends in its usual order, and the program leaves with the usual status (130 and 143). A worker that is
   still busy 30 seconds later is killed. No process, scratch folder or finished run folder is left, and the run's
   log says what stopped it. A stop signal that is repeated changes nothing. Ray's own handler for that signal is
-  switched off, because it ends the program at once. A second Ctrl+C cuts this clean-up short and can leave a
-  scratch folder (`ray-...` or `attempts-...`) in the temporary folder.
+  switched off, because it ends the program at once. A second Ctrl+C changes nothing either.
+- **A signal to the whole group.** A terminal and `timeout` send their signal to the run and to everything it started. When
+  that ended Ray's processes first, Flower could wait for ever for an answer, and after 60 seconds Ray ended the program with
+  no reason in the log and two scratch folders left (in about 1 of 12 tries with the stop signal, never with one Ctrl+C). So Ray's
+  processes have a group of their own on Linux, as Ray itself does on Windows, and the signal reaches the run alone. When
+  Ray's main process dies by itself, for example for lack of memory, the run still ends after 60 seconds without a reason
+  in its log. A plan then starts it again, and it goes on from its last saved point.
 - **Speed.** Starting and stopping the workers takes about 15 seconds per run and a round at least 0.1 seconds,
   because Flower looks for new messages ten times a second. A 150-round MLP baseline under S2 with K = 10 took
   about 35 seconds with 3 workers and 15 seconds on the native engine (4 cores, Dec 26).
