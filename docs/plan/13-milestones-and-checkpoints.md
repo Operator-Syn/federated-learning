@@ -28,6 +28,7 @@ result is written in `docs/decisions.md`.
 | M8 Sensitivity runs and robustness | | W13 to W14 | SO4(c), RQ5 | CP8 |
 | M9 Freeze, final tables and figures, writing support | | W15 | all | CP9 |
 | M10 Real deployment and test run | | after CP9, not in the Ch4 calendar | none (not a thesis result) | CP10 |
+| M11 Open-source readiness | | when Yash says so, not in the Ch4 calendar | none (not a thesis result) | CP11 |
 
 ## M0 Scaffold
 
@@ -185,3 +186,65 @@ CP10 acceptance:
 
 Open before M10 starts (Yash, with the health office where it is theirs to decide): where the server runs
 (OD-5), whether the per-class counts may be sent (OD-8), how many stations join the test run, and its dates.
+
+## M11 Open-source readiness (when Yash says so)
+
+Added on December 27, 2026 (Yash). It prepares the repository for an application to OpenAI's Codex for Open Source
+program. The aim is a credible, maintainable and reproducible open-source research project, and not only a good
+application. M11 changes no research question, method, assumption, experiment or reported result. It has no due date.
+
+**Order.** M11 needs no other milestone, so it can start whenever Yash says so. Nothing in it starts before that.
+
+```mermaid
+flowchart TD
+    GO([Yash says go]) --> A["T-OSS-01<br/>Audit (#192)"]
+    A --> B["T-OSS-02<br/>Public description (#193)"]
+    A --> C["T-OSS-03<br/>Who owns what (#194)"]
+    A --> E["T-OSS-05<br/>Contributing and conduct (#196)"]
+    A --> F["T-OSS-06<br/>Security and private data (#197)"]
+    A --> G["T-OSS-07<br/>Setup and tests (#198)"]
+    C --> D{"T-OSS-04<br/>Owners choose<br/>the license (#195)"}
+    D --> L["T-OSS-11<br/>Installable package (#204)"]
+    L --> H["T-OSS-08<br/>Release draft (#199)"]
+    B --> H
+    E --> H
+    F --> H
+    G --> H
+    H --> I["T-OSS-09<br/>Application brief (#200)"]
+    I --> J["T-OSS-10<br/>Final report (#201)"]
+    J --> K([CP11 #202])
+```
+
+The diamond is the step that only the owners can take. The rest of T-OSS-05 can go ahead before it; only its sentence on
+the license of contributions waits for the choice.
+
+T-OSS-11 was added the same day: an installable package, given out with a GitHub release first and perhaps on PyPI later.
+
+Deliverables (T-OSS-01 to T-OSS-11 in `14-todos.md`): the audit `docs/OPEN_SOURCE_READINESS_AUDIT.md`; a public
+description that matches the code; a record of who owns what; the license decision; a contribution guide, a code of
+conduct and a security policy; a check of setup, tests and reproduction; an installable Python package; a release draft
+with a changelog; the application brief; the final report. `16-traceability.md` shows which part of the brief each task answers.
+
+Limits, from Yash's brief:
+
+- No LICENSE file before the owners approve one, and no tag or release without Yash's word.
+- Nothing is made up: no users, credentials, endorsements, statistics or results. Facts, assumptions and open
+  questions are kept apart.
+- No dataset, partner information or secret goes into the repository. The application brief holds personal details, so it
+  goes to Yash directly and stays out of the repository.
+- Each item of the final report is Complete, Partially complete, Requires maintainer approval, Not applicable or Not
+  verified.
+
+CP11 acceptance:
+- [ ] `docs/OPEN_SOURCE_READINESS_AUDIT.md` exists, and every item has one of the five status words and evidence that can be opened.
+- [ ] The README tells implemented, planned and experimental parts apart, and each implemented one was checked in the code.
+- [ ] The license question is settled: the owners' decision is recorded, and a LICENSE file exists only if they approved it.
+- [ ] The contribution guide, code of conduct, security policy and changelog exist, or the record says why one does not.
+- [ ] A clean clone passes the checks with the written steps only.
+- [ ] The package installs and runs its example outside a clone, and holds no paper and no partner data.
+- [ ] The release draft exists; no tag or release was made without Yash's word.
+- [ ] Yash has the application brief, and nothing from it is in the repository.
+- [ ] No research question, method, assumption, experiment or result changed, and no partner data was committed.
+
+Open before M11 starts: whether its changes may use branches and pull requests, since the brief says not to push commits
+(default: yes, and never `main`, a tag or a release). The other questions are in the issues they belong to.
