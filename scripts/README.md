@@ -90,9 +90,13 @@ Registered values, for reference:
 
 ```text
 filter.nbstripout.clean   "<venv python>" "<repo>/scripts/nbstripout_safe.py"
+filter.nbstripout.smudge  cat
 filter.nbstripout.required true
 diff.ipynb.textconv       "<venv python>" "<repo>/scripts/nbstripout_safe.py" --quiet -t
 ```
+
+`smudge` is the way back out of git. It changes nothing, but a required filter without it stops every pull that
+brings a changed notebook. `tests/test_notebook_filter.py` pulls one through the real filter.
 
 Maintenance: if you rename this file, update `setup_notebook_filters.py` — nothing else knows the
 name. It must stay dependency-free apart from nbstripout, because git runs it outside the shell you
