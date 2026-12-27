@@ -22,7 +22,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.figure import Figure
 
+from ambagai.reporting.figures import thesis_style
 
+
+@thesis_style()
 def availability_figure(
     stations: np.ndarray,
     *,
@@ -45,17 +48,16 @@ def availability_figure(
     ax.set_xlabel("round")
     ax.set_ylabel("stations available")
     ax.set_title(title)
-    ax.grid(alpha=0.3)
     return fig
 
 
-def save_figure(figure: Figure, path: Path, *, dpi: int = 150) -> Path:
-    """Write ``figure`` to ``path`` and close it.
+@thesis_style()
+def save_figure(figure: Figure, path: Path) -> Path:
+    """Write ``figure`` to ``path`` with the resolution of the thesis style and close it.
 
     Args:
         figure: figure to render.
         path: destination file; parent directories are created if needed.
-        dpi: raster resolution.
 
     Returns:
         The path written, so the caller can display or log it without rebuilding it.
@@ -65,6 +67,6 @@ def save_figure(figure: Figure, path: Path, *, dpi: int = 150) -> Path:
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=dpi, bbox_inches="tight")
+    figure.savefig(path, bbox_inches="tight")
     plt.close(figure)
     return path

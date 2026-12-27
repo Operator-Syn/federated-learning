@@ -128,19 +128,19 @@ uv run ambagai results report --experiment exp1
 Then keep two things:
 
 1. **The results, on GitHub.** `results/tau.json` and `results/exp1/`. They hold no station names. Put them on a branch
-   and open a pull request:
+   and open a pull request. The second command is one line. It commits every file by itself, because in this repository a
+   commit holds one file:
 
    ```bash
    git switch -c exp1-results
-   git add results/tau.json results/exp1
-   git commit -m "results of Experiment 1"
+   git ls-files --others --modified --exclude-standard results/tau.json results/exp1 | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of Experiment 1" -- "$0"' FILE
    git push -u origin exp1-results
    ```
 
 2. **The runs, off GitHub.** Every later table is made from them. This line packs them into one file of about 14 MB:
 
    ```bash
-   (cd runs && uv run python -m zipfile -c ../exp1-runs.zip exp1) && mv exp1-runs.zip ~/
+   uv run python -m zipfile -c ~/exp1-runs.zip runs/exp1
    ```
 
    Send that file in the chat, or put it in the Drive folder with the dataset. Don't commit it: the runs name stations by
