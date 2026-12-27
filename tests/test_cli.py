@@ -108,8 +108,8 @@ def test_invalid_config_is_a_clear_usage_error(args: list[str], needle: str) -> 
 
 
 STUBS = [
-    (["exp", "exp1"], "M4"),
-    (["exp", "sensitivity_surge13", "--dry-run"], "M4"),
+    (["exp", "exp3"], "M6"),
+    (["exp", "sensitivity_surge13", "--dry-run"], "M8"),
     (["results", "check"], "M4"),
     (["results", "collect", "participation", "balanced_accuracy"], "M4"),
     (["results", "report"], "M6"),
@@ -126,6 +126,33 @@ def test_unimplemented_commands_fail_loudly(args: list[str], milestone: str) -> 
     assert result.exit_code == 1
     assert "not implemented yet" in result.output and milestone in result.output
     assert "Traceback" not in result.output
+
+
+def test_exp_lists_its_runs_without_starting_one(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    result = runner.invoke(app, ["exp", "tuning", "--dry-run"])
+    assert result.exit_code == 0, result.output
+    assert "324" in result.output and "lstm 16, window 6" in result.output
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("args", "status", "needle"),
+    [
+        (["exp", "nope"], 2, "unknown experiment"),
+        (["exp", "exp1", "--set", "timing.median_bandwidth=1.0"], 4, "tuning --freeze"),
+        (["exp", "tuning", "--freeze", "--set", "fl.T=5"], 2, "--freeze does not go"),
+        (["exp", "tuning", "--workers", "0"], 2, "workers"),
+        (["exp", "tuning", "--set", "fl.Kk=4"], 2, "unknown config key"),
+    ],
+)
+def test_exp_says_why_it_does_not_start(
+    args: list[str], status: int, needle: str, tmp_path, monkeypatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    result = runner.invoke(app, args)
+    assert result.exit_code == status, result.output
+    assert needle in " ".join(result.output.split()) and "Traceback" not in result.output
 
 
 def test_stub_validates_its_config_first() -> None:
