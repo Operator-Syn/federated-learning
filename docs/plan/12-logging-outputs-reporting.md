@@ -358,7 +358,8 @@ availability and timing hashes. Analysis refuses to run until this passes.
   it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 - A trial, which is an experiment run with `--set` for a setting of the study, has its files in
-  `results/<experiment>/trial/`, so it never replaces a result.
+  `results/<experiment>/trial/`, so it never replaces a result. A list of seeds that holds every planned one and more is
+  no trial. `ambagai exp` and `ambagai results report` decide with the same function.
 
 ### What the log of an experiment holds
 
