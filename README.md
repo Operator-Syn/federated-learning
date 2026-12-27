@@ -123,12 +123,16 @@ names its milestone. `make check` and `make test` are real from M0.
 | M1 Data pipeline | `ambagai data build` then `ambagai data report` |
 | M2 Availability and timing | `make test` (availability and timing tests) |
 | M3 Models, training, engine, baseline | after `ambagai data build`: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set availability.scenario=S2` |
-| M4 First results | `ambagai exp tuning`, `ambagai exp pilot`, `ambagai validate check1`, `ambagai exp exp1`, `ambagai results check --experiment exp1` |
+| M4 First results | `ambagai exp tuning --freeze`, `ambagai exp pilot --freeze`, `ambagai validate check1`, `ambagai exp exp1`, `ambagai results check --experiment exp1` |
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results collect --experiment exp3`, `ambagai results report --experiment exp3` |
 | M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout |
 | M8 Sensitivity | `ambagai exp sensitivity_surge13` (and the other six `sensitivity_*` experiment files) |
 | M9 Freeze | `ambagai results report --experiment exp3`; tag `v1.0-results` |
+
+`ambagai exp` runs a whole experiment and goes on where it was after a stop; finished runs are kept. With `--freeze` it
+also writes what it chose into `configs/base.yaml` and `docs/decisions.md`. How it works is in
+[chapter 11](docs/plan/11-experiments.md) of the plan, under "Running an experiment".
 
 `ambagai run` uses the default engine, Flower, which trains the stations in worker processes.
 `--set engine.name=native` trains them one after another in one process instead. Both write the same
