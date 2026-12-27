@@ -2,6 +2,41 @@
 
 Source: Ch3 3.5, Table 3.4, 3.5.1 to 3.5.5, Eq 3.17 to 3.20.
 
+## From the rounds to the measures
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    ROUNDS(["Rounds of a run"])
+    TEST(["Predictions for<br/>the test months"])
+    PART["Participation, Eq 3.17<br/>metrics/participation.py"]
+    TIME["Round duration, Eq 3.20<br/>metrics/duration.py"]
+    BA["Balanced accuracy, Eq 3.18<br/>metrics/balanced_accuracy.py"]
+    STATION["Per station and per tier<br/>metrics/station_scores.py"]
+    EXTRA["How many stations of a tier<br/>lack a level: tier_n_flagged"]
+    SUMMARY(["summary.json<br/>one per run"])
+    TAU(["Threshold tau, Eq 3.19<br/>results/tau.json"])
+
+    ROUNDS --> PART
+    ROUNDS --> TIME
+    TEST --> BA
+    BA --> STATION
+    STATION --> EXTRA
+    PART --> SUMMARY
+    TIME --> SUMMARY
+    BA --> SUMMARY
+    STATION --> SUMMARY
+    EXTRA --> SUMMARY
+    SUMMARY -->|"S0 runs, all seeds"| TAU
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class EXTRA later
+```
+
+Read it from the top. `engine/measures.py` puts the fields of one run together. Only tau needs more than one run, so
+it comes from Experiment 1 as a whole and not from a run. The yellow box was added after the original plan ([tier
+scores](../thesis-additions/tier-scores.md)).
+
 ## Participation rate (Eq 3.17)
 
 ```
