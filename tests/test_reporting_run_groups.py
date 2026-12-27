@@ -50,7 +50,7 @@ def test_when_nothing_fits_the_changed_setting_is_named() -> None:
 def test_runs_on_different_data_are_refused() -> None:
     """The settings are equal, but the prepared data was built again in between."""
     old, new = made_up_run("S0", 0), made_up_run("S0", 1)
-    new.__dict__["data_hashes"] = {"clients": "b"}
+    new.__dict__["provenance"] = {"data_manifests": {"clients": "b"}}
     with pytest.raises(GroupError, match="different builds of the prepared data"):
         group_runs(expected("S0"), [0, 1], [old, new])
 
