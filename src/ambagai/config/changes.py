@@ -9,7 +9,7 @@ from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 
 
-def _flat(section: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
+def flat_settings(section: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """Give every setting its dotted key.
 
     Args:
@@ -22,7 +22,7 @@ def _flat(section: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     flat: dict[str, Any] = {}
     for key, value in section.items():
         if isinstance(value, Mapping) and value:
-            flat |= _flat(value, f"{prefix}{key}.")
+            flat |= flat_settings(value, f"{prefix}{key}.")
         else:
             flat[f"{prefix}{key}"] = value
     return flat
@@ -38,7 +38,7 @@ def changed_settings(config: ResolvedConfig) -> dict[str, dict[str, Any]]:
         For each dotted key its ``base`` and its ``used`` value; a key that only one of them has is
         None on the other side. Derived values are listed too when they changed.
     """
-    base, used = _flat(load_config().to_dict()), _flat(config.to_dict())
+    base, used = flat_settings(load_config().to_dict()), flat_settings(config.to_dict())
     return {
         key: {"base": base.get(key), "used": used.get(key)}
         for key in sorted(base.keys() | used.keys())
