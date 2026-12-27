@@ -48,7 +48,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
-| `features.input_window` | `3` | `3`, `6` | Table 3.3 (compared on validation) |
+| `features.input_window` | `6`, chosen by the tuning (starting value 3) | `3`, `6` | Table 3.3 (compared on validation) |
 | `features.lag1_registered` | `true` | bool | Ch3 3.3.3 |
 | `features.mean_registered_windows` | `[3, 6]` | list of int | Ch3 3.3.3 |
 | `features.median12_positive_registered` | `true` | bool | Ch3 3.3.3 |
@@ -103,7 +103,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `timing.sigma` | `0.75` | float | Ch3 3.4.9 (Shin et al., 2022) |
 | `timing.clip_percentiles` | `[5, 95]` | pair | Ch3 3.4.9 |
 | `timing.median_time_per_sample` | `1.0` (arbitrary unit) | float | `ASSUMPTION` ("[values to be set]" in Ch3) |
-| `timing.median_bandwidth` | `1.0` (arbitrary unit) until M4 sets it so that training and upload are equal for a typical station (T-EXP-02b) | float | Yash Dec 26 (Q7; "[values to be set]" in Ch3) |
+| `timing.median_bandwidth` | `87.2` (arbitrary unit), set from the chosen model and E so that training and upload are equal for a typical station (T-EXP-02b) | float | Yash Dec 26 (Q7; "[values to be set]" in Ch3) |
 | `timing.model_size` | `n_parameters * 4` bytes, in the bandwidth's unit | derived | `ASSUMPTION` |
 | `timing.independent_of_tiers` | `true` | fixed | Ch3 3.4.9 |
 | `timing.deadline_rule` | `fixed_p90` | `fixed_p90`, `predicted` | Ch3 3.4.9 |
@@ -225,7 +225,7 @@ data:
   amlodipine10_band2_year: 2026
 labels: {series: registered, lookback_months: 12, upper_ratio: 1.5, lower_ratio: 0.7,
          min_positive_history: 6, zero_current: exclude}
-features: {input_window: 3, scaling: log1p, calendar_month: one_hot, not_supplied_flags_months: 3, both_series: true}
+features: {input_window: 6, scaling: log1p, calendar_month: one_hot, not_supplied_flags_months: 3, both_series: true}
 splits: {train: ["2025-01", "2025-08"], val: ["2025-09", "2025-10"], test: ["2025-11", "2025-12"]}
 tiers: {sizes: [16, 15, 16], assignment: records, probabilities: [0.878, 0.791, 0.469]}
 availability: {scenario: S2, S1_p: 0.7, S3_stickiness: 0.9, S4_low_tier_values: [0.1, 0.3, 0.5, 0.7]}
