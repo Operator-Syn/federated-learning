@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 
@@ -59,6 +61,18 @@ def test_drawing_from_one_stream_leaves_the_others_alone() -> None:
     untouched, busy = derive_streams(5), derive_streams(5)
     busy.mechanism_select.random(10_000)
     assert untouched.availability.random(5).tolist() == busy.availability.random(5).tolist()
+
+
+def test_the_streams_go_on_from_where_they_were() -> None:
+    """The states survive a file, and every running stream then draws the same numbers."""
+    streams = derive_streams(3)
+    for number, name in enumerate(RUNNING):
+        getattr(streams, name).random(number)
+    states = json.loads(json.dumps(streams.states()))
+    assert list(states) == RUNNING
+    again = derive_streams(3)
+    again.go_to(states)
+    assert first_numbers(again) == first_numbers(streams)
 
 
 def test_local_depends_only_on_seed_station_and_round() -> None:
