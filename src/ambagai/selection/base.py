@@ -3,9 +3,10 @@
 Source: Ch3 3.2, 3.4.1 and 3.4.2; plan chapters 02 ("Interfaces") and 07.
 
 A round loop talks to a mechanism only through :class:`Selector`, in this order each round:
-``select``, ``aggregate``, ``observe``, ``state_for_log``. The baseline, F3AST, RBCS-F, E3CS and the
-participation floor (a wrapper around any of them) all fit it, so the round loop never asks which
-mechanism it runs.
+``select``, ``aggregate``, ``observe``, ``state_for_log``. After a round it also asks for
+``state_to_save``, so that a stopped run can go on with ``restore``. The baseline, F3AST, RBCS-F,
+E3CS and the participation floor (a wrapper around any of them) all fit it, so the round loop never
+asks which mechanism it runs.
 
 Stations are positions 0 to 46 everywhere here, in the order of the sorted station ids. That is also
 the column order of the availability matrix and of the timing arrays.
@@ -181,4 +182,26 @@ class Selector(Protocol):
 
     def state_for_log(self) -> SelectorState:
         """Return what the run records keep about the round that just finished."""
+        ...
+
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """Return everything the mechanism learned so far, for a saved point.
+
+        It is asked after ``observe``. What ``reset`` sets and what the round loop passes in every
+        round is left out, and so is the random stream, which the round loop saves itself.
+
+        Returns:
+            Copies by name, empty for a mechanism that learns nothing.
+        """
+        ...
+
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Go on from a saved state, after ``reset`` with the same run context.
+
+        The next round then selects and averages as if the run had never stopped. The tests check
+        this for every mechanism in the registry.
+
+        Args:
+            state: what :meth:`state_to_save` returned.
+        """
         ...
