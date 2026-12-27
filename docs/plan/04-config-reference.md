@@ -7,6 +7,33 @@ means the chapters disagree with each other or with the data checks (see `15-ass
 Configs are layered: `configs/base.yaml` holds the defaults below; an experiment YAML overrides a few keys;
 the CLI can override any key (`--set fl.K=5`). The resolved config is saved with every run.
 
+## How a setting finds its code
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    BASE(["configs/base.yaml<br/>every default"])
+    EXP(["configs/experiments/exp1.yaml<br/>what the experiment changes"])
+    SET(["--config and --set<br/>what you change by hand"])
+    LOAD["Put the layers on top of each other<br/>config/loader.py"]
+    CHECK["Refuse unknown keys and bad values<br/>config/schema.py"]
+    REG["Look up the module of each option<br/>config/registry.py"]
+    CODE["For example S2 in<br/>availability/scenarios.py"]
+    HASH(["Name of the condition with a hash<br/>of its settings: condition_id"])
+
+    BASE --> LOAD
+    EXP --> LOAD
+    SET --> LOAD
+    LOAD --> CHECK
+    CHECK --> REG
+    CHECK --> HASH
+    REG --> CODE
+```
+
+Read it from the top. A later layer wins over an earlier one, so `--set` beats the experiment file and the experiment
+file beats `configs/base.yaml`. The registry is why an option is switched with one word in the config. Modules are
+named from inside `src/ambagai/`, here and in every other diagram of the plan.
+
 ## data
 
 | Key | Default | Allowed | Source |
