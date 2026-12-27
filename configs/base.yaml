@@ -205,6 +205,7 @@ validation:                          # limits of validation checks 1 and 2; not 
   check2_station_limit: 3.9          # ASSUMPTION, plan 15; in standard errors
   check2_tier_limit: 0.01            # ASSUMPTION, plan 11
   check2_outage_tolerance: 0.10      # ASSUMPTION, plan 11; share of L
+  check2_spread_tolerance: 0.05      # ASSUMPTION, plan 15; share of the spread of independent stations
 
 engine:
   name: flower                       # flower | native | nvflare (default flower since 2026-12-25)

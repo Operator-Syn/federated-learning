@@ -5,11 +5,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from sklearn.metrics import balanced_accuracy_score
+from sklearn.metrics import confusion_matrix as sklearn_confusion
 
 from ambagai.metrics.balanced_accuracy import (
     MetricError,
     balanced_accuracy,
     class_recalls,
+    confusion_matrix,
     missing_levels,
 )
 
@@ -32,6 +34,17 @@ def test_matches_scikit_learn_on_random_records() -> None:
         predictions = rng.integers(0, 3, 53)
         expected = balanced_accuracy_score(labels, predictions)
         assert balanced_accuracy(labels, predictions) == pytest.approx(expected)
+        counts = sklearn_confusion(labels, predictions, labels=[0, 1, 2])
+        assert confusion_matrix(labels, predictions).tolist() == counts.tolist()
+
+
+def test_the_counts_behind_the_recalls() -> None:
+    """Rows are the true levels: 1 of 2, 9 of 10 and 4 of 10 are on the diagonal."""
+    assert confusion_matrix(LABELS, PREDICTIONS).tolist() == [[1, 1, 0], [0, 9, 1], [0, 6, 4]]
+    nothing = np.array([], dtype=int)
+    assert confusion_matrix(nothing, nothing).tolist() == [[0, 0, 0]] * 3
+    with pytest.raises(MetricError, match="one prediction per label"):
+        confusion_matrix(LABELS, PREDICTIONS[1:])
 
 
 def test_a_missing_level_stops_unless_the_caller_expects_it() -> None:

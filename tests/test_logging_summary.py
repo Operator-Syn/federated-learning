@@ -10,7 +10,14 @@ import pytest
 import torch
 
 from ambagai.logging.final_model import read_final_model, write_final_model
-from ambagai.logging.summary import METRIC_FIELDS, RunSummary, SummaryError, write_summary
+from ambagai.logging.summary import (
+    MAY_BE_EMPTY,
+    METRIC_FIELDS,
+    RunSummary,
+    SummaryError,
+    empty_metrics,
+    write_summary,
+)
 from ambagai.logging.training_failures import FailureCounts
 
 SUMMARY = RunSummary(
@@ -26,7 +33,7 @@ SUMMARY = RunSummary(
 
 
 def test_every_field_is_there_and_null_until_computed(tmp_path: Path) -> None:
-    """The run's own fields, the given metric, and null for the metrics of M4 and M5."""
+    """The run's own fields, the given metric, and null for the others."""
     stored = json.loads(write_summary(tmp_path, SUMMARY).read_text())
     assert stored["final_model_hash"] == "f" * 64
     assert (stored["seed"], stored["T"], stored["D"], stored["n_stations_d_gt_D"]) == (
@@ -45,6 +52,15 @@ def test_the_failures_are_counted_and_a_skip_marks_the_run(tmp_path: Path, skipp
     assert (stored["n_failed_attempts"], stored["n_recovered_trainings"]) == (5 + 2 * skipped, 5)
     assert stored["n_skipped_trainings"] == skipped
     assert stored["has_skipped_trainings"] is (skipped > 0)
+
+
+def test_an_empty_metric_needs_a_reason() -> None:
+    """The ones that can be empty come with why; any other one is named as forgotten."""
+    full: dict[str, object] = dict.fromkeys(METRIC_FIELDS, 0)
+    assert empty_metrics(full) == {}
+    assert empty_metrics(full | dict.fromkeys(MAY_BE_EMPTY)) == MAY_BE_EMPTY
+    with pytest.raises(SummaryError, match="did not work out u, total_time"):
+        empty_metrics(full | {"u": None, "total_time": None})
 
 
 def test_a_misspelled_metric_is_refused(tmp_path: Path) -> None:

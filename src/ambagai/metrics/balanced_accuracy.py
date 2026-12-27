@@ -8,8 +8,9 @@ Two rules exist, and they differ when a level never occurs in the records:
 * **One station** (Ch3 3.5.2): the average over the levels that occur at the station. Ask for it
   with ``present_only=True``, and use :func:`missing_levels` to flag the station.
 
-Still to come in M4: the confusion matrix (#74), and the station summaries with their flags, the
-lowest 10% and the tier means (#75). This module needs NumPy only.
+:func:`confusion_matrix` keeps the counts behind the recalls, so it can be seen which level a missed
+surge was taken for. The summaries over stations and tiers are in
+:mod:`ambagai.metrics.station_scores`. This module needs NumPy only.
 """
 
 from __future__ import annotations
@@ -83,6 +84,31 @@ def class_recalls(labels: np.ndarray, predictions: np.ndarray) -> np.ndarray:
         if truly.any():
             recalls[level] = np.mean(predictions[truly] == level)
     return recalls
+
+
+def confusion_matrix(labels: np.ndarray, predictions: np.ndarray) -> np.ndarray:
+    """Count how often each true level was predicted as each level.
+
+    The row is the true level and the column the predicted one. The recall of a level is its number
+    on the diagonal divided by the sum of its row: a surge row of 18, 32 and 223 means that 223 of
+    18 + 32 + 223 = 273 surge months were found, a recall of 223 / 273 = 0.817.
+
+    Args:
+        labels: True level codes, possibly none.
+        predictions: Predicted level codes, in the same order.
+
+    Returns:
+        Whole numbers of shape (3, 3), all 0 without records.
+
+    Raises:
+        MetricError: when the arrays do not belong together or hold another code.
+    """
+    counts = np.zeros((N_CLASSES, N_CLASSES), dtype=np.int64)
+    if np.size(labels) == np.size(predictions) == 0:
+        return counts
+    _check_pair(labels, predictions)
+    np.add.at(counts, (labels, predictions), 1)
+    return counts
 
 
 def missing_levels(labels: np.ndarray) -> list[str]:

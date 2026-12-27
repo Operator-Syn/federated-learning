@@ -11,15 +11,15 @@ from pathlib import Path
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.conditions import write_conditions
-from ambagai.engine.evaluate import TestScores, score_test, score_validation
-from ambagai.engine.events import log_rounds_end, log_scores
+from ambagai.engine.evaluate import score_test, score_validation
+from ambagai.engine.events import log_measures, log_rounds_end, log_scores
+from ambagai.engine.measures import run_measures
 from ambagai.engine.simulation import Simulation, load_simulation
 from ambagai.logging.final_model import write_final_model
 from ambagai.logging.provenance import data_manifests
-from ambagai.logging.round_record import ValidationScores
 from ambagai.logging.run_folder import start_run
-from ambagai.logging.runlog import ROUNDS_FILE, RunLog
-from ambagai.logging.summary import RunSummary
+from ambagai.logging.runlog import RunLog
+from ambagai.logging.summary import RunSummary, empty_metrics
 from ambagai.logging.training_failures import warn_skipped
 from ambagai.models.params import Params, params_hash, set_params
 
@@ -29,35 +29,8 @@ PlayRounds = Callable[[Simulation], tuple[Params, RunLog]]
 
 
 # ------------------------------------------------------------------------------------- the results
-def summary_metrics(
-    rounds: RunLog, final_validation: ValidationScores, test: TestScores
-) -> dict[str, object]:
-    """Collect the chapter 10 fields that a run knows by itself.
-
-    The participation, tier and threshold fields are added in M4 (#78) and stay null until then.
-
-    Args:
-        rounds: the finished rounds.
-        final_validation: scores of the final model on the validation rows.
-        test: scores of the final model on the test rows.
-
-    Returns:
-        Field name to value.
-    """
-    return {
-        "overall_test_ba": test.ba,
-        "overall_val_ba_final": final_validation.ba,
-        "val_ba_curve": ROUNDS_FILE,
-        "per_class_recall": test.recalls,
-        "station_test_ba": test.station_ba,
-        "station_ba_flags": {str(s): levels for s, levels in test.station_missing.items()},
-        "mean_round_duration": rounds.total_time / rounds.n_rounds,
-        "total_time": rounds.total_time,
-    }
-
-
 def summarize(simulation: Simulation, seed: int, params: Params, rounds: RunLog) -> RunSummary:
-    """Score the final model on the test months, once, and describe the run.
+    """Score the final model on the test months, once, work out every measure and describe the run.
 
     Args:
         simulation: the run.
@@ -67,12 +40,18 @@ def summarize(simulation: Simulation, seed: int, params: Params, rounds: RunLog)
 
     Returns:
         The run's summary.
+
+    Raises:
+        SummaryError: when a measure that every run has was not worked out.
     """
     config, timing = simulation.config, simulation.conditions.timing
     set_params(simulation.model, params)
     validation = score_validation(simulation.model, simulation.data.validation)
     test = score_test(simulation.model, simulation.data.test, simulation.n_stations)
     log_scores(validation, test)
+    tiers = simulation.conditions.availability.tiers
+    measures = run_measures(config, tiers, rounds, validation, test)
+    log_measures(measures, empty_metrics(measures), config, rounds)
     return RunSummary(
         condition_id=config.condition_id(),
         config_hash=config.config_hash(),
@@ -82,7 +61,7 @@ def summarize(simulation: Simulation, seed: int, params: Params, rounds: RunLog)
         n_stations_d_gt_D=timing.n_slower_than_deadline,
         final_model_hash=params_hash(params),
         failures=rounds.failure_counts,
-        metrics=summary_metrics(rounds, validation, test),
+        metrics=measures,
     )
 
 

@@ -44,6 +44,15 @@ usual 0.50, BA = (0.40 + 0.90 + 0.50) / 3 = 0.60.
   the high and low tier means.
 - Also report per-class recall and the confusion matrix for the pooled test set (supports the discussion
   of missed surges).
+- The lowest 10% of 47 stations are 5 stations: 4.7, rounded up (`ASSUMPTION`).
+
+**A gap between tiers needs its two companions.** Station BA averages over the levels a station has, and more
+than half of the stations have no month of some level in the two test months, November and December 2025. A station without below-usual months, the
+level that is hardest to find, is scored on the easier levels only. The low tier has the largest share of such
+stations (13 of 16, against 7 of 16 in the high tier), so its mean can be higher although its months are not predicted better. The definition stays Ch3's.
+Beside every tier mean, report `tier_n_flagged`, the number of stations of the tier that lack a level, and
+`tier_recall`, the recall per level over all test months of the tier together, which no missing level can
+raise (`ASSUMPTION`: both are additions to Ch3's list).
 
 ## Time to threshold (Eq 3.19)
 
@@ -83,11 +92,31 @@ Also log total simulated training time (the sum of RD) and the distribution of R
 
 ## Run-level summary fields (`summary.json`)
 
-`overall_test_ba`, `overall_val_ba_final`, `val_ba_curve` (path), `per_class_recall`, `station_test_ba`
-(47 values), `station_ba_flags`, `tier_mean_ba`, `lowest10_mean_ba`, `u` (47), `min_u`,
-`n_below_target` (below 0.10), `n_below_rho` (floor audit only), `tier_mean_u`, `jain_u`, `selection_rate` (47), `floor_slot_share`,
-`floor_violations`, `time_to_tau`, `reached_tau`, `mean_round_duration`, `total_time`,
-`n_stations_d_gt_D`, `D`.
+Lists of 47 are in station order. Demand levels are in the order below usual, usual, surge.
+
+| Field | Value |
+|---|---|
+| `overall_test_ba`, `overall_val_ba_final` | BA of the final model over the pooled test and validation months |
+| `val_ba_curve` | the file with the validation BA of every round, `rounds.parquet` |
+| `per_class_recall` | recall of each level, pooled test months |
+| `test_confusion` | 3 x 3 counts of the pooled test months: one row per true level, one column per predicted level |
+| `station_test_ba` | 47 values, null for a station without test months |
+| `station_ba_flags` | the levels that a station lacks, only for stations that lack one |
+| `tier_mean_ba`, `tier_gap_ba` | mean station BA per tier, and high minus low; negative when the low tier is ahead |
+| `tier_n_flagged`, `tier_recall` | per tier: stations that lack a level, and the recall of each level over its pooled months (null when no month has it) |
+| `lowest10_mean_ba` | mean of the 5 lowest station BAs |
+| `u`, `min_u`, `n_below_target`, `tier_mean_u` | participation rates (47), the lowest, how many are below 0.10, the mean per tier |
+| `sd_u`, `jain_u` | spread of u: the standard deviation over the 47 stations (divided by 47, `ASSUMPTION`), and Jain's index, null when nobody ever took part |
+| `selection_rate` | 47 values |
+| `n_below_rho`, `floor_slot_share` | floor audit only: null when no floor is in force |
+| `floor_violations` | filled by validation check 3 (M5) |
+| `time_to_tau`, `reached_tau` | stay null, see above |
+| `mean_round_duration`, `total_time` | round duration of the run (Eq 3.20) and the sum of RD |
+| `n_stations_d_gt_D`, `D` | stations whose usual round time is past the deadline, and the deadline |
+
+A field of this list that has no value, and is not one of those that may be null here, stops the run with
+its name: an empty value must never hide a measure that was forgotten. The quartiles of RD over the rounds
+are in the run's log (`run_measured`).
 
 ## Statistics (Ch3 3.5.5)
 
