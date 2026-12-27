@@ -497,6 +497,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Not in the plan:** the original plan ends at M9, and M10 was added on Dec 26.
 - **What does not change:** no research question, method, assumption, experiment or result. M11 is not part of the thesis.
 - **For people to decide:** the license belongs to all owners of the code, so no LICENSE file is added before they approve one. Tags, releases and the application itself are Yash's.
-- **Assumed:** M11 needs no other milestone first, and its changes come as branches and pull requests (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Order:** Yash agreed to the package for the time when the thesis results are stable. The other tasks need no other milestone.
+- **Assumed:** "stable" means after CP9. The application brief stays out of the repository because it holds personal details; Yash's brief does not ask for that. The changes come as branches and pull requests (`docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** Yash (Dec 27: "This issue is for another milestone and I want you to create them"; "Yes, add it to M11" for the package)
 - **Supporting runs:** none (planning only)
