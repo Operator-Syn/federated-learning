@@ -365,6 +365,37 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`, and 40 seeds of four scenarios
 
+## 2026-12-26: Runs work on Windows too
+
+- **Date:** 2026-12-26
+- **Decision:** `ambagai run` works on Windows with the same promises as on Linux and macOS: a finished run folder is always complete, a killed run can start again, and two processes cannot work in one folder. The job `runs on Windows` runs the test suite there on every pull request.
+- **Not in the plan:** the plan was written for a Linux computer and asks for no other system.
+- **Why:** one group member uses Windows, and a run stopped there before round 1. The lock, the disk flush and the folder rename it used do not work the same way on Windows.
+- **What a groupmate notices:** on Windows a run needs `--set engine.name=native`, because Flower's simulation has no build there. The feature files get the same name on every system, because Git no longer changes the line endings of the files behind it (`.gitattributes`).
+- **Limit:** a repeat is exact on one computer. Another one can differ in the last digits; see "Exact repeats" under 2026-12-26 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** suggested while M3 was built and confirmed by Yash (Dec 26: "yes one of them is a windows user")
+- **Supporting runs:** `tests/test_logging_file_lock.py`, `tests/test_logging_run_folder.py`, `tests/test_line_endings.py`
+
+## 2026-12-27: A pull can bring in a changed notebook
+
+- **Date:** 2026-12-27
+- **Decision:** `scripts/setup_notebook_filters.py` also sets `filter.nbstripout.smudge` to `cat`, a command that changes nothing. Outputs are still removed on commit, and a commit still stops when they cannot be removed.
+- **Not in the plan:** it repairs the notebook setup of the scaffold.
+- **Why:** the setup called the filter required but gave Git no command for the way out. Git takes that as a failure, so in every clone that was set up, `git pull` stopped at the first changed notebook, the notebook disappeared from the folder and other files were left half updated.
+- **What a groupmate notices:** a clone that was set up before this day needs one line, once, before its next pull: `git config filter.nbstripout.smudge cat`. The repair for a pull that has already stopped is in `notebooks/README.md`; it starts with a copy of the notebooks, because it drops their outputs.
+- **Decided by:** found by the check of the Git hooks below; it follows Yash's rule for this repository (Dec 26: "Make sure everything is reproducible on a clean clone okay")
+- **Supporting runs:** `tests/test_notebook_filter.py`, on Linux and Windows, and two clones of this repository from before the package was renamed, both repaired with those lines
+
+## 2026-12-27: The Git hooks run with the project's own Python
+
+- **Date:** 2026-12-27
+- **Decision:** the hooks start as a few lines of shell and run their checks with the Python in `.venv`, or with the computer's own when there is no `.venv`. The checks stay the same: a ruff error stops a commit, untidy formatting only warns, and a push to `main` is refused. Without any Python, or when Git's list of branches does not reach the check, the hook stops and says so.
+- **Not in the plan:** it changes the hooks of the scaffold, which started with the computer's `python3`.
+- **Why:** a new Windows computer has no `python3`, so every commit and push failed there after the setup.
+- **What a groupmate notices:** Python need not be installed separately, and a clone that has the hooks needs no new setup. A second worktree needs its own `uv sync` before its first commit.
+- **Decided by:** found while the Windows guide was tried; it follows the same rule of Yash (Dec 26: "Make sure everything is reproducible on a clean clone okay")
+- **Supporting runs:** `tests/test_git_hooks.py`, on Linux and Windows, and commits and pushes on a Windows computer of GitHub without a Python of its own
+
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
 - **Date:** 2026-12-27
