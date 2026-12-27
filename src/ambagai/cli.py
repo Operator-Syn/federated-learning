@@ -808,7 +808,10 @@ def validate_check1(
     folder = validation_folder(root)
     try:
         # The trainings take minutes, so their progress is always shown.
-        with _logged(folder, "validate-check1", resolved, options, (PreparedDataError,), True):
+        with (
+            _progress_on_screen(),
+            _logged(folder, "validate-check1", resolved, options, (PreparedDataError,)),
+        ):
             result = run_check1(resolved, seeds, root, workers)
             _echo_check(result)
     except PlanError as error:
