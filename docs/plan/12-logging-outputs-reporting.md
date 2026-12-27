@@ -328,9 +328,12 @@ availability and timing hashes. Analysis refuses to run until this passes.
   column of its CSV and in its `.meta.json`, with the reasons.
 - Everything that comes after the runs reads them with `ambagai.logging.finished_run`: `open_run(folder)` for one
   run, `find_runs("runs/exp1")` for all of an experiment. Runs that are not finished are left out and named in the
-  log; a finished folder with a damaged summary or an unknown field stops the reading. A metric that did not
-  exist yet when a run was made reads as null, and the log names it, so older runs stay usable. A table or figure
-  calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
+  log. Opening a run compares its three main files, also when only a score is read afterwards: the settings must
+  have the config hash of the summary, and `rounds.parquet` its number of rounds. A run that is damaged or changed,
+  has an unknown field, or lies in the folder of another seed or condition stops the reading, because it would give
+  a number like any other. The hash is worked out from the settings file alone, so runs from before the newest
+  config keys stay readable. A metric that did not exist yet when a run was made reads as null, and the log names
+  it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 ## Decision and change logs
 
