@@ -400,10 +400,11 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Date:** 2026-12-27
 - **Decision:** the frozen settings stay. The model does not overfit at round 150, and T is not raised beyond it.
 - **Measured:** the ten pilot runs, played again and scored on both sets. Over rounds 141 to 150 the balanced accuracy is 0.725 on the training months and 0.726 on the validation months. Without a stop at 150 the gap grows from about round 200: 0.756 against 0.727 over rounds 291 to 300.
+- **The other settings:** the final models of all 324 tuning runs, by model, E and learning rate. The gap is largest with E = 5 and a learning rate of 0.1 (0.078 for the perceptron, 0.067 for the LSTM), and about 0 for the perceptron with the chosen E = 2 and 0.01. The reviewer of the pull request measured the same with a script of their own.
 - **The choice itself:** the chosen settings score 0.736 with the three tuning seeds and 0.718 with seven others. The best of 108 combinations is partly the luckiest, so 0.723, the mean of all ten seeds, is the number to report.
 - **Not used:** the test months.
 - **Decided by:** Yash asked for it (Dec 27: "Do not overfit so do what you can to avoid that")
-- **Supporting runs:** `scripts/measure_overfitting.py --rounds 300`; the table is in `docs/thesis-additions/tuning-results.md`
+- **Supporting runs:** `scripts/measure_overfitting.py --rounds 300` and `--finished tuning`; the tables are in `docs/thesis-additions/tuning-results.md`
 
 ## 2026-12-27: What tuning, freeze and pilot do that the original plan does not say
 
@@ -416,9 +417,9 @@ Entries for later milestones are added in the same format when decisions are mad
 | A tie | Nothing | The model with fewer parameters, then fewer local epochs, then the shorter window | A rule has to exist before the scores are known. It was not needed |
 | Small differences | Nothing | Below 0.03 two combinations are called not told apart | One below-usual validation record moves a score by 0.014 |
 | Two input windows | Compare 3 and 6 months | The plan first checks that both are scored on the same validation records | A longer window could have lost records, and then the scores would not compare |
-| Engine of the tuning | Flower by default | The native engine | It is faster and gives the same models (checked on both engines before and after) |
+| Engine of tuning and pilot | Flower by default | The native engine, named in their two files under `configs/experiments/` | It is faster and gives the same models (S2 with seed 0, compared before and after the choice). The engine of the later experiments is Yash's choice |
 | Starting values | Freeze into `configs/base.yaml` | The tuning keeps its own starting values in `configs/experiments/tuning.yaml` | Otherwise a freeze would turn every tuning run into a run of another condition |
-| Median bandwidth | A placeholder of 1.0 | 87.2, by the formula that Yash chose on Dec 26 | Training and upload take equal time at a typical station |
+| Median bandwidth | A placeholder of 1.0 | 87.2, by the formula that Yash chose on Dec 26, rounded to three digits | Training and upload take equal time at a typical station |
 | T pilot | Raise T to 200 and then 300 while the score rises | The same, with the means taken over the ten seeds together, and a stop at 300 for Yash to decide | The plan did not say how to combine the seeds or where to end |
 | Overfitting | Nothing | Training and validation scores compared after every round | Asked for by Yash |
 | Running the experiments | A planner in M6 | Built in M4: it stops, goes on, repeats a failed run once and sets damaged runs aside | 324 runs need it |
