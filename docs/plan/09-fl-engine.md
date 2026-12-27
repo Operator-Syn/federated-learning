@@ -155,7 +155,7 @@ flowchart TD
 A run saves a point after every 10 rounds (`log.save_every`), after the last one, and when it is stopped in good order
 (Ctrl+C, the system's stop signal, an error). Starting the same run again goes on from there: after a stop in good order
 with the round that was going on, and after a power cut or a kill with the round after the last point. This holds for
-`ambagai run` and for `ambagai exp`, on both engines and on Windows.
+`ambagai run` and for `ambagai exp`, on both engines, and on Windows with the native one.
 
 ```mermaid
 flowchart TD
