@@ -104,6 +104,10 @@ def test_test_scores_pooled_and_per_station() -> None:
         1: ["below_usual"],
         2: ["below_usual", "usual", "surge"],
     }
+    assert result.confusion.tolist() == [[1, 0, 0], [1, 2, 0], [0, 1, 1]]
+    assert result.station_confusion.shape == (3, 3, 3)
+    assert result.station_confusion.sum(axis=0).tolist() == result.confusion.tolist()
+    assert result.station_confusion[2].sum() == 0
 
 
 def test_a_pooled_set_without_a_level_stops_before_training() -> None:

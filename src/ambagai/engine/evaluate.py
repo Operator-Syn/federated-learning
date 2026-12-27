@@ -19,6 +19,7 @@ from ambagai.logging.round_record import ValidationScores
 from ambagai.metrics.balanced_accuracy import (
     balanced_accuracy,
     class_recalls,
+    confusion_matrix,
     missing_levels,
 )
 from ambagai.models.base import Classifier
@@ -40,6 +41,8 @@ class TestScores:
         station_ba: balanced accuracy per station over the classes it has test rows of (Ch3
             3.5.2); None for a station without test rows.
         station_missing: the levels a station has no test row of, for every station that lacks one.
+        confusion: how often each true level (row) was predicted as each level (column), pooled.
+        station_confusion: the same for every station, shape (stations, 3, 3).
     """
 
     # Tells pytest that this is not a test class, whatever its name starts with.
@@ -49,6 +52,8 @@ class TestScores:
     recalls: list[float]
     station_ba: list[float | None]
     station_missing: dict[int, list[str]]
+    confusion: NDArray[np.int64]
+    station_confusion: NDArray[np.int64]
 
 
 def check_every_level(pooled: PooledExamples) -> None:
@@ -165,9 +170,12 @@ def score_test(model: Classifier, test: PooledExamples, n_stations: int) -> Test
     predictions = predict(model, test.examples)
     own_rows = [test.stations == station for station in range(n_stations)]
     missing = {station: missing_levels(labels[own]) for station, own in enumerate(own_rows)}
+    by_station = [confusion_matrix(labels[own], predictions[own]) for own in own_rows]
     return TestScores(
         ba=balanced_accuracy(labels, predictions),
         recalls=class_recalls(labels, predictions).tolist(),
         station_ba=[_station_ba(labels[own], predictions[own]) for own in own_rows],
         station_missing={station: levels for station, levels in missing.items() if levels},
+        confusion=confusion_matrix(labels, predictions),
+        station_confusion=np.stack(by_station),
     )

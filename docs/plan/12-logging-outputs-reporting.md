@@ -57,7 +57,7 @@ and of the manifest with the hash of every client file.
 metric field of chapter 10. The failure counts are `n_failed_attempts` (tries that failed),
 `n_recovered_trainings` (a second try worked), `n_skipped_trainings` (both tries failed) and
 `has_skipped_trainings`. A run with `has_skipped_trainings: true` should be repeated before its numbers are used.
-A field that was not computed is null.
+A field without a value is null, and the log event `run_measured` gives the reason for each one.
 
 ## Event log: the rules for every module and command
 
@@ -174,7 +174,9 @@ reference of validation check 1 logs `pooled_training_started`, `pooled_epoch_fi
 | `updates_rejected` | which updates held NaN or infinite values |
 | `rounds_finished` | per station how often each outcome followed its selection, and who was never part of the average |
 | `stations_were_skipped` | a warning that the run went on without a station, so it should be repeated |
-| `final_model_scored` | the test and validation scores, overall and per station |
+| `final_model_scored` | the test and validation scores, overall and per station, with the counts of right and wrong predictions behind them |
+| `run_measured` | the measures of `summary.json`: which stations took part least, are below the target and have the lowest scores, the quartiles of the round durations, and why a field is empty |
+| `nobody_ever_took_part` | a warning that no update was averaged in any round, so the final model is the first one |
 | `flower_message` | an error that Flower reported by itself |
 
 A round's line in `log.txt` names the stations by position, for example `round 6: averaged 5, 6, 14; offline 12,
