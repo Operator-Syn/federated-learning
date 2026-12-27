@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -43,12 +44,10 @@ def write(path: Path, data: dict) -> Path:
 
 
 def test_base_equals_schema_defaults_except_what_runs_chose() -> None:
-    base = flat_settings(load_config().model_dump())
-    defaults = flat_settings(ResolvedConfig().model_dump())
-    assert base.keys() == defaults.keys()
-    differs = {key for key, value in base.items() if defaults[key] != value}
     # Tuning and the pilot change these; the schema keeps the starting values of Table 3.3.
-    assert differs <= set(FROZEN_BY_RUNS)
+    start = flat_settings(ResolvedConfig().model_dump())
+    chosen = [f"{key}={json.dumps(start[key])}" for key in FROZEN_BY_RUNS]
+    assert load_config(overrides=chosen) == ResolvedConfig()
 
 
 def test_precedence_base_experiment_set(tmp_path: Path) -> None:
