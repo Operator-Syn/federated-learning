@@ -353,6 +353,7 @@ availability and timing hashes. Analysis refuses to run until this passes.
 | Event | Says |
 |---|---|
 | `plan_made` | the conditions with their settings, the seeds, the engine and how many runs that makes |
+| `runs_at_once` | how many runs go side by side, with the cores and the free memory behind the number |
 | `runs_found` | how many of the runs are finished, missing, damaged or skipped a station, before each try |
 | `run_set_aside` | a run that is done again: the damaged file, or how many trainings were skipped, and where the old folder is |
 | `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
@@ -364,6 +365,7 @@ availability and timing hashes. Analysis refuses to run until this passes.
 | `bandwidth_set` | the four numbers behind the median bandwidth |
 | `rise_measured` | both means of the pilot's rule for each T, the rise, and that of every seed |
 | `tau_written` | tau with the ten scores it comes from |
+| `tau_skipped` | that a trial gives no tau, and what made it a trial |
 | `settings_frozen` | what was written to `configs/base.yaml` |
 | `experiment_concluded` | the result in a few lines and the files written |
 
