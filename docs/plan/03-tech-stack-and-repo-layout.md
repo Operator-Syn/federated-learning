@@ -24,7 +24,7 @@ small, reproducible research codebase.
 | Progress / logs | `rich` or `tqdm`, stdlib `logging` | |
 | Parallel seeds | `joblib` or `concurrent.futures.ProcessPoolExecutor` | one process per run; set `torch.set_num_threads(1)` per worker |
 | Tests | `pytest`, `hypothesis` (optional) | |
-| Quality | `ruff` (lint + format), `mypy` (optional), `pre-commit` | |
+| Quality | `ruff` (lint + format), `basedpyright` (types), own Git hooks | versions fixed in `uv.lock`; `make check` runs both |
 | Notebooks | `jupyter` | EDA notebook lives in `notebooks/`, reads processed data only |
 
 Pin exact versions in the lock file at scaffold time. Record `torch`, `numpy` and `flwr` versions in every
