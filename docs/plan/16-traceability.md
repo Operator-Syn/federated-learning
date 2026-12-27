@@ -8,6 +8,7 @@ the result, and back again. Sections, tables and equations are those of the thes
 | where a research question is answered | [the overview](#the-overview), then [the table with every setting and measure](#every-research-question-in-detail) |
 | how one part works | [the diagram of that part](#where-each-diagram-is) |
 | where an equation or a table of Chapter 3 is in the code | [equations](#equation-to-code) and [tables](#tables-in-ch3-to-config-or-output) |
+| which table or figure answers a question | [tables and figures](#which-table-or-figure-answers-which-question) |
 | where a number comes from | [from a number back to its cause](#from-a-number-back-to-its-cause) |
 | what is not from the thesis or the original plan | [the list of additions](#what-was-added-to-the-original-plan) |
 
@@ -130,6 +131,42 @@ stay on the computer that made them, because they are not in the repository. The
 no runs behind them; for those, the log of the data build tells where each row went. How to follow one station through
 a run is in [12](12-logging-outputs-reporting.md), "Following one station".
 
+## Which table or figure answers which question
+
+| Question | Tables | Figures | Made by | State |
+|---|---|---|---|---|
+| RQ1 | the review in `docs/mechanism_review.md`; `check4.md` | none | by hand; validation check 4 | planned (M5) |
+| RQ2 | T-data-1, T-data-2, T-data-3 | those of the notebook `notebooks/01-lrd-eda.ipynb` | `ambagai data report`, `make eda` | done |
+| RQ3 | T-exp1, T-exp1-tiers | F-1 validation curves, F-2 participation per station, F-3 scores per station | `ambagai results report --experiment exp1` | waits for the full run |
+| RQ4 | T-exp2 | F-4 heat maps over K and the floor | the same command for Experiment 2 | planned (M6) |
+| RQ5 | T-exp3, T-sens | F-1 and F-2 with both approaches, F-5 the sweep of S4, F-6 time to tau and round duration | the same command for Experiment 3 and the sensitivity runs | planned (M6, M8) |
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    RUNS(["Finished runs of an experiment<br/>runs/exp1/"])
+    REPORT["One command, trains nothing<br/>ambagai results report"]
+    FULL{"Every planned run, with<br/>the study's own settings?"}
+    RESULT(["results/exp1/<br/>ready for the thesis report"])
+    TRIAL(["results/exp1/trial/<br/>each file says it is a trial"])
+    FIGURES(["Figures: PDF for the paper,<br/>PNG at 300 dpi"])
+    TABLES(["Tables: .md to read,<br/>.csv with every digit"])
+
+    RUNS --> REPORT
+    REPORT --> FULL
+    FULL -->|"yes"| RESULT
+    FULL -->|"no"| TRIAL
+    RESULT --> FIGURES
+    RESULT --> TABLES
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class TRIAL later
+```
+
+Read it from the top. The code is `reporting/exp1.py`, with one look for all figures in `reporting/style.mplstyle`.
+What each file shows and how to get it on your own computer is in
+[`docs/run-experiments.md`](../run-experiments.md#7-the-tables-and-what-to-send-back).
+
 ## What was added to the original plan
 
 Everything here is in the code or planned, and was not in the thesis or in the original plan. The last column leads to
@@ -169,6 +206,11 @@ A new part, or a change of how a part works, comes in one pull request with:
 3. when neither the thesis nor the original plan has it: a yellow box, a row in [the list of additions](#what-was-added-to-the-original-plan), an entry in
    `docs/decisions.md` with the reason, and one in [15](15-assumptions-and-open-questions.md) for every assumption;
 4. no dashed line any more around what is now built.
+
+A new experiment also comes with its tables and figures for the thesis report: made by `ambagai results report` from
+its finished runs, as PDF and as PNG at 300 dpi, in the shared style, and marked as a trial when it is not the full
+set. What it gives goes into [`docs/run-experiments.md`](../run-experiments.md#the-other-experiments) and into [the
+list of tables and figures](#which-table-or-figure-answers-which-question).
 
 Keep a diagram small: at most 18 boxes, at most 36 characters in a line of a box, plain words first and the module
 after them. Copy the first line and the two styles of another diagram, and write a sentence or two under it on how to
