@@ -85,6 +85,8 @@ def test_freezing_twice_adds_nothing(root: Path) -> None:
 def test_a_choice_that_confirms_the_file_is_recorded_once(root: Path) -> None:
     now = flat_settings(yaml.safe_load(BASE.read_text(encoding="utf-8")))["fl.T"]
     base, decisions = root / "configs/base.yaml", root / "docs/decisions.md"
+    # As Git for Windows checks it out: a file with nothing to change keeps its line ends too.
+    base.write_bytes(BASE.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
     before = base.read_bytes()
     freeze("The rounds", {"fl.T": now}, ["- **Rule:** no longer rising"], root)
     freeze("The rounds", {"fl.T": now}, ["- **Rule:** no longer rising"], root)
