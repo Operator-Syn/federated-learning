@@ -282,8 +282,14 @@ def is_starting_ray(program: subprocess.Popen[bytes]) -> bool:
         (signal.SIGINT, "training", "takes_three_seconds", "30"),
         (signal.SIGTERM, "training", "never_ends", "2"),
         (signal.SIGTERM, "start", "never_ends", "2"),
+        (signal.SIGHUP, "training", "takes_three_seconds", "30"),
     ],
-    ids=["ctrl_c", "stop_signal_and_a_stuck_station", "stop_signal_while_ray_starts"],
+    ids=[
+        "ctrl_c",
+        "stop_signal_and_a_stuck_station",
+        "stop_signal_while_ray_starts",
+        "closed_terminal",
+    ],
 )
 def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     small_dataset: Path,
