@@ -143,9 +143,10 @@ Z(s, t + 1) = max( Z(s, t) + target_rate(s) - 1[s in S(t)], 0 )
 Each round the queue grows by the station's target selection rate and drops by 1 when it is selected,
 never going below 0, so a station that keeps missing selection builds up a large queue.
 
-TODO from the paper: the selection objective (queue against estimated exchange time), the trade-off
-weight, the bandit estimator of exchange time and its exploration setting, the target rate, and its
-aggregation weights. Record each value and its page in `docs/mechanism_review.md`.
+The paper confirms this form (Eq 6, p. 4). The selection objective, the trade-off weight, the estimator of the
+exchange time with its exploration setting and the averaging weights are in `docs/mechanism_review.md`
+("Specification of RBCS-F"), each with its page. The queues and the choice are in `selection/queues.py` and the
+estimator in `selection/exchange_time.py`. The target rate and the unit of time follow with `selection/rbcs_f.py`.
 
 ## E3CS (T. Huang et al., 2022), `selection/e3cs.py`
 
@@ -167,8 +168,9 @@ failed: `aggregate` gets it neither in `updates` nor in `returned`. It must not 
 `state_for_log` reports, because the loop stops when a rejected station has an averaging weight. So report
 weights only for the stations in `returned`, and count the share of the failed ones as weight on w(t).
 
-TODO from the paper: the probability update (exponential weights), the fairness quota or minimum
-probability, the learning rate, how K stations are drawn from the probabilities, and the weights.
+The update of the chances (exponential weights), the minimum chance, the learning rate and how K stations are drawn
+are in `docs/mechanism_review.md` ("Specification of E3CS"), each with its page, and in `selection/chances.py`. The
+averaging and the stations picked by the floor follow with `selection/e3cs.py`.
 
 Floor under E3CS (Ch3 3.4.5, Eq 3.12, fixed Dec 25): E3CS, as published, does not see availability, so
 its own rule still draws from all 47 stations (`e3cs.sees_availability = False`). The floor does not
