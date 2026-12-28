@@ -259,7 +259,9 @@ def test_a_trial_cannot_be_frozen(root: Path, overrides: list[str]) -> None:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such signals")
-@pytest.mark.parametrize(("name", "status"), [("SIGINT", 130), ("SIGTERM", 143), ("SIGKILL", -9)])
+@pytest.mark.parametrize(
+    ("name", "status"), [("SIGINT", 130), ("SIGTERM", 143), ("SIGHUP", 129), ("SIGKILL", -9)]
+)
 def test_a_stopped_plan_goes_on_where_it_was(
     root: Path, small_dataset: Path, name: str, status: int
 ) -> None:
