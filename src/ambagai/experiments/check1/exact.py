@@ -140,8 +140,8 @@ def _weigh_by(simulation: Simulation, counts: Counts) -> Simulation:
     """
     config = simulation.config
     selector = build_selector(config)
-    deadline = simulation.conditions.timing.deadline
-    selector.reset(RunContext(counts, config.fl.K, config.fl.T, simulation.streams, deadline))
+    median_time = simulation.conditions.timing.median_time
+    selector.reset(RunContext(counts, config.fl.K, config.fl.T, simulation.streams, median_time))
     return replace(simulation, selector=selector)
 
 
