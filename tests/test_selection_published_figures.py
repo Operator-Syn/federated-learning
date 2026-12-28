@@ -9,9 +9,26 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from ambagai.config.schema import RBCSFBanditConfig
 from ambagai.selection.chances import allocate_chances, draw_stations, raise_weights
 from ambagai.selection.exchange_time import ExchangeTimes
 from ambagai.selection.queues import choose_stations, grow_queues
+
+
+# --------------------------------------------------------- Huang et al. (2021), p. 9, the setup
+def test_the_median_client_of_rbcs_f_needs_4_6_seconds() -> None:
+    """The unit of time that this study gives RBCS-F.
+
+    A free computing share between 0.5 and 2 makes training 0.92 times as long on average, and a
+    bandwidth of 2 to 4 MHz makes 20 megabits take 6.93 seconds at one bit per hertz. A client that
+    was not selected last, 8 in 10, starts cold for 1 second.
+    """
+    training = np.array([1, 2, 3, 4]) * np.log(2 / 0.5) / (2 - 0.5)
+    upload = 20 * np.log(4 / 2) / (4 - 2) / np.log2(1 + np.array([1000, 100, 10, 1]))
+    seconds = training + 0.8 + upload
+    assert seconds == pytest.approx([2.4, 3.7, 5.6, 11.4], abs=0.05)
+    paper = RBCSFBanditConfig().seconds_per_median
+    assert paper == pytest.approx(float(np.median(np.repeat(seconds, 10))), abs=0.05)
 
 
 # ------------------------------------------------------------- Huang et al. (2021), p. 9, Fig. 2
