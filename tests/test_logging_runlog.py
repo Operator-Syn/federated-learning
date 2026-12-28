@@ -42,7 +42,8 @@ def test_the_schemas_have_the_columns_of_the_plan() -> None:
         "round", "n_checked_in", "checked_in", "available_all", "selected", "floor_set_size",
         "floor_picks", "returned", "rejected", "aggregated", "timeouts", "unreachable", "failed",
         "duration", "cum_time", "val_ba", "val_recall_below", "val_recall_usual",
-        "val_recall_surge", "val_loss", "val_loss_weighted", "h_r", "weight_sum", "model_change",
+        "val_recall_surge", "val_loss", "val_loss_weighted", "h_r", "floor_deficit", "weight_sum",
+        "model_change",
     ]  # fmt: skip
     assert STATION_ROUNDS.names == [
         "round", "station", "returned", "reason", "round_time", "train_loss", "epoch_losses",
