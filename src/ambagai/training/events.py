@@ -170,17 +170,18 @@ def log_pooled_epoch(record: EpochRecord, seconds: float) -> None:
     """Log one epoch of the pooled reference training.
 
     Args:
-        record: the epoch's loss and score.
+        record: the epoch's loss and scores.
         seconds: how long the epoch and its scoring took.
     """
     log_event(
         _LOG,
         "pooled_epoch_finished",
         f"epoch {record.epoch}: loss {record.train_loss:.4f}, "
-        f"validation balanced accuracy {record.val_ba:.3f}",
+        f"balanced accuracy {record.train_ba:.3f} in training, {record.val_ba:.3f} in validation",
         clock={"seconds": seconds},
         epoch=record.epoch,
         train_loss=record.train_loss,
+        train_ba=record.train_ba,
         val_ba=record.val_ba,
     )
 

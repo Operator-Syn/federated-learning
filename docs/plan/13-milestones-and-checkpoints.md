@@ -29,6 +29,30 @@ result is written in `docs/decisions.md`.
 | M9 Freeze, final tables and figures, writing support | | W15 | all | CP9 |
 | M10 Real deployment and test run | | after CP9, not in the Ch4 calendar | none (not a thesis result) | CP10 |
 
+## Small versions and full runs
+
+Added on December 27, 2026 (Yash). The cloud computer runs small versions only; the full sets run on Yash's laptop
+(`docs/run-experiments.md`). A milestone does not wait for them:
+
+- An acceptance point that needs a full set passes when its **small version** has run without an error and gives every
+  table, figure and file the full set gives, except those that need all seeds, such as `results/tau.json`. For
+  Experiment 1 the small version is all 8 scenarios with 2 of the 10 seeds.
+- Such a point is marked **passed on the small version** in `docs/decisions.md`, never just "passed", and its full set
+  goes on the list below.
+- Numbers of a small version are not results. They are marked as a trial, kept apart (`results/<name>/trial/` or outside the
+  repository), and not used to choose or conclude anything. Later code may use them to show that it works.
+- The issue of a full set stays open until the full set is in.
+- `ASSUMPTION`: CP9 does not pass while the list has an open line, because every number in the thesis comes from a full set.
+
+### Full runs still owed
+
+| Full set | Runs | Issue | Small version | What waits for it |
+|---|---|---|---|---|
+| Experiment 1: baseline, 8 scenarios, 10 seeds | 80 | #97 | 16 runs (seeds 0 and 1), Dec 27, 2026 | `results/tau.json`, so every time to threshold in Experiment 3 and in the sensitivity runs that repeat it (`surge13` and `surge20` make a tau of their own); the Experiment 1 numbers of the thesis; the baseline of Experiment 3, when Experiment 2 picks K = 10 |
+
+Experiment 2 can start without tau: it chooses by participation and validation balanced accuracy. Each milestone that passes
+on a small version adds its line here, and the line goes when the full set is checked and in `results/`.
+
 ## M0 Scaffold
 
 Deliverables: repository per `03-tech-stack-and-repo-layout.md`; `pyproject.toml`, lock file; `.gitignore`
@@ -90,7 +114,8 @@ CP4 acceptance:
 - [ ] Check 1 and check 2 reports exist and pass (or deviations are explained and accepted by Yash).
 - [ ] Tuning table exists; chosen E, lr, hidden layers, window and T are recorded in `docs/decisions.md`.
 - [ ] `timing.median_bandwidth` is set from the chosen model and E (T-EXP-02b) before the first Exp 1 run, and recorded in `docs/decisions.md`.
-- [ ] Exp 1 tables T-exp1 and figures F-1, F-2, F-3 for the baseline exist; `results/tau.json` written.
+- [ ] Exp 1 tables T-exp1 and figures F-1, F-2, F-3 for the baseline exist; `results/tau.json` written. (Needs a full
+      set: see "Small versions and full runs".)
 - [ ] Yash reviews the first numbers (class shares, BA levels, participation by tier).
 
 ## M5 Adapted mechanisms and floor (Objectives 1 and 3)

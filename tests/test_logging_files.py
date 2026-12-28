@@ -14,7 +14,7 @@ import pytest
 from ambagai.logging import outputs
 from ambagai.logging.events import log_event
 from ambagai.logging.log_files import EVENTS_FILE, LOG_FILE, LogFiles
-from ambagai.logging.outputs import ScreenHandler, show_on_screen
+from ambagai.logging.outputs import ScreenHandler, quiet_screen, show_on_screen
 from ambagai.logging.read_events import read_events
 
 LOGGER = logging.getLogger("ambagai.some.module")
@@ -197,6 +197,24 @@ def test_the_screen_can_follow_the_work(capsys: pytest.CaptureFixture[str]) -> N
             if isinstance(handler, ScreenHandler):
                 outputs.detach(handler)
     assert capsys.readouterr().err == "ambagai: working\n"
+
+
+def test_a_quiet_screen_shows_warnings_only_and_the_files_get_everything(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An error inside brings the screen back too."""
+    screen = show_on_screen(logging.INFO)
+    try:
+        with LogFiles(tmp_path):
+            with pytest.raises(ValueError, match="made up"), quiet_screen():
+                log_event(LOGGER, "round", "one of many")
+                log_event(LOGGER, "odd", "look at this", level=logging.WARNING)
+                raise ValueError("made up")
+            log_event(LOGGER, "after", "working")
+    finally:
+        outputs.detach(screen)
+    assert capsys.readouterr().err == "ambagai: warning: look at this\nambagai: working\n"
+    assert events_of(tmp_path) == ["round", "odd", "after"]
 
 
 def test_a_killed_process_leaves_every_line_it_logged(tmp_path: Path) -> None:

@@ -9,10 +9,12 @@ import numpy as np
 import pandas as pd
 import pytest
 from matplotlib import rcParams
+from matplotlib.colors import to_hex
 from PIL import Image
 
 from ambagai.experiments.check2.figure import draw_figure
-from ambagai_eda.eda.figures import co_surge_figure
+from ambagai.reporting.looks import TIER_LOOKS
+from ambagai_eda.eda.figures import co_surge_figure, zero_share_figure
 from ambagai_eda.viz.figures import availability_figure, save_figure
 
 
@@ -49,9 +51,31 @@ def test_a_figure_outside_the_reports_has_300_dpi(draw, tmp_path: Path) -> None:
     assert dict(rcParams) == before
 
 
+def zero_shares() -> pd.DataFrame:
+    """Three made-up stations. The lowest share belongs to the low tier, so the order is mixed."""
+    return pd.DataFrame(
+        {
+            "station_id": ["a", "b", "c"],
+            "zero_share": [0.3, 0.1, 0.2],
+            "tier": ["high", "low", "medium"],
+        }
+    )
+
+
+def test_the_notebook_gives_every_tier_its_colour() -> None:
+    """From the lowest share to the highest: low, medium, high, as in the reports."""
+    [axes] = zero_share_figure(zero_shares()).axes
+    wanted = [TIER_LOOKS[tier].colour for tier in ("low", "medium", "high")]
+    assert [to_hex(bar.get_facecolor()) for bar in axes.patches] == wanted
+
+
 def test_the_figures_of_the_notebooks_use_the_serif_font() -> None:
     """The font is fixed while drawing, so saving in the style alone would be too late."""
-    for figure in (co_surge_figure(pd.Series([1, 1, 2])), availability_figure(np.array([3, 4]))):
+    for figure in (
+        co_surge_figure(pd.Series([1, 1, 2])),
+        availability_figure(np.array([3, 4])),
+        zero_share_figure(zero_shares()),
+    ):
         [axes] = figure.axes
         assert axes.title.get_fontfamily() == axes.xaxis.label.get_fontfamily() == ["serif"]
         assert not axes.spines["top"].get_visible()
