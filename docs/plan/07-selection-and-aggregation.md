@@ -133,9 +133,10 @@ flowchart LR
 - `select` is called exactly once per round, also when the floor has filled every place. k is then 0, the mechanism
   returns an empty list and still works out what it logs about the round.
 - `aggregate` and `observe` get all of S(t). A floor pick is weighted and counted like the mechanism's own choice.
-- `observe` also gets d(s, t) of every station that answered, and `reset` gets D. The server knows both: it sets the
-  deadline and sees when an answer arrives. It gets no time of a station that did not answer. RBCS-F learns its exchange
-  times this way.
+- `observe` also gets d(s, t) of every station that answered, because the server sees when an answer
+  arrives. It gets no time of a station that did not answer. RBCS-F learns its exchange times this way.
+- `reset` gets the median of the 47 station times d(s). It is only a unit: RBCS-F's paper gives its settings in seconds,
+  and dividing by the median makes them fit our times. It names no station, and the deadline D is not passed on.
 - A mechanism whose weights need not add up to 1 averages with `add_weighted_changes`: w(t) plus every returned station's
   change times its weight. A station that failed or was rejected has neither a model nor a weight there.
 - The floor breaks ties with its own stream, `floor_ties`, so it never moves the mechanism's own draws.
