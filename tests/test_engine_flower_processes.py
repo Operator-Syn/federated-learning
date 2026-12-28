@@ -371,6 +371,11 @@ def start_four(root: Path, folders: list[Path], scratch: Path) -> list[subproces
         ]
 
 
+def finished_points(out: Path) -> list[Path]:
+    """List the saved points of a run that is going, without one that is being written."""
+    return [point for point in points(out) if point.suffix == ".point"]
+
+
 def cut_the_power(program: subprocess.Popen[bytes]) -> None:
     """Kill a program and every process it started, all without a warning."""
     processes = [*psutil.Process(program.pid).children(recursive=True), program]
@@ -391,7 +396,7 @@ def test_four_runs_side_by_side_go_on_and_never_mix_their_points(
     programs = start_four(small_dataset, folders, scratch)
     try:
         for program, out in zip(programs, folders, strict=True):
-            wait_for(lambda out=out: len(points(out)) == 2, program)
+            wait_for(lambda out=out: len(finished_points(out)) >= 2, program)
         for program in programs[:2]:
             program.send_signal(signal.SIGINT)
         for program in programs[2:]:
