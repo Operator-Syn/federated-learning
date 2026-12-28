@@ -2,9 +2,10 @@
 
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
-``results report`` for exp1 (M4) do real work. Every other command exists so that the interface is
-fixed and discoverable: it validates its config options (when it takes any), then exits with status
-1 and a message naming the milestone that implements it. A stub never exits 0.
+``results report`` for exp1 (M4) and ``validate check4`` (M5) do real work. Every other command
+exists so that the interface is fixed and discoverable: it validates its config options (when it
+takes any), then exits with status 1 and a message naming the milestone that implements it. A stub
+never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
@@ -890,6 +891,43 @@ def validate_check2(
         raise typer.Exit(EXIT_CHECK_FAILED)
 
 
+@validate_app.command(
+    "check4", help="Compare every selection mechanism with its paper on made-up stations (M5)."
+)
+def validate_check4(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Run validation check 4 and write its report under ``results/validation/``.
+
+    It needs no prepared data.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: the seed to draw with (``--seed``); the first of ``exp.seeds`` by default.
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_CHECK_FAILED`` when the check
+            does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check4.run import run_check4
+    from ambagai.experiments.validation import validation_folder
+
+    resolved, root = _resolve("validation_check4", config, set_), Path.cwd()
+    chosen = resolved.exp.seeds[0] if seed is None else seed
+    options = {"config": config, "set": set_, "seed": chosen}
+    with _logged(validation_folder(root), "validate-check4", resolved, options, (), verbose):
+        result = run_check4(resolved, chosen, root)
+        _echo_check(result)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
 def _echo_check(result: CheckResult) -> None:
     """Print the outcome of a validation check and where its report is.
 
@@ -904,7 +942,7 @@ def _echo_check(result: CheckResult) -> None:
 
 
 # Register the checks that are not built yet with the milestone that implements each.
-for _check, _milestone in (("check3", "M5"), ("check4", "M5")):
+for _check, _milestone in (("check3", "M5"),):
     validate_app.command(_check, help=f"Run validation {_check} (needs {_milestone}).")(
         _validate_command(_check, _milestone)
     )
