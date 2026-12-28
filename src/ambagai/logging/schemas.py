@@ -99,7 +99,7 @@ TRAINING_FAILURES = pa.schema(
 )
 
 # Per-station values a mechanism may report, in column order (SelectorState has the same names).
-STATE_COLUMNS = ("rate", "queue", "probability", "score")
+STATE_COLUMNS = ("rate", "queue", "probability", "score", "time_expected", "time_lowest")
 
 MECHANISM_STATE = pa.schema(
     [
