@@ -121,4 +121,7 @@ def do_task(task: str) -> None:
             Path(detail).with_suffix(".started").touch()
             time.sleep(600)
         finally:
-            Path(detail).write_text("ended in good order")
+            # Under its own name only once it is whole, because a test reads it as soon as it is there.
+            half = Path(detail).with_suffix(".half")
+            half.write_text("ended in good order")
+            half.replace(detail)
