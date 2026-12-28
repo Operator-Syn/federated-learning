@@ -14,6 +14,7 @@ this folder never edits them.
 | [class-weighted-loss.md](class-weighted-loss.md) | What the class-weighted loss of a batch is divided by | Built, and decided by Yash; compared on the validation months |
 | [tier-scores.md](tier-scores.md) | What stands beside the mean score of a tier, and the exact rules for four points that section 3.5 leaves open | Built; for Yash to accept; no results yet |
 | [tuning-results.md](tuning-results.md) | What the tuning and the T pilot chose, how sure that is, and the sentences of 3.4.7 and 3.4.9 it touches | Run; the LSTM sizes are an assumption that Yash has not decided on |
+| [mechanism-review.md](mechanism-review.md) | Which statements of Chapter 2, 3.2 and 3.4 about the nine mechanisms differ from their papers, and draft text for the results of the review | For Yash to correct in the thesis; the choice of the mechanism is still open |
 
 ## What each file holds
 
