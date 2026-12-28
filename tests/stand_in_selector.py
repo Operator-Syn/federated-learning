@@ -60,7 +60,13 @@ class StandInSelector:
         self.weights = {station: 1 / len(updates) for station in updates}
         return weighted_average(w_global, updates, self.weights)
 
-    def observe(self, t: int, selected: Sequence[int], returned: Sequence[int]) -> None:
+    def observe(
+        self,
+        t: int,
+        selected: Sequence[int],
+        returned: Sequence[int],
+        times: Mapping[int, float],
+    ) -> None:
         """Count who answered."""
         self.answers[list(returned)] += 1
 
