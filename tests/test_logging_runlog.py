@@ -50,7 +50,8 @@ def test_the_schemas_have_the_columns_of_the_plan() -> None:
         "update_size", "weight",
     ]  # fmt: skip
     assert MECHANISM_STATE.names == [
-        "round", "station", "rate", "queue", "probability", "score", "weight_sum",
+        "round", "station", "rate", "queue", "probability", "score",
+        "time_expected", "time_lowest", "weight_sum",
     ]  # fmt: skip
     assert TRAINING_FAILURES.names == [
         "round", "station", "attempt", "kind", "error", "message", "outcome", "epochs_kept",
