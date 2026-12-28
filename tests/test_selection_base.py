@@ -94,12 +94,12 @@ class RateSelector:
 def test_the_context_carries_the_rows_the_sizes_and_the_streams() -> None:
     """Issue #56: n(s), K, T and the named streams are all there."""
     streams = derive_streams(0)
-    ctx = RunContext(n_train=np.arange(1, 48), K=10, T=150, streams=streams, deadline=12.0)
+    ctx = RunContext(n_train=np.arange(1, 48), K=10, T=150, streams=streams, median_time=12.0)
     assert ctx.n_stations == 47
     assert (ctx.K, ctx.T) == (10, 150)
     assert ctx.n_train[46] == 47
     assert ctx.streams is streams
-    assert ctx.deadline == 12.0
+    assert ctx.median_time == 12.0
 
 
 @pytest.mark.parametrize(
@@ -114,14 +114,14 @@ def test_the_context_carries_the_rows_the_sizes_and_the_streams() -> None:
 def test_unusable_row_counts_stop_with_a_reason(n_train: np.ndarray, message: str) -> None:
     """Each kind of bad count names what is wrong."""
     with pytest.raises(SelectionError, match=message):
-        RunContext(n_train=n_train, K=1, T=1, streams=derive_streams(0), deadline=12.0)
+        RunContext(n_train=n_train, K=1, T=1, streams=derive_streams(0), median_time=12.0)
 
 
 def test_a_station_without_training_rows_is_allowed() -> None:
     """It keeps its position, so the other stations keep theirs."""
     assert (
         RunContext(
-            np.array([5, 0, 3]), K=3, T=1, streams=derive_streams(0), deadline=12.0
+            np.array([5, 0, 3]), K=3, T=1, streams=derive_streams(0), median_time=12.0
         ).n_stations
         == 3
     )
@@ -131,14 +131,14 @@ def test_a_station_without_training_rows_is_allowed() -> None:
 def test_k_and_t_must_fit_the_run(k: int, t: int) -> None:
     """K above the number of stations, and K or T below 1, are refused."""
     with pytest.raises(SelectionError):
-        RunContext(np.array([5, 1, 3]), K=k, T=t, streams=derive_streams(0), deadline=12.0)
+        RunContext(np.array([5, 1, 3]), K=k, T=t, streams=derive_streams(0), median_time=12.0)
 
 
-@pytest.mark.parametrize("deadline", [0.0, -3.0, float("nan"), float("inf")])
-def test_the_deadline_must_be_a_time(deadline: float) -> None:
+@pytest.mark.parametrize("median_time", [0.0, -3.0, float("nan"), float("inf")])
+def test_the_median_time_must_be_a_time(median_time: float) -> None:
     """A mechanism may divide by it, so 0 and values that are no number are refused."""
-    with pytest.raises(SelectionError, match="deadline must be a number above 0"):
-        RunContext(np.array([5]), K=1, T=1, streams=derive_streams(0), deadline=deadline)
+    with pytest.raises(SelectionError, match="median station time must be a number above 0"):
+        RunContext(np.array([5]), K=1, T=1, streams=derive_streams(0), median_time=median_time)
 
 
 # ---------------------------------------------------------------------------------- interface
@@ -150,7 +150,7 @@ def test_a_mechanism_with_state_fits_the_interface() -> None:
     therefore takes station 1, and the log shows the rates round 2 started with.
     """
     selector: Selector = RateSelector()
-    ctx = RunContext(np.array([1, 1]), K=1, T=2, streams=derive_streams(0), deadline=12.0)
+    ctx = RunContext(np.array([1, 1]), K=1, T=2, streams=derive_streams(0), median_time=12.0)
     selector.reset(ctx)
     counts, rng = np.zeros(2, dtype=int), ctx.streams.mechanism_select
     assert selector.select(1, [0, 1], [0, 1], 1, counts, rng) == [0]
@@ -162,7 +162,7 @@ def test_a_mechanism_with_state_fits_the_interface() -> None:
 
 def test_a_mechanism_goes_on_with_the_state_it_saved() -> None:
     """A new object that gets the saved state ends its next round like the first one."""
-    ctx = RunContext(np.array([1, 1, 1]), K=1, T=4, streams=derive_streams(0), deadline=12.0)
+    ctx = RunContext(np.array([1, 1, 1]), K=1, T=4, streams=derive_streams(0), median_time=12.0)
     first, second = RateSelector(), RateSelector()
     for selector in (first, second):
         selector.reset(ctx)
