@@ -408,6 +408,21 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
 - **Supporting runs:** `tests/test_checkpoint_point_file.py`, `tests/test_training_saved_state.py`, `tests/test_engine_station_points.py`, and a worker process that is killed on purpose in `tests/test_engine_flower_processes.py`
 
+## 2026-12-27: A run that was stopped goes on from its last saved round
+
+- **Date:** 2026-12-27
+- **Decision:** A run saves a point every 10 rounds, after the last round, and when it is stopped in good order. The same command goes on from there, with `ambagai run` and `ambagai exp`, on both engines. Before, a run that was in the middle started again from round 1.
+- **Not in the plan:** the plan has no saved points, and Chapter 3 does not mention them. No method and no result changes.
+- **Exact:** the tables, the summary and the final model are the same bytes as without a stop. A run on the real data (baseline, S2, seed 0, 150 rounds) that was killed at round 80 ended at the same model `7f818f621ce1` as one without a stop, on both engines.
+- **Safe:** a point is refused when it is damaged, or when the settings, the seed, the data, the code, the package versions or the processor are not the same. The run then uses the point before it, or starts from round 1, and the log says why. So pulling new code in the middle of an experiment costs the runs that were going their finished rounds. Finished runs still count, also the ones made before this change: 8 runs from commit `f2902cd` were kept as they were, and only 4 stopped ones were played.
+- **On record:** `continued` in `provenance.json`, and the events `point_saved`, `run_continued`, `point_refused` and `point_not_saved`. A finished run has no saved points left.
+- **To trace it:** the diagrams of a station and of a run, and the table from each step to its code, log event and test, are in `docs/plan/09-fl-engine.md` ("Saved points of a station" and "Saved points of a run")
+- **For the mechanisms of M5:** each one has to say what it has learned (`state_to_save`, `restore`; `docs/plan/07-selection-and-aggregation.md`). A test stops and continues every mechanism as soon as it is built.
+- **Stopping:** a second Ctrl+C no longer cuts the clean-up of a Flower run short, and a stop signal to the whole terminal no longer ends Ray before the run. Both could leave temporary folders, and the second one a log without a reason.
+- **Assumed:** 10 rounds (`log.save_every`), because 15 points cost 0.18 seconds in a run of 24 to 39 seconds (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
+- **Supporting runs:** `tests/test_engine_run_points.py` (a stop in every round and at every step after the last one, during the writing of a point, again and again, and with the power cut), and in `tests/test_engine_flower_processes.py` four Flower runs side by side that are stopped and go on together
+
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
 - **Date:** 2026-12-27
@@ -556,3 +571,11 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** all defaults named here, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_selection_published_figures.py`, `tests/test_selection_queues.py`, `tests/test_selection_exchange_time.py`, `tests/test_selection_chances.py`
+
+## 2026-12-28: What every selection mechanism gets from the round loop
+
+- **Decision:** a mechanism is told the median of the station times before round 1 and, after each round, how long every station took that answered. The participation floor sits around the mechanism: it picks first, and the mechanism fills the places that are left, also when there are none. Ties inside the floor have a random stream of their own. Mechanisms whose weights do not add up to 1 share one tested sum, w(t) plus each station's change times its weight.
+- **Why:** F3AST, RBCS-F and E3CS have to fit one interface, so that the round loop, both engines, the logs and the saved points never ask which one runs (chapter 07 has the picture). RBCS-F learns exchange times and weighs them in seconds, which needs the times of the answers. Its paper gives the settings in seconds, so it also needs a unit that turns our times into theirs. The median station time is that unit and nothing else. No mechanism uses the deadline, so it is not passed on. `mechanism_state.parquet` has a column for each value a mechanism can report, RBCS-F's two times included.
+- **Assumed:** the two entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_base.py`, `tests/test_selection_aggregators.py`, `tests/test_engine_native.py`; the baseline under S2, seed 0, ends at 7f818f621ce1 on both engines as before

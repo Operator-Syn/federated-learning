@@ -7,7 +7,7 @@ updates after each round.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 
 import numpy as np
@@ -60,13 +60,27 @@ class StandInSelector:
         self.weights = {station: 1 / len(updates) for station in updates}
         return weighted_average(w_global, updates, self.weights)
 
-    def observe(self, t: int, selected: Sequence[int], returned: Sequence[int]) -> None:
+    def observe(
+        self,
+        t: int,
+        selected: Sequence[int],
+        returned: Sequence[int],
+        times: Mapping[int, float],
+    ) -> None:
         """Count who answered."""
         self.answers[list(returned)] += 1
 
     def state_for_log(self) -> SelectorState:
         """Report the weights and the answers so far."""
         return {"weights": dict(self.weights), "score": self.answers.copy()}
+
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """The answers so far; everything else is new in every round."""
+        return {"answers": self.answers.copy()}
+
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Take the answers back."""
+        self.answers = state["answers"].copy()
 
 
 @contextmanager

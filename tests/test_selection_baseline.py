@@ -22,7 +22,7 @@ def started_baseline(seed: int = 0) -> tuple[BaselineFedAvg, np.random.Generator
     """A baseline ready for round 1, and its random stream."""
     streams = derive_streams(seed)
     selector = BaselineFedAvg(SelectionConfig())
-    selector.reset(RunContext(np.arange(100, 147), K=10, T=150, streams=streams))
+    selector.reset(RunContext(np.arange(100, 147), K=10, T=150, streams=streams, median_time=12.0))
     return selector, streams.baseline_select
 
 
@@ -77,7 +77,7 @@ def test_the_draw_ignores_who_is_online_and_who_was_selected_before() -> None:
         blind = first.select(t, EVERYONE, [], 10, NO_COUNTS, rng_first)
         other = second.select(t + 7, EVERYONE, [0, 1, 2], 10, lopsided, rng_second)
         assert blind == other
-        second.observe(t, other, other)
+        second.observe(t, other, other, dict.fromkeys(other, 4.0))
 
 
 def test_the_baseline_can_select_a_station_that_is_offline() -> None:
@@ -130,7 +130,9 @@ def test_the_reported_weights_belong_to_the_last_round_only() -> None:
     selector.aggregate(model, {}, [3], [])
     assert selector.state_for_log() == {"weights": {}}
     selector.aggregate(model, {3: model}, [3], [3])
-    selector.reset(RunContext(np.array([1, 1]), K=1, T=1, streams=derive_streams(0)))
+    selector.reset(
+        RunContext(np.array([1, 1]), K=1, T=1, streams=derive_streams(0), median_time=12.0)
+    )
     assert selector.state_for_log() == {"weights": {}}
 
 
@@ -141,6 +143,14 @@ def test_a_model_from_a_station_that_did_not_return_is_refused(returned: list[in
     model = [np.array([1.0], np.float32)]
     with pytest.raises(SelectionError, match="sent a model"):
         selector.aggregate(model, {3: model}, [3, 4], returned)
+
+
+def test_the_baseline_learns_nothing_that_a_saved_point_needs() -> None:
+    """Its choices depend on the random stream alone, which the round loop saves."""
+    selector, _ = started_baseline()
+    assert selector.state_to_save() == {}
+    selector.restore({})
+    assert len(selector.select(5, EVERYONE, [], 10, NO_COUNTS, np.random.default_rng(0))) == 10
 
 
 def test_a_round_before_reset_is_refused() -> None:
