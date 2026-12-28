@@ -55,7 +55,7 @@ def play_selections(
     """
     rounds, stations = online.shape
     streams = derive_streams(seed)
-    selector.reset(RunContext(n_train, k, rounds, streams, deadline=12.0))
+    selector.reset(RunContext(n_train, k, rounds, streams, median_time=12.0))
     played = Played(counts=np.zeros(stations, dtype=np.int64), streams=streams)
     model = [np.zeros(1)]
     for t in range(1, rounds + 1):
