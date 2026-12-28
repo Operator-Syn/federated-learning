@@ -12,10 +12,12 @@ availability       random tier assignment, then the rounds x stations    yes
                    availability matrix
 timing             time per sample u(s) and bandwidth b(s)               yes
 baseline_select    the baseline's uniform draws                          baseline only
-mechanism_select   floor tie breaks, E3CS sampling and the like          adapted only
+mechanism_select   the mechanism's own draws, such as E3CS sampling      adapted only
 local(s, t)        batch shuffling of station s in round t               yes
 round_noise        round times that change per round, used only when     yes
                    timing.per_round_jitter is above 0
+floor_ties         order of stations that are equally far behind the     adapted only
+                   participation floor
 ================== ===================================================== =====================
 
 This module needs NumPy only. A torch generator is seeded from a stream by drawing one integer
@@ -41,6 +43,7 @@ STREAM_NAMES = (
     "mechanism_select",
     "local",
     "round_noise",
+    "floor_ties",
 )
 _LOCAL_KEY = STREAM_NAMES.index("local")
 # "local" has no running generator: SeedStreams.local makes one per station and round.
@@ -99,6 +102,8 @@ class SeedStreams:
         baseline_select: The baseline's draws.
         mechanism_select: The adapted mechanism's draws.
         round_noise: Noise on the station times of every round (sensitivity run only).
+        floor_ties: Order of stations that are equally far behind the participation floor. They are
+            not drawn from ``mechanism_select``, so that a floor never moves the mechanism's draws.
     """
 
     seed: int
@@ -108,6 +113,7 @@ class SeedStreams:
     baseline_select: np.random.Generator
     mechanism_select: np.random.Generator
     round_noise: np.random.Generator
+    floor_ties: np.random.Generator
 
     def local(self, station: int, round_number: int) -> np.random.Generator:
         """Generator for one station's local training in one round.
