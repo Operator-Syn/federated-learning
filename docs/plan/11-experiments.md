@@ -87,7 +87,7 @@ Ch3 names two pilots, and they are run at different points.
 | 1 | Federated training under S0 with all 47 stations selected every round (baseline, K = 47) vs centralized training, same model, pooled training records | Final overall validation BA within 0.05 of the centralized run after equally many training steps (mean over seeds). The first wording let the centralized model train for equally many passes, 300, after which it has overfitted; that comparison is shown beside it (Yash, Dec 27; chapter 15). All 47 stations averaged in every round. With one step per station the averaged model equals the pooled one up to rounding, and three wrong averages do not. Larger gaps are explained in the report | `check1.md`, `check1.csv`, `check1_curves.csv`, `check1.png`, `check1_training.png`, `check1.meta.json` in `results/validation/` |
 | 2 | Observed availability rate per station vs assigned probability, every scenario | Over 10,000 independent rounds (190,000 under S3): every station within 3.9 standard errors of its assigned p; tier averages within 0.01; mean outage length per tier within 10% of L; the spread of the number of stations online within 5% of that of independent stations; every generator that is wrong on purpose rejected. The first wording, a 99% binomial interval per station, rejects correct code and is shown beside it (chapter 15) | `check2.md`, `check2.csv`, `check2.png` in `results/validation/` |
 | 3 | Floor rule in the adapted mechanism's selection records | Zero rounds where a checked-in station with c < rho t was left out while the floor set had at most K members; report rounds with more than K behind and the floor slot share | `check3.md` |
-| 4 | Mechanism behaves as its reference study describes, under controlled conditions | F3AST: with rho = 0, the rate estimates track realized selection frequencies, low-rate stations get larger aggregation weights, and the toy setting from Ribero et al. (2023) shows the expected pattern (transcribe the setting from the paper); RBCS-F and E3CS: their published guarantees (queue-backed long-term rate, minimum probability) hold on synthetic availability | `check4.md` |
+| 4 | Mechanism behaves as its reference study describes, under controlled conditions | F3AST: with rho = 0, the rate estimates track realized selection frequencies, low-rate stations get larger aggregation weights, and the toy setting from Ribero et al. (2023) shows the expected pattern (transcribe the setting from the paper); RBCS-F and E3CS: their published guarantees (queue-backed long-term rate, minimum probability) hold on synthetic availability. Nineteen rules in all, and 19 broken versions that have to be rejected; see "Check 4 in detail" | `check4.md`, `check4.csv`, `check4.png` in `results/validation/` |
 
 These checks confirm the implementation, not the real stations' computing and connectivity (Ch3 3.5.5).
 
@@ -109,6 +109,59 @@ free for other work. With `--set engine.name=native` it runs without Flower. All
 engines, with the tuned settings and all 47 stations, so the scores are the same. A check that is stopped goes on where
 it was when the same command is given again. The small version is a trial: it writes
 `check1_trial.*` and leaves the real report alone.
+
+**Check 4 in detail.** It needs no data and takes about 40 seconds:
+
+```bash
+uv run ambagai validate check4
+```
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    STAGE["Made-up stations, online at random<br/>experiments/check4/stages.py"]
+    OURS["The simulator's F3AST,<br/>RBCS-F and E3CS"]
+    BROKEN["19 versions that are<br/>wrong on purpose<br/>experiments/check4/faults.py"]
+    PLAY["Play thousands of rounds,<br/>without training<br/>experiments/check4/play.py"]
+    PAPER["The papers' equations,<br/>written a second time<br/>experiments/check4/paper.py"]
+    EXACT["Every round: same rate, queue<br/>or chance, choice and weights"]
+    LONG["In the long run: the paper's<br/>rates, promise and figure"]
+    CAUGHT["All 19 broken versions rejected"]
+    ALL{"Do all 20<br/>rules hold?"}
+    PASS(["Passed<br/>results/validation/check4.md"])
+    FAIL(["FAILED, exit status 4,<br/>with the same report"])
+
+    STAGE --> PLAY
+    OURS --> PLAY
+    BROKEN --> PLAY
+    PLAY --> EXACT
+    PAPER --> EXACT
+    PLAY --> LONG
+    PLAY --> CAUGHT
+    EXACT --> ALL
+    LONG --> ALL
+    CAUGHT --> ALL
+    ALL -->|"yes"| PASS
+    ALL -->|"no"| FAIL
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class BROKEN,CAUGHT later
+```
+
+The yellow boxes were added after the original plan. Every mechanism plays the clients of its own paper and 47 made-up
+stations with the chances of S2 and the study's settings, always without the floor:
+
+| Mechanism | Made-up clients | The same as its equations in every round | Where it has to end |
+|---|---|---|---|
+| F3AST | 2 clients online in 37.5 and 80% of 20,000 rounds, one place (p. 1 and 2) | rate, choice, weight = data share / rate, and a lower rate always weighs more | selected in 0.375 and 0.5 of the rounds; on the 47 stations the estimated rate is the real share |
+| RBCS-F | 40 clients in four speeds, 8 places, online in 80% of 3,000 rounds, V = 5 and 50 (p. 9) | queue, cheapest group, weight = share of the returned rows | every station gets its promised share with V = 5; the queues level off; the larger V gives shorter rounds and longer queues |
+| E3CS | 100 clients that succeed in 10, 30, 60 and 90% of 2,500 rounds, 20 places (p. 11) | chance, minimum, K stations drawn, weight = share of all rows with the old model for the rest | selected at least as often as the minimum chance; the most reliable first; 65% successes, as in Fig 4 (p. 12) |
+
+- **Chance and share are not the same under E3CS.** Stations are drawn one after another, so a small chance is drawn a
+  little more often than it says and a large one less often. The chances are tested exactly and the shares only from below.
+- **The promise of RBCS-F needs time.** With V = 50 some slow clients are far below it after 3,000 rounds, as the paper
+  warns (section 5.2.2, p. 8). This is shown in the report and not judged.
+- **These are no results of the study.** The stations are made up, and no model is trained.
 
 ## Experiment 1: baseline under intermittent connectivity (RQ3, SO4(a))
 
