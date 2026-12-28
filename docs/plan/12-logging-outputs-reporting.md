@@ -263,7 +263,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `checked_in` | list[int] | V(t) as the mechanism saw it, so empty for availability-blind selectors |
 | `available_all` | list[int] | V(t), for every selector |
 | `selected` | list[int] | S(t) |
-| `floor_set_size` | int | size of F(t) |
+| `floor_set_size` | int | size of F(t). Above K some stations of F(t) have to wait, and the event `floor_over_full` says how many |
 | `floor_picks` | list[int] | stations taken through the floor |
 | `returned` | list[int] | selected stations that answered with a model |
 | `rejected` | list[int] | returned stations whose model holds NaN or infinite values; left out of the average. Empty in a normal round |

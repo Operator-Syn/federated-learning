@@ -15,31 +15,27 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.seeds import SeedStreams
 from ambagai.logging.events import log_event
 from ambagai.selection.base import Selector
+from ambagai.selection.floor import ParticipationFloor
 
 _LOG = logging.getLogger(__name__)
 
 BASELINE = "baseline_fedavg"
 
 
-def _with_floor(selector: Selector, rho: float) -> Selector:
+def _with_floor(selector: Selector, config: ResolvedConfig) -> Selector:
     """Put the participation floor around a mechanism.
 
     Args:
         selector: the mechanism.
-        rho: the floor in force (``ResolvedConfig.effective_rho``).
+        config: the resolved run config.
 
     Returns:
-        The mechanism itself when rho is 0, because a floor of 0 changes nothing (Ch3 3.4.2).
-
-    Raises:
-        NotImplementedError: when rho is above 0; the floor is built in M5 (T-SEL-05).
+        The mechanism with the floor. The mechanism itself when no floor is in force: a floor of 0
+        changes nothing (Ch3 3.4.2), and the baseline never has one.
     """
-    if rho == 0:
+    if config.effective_rho == 0:
         return selector
-    raise NotImplementedError(
-        f"the participation floor (selection.floor.rho = {rho:g}) is not implemented yet "
-        "(planned for M5)"
-    )
+    return ParticipationFloor(selector, config.selection.floor)
 
 
 def _log_selector(config: ResolvedConfig, selector: Selector) -> None:
@@ -73,10 +69,10 @@ def build_selector(config: ResolvedConfig) -> Selector:
         The mechanism, with the floor around it when one applies. Call ``reset`` before round 1.
 
     Raises:
-        NotImplementedError: when the mechanism or the floor is not built yet.
+        NotImplementedError: when the mechanism is not built yet.
     """
     mechanism = reg.MECHANISMS.get_entry(config.selection.mechanism).resolve()
-    selector = _with_floor(mechanism(config.selection), config.effective_rho)
+    selector = _with_floor(mechanism(config.selection), config)
     _log_selector(config, selector)
     return selector
 

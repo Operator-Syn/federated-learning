@@ -93,7 +93,7 @@ def prepare(
 
     Raises:
         EvaluationError: when the validation or test rows lack a demand level.
-        NotImplementedError: when the mechanism or the floor is not built yet.
+        NotImplementedError: when the mechanism is not built yet.
         ValueError: when a setting or a count cannot be used (the message says which).
     """
     check_every_level(data.validation)
@@ -137,7 +137,7 @@ def load_simulation(config: ResolvedConfig, seed: int, root: Path) -> Simulation
 
     Raises:
         PreparedDataError: when ``data build`` has to run first.
-        NotImplementedError: when the mechanism or the floor is not built yet.
+        NotImplementedError: when the mechanism is not built yet.
         ValueError: when a setting or a value cannot be used (the message says which).
     """
     pin_determinism(config.engine)

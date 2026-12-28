@@ -66,7 +66,9 @@ r(s, t + 1) = (1 - beta) * r(s, t) + beta * 1[s in S(t)]
 ```
 
 Keep (1 - beta) of the old rate and add beta if the station was selected this round (add 0 otherwise).
-`ASSUMPTION` to confirm against the paper: the indicator is "selected", as Ch3 writes, not "returned".
+Checked against the paper: it counts "selected" too (Eq 5 and line 5 of Algorithm 1, page 5). There every selected
+client returns, so the paper does not say what happens to one that fails. Here it still counts as selected, as Ch3
+writes.
 
 Aggregation (Eq 3.11):
 
@@ -88,14 +90,59 @@ Every station starts at K divided by 47 (about 0.213 for K = 10), and the rate s
 
 Order inside a round: floor and selection use r(s, t); aggregation uses r(s, t); then r is updated.
 
-Log per round: r(s, t) for all 47, H(r), the score of each selected station, and the sum of p/r weights
-(F3AST weights are not normalized; a large sum is a warning sign worth plotting). `ASSUMPTION`: no weight
-clipping (`selection.f3ast.weight_clip: null`).
+Log per round: r(s, t) for all 47, H(r), the score of every checked-in station, and the sum of p/r weights
+(F3AST weights are not normalized; a large sum is a warning sign worth plotting). There is no weight clipping
+(`selection.f3ast.weight_clip: null`), neither in Ch3 nor in the paper. Another value stops the run with a message.
+
+One round of F3AST, with the floor in front of it:
+
+```mermaid
+flowchart TB
+    rates[("Rates r(s, t)<br/>round 1: K / 47")] --> score["Score of every checked-in station<br/>p x p / (r x r), Eq 3.9"]
+    floor["Participation floor, Eq 3.12<br/>stations behind go first"] --> chosen["S(t), K stations"]
+    score -- "highest scores fill<br/>the places left" --> chosen
+    chosen --> train["Stations train and return"]
+    train --> average["Add each change times p / r<br/>Eq 3.11"]
+    rates -- "the same rates" --> average
+    chosen --> update["Rates move by 1 / T<br/>Eq 3.10, 3.14"]
+    update -- "next round" --> rates
+    average --> model(["w(t + 1)"])
+```
+
+### Where Chapter 3 and the paper differ
+
+The code follows Chapter 3. Pages are those of Ribero et al. in `docs/federated-learning/selection-and-inclusion/pdf/`.
+
+| Point | Paper | Chapter 3 and the code |
+|---|---|---|
+| Rate that weighs an update | Not the same everywhere: Algorithm 1 moves the rate in line 5 and divides by the moved one in line 9; the text and Eq 5 write the moved rate as r(t + 1) and divide by r(t) (page 5) | r(s, t), the rate before the move (Eq 3.11), like the paper's text |
+| Starting rate | any value ("arbitrarily", Algorithm 1, line 1) | K / 47 (Eq 3.13) |
+| Rate step | of the order of 1 / T; 0.001 in all experiments, which had 500 or 1,000 rounds (page 17) | exactly 1 / T (Eq 3.14) |
+| Selection variance | two forms (Eq 3, page 4): p / r when clients tend to be online together, p x p / r otherwise | p x p / r (Eq 3.8), because the scenarios draw each station on its own |
+| Clients per round | up to K(t), which may change | the same K in every round |
+| Clients that fail | none: every selected client returns | a failed station counts as selected and has no weight |
+| Equal scores | open | station order (`ASSUMPTION`) |
+
+The first point is small. For a selected station with r = 0.2128 and T = 150 the moved rate is
+0.2128 x 149 / 150 + 1 / 150 = 0.2181, so its weight would be 2.4% smaller.
+
+### How large a weight can get
+
+The weight p / r grows while a station is not selected. How far is limited by the length of the run: a station that is
+never selected keeps 149 / 150 of its rate in every round, and
+
+```
+r(s, 150) = (K / 47) x (1 - 1 / T)^(T - 1)
+```
+
+With K = 10 and T = 150 that is 0.2128 x 0.369 = 0.0785. Its weight is then 0.2128 / 0.0785 = 2.71 times what it was
+in round 1, and never more, however long the station was offline. This holds because the rate step is 1 / T. The event
+`f3ast_started` logs the largest weight that is possible in the run.
 
 ## Participation floor (Ch3 3.4.5, Eq 3.12), `selection/floor.py`
 
 ```
-F(t) = { s in candidates(t) : c(s, t) < rho * t }
+F(t) = { s in V(t) : c(s, t) < rho * t }
 ```
 
 A checked-in station is a floor station when its selection count so far is less than rho times the round
@@ -249,5 +296,7 @@ The baseline never gets a floor (`rho` is ignored when `mechanism = baseline_fed
 - F3AST: rates start at K/47; Eq 3.10 on a hand example; selection equals top-K score on a hand example;
   Eq 3.11 on a hand example; selects only from V(t).
 - Floor: rho = 0 equals the inner mechanism; guarantees (a), (b), (c) above on synthetic availability;
-  regression against `data-check/scripts/floor_sim.py` outputs on the real shares and tiers.
+  regression against `reference/data-check-scripts/floor_sim.py`, the simulation behind Ch3. The test runs that script's
+  own function on made-up stations and compares selections, rates and the floor's share. The same comparison on the
+  real shares and tiers (`tests/test_selection_floor_real.py`) needs the prepared data and is skipped without it.
 - Every selector returns min(K, |candidates|) stations, no duplicates, deterministic for a fixed stream.

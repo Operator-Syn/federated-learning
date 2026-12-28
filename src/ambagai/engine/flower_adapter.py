@@ -66,7 +66,7 @@ class FlowerEngine:
         Raises:
             PreparedDataError: when ``data build`` has to run first.
             RunFolderError: when ``out_dir`` already holds a run.
-            NotImplementedError: when the mechanism or the floor is not built yet.
+            NotImplementedError: when the mechanism is not built yet.
             StationFailedError: when the stations cannot be reached or their program is broken. A
                 station whose training fails does not stop the run (plan chapter 09).
             ValueError: when a setting or a value cannot be used (the message says which).
