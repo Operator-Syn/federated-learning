@@ -37,7 +37,7 @@ def three_stations(beta: float = 0.5, r0: float = 0.5) -> F3AST:
 
 def context(rows: list[int], k: int, t: int = 2) -> RunContext:
     """A run context with a few stations."""
-    return RunContext(np.array(rows), k, t, derive_streams(0), deadline=12.0)
+    return RunContext(np.array(rows), k, t, derive_streams(0), median_time=12.0)
 
 
 # --------------------------------------------------------------------------------- the equations
