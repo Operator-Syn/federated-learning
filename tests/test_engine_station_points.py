@@ -19,6 +19,7 @@ from ambagai.engine.flower.attempt_files import AttemptFiles
 from ambagai.engine.flower.station import TrainStation
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.native import NativeEngine
+from ambagai.engine.training_points import FilePoint
 from ambagai.training.local import LocalUpdate, local_train
 from ambagai.training.saved_state import TrainingState
 from tests.engine_faults import fails_after_epoch_1_at_bhs05
@@ -132,6 +133,15 @@ def test_nothing_is_left_when_the_training_is_over(tmp_path: Path) -> None:
     training = train_station(saves_then_fails_once(attempts, seen), 5, attempts)
     assert seen == [0, 2] and training.failures[0].epochs_kept == 2
     assert not list(tmp_path.iterdir())
+
+
+def test_a_point_that_cannot_be_deleted_is_no_error_of_the_station(tmp_path: Path) -> None:
+    """The system refuses to delete it, here because a folder has its name."""
+    point = FilePoint(tmp_path / "station.point")
+    (tmp_path / "station.point").mkdir()
+    (tmp_path / "station.point.tmp").write_bytes(b"half")
+    point.clear()
+    assert [path.name for path in tmp_path.iterdir()] == ["station.point"]
 
 
 def test_a_damaged_point_is_refused_and_named(tmp_path: Path) -> None:

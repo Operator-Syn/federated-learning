@@ -36,6 +36,9 @@ from ambagai.training.stations import RunData, load_run_data, read_input_shape
 class Simulation:
     """Everything a run has before round 1. Nothing in it is replaced while the rounds run.
 
+    Three parts change inside while the rounds run: the streams, the mechanism and the weights of
+    ``model``. A saved point holds the first two (:mod:`ambagai.engine.run_points`).
+
     Attributes:
         config: the resolved config, with ``timing.model_size`` filled in.
         data: the stations' training rows and the pooled validation and test rows.
@@ -86,7 +89,7 @@ def prepare(
         streams: the seed's streams; only ``model_init`` may have been used.
 
     Returns:
-        The simulation, ready for :func:`run_rounds`.
+        The simulation, ready for round 1.
 
     Raises:
         EvaluationError: when the validation or test rows lack a demand level.
@@ -99,11 +102,20 @@ def prepare(
     config = config.with_model_size(count_parameters(model))
     log_class_weights(data, config.train)
     selector = build_selector(config)
-    selector.reset(RunContext(data.n_train, config.fl.K, config.fl.T, streams))
+    conditions = draw_conditions(config, data.shares, data.station_ids, data.n_train, streams)
+    selector.reset(
+        RunContext(
+            n_train=data.n_train,
+            K=config.fl.K,
+            T=config.fl.T,
+            streams=streams,
+            median_time=conditions.timing.median_time,
+        )
+    )
     return Simulation(
         config=config,
         data=data,
-        conditions=draw_conditions(config, data.shares, data.station_ids, data.n_train, streams),
+        conditions=conditions,
         streams=streams,
         model=model,
         first_params=get_params(model),

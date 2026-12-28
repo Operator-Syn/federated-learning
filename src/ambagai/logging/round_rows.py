@@ -85,6 +85,7 @@ def round_row(record: RoundRecord, facts: RunFacts, cum_time: float) -> Row:
         "cum_time": cum_time,
         **_score_columns(record.validation),
         "h_r": _number(record.state.get("h_r")),
+        "floor_deficit": _number(record.state.get("floor_deficit")),
         "weight_sum": _weight_sum(record),
         "model_change": float(record.model_change),
     }

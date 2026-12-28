@@ -117,6 +117,30 @@ Floor stations take up to K places, the mechanism's own rule fills the remaining
 are combined with the mechanism's own weights. rho = 0 must give exactly the inner mechanism's selection
 (same RNG consumption included).
 
+What a mechanism inside the floor can count on, every round:
+
+```mermaid
+flowchart LR
+    loop["Round loop<br/>V(t), counts, K"] --> floor["Floor picks the stations<br/>furthest behind, up to K"]
+    ties[("Stream floor_ties")] -. "order of equal counts" .-> floor
+    floor -- "candidates without the picks,<br/>places left (can be 0)" --> inner["Mechanism's own rule"]
+    own[("Stream mechanism_select")] -. "its own draws" .-> inner
+    floor --> all["S(t) = picks + the mechanism's choice"]
+    inner --> all
+    all -- "all of S(t)" --> learn["aggregate, then observe"]
+```
+
+- `select` is called exactly once per round, also when the floor has filled every place. k is then 0, the mechanism
+  returns an empty list and still works out what it logs about the round.
+- `aggregate` and `observe` get all of S(t). A floor pick is weighted and counted like the mechanism's own choice.
+- `observe` also gets d(s, t) of every station that answered, because the server sees when an answer
+  arrives. It gets no time of a station that did not answer. RBCS-F learns its exchange times this way.
+- `reset` gets the median of the 47 station times d(s). It is only a unit: RBCS-F's paper gives its settings in seconds,
+  and dividing by the median makes them fit our times. It names no station, and the deadline D is not passed on.
+- A mechanism whose weights need not add up to 1 averages with `add_weighted_changes`: w(t) plus every returned station's
+  change times its weight. A station that failed or was rejected has neither a model nor a weight there.
+- The floor breaks ties with its own stream, `floor_ties`, so it never moves the mechanism's own draws.
+
 Behaviour notes for tests and the write-up:
 
 - At t = 1, rho * t > 0 = c(s, 1) for every station, so every checked-in station is a floor station and the
@@ -190,6 +214,17 @@ does not, picks the behind stations that checked in, and E3CS fills the remainin
 A floor pick has a chance of 1 and keeps its E3CS weight. The published rule runs on the places and stations that
 are left, with a minimum chance of 0.5 x places left / stations left. With 7 places and 44 stations left that is
 0.5 x 7 / 44 = 0.080. The paper has no floor, so this rule is an `ASSUMPTION` (`docs/mechanism_review.md`).
+
+## What every mechanism saves
+
+A run that was stopped goes on from a saved point (chapter 09), and a mechanism that learns has to go on with what it
+had learned. `state_to_save` returns everything that `select`, `aggregate` or `observe` of a later round reads and that
+`reset` does not set: F3AST's rates, RBCS-F's queues and bandit estimates, E3CS's weights. `restore` gets the same
+arrays back after `reset`. The baseline learns nothing and returns an empty dict. The floor passes both on to the
+mechanism inside it. The selection counts and the random stream are not part of it, because the round loop saves them.
+
+`tests/test_engine_run_points.py` stops and continues a run of every mechanism in the registry and compares it with one
+that was never stopped. It skips a mechanism that is not built, so a new one is tested from its first day.
 
 ## Registry and config
 
