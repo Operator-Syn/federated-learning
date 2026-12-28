@@ -38,7 +38,7 @@ from tests.small_plans import (
     small_job,
     small_overrides,
 )
-from tests.stopped_runs import stop_at
+from tests.stopped_runs import signals_as_in_a_terminal, stop_at
 
 
 @pytest.fixture
@@ -271,11 +271,8 @@ def test_a_stopped_plan_goes_on_where_it_was(
     )
     command = [sys.executable, "-m", "ambagai.cli", "exp", "tuning", "--workers", "1"]
     command += [part for text in changed for part in ("--set", text)]
-    # A shell that runs the tests in the background has them ignore Ctrl+C, and a new process
-    # would do the same.
-    before = signal.signal(signal.SIGINT, signal.default_int_handler)
-    plan = subprocess.Popen(command, cwd=root, stderr=subprocess.DEVNULL)
-    signal.signal(signal.SIGINT, before)
+    with signals_as_in_a_terminal():
+        plan = subprocess.Popen(command, cwd=root, stderr=subprocess.DEVNULL)
     end = time.monotonic() + 60
     while not finished_folders(root):
         assert plan.poll() is None and time.monotonic() < end
