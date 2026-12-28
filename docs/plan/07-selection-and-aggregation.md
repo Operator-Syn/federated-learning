@@ -117,6 +117,29 @@ Floor stations take up to K places, the mechanism's own rule fills the remaining
 are combined with the mechanism's own weights. rho = 0 must give exactly the inner mechanism's selection
 (same RNG consumption included).
 
+What a mechanism inside the floor can count on, every round:
+
+```mermaid
+flowchart LR
+    loop["Round loop<br/>V(t), counts, K"] --> floor["Floor picks the stations<br/>furthest behind, up to K"]
+    ties[("Stream floor_ties")] -. "order of equal counts" .-> floor
+    floor -- "candidates without the picks,<br/>places left (can be 0)" --> inner["Mechanism's own rule"]
+    own[("Stream mechanism_select")] -. "its own draws" .-> inner
+    floor --> all["S(t) = picks + the mechanism's choice"]
+    inner --> all
+    all -- "all of S(t)" --> learn["aggregate, then observe"]
+```
+
+- `select` is called exactly once per round, also when the floor has filled every place. k is then 0, the mechanism
+  returns an empty list and still works out what it logs about the round.
+- `aggregate` and `observe` get all of S(t). A floor pick is weighted and counted like the mechanism's own choice.
+- `observe` also gets d(s, t) of every station that answered, and `reset` gets D. The server knows both: it sets the
+  deadline and sees when an answer arrives. It gets no time of a station that did not answer. RBCS-F learns its exchange
+  times this way.
+- A mechanism whose weights need not add up to 1 averages with `add_weighted_changes`: w(t) plus every returned station's
+  change times its weight. A station that failed or was rejected has neither a model nor a weight there.
+- The floor breaks ties with its own stream, `floor_ties`, so it never moves the mechanism's own draws.
+
 Behaviour notes for tests and the write-up:
 
 - At t = 1, rho * t > 0 = c(s, 1) for every station, so every checked-in station is a floor station and the
