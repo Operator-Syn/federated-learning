@@ -277,6 +277,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `val_recall_below`, `val_recall_usual`, `val_recall_surge` | float | per-class recall |
 | `val_loss`, `val_loss_weighted` | float | pooled validation loss, unweighted and class-weighted |
 | `h_r` | float | F3AST selection variance (null for others) |
+| `floor_deficit` | float | how many selections the station furthest behind the floor is short of rho x t before the round, over all 47 stations, online or not; 0 when none is behind, null without a floor |
 | `weight_sum` | float | sum of aggregation weights used; 1 for FedAvg, 0 when nothing was averaged |
 | `model_change` | float | distance between the global model before and after the round (below) |
 
