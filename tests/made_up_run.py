@@ -81,7 +81,7 @@ def play_rounds(
 ) -> tuple[RunLog, Params]:
     """Run every round and return the log and the final model."""
     selector, rng = build_selector(config), selection_stream(config, streams)
-    selector.reset(RunContext(ROWS, config.fl.K, config.fl.T, streams))
+    selector.reset(RunContext(ROWS, config.fl.K, config.fl.T, streams, times.deadline))
     log = RunLog(facts_of(config, times.deadline))
     model: Params = [np.zeros((3, 2), np.float32), np.zeros(2, np.float32)]
     counts, everyone = np.zeros(STATIONS, dtype=int), list(range(STATIONS))
@@ -95,7 +95,7 @@ def play_rounds(
         updates = {s: [a + np.float32(0.01 * (s + 1)) for a in model] for s in returned}
         model = selector.aggregate(model, updates, selected, returned)
         counts[selected] += 1
-        selector.observe(t, selected, returned)
+        selector.observe(t, selected, returned, {s: float(d[s]) for s in returned})
         log.add(
             RoundRecord(
                 round=t,
