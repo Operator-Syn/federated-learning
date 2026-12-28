@@ -156,7 +156,7 @@ Ch3 3.4 asks to add every check made while building. Rows without a supporting t
 | Check | Mechanism or option | Result | Supporting run or page |
 |---|---|---|---|
 | Is the rate updated by selection or by return? | F3AST | By selection, as Eq 3.10 has it. | Eq 5, p. 5 |
-| Is the rate updated before or after the averaging? | F3AST | The paper updates it first and divides by the new rate. Eq 3.11 divides by the old one. For a selected station with a rate of 0.02 and T = 150 the new rate is 0.0265, so the paper's weight is a quarter smaller. Open for Yash. | Algorithm 1 lines 5 and 9, p. 5 |
+| Is the rate updated before or after the averaging? | F3AST | The paper updates it first and divides by the new rate. Eq 3.11 divides by the old one. For a selected station with a rate of 0.02 and T = 150 the new rate is 0.0265, so the paper's weight is a quarter smaller. The code follows Eq 3.11 (`ASSUMPTION`, Yash can still choose the paper's order). | Algorithm 1 lines 5 and 9, p. 5 |
 | Does the paper give averaging weights? | RBCS-F | Not in the text. Fig 1 shows a plain mean. | Stage 4 and Fig 1, p. 3 |
 | Whom does the global model stand in for? | E3CS | For every client that is not in the average, not only for those that failed. | Eq 5, p. 6 |
 | Does the draw give each client its stated chance? | E3CS | Not exactly. The paper draws without replacement, one after the other. In a trial with 47 clients and K = 10 a client with a chance of 1 was drawn in 71% of the rounds, and clients at the minimum of 0.10 in 11.7%. The minimum holds, the exact chance does not. | Claim, p. 6; way of drawing, p. 9; the trial is to be repeated in check 4 |
