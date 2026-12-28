@@ -120,7 +120,7 @@ def run_simulation(
     Raises:
         RunFolderError: when ``out_dir`` already holds a run or cannot be completed.
         PreparedDataError: when ``data build`` has to run first.
-        NotImplementedError: when the mechanism or the floor is not built yet.
+        NotImplementedError: when the mechanism is not built yet.
         ValueError: when a setting or a value cannot be used (the message says which).
     """
     with start_run(out_dir, config, seed) as run:
