@@ -320,7 +320,10 @@ Ch3 3.4 asks to add every check made while building. Rows without a supporting t
 | Is the rate updated before or after the averaging? | F3AST | The paper updates it first and divides by the new rate. Eq 3.11 divides by the old one. For a selected station with a rate of 0.02 and T = 150 the new rate is 0.0265, so the paper's weight is a quarter smaller. The code follows Eq 3.11 (`ASSUMPTION`, Yash can still choose the paper's order). | Algorithm 1 lines 5 and 9, p. 5 |
 | Does the paper give averaging weights? | RBCS-F | Not in the text. Fig 1 shows a plain mean. | Stage 4 and Fig 1, p. 3 |
 | Whom does the global model stand in for? | E3CS | For every client that is not in the average, not only for those that failed. | Eq 5, p. 6 |
-| Does the draw give each client its stated chance? | E3CS | Not exactly. The paper draws without replacement, one after the other. In a trial with 47 clients and K = 10 a client with a chance of 1 was drawn in 71% of the rounds, and clients at the minimum of 0.10 in 11.7%. The minimum holds, the exact chance does not. | Claim, p. 6; way of drawing, p. 9; the trial is to be repeated in check 4 |
+| Does the draw give each client its stated chance? | E3CS | Not exactly. The paper draws without replacement, one after the other. On its own 100 clients those with an average chance of 0.485 were selected in 0.439 of the rounds, and those with 0.102 in 0.117. The minimum holds, the exact chance does not. | Claim, p. 6; way of drawing, p. 9; validation check 4 |
+| Does it end where its paper says? | F3AST | Yes. In the example with two clients it selects them in 0.373 and 0.505 of the rounds, and the paper has 0.375 and 0.5. | Table I, p. 2; validation check 4 |
+| Does every station get its promised share? | RBCS-F | Yes with V = 5: the lowest share is 0.148 for a target of 0.150. With V = 50 the slowest clients are still far behind after 3,000 rounds, as the paper warns (p. 8). | Theorem 4, p. 8; validation check 4 |
+| Does the minimum chance hold, and do as many clients succeed? | E3CS | Yes. The lowest share of rounds is 0.0996 for a minimum of 0.100, which is luck of the draw, and 64.6% of the selected clients succeed, where Fig 4 shows about 65%. | Eq 10, p. 7; Fig 4, p. 12; validation check 4 |
 
 ## Choice for Experiments 2 and 3
 
