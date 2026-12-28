@@ -113,7 +113,6 @@ STUBS = [
     (["results", "check"], "M4"),
     (["results", "collect", "participation", "balanced_accuracy"], "M4"),
     (["validate", "check3", "--seed", "1"], "M5"),
-    (["validate", "check4"], "M5"),
 ]
 
 
