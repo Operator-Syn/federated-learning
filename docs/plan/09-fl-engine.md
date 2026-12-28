@@ -32,8 +32,9 @@ approaches use identical seeds. Use `numpy.random.SeedSequence(seed).spawn(...)`
 | `timing` | u(s), b(s) | yes |
 | `local(s, t)` | batch shuffling for station s in round t, derived from (seed, s, t) | yes (same station, same round, same data order) |
 | `baseline_select` | uniform draws of the baseline | baseline only |
-| `mechanism_select` | floor tie breaks, E3CS sampling, any mechanism randomness | adapted only |
+| `mechanism_select` | E3CS sampling, any other draw of a mechanism | adapted only |
 | `round_noise` | u(s, t), b(s, t) in the noise sensitivity runs; added after the others, so it moves none of them | yes |
+| `floor_ties` | order of stations equally far behind the participation floor; added last, so it moves none of the others | adapted only |
 
 Deriving `local(s, t)` from (seed, s, t) instead of drawing from one running stream means a station's
 local training randomness does not depend on which other stations were selected.
