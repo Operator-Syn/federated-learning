@@ -41,7 +41,7 @@ from tests.engine_faults import (
 from tests.needs_ray import WITHOUT_RAY
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
-from tests.stopped_runs import points
+from tests.stopped_runs import points, signals_as_in_a_terminal
 
 if TYPE_CHECKING:
     # Imported for real only after ambagai.engine.flower, which switches off Flower's usage reports.
@@ -305,14 +305,16 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     The program ends by itself with the usual status, even when a station would train forever. Its
     log says why. None of its processes is left at that moment, nor one of its temporary folders."""
     training, out = tmp_path / "training", tmp_path / "run"
-    program = subprocess.Popen(
-        [sys.executable, "-c", RUN_ALONE, str(small_dataset), str(out), train, grace, str(scratch)],
-        env={**os.environ, TRAINING_VARIABLE: str(training), "TMPDIR": str(scratch)},
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        # A group of its own, so that the signal does not reach the tests as well.
-        start_new_session=True,
-    )
+    arguments = [str(small_dataset), str(out), train, grace, str(scratch)]
+    with signals_as_in_a_terminal():
+        program = subprocess.Popen(
+            [sys.executable, "-c", RUN_ALONE, *arguments],
+            env={**os.environ, TRAINING_VARIABLE: str(training), "TMPDIR": str(scratch)},
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            # A group of its own, so that the signal does not reach the tests as well.
+            start_new_session=True,
+        )
     try:
         if moment == "training":
             wait_for(training.exists, program)
@@ -357,20 +359,16 @@ def one_of_four(root: Path, *overrides: str) -> ResolvedConfig:
 
 def start_four(root: Path, folders: list[Path], scratch: Path) -> list[subprocess.Popen[bytes]]:
     """Start four runs at the same moment, with the seeds 0 to 3."""
-    # A shell that runs the tests in the background has them ignore Ctrl+C, and a new process
-    # would do the same.
-    before = signal.signal(signal.SIGINT, signal.default_int_handler)
-    programs = [
-        subprocess.Popen(
-            [sys.executable, "-c", RUN_ONE_OF_FOUR, str(root), str(out), str(seed), str(scratch)],
-            env={**os.environ, "TMPDIR": str(scratch)},
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        for seed, out in enumerate(folders)
-    ]
-    signal.signal(signal.SIGINT, before)
-    return programs
+    with signals_as_in_a_terminal():
+        return [
+            subprocess.Popen(
+                [sys.executable, "-c", RUN_ONE_OF_FOUR, *map(str, (root, out, seed, scratch))],
+                env={**os.environ, "TMPDIR": str(scratch)},
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            for seed, out in enumerate(folders)
+        ]
 
 
 def cut_the_power(program: subprocess.Popen[bytes]) -> None:
