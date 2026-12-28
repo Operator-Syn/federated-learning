@@ -46,7 +46,7 @@ import hashlib
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Annotated, Any, Literal
 
 import yaml
@@ -130,7 +130,7 @@ def _must_be_true(path: str, why: str):
     return check
 
 
-def _null_means(value: float):
+def _null_means(value: float) -> Callable[[Any], Any]:
     """Build a field validator that reads null as a value.
 
     Configs written before M5 hold null for the settings that were still to come from the papers.
