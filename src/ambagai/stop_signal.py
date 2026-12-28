@@ -46,10 +46,14 @@ def _stop_signals() -> list[int]:
     return [getattr(signal, name) for name in _WHAT_HAPPENED if hasattr(signal, name)]
 
 
-def _outlasts_its_terminal() -> bool:
-    """Say whether this program ignores a closed terminal, as ``nohup`` has it do."""
+def _signals_to_answer() -> list[int]:
+    """List the stop signals, without SIGHUP when ``nohup`` has this program ignore it."""
     hangup = getattr(signal, "SIGHUP", None)
-    return hangup is not None and signal.getsignal(hangup) == signal.SIG_IGN
+    return [
+        number
+        for number in _stop_signals()
+        if number != hangup or signal.getsignal(number) != signal.SIG_IGN
+    ]
 
 
 def ignore_stop_signals() -> None:
@@ -93,9 +97,7 @@ def stops_in_good_order() -> Iterator[None]:
     if not in_main_thread():
         yield
         return
-    numbers = _stop_signals()
-    if _outlasts_its_terminal():
-        numbers.remove(signal.SIGHUP)
+    numbers = _signals_to_answer()
     before = {number: signal.signal(number, _leave) for number in numbers}
     try:
         yield
