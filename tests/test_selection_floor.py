@@ -120,6 +120,29 @@ def test_with_more_than_k_behind_the_furthest_behind_get_the_places() -> None:
     assert floor.state_for_log().get("floor_set_size") == 4
 
 
+@pytest.mark.parametrize(("k", "waiting"), [(1, 1), (2, None), (3, None)])
+def test_the_log_names_a_round_with_more_stations_behind_than_places(
+    k: int, waiting: int | None, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Two of three stations are behind in round 40. With 2 places or more nobody has to wait."""
+    floor = f3ast_with_floor(rho=0.10)
+    ctx = first_state(floor, [10, 20, 30], k=k)
+    everyone = [0, 1, 2]
+    with caplog.at_level("INFO", logger="ambagai.selection.floor"):
+        floor.select(
+            40, everyone, everyone, k, np.array([1, 9, 2]), ctx.streams.mechanism_select
+        )  # fmt: skip
+    said = (
+        []
+        if waiting is None
+        else [
+            f"round 40: 2 checked-in stations are behind the floor and "
+            f"only {k} can be selected, so {waiting} wait"
+        ]
+    )
+    assert [record.getMessage() for record in caplog.records] == said
+
+
 def test_equal_counts_are_drawn_at_random_from_the_floors_own_stream() -> None:
     """In round 1 all 47 are behind with 0 selections. Each gets a place in about 10 of 47 draws."""
     counts = np.zeros(STATIONS, dtype=int)
