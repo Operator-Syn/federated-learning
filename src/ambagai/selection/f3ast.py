@@ -224,7 +224,7 @@ class F3AST:
         """Start a new run with every rate at K / 47 (Eq 3.13).
 
         Args:
-            ctx: the run's row counts, K, T, streams and deadline.
+            ctx: the run's row counts, K and T. F3AST uses nothing else.
 
         Raises:
             SelectionError: when no station has a training row.
