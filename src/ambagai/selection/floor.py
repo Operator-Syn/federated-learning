@@ -17,6 +17,7 @@ The comparison is made with whole fractions and not with rounded decimals. The f
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
@@ -24,7 +25,10 @@ from fractions import Fraction
 import numpy as np
 
 from ambagai.config.schema import FloorConfig
+from ambagai.logging.events import log_event
 from ambagai.selection.base import Params, RunContext, SelectionError, Selector, SelectorState
+
+_LOG = logging.getLogger(__name__)
 
 
 # ------------------------------------------------------------------------------------- the rule
@@ -123,6 +127,29 @@ class _FloorRound:
     deficit: float = 0.0
 
 
+def _log_too_many_behind(t: int, n_behind: int, k: int) -> None:
+    """Log a round in which more stations are behind than there are places, |F(t)| > K.
+
+    Only then may the floor leave a checked-in station waiting (Ch3 3.4.5).
+
+    Args:
+        t: the round.
+        n_behind: the size of F(t).
+        k: places in the round.
+    """
+    if n_behind <= k:
+        return
+    log_event(
+        _LOG,
+        "floor_over_full",
+        f"round {t}: {n_behind} checked-in stations are behind the floor and only {k} can be "
+        f"selected, so {n_behind - k} wait",
+        round=t,
+        behind=n_behind,
+        places=k,
+    )
+
+
 class ParticipationFloor:
     """Any mechanism, with the stations furthest behind selected first.
 
@@ -207,6 +234,7 @@ class ParticipationFloor:
         behind = stations_behind(self._pool(candidates, checked_in), counts, due)
         picks = self._furthest_behind(behind, counts, k)
         self._round = _FloorRound(len(behind), tuple(picks), largest_deficit(counts, due))
+        _log_too_many_behind(t, len(behind), k)
         others = [station for station in candidates if station not in picks]
         return picks + self._inner.select(t, others, checked_in, k - len(picks), counts, rng)
 
