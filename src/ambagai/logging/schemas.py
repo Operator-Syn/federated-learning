@@ -64,6 +64,7 @@ ROUNDS = pa.schema(
         *_ROUND_FACTS,
         *_VALIDATION_SCORES,
         _sometimes("h_r"),
+        _sometimes("floor_deficit"),
         _always("weight_sum", pa.float64()),
         _always("model_change", pa.float64()),
     ]
