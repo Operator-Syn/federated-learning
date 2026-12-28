@@ -102,11 +102,20 @@ def prepare(
     config = config.with_model_size(count_parameters(model))
     log_class_weights(data, config.train)
     selector = build_selector(config)
-    selector.reset(RunContext(data.n_train, config.fl.K, config.fl.T, streams))
+    conditions = draw_conditions(config, data.shares, data.station_ids, data.n_train, streams)
+    selector.reset(
+        RunContext(
+            n_train=data.n_train,
+            K=config.fl.K,
+            T=config.fl.T,
+            streams=streams,
+            deadline=conditions.timing.deadline,
+        )
+    )
     return Simulation(
         config=config,
         data=data,
-        conditions=draw_conditions(config, data.shares, data.station_ids, data.n_train, streams),
+        conditions=conditions,
         streams=streams,
         model=model,
         first_params=get_params(model),
