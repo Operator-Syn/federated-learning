@@ -18,6 +18,8 @@ from ambagai.selection.base import (
 )
 from ambagai.selection.baseline import BaselineFedAvg
 from ambagai.selection.build import build_selector, selection_stream
+from ambagai.selection.f3ast import F3AST
+from ambagai.selection.floor import ParticipationFloor
 
 
 def config_for(mechanism: str, rho: float = 0.10) -> ResolvedConfig:
@@ -182,20 +184,17 @@ def test_the_config_string_builds_the_baseline_without_a_floor() -> None:
 
 
 def test_a_mechanism_that_is_not_built_yet_says_so() -> None:
-    """The M5 mechanisms stop with a message instead of running something else."""
-    with pytest.raises(NotImplementedError, match="f3ast"):
-        build_selector(config_for("f3ast"))
+    """RBCS-F and E3CS stop with a message instead of running something else."""
+    with pytest.raises(NotImplementedError, match="e3cs"):
+        build_selector(config_for("e3cs"))
 
 
-def test_the_floor_is_never_dropped_silently(monkeypatch: pytest.MonkeyPatch) -> None:
-    """An adapted run with rho above 0 must not run without its floor; rho = 0 needs none."""
-    from ambagai.config import registry as reg
-
-    entry = reg.MECHANISMS["baseline_fedavg"]
-    monkeypatch.setitem(reg.MECHANISMS._entries, "f3ast", entry)
-    with pytest.raises(NotImplementedError, match="floor"):
-        build_selector(config_for("f3ast", rho=0.10))
-    assert isinstance(build_selector(config_for("f3ast", rho=0.0)), BaselineFedAvg)
+def test_the_floor_is_there_when_rho_is_above_0() -> None:
+    """The floor keeps the name of the mechanism inside; rho = 0 is the bare mechanism."""
+    floored = build_selector(config_for("f3ast", rho=0.10))
+    assert isinstance(floored, ParticipationFloor)
+    assert (floored.name, floored.sees_availability) == ("f3ast", True)
+    assert isinstance(build_selector(config_for("f3ast", rho=0.0)), F3AST)
 
 
 def test_the_two_sides_draw_from_their_own_stream() -> None:
