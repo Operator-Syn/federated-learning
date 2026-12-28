@@ -84,7 +84,7 @@ def test_the_deficit_by_hand() -> None:
 # ----------------------------------------------------------------------------- one round by hand
 def first_state(floor: ParticipationFloor, rows: list[int], k: int) -> RunContext:
     """Start a run with a few stations."""
-    ctx = RunContext(np.array(rows), k, 150, derive_streams(0), deadline=12.0)
+    ctx = RunContext(np.array(rows), k, 150, derive_streams(0), median_time=12.0)
     floor.reset(ctx)
     return ctx
 
@@ -124,7 +124,7 @@ def test_equal_counts_are_drawn_at_random_from_the_floors_own_stream() -> None:
     """In round 1 all 47 are behind with 0 selections. Each gets a place in about 10 of 47 draws."""
     counts = np.zeros(STATIONS, dtype=int)
     floor, everyone = f3ast_with_floor(rho=0.10), list(range(STATIONS))
-    ctx = RunContext(rows_of(0), 10, ROUNDS, derive_streams(1), deadline=12.0)
+    ctx = RunContext(rows_of(0), 10, ROUNDS, derive_streams(1), median_time=12.0)
     floor.reset(ctx)
     taken = np.zeros(STATIONS)
     for _ in range(2000):
