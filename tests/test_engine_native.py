@@ -407,11 +407,11 @@ def test_the_first_model_is_not_changed_by_the_run(small_dataset: Path) -> None:
     assert params_hash(simulation.first_params) == before
 
 
-def test_a_mechanism_is_told_the_deadline_and_only_the_times_of_who_answered(
+def test_a_mechanism_is_told_the_median_time_and_only_the_times_of_who_answered(
     small_dataset: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The server sets D and sees when an answer arrives. It never sees the time of an offline
-    station, so a mechanism that got one would know more than a real server."""
+    """The median is a unit and names no station. The server sees when an answer arrives, and never
+    the time of an offline station, so a mechanism that got one would know more than a server."""
     contexts: list[RunContext] = []
     monkeypatch.setattr(BaselineFedAvg, "reset", lambda self, ctx: contexts.append(ctx))
     simulation = prepared(small_dataset, baseline_config(small_dataset, "fl.K=47"))
@@ -420,6 +420,6 @@ def test_a_mechanism_is_told_the_deadline_and_only_the_times_of_who_answered(
     heard: list[dict[int, float]] = []
     monkeypatch.setattr(simulation.selector, "observe", lambda t, s, r, times: heard.append(times))
     _, record = play_round(simulation, 1, simulation.first_params, np.zeros(47, dtype=np.int64))
-    assert contexts[0].deadline == simulation.conditions.timing.deadline
+    assert contexts[0].median_time == np.median(simulation.conditions.timing.round_times)
     assert len(record.returned) < 47
     assert heard == [{station: record.round_times[station] for station in record.returned}]
