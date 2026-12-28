@@ -191,7 +191,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `stats.outperform_rule` | adapted outperforms the baseline in a scenario when its minimum participation rate is significantly higher AND its overall balanced accuracy is not significantly lower (Wilcoxon, Holm) | fixed | Ch3 3.5 Exp 3 (Dec 25) |
 | `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5`, `per_round_jitter 0.2` and `0.5` (each with `timeout_reachable true`) | list | Ch3 3.5.5; the two noise variants from Yash Dec 26 |
 
-## validation (limits of checks 1 and 2, Ch3 3.5.5)
+## validation (limits of checks 1, 2 and 4, Ch3 3.5.5)
 
 They decide how a check judges finished numbers and change no run, so they are not part of the config hash.
 The log of each check records the values it used. A check with other settings than those in `configs/` is a trial:
@@ -206,6 +206,12 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 | `validation.check2_tier_limit` | `0.01` | 0 to 1 | `ASSUMPTION` (chapter 11) |
 | `validation.check2_outage_tolerance` | `0.10` of L | 0 to 1 | `ASSUMPTION` (chapter 11) |
 | `validation.check2_spread_tolerance` | `0.05` of the spread of independent stations | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_toy_tolerance` | `0.02`, F3AST's example against its paper | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_rate_tolerance` | `0.01`, F3AST's rate against the real share | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_share_tolerance` | `0.01` below the share RBCS-F promises | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_queue_growth` | `0.05`, RBCS-F's queues in the last quarter | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_standard_errors` | `3.9` below E3CS's minimum chance, as in check 2 | number > 0 | `ASSUMPTION` (see 15) |
+| `validation.check4_success_tolerance` | `0.02`, E3CS's successes against Fig 4 of its paper | 0 to 1 | `ASSUMPTION` (see 15) |
 
 ## engine, logging, reproducibility
 
