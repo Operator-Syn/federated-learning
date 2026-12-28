@@ -7,7 +7,8 @@ answer that nobody is left to pass on. After a minute Ray ends the program from 
 log says why the run stopped and before its temporary folders are deleted.
 
 So Ray's processes get a group of their own here. The signal reaches only the run, which ends them
-in its usual order (:mod:`ambagai.engine.flower.ending`).
+in its usual order (:mod:`ambagai.engine.flower.ending`). That goes for a closed terminal too: its
+signal no longer ends Ray's processes, so the run has to live long enough to do it.
 """
 
 from __future__ import annotations
