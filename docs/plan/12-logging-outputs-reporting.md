@@ -332,6 +332,8 @@ not.
 | `queue` | float | virtual queue (RBCS-F) |
 | `probability` | float | selection probability (E3CS) |
 | `score` | float | selection score of the stations that were scored |
+| `time_expected` | float | exchange time the mechanism expects of the station (RBCS-F) |
+| `time_lowest` | float | lowest exchange time it still thinks possible, the value its choice uses (RBCS-F) |
 | `weight_sum` | float | the round's `weight_sum` again, beside the state that produced it |
 
 A column the mechanism does not have is null. The baseline fills only `weight_sum`.

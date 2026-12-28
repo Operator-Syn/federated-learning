@@ -22,7 +22,7 @@ def started_baseline(seed: int = 0) -> tuple[BaselineFedAvg, np.random.Generator
     """A baseline ready for round 1, and its random stream."""
     streams = derive_streams(seed)
     selector = BaselineFedAvg(SelectionConfig())
-    selector.reset(RunContext(np.arange(100, 147), K=10, T=150, streams=streams, deadline=12.0))
+    selector.reset(RunContext(np.arange(100, 147), K=10, T=150, streams=streams, median_time=12.0))
     return selector, streams.baseline_select
 
 
@@ -130,7 +130,9 @@ def test_the_reported_weights_belong_to_the_last_round_only() -> None:
     selector.aggregate(model, {}, [3], [])
     assert selector.state_for_log() == {"weights": {}}
     selector.aggregate(model, {3: model}, [3], [3])
-    selector.reset(RunContext(np.array([1, 1]), K=1, T=1, streams=derive_streams(0), deadline=12.0))
+    selector.reset(
+        RunContext(np.array([1, 1]), K=1, T=1, streams=derive_streams(0), median_time=12.0)
+    )
     assert selector.state_for_log() == {"weights": {}}
 
 

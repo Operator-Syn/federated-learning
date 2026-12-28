@@ -109,7 +109,7 @@ def prepare(
             K=config.fl.K,
             T=config.fl.T,
             streams=streams,
-            deadline=conditions.timing.deadline,
+            median_time=conditions.timing.median_time,
         )
     )
     return Simulation(

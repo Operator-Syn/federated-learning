@@ -66,7 +66,7 @@ setup(config, seed):
     speed, bw    = timing.draw(config.timing, streams.timing)
     d[s]         = timing.round_time(n[s], E, speed[s], bw[s], B)      # Eq 3.15
     D            = timing.deadline(d, config.timing)                   # Eq 3.16
-    selector     = selection.build(config.selection, n, K, T, D)       # floor wrapper around mechanism
+    selector     = selection.build(config.selection, n, K, T, median d) # floor wrapper around mechanism
     c[s] = 0                                                           # selection counts
 
 for t in 1..T:
