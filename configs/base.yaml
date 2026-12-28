@@ -199,7 +199,7 @@ sensitivity:
     round_noise_low: {timing.per_round_jitter: 0.2, timing.timeout_reachable: true}
     round_noise_high: {timing.per_round_jitter: 0.5, timing.timeout_reachable: true}
 
-validation:                          # limits of validation checks 1 and 2; not part of the config hash
+validation:                          # limits of validation checks 1, 2 and 4; not part of the config hash
   check1_ba_tolerance: 0.05          # ASSUMPTION, plan 11
   check1_judged: equal_steps         # equal_steps | equal_passes; decided by Yash, Dec 27 (plan 15)
   check2_rounds: 10000               # ASSUMPTION, plan 15; S3 draws 19 times as many
@@ -207,6 +207,12 @@ validation:                          # limits of validation checks 1 and 2; not 
   check2_tier_limit: 0.01            # ASSUMPTION, plan 11
   check2_outage_tolerance: 0.10      # ASSUMPTION, plan 11; share of L
   check2_spread_tolerance: 0.05      # ASSUMPTION, plan 15; share of the spread of independent stations
+  check4_toy_tolerance: 0.02         # ASSUMPTION, plan 15; F3AST's example, share of rounds
+  check4_rate_tolerance: 0.01        # ASSUMPTION, plan 15; F3AST's rate against the real share
+  check4_share_tolerance: 0.01       # ASSUMPTION, plan 15; RBCS-F's promised share of rounds
+  check4_queue_growth: 0.05          # ASSUMPTION, plan 15; RBCS-F's queues in the last quarter
+  check4_standard_errors: 3.9        # as check 2; E3CS's draws below the minimum chance
+  check4_success_tolerance: 0.02     # ASSUMPTION, plan 15; E3CS's successes against Fig 4
 
 engine:
   name: flower                       # flower | native | nvflare (default flower since 2026-12-25)
