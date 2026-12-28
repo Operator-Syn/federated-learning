@@ -96,7 +96,7 @@ class NativeEngine:
         Raises:
             PreparedDataError: when ``data build`` has to run first.
             RunFolderError: when ``out_dir`` already holds a run.
-            NotImplementedError: when the mechanism or the floor is not built yet.
+            NotImplementedError: when the mechanism is not built yet.
             ValueError: when a setting or a value cannot be used (the message says which).
         """
         return run_simulation(config, seed, self.root, out_dir, run_rounds)
