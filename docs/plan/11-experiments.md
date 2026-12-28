@@ -84,12 +84,31 @@ Ch3 names two pilots, and they are run at different points.
 
 | Check | What | Pass rule (`ASSUMPTION` thresholds) | Output |
 |---|---|---|---|
-| 1 | Federated training under S0 with all 47 stations selected every round (baseline, K = 47) vs centralized training, same model, pooled training records | Final overall validation BA within 0.05 of the centralized run (mean over seeds); larger gaps are investigated and explained in the log | `results/validation/check1.md`, curves of both |
+| 1 | Federated training under S0 with all 47 stations selected every round (baseline, K = 47) vs centralized training, same model, pooled training records | Final overall validation BA within 0.05 of the centralized run after equally many training steps (mean over seeds). The first wording let the centralized model train for equally many passes, 300, after which it has overfitted; that comparison is shown beside it (Yash, Dec 27; chapter 15). All 47 stations averaged in every round. With one step per station the averaged model equals the pooled one up to rounding, and three wrong averages do not. Larger gaps are explained in the report | `check1.md`, `check1.csv`, `check1_curves.csv`, `check1.png`, `check1_training.png`, `check1.meta.json` in `results/validation/` |
 | 2 | Observed availability rate per station vs assigned probability, every scenario | Over 10,000 independent rounds (190,000 under S3): every station within 3.9 standard errors of its assigned p; tier averages within 0.01; mean outage length per tier within 10% of L; the spread of the number of stations online within 5% of that of independent stations; every generator that is wrong on purpose rejected. The first wording, a 99% binomial interval per station, rejects correct code and is shown beside it (chapter 15) | `check2.md`, `check2.csv`, `check2.png` in `results/validation/` |
 | 3 | Floor rule in the adapted mechanism's selection records | Zero rounds where a checked-in station with c < rho t was left out while the floor set had at most K members; report rounds with more than K behind and the floor slot share | `check3.md` |
 | 4 | Mechanism behaves as its reference study describes, under controlled conditions | F3AST: with rho = 0, the rate estimates track realized selection frequencies, low-rate stations get larger aggregation weights, and the toy setting from Ribero et al. (2023) shows the expected pattern (transcribe the setting from the paper); RBCS-F and E3CS: their published guarantees (queue-backed long-term rate, minimum probability) hold on synthetic availability | `check4.md` |
 
 These checks confirm the implementation, not the real stations' computing and connectivity (Ch3 3.5.5).
+
+**Running checks 1 and 2.** Both need `ambagai data build` once. From the repository folder:
+
+```bash
+uv run ambagai validate check1    # 10 federated runs and 10 pooled trainings
+uv run ambagai validate check2    # draws only, no training
+```
+
+| Command | On 4 cores |
+|---|---|
+| `validate check1 --workers 4`, all 10 seeds on Flower, the default engine | about 9 minutes |
+| `validate check1 --seed 0`, a small version with one seed | about 3 minutes |
+| `validate check2` | about 10 seconds |
+
+`--workers` says how many trainings run at once. Without it the cores and the free memory decide, and one core stays
+free for other work. With `--set engine.name=native` it runs without Flower. All 10 seeds ended at the same models on both
+engines, with the tuned settings and all 47 stations, so the scores are the same. A check that is stopped goes on where
+it was when the same command is given again. The small version is a trial: it writes
+`check1_trial.*` and leaves the real report alone.
 
 ## Experiment 1: baseline under intermittent connectivity (RQ3, SO4(a))
 

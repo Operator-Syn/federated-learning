@@ -1,6 +1,7 @@
 """What the validation checks have in common (Ch3 3.5.5): rules, a verdict and a place to write.
 
-Each check has modules of its own: ``check2_*`` compares observed with assigned availability. A
+Each check has a package of its own: :mod:`~ambagai.experiments.check1` compares federated with
+centralized training and :mod:`~ambagai.experiments.check2` observed with assigned availability. A
 check is a list of :class:`Rule`, each with its limit and what was found, so a report always shows
 how close a passed rule was. A check passes only when every rule does.
 

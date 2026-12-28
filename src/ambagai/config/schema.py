@@ -702,6 +702,10 @@ class ValidationConfig(_Section):
     check1_ba_tolerance: float = Field(
         default=0.05, gt=0, lt=1, description="largest accepted gap in final validation BA"
     )
+    check1_judged: Literal["equal_passes", "equal_steps"] = Field(
+        default="equal_steps",
+        description="which of the two comparisons decides; both are always reported",
+    )
     check2_rounds: int = Field(
         default=10_000, ge=1_000, description="independent rounds drawn per scenario"
     )

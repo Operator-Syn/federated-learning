@@ -351,8 +351,8 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decision:** `ambagai validate check2` draws every scenario with the simulator's own code and compares the observed availability with Table 3.2, per station, per tier and per outage. It also judges eight generators that are wrong on purpose and passes only when all of them are rejected, so a check that accepts everything fails.
 - **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The station furthest off uses 69% of its limit, the largest gap of a tier is 0.0018 (limit 0.01), and mean outages are within 0.8% of Eq 3.5 (limit 10%).
 - **Under the wording of issue #94:** S1 and S3 would be rejected, with 1 and 20 of the 47 stations outside their own 99% interval. That wording rejects correct code, so another rule is used.
-- **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept them.
-- **Decided by:** recorded for Yash; the go-ahead for the next milestones is of Dec 26
+- **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Chapter 3 names none.
+- **Decided by:** Yash accepted the rule on Dec 27 ("Yes, accept it"), after hearing of the longer draw under S3 and the limit of 0.01 per tier. The limit of 3.9 standard errors per station, which is wider than the plan's 99% interval (about 2.6), and the test on stations that go offline together were explained right after that yes. Yash answered "address that", heard that the code on main has both, and then "i am good", as long as everything is documented so that it can be traced. The go-ahead for the next milestones is of Dec 26
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`; the report is rebuilt with one command in about 8 seconds
 
 ## 2026-12-27: Validation check 2 notices stations that go offline together (M4)
@@ -361,8 +361,8 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decision:** Check 2 also compares the spread of the number of stations online with that of independent stations, within 5%. Two more generators that are wrong on purpose have to be rejected, twelve in all. A check with other settings or another seed than the study's is a trial, says so, and writes to `check2_trial.*`.
 - **Why:** the review of the check found that a generator with one shared draw for all stations passed it. A shared outage would change the experiments a lot. It also found that a check with wider limits replaced the real report.
 - **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The largest difference in spread is 0.9% (S4 at 0.1).
-- **Assumed:** the limit of 5% (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept it together with the rest of the rule.
-- **Decided by:** recorded for Yash
+- **Assumed:** the limit of 5% (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** explained to Yash right after the yes to the rule on Dec 27; the answers are in the entry above
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`, and 40 seeds of four scenarios
 
 ## 2026-12-26: Runs work on Windows too
@@ -516,3 +516,45 @@ Entries for later milestones are added in the same format when decisions are mad
 - **For the paper:** draft text for 3.5.1 and 3.5.2 is in `docs/thesis-additions/tier-scores.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_metrics_station_scores.py`, `tests/test_engine_measures.py`, `tests/test_reporting_exp1.py`; six real runs calculated again separately
+
+## 2026-12-27: Validation check 1 compares both models after equally many training steps (M4)
+
+- **Date:** 2026-12-27
+- **Decision:** `ambagai validate check1` compares federated training under S0, all 47 stations in every round, with training on the pooled records. The pooled model is judged after as many training steps as the federated run takes, about 7 passes over the records. The comparison after equally many passes, 300, which the plan named first, stays in the report beside it.
+- **Why:** the pooled model overfits. Its validation score is highest around pass 11 (0.721) and falls to 0.623 at pass 300, while its score on the training months rises from 0.744 to 0.927.
+- **Both gaps:** the federated model scores 0.733 on the validation months. The pooled one scores 0.719 after equal steps, a gap of 0.014, and 0.625 after equal passes, a gap of 0.108. The limit is 0.05. Mean over 10 seeds, tuned settings.
+- **Known beforehand:** both gaps had been measured before the choice, with the starting settings: 0.012 after equal steps and 0.103 after equal passes. The choice rests on the overfitting, and the other gap is always reported.
+- **Against overfitting:** the check logs and reports the pooled model's score on the training and on the validation months after every pass. The best pass is shown and not used, because picking it would tune the pooled model on the validation months. No score of the test months is used.
+- **Also new:** a case in which both models have to be equal (one step per station), three wrong averages that have to be noticed, and a rule that every station took part in every round.
+- **The limit of 0.05:** Yash keeps it (Dec 27: "Keep 0.05"). The question named the 0.014 that had been measured, and that the thesis gives no number.
+- **Assumed:** those three. `docs/plan/15-assumptions-and-open-questions.md` lists everything in checks 1 and 2 that is not in the original plan, with what Yash has accepted and what is still open ("Checks 1 and 2 beside the original plan").
+- **Decided by:** Yash (Dec 27, asked whether the two models may be compared at equal training steps: "Do not overfit so do what you can to avoid that and record the things that are not in the original plan to the proper docs/ system")
+- **Supporting runs:** `runs/validation_check1/`, 10 federated runs and 10 pooled trainings; `tests/test_check1_parts.py`, `tests/test_check1_run.py`
+
+## 2026-12-27: A milestone passes on its small version
+
+- **Date:** 2026-12-27
+- **Decision:** where a milestone needs a full set of runs, its small version is enough to pass it. The point is then marked "passed on the small version", and the full set goes on one list of runs still owed, in `docs/plan/13-milestones-and-checkpoints.md`. The first line is Experiment 1 with its 80 runs.
+- **Not in the plan:** the plan closes a milestone only when every point is met in full.
+- **Why:** the full sets run on Yash's laptop, and the next milestones do not have to wait for them. A small version shows that the code works from the runs to the tables.
+- **What does not change:** the numbers of a small version are no results. They are marked as a trial, give no `results/tau.json` and choose nothing. The issue of a full set stays open until its runs are in.
+- **Assumed:** the list is empty before CP9 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "for something that needs full runs - do the smaller versions and mark them as passed and completed so we can proceed with the other Milestones")
+
+## 2026-12-27: Evidence for checkpoint CP4 (M4, issue #113)
+
+- **Date:** 2026-12-27
+- **Result:** three of the five points are met in full and two passed on the small version. So M4 passes on its small version. The full Experiment 1 and tau are still owed (#97).
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| Check 1 and check 2 reports exist and pass, or Yash accepts the deviations | **Met in full.** Check 1 passes over all 10 seeds: federated and pooled training differ by 0.014 in validation balanced accuracy at equally many training steps (limit 0.05; Yash, Dec 27: "Keep 0.05", asked with the 0.014 in hand). Check 2 passes with a changed rule, which Yash accepted on Dec 27 | The entries on both checks; `results/validation/`, made again with `ambagai validate check1` and `ambagai validate check2` |
+| Tuning table exists; E, learning rate, hidden layers, window and T are recorded | **Met in full.** 324 runs and 10 pilot runs: MLP 64/32, window 6, E = 2, learning rate 0.01, T = 150 | `results/tuning/tables/T-tune.md`, `results/pilot/tables/T-pilot.md`, the entries on both above |
+| Median bandwidth set from the chosen model before the first run of Experiment 1 | **Met in full.** 87.2, frozen before the trial below | `configs/base.yaml`, the entry on the chosen settings above |
+| T-exp1 and F-1, F-2, F-3 for the baseline exist; `results/tau.json` is written | **Passed on the small version**, without tau. 16 of 80 runs: 8 scenarios, seeds 0 and 1, on Flower from a clean clone. Both tables and the three figures are made from them and marked as a trial. The full set and tau are owed (#97) | The runs and the tables are kept outside the repository; `docs/plan/13-milestones-and-checkpoints.md` lists what is owed |
+| Yash reviews the first numbers (class shares, balanced accuracy, participation by tier) | **Passed on the small version.** On Dec 27 Yash got the participation and balanced accuracy of the trial, with F-2 and T-exp1, and asked whether they fit the thesis. The class shares were confirmed with the tables of M1. The numbers of the full set get a look of their own when they are in | T-exp1, T-exp1-tiers and F-1 to F-3 of the trial; T-data-2 |
+
+- **Checked by:** a separate check from a clean clone: the data build, both checks (check 1 with 2 seeds), the small Experiment 1, its report and all tests pass, and its tables are the same files as the ones of the trial
+- **The trial:** all 16 runs finished at the first try in 5 minutes 17 seconds, three at a time on 4 cores. No training failed and no station was skipped. The same 16 runs on the native engine end at the same 16 models and validation scores.
+- **What the trial cannot show:** intervals. With two seeds some 95% intervals are wider than the scores themselves, and in F-1 they reach below 0 and above 1.
+- **Supporting runs:** `ambagai exp exp1 --set "exp.seeds=[0,1]"` and `ambagai results report --experiment exp1 --set "exp.seeds=[0,1]"` at 97b222d (runs at a48ff0e)
