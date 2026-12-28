@@ -21,7 +21,7 @@ def test_the_plan_streams_exist_in_a_fixed_order() -> None:
     """The names of plan 09. Their order is part of every saved result, so it is pinned here."""
     assert STREAM_NAMES == (
         "model_init", "availability", "timing", "baseline_select", "mechanism_select", "local",
-        "round_noise",
+        "round_noise", "floor_ties",
     )  # fmt: skip
 
 
@@ -32,8 +32,8 @@ def test_streams_are_the_children_of_the_seed_sequence() -> None:
     assert derive_streams(3).availability.random(5).tolist() == expected.tolist()
 
 
-def test_adding_the_noise_stream_moved_no_earlier_stream() -> None:
-    """The six streams of plan 09 are still the first six children, as before ``round_noise``."""
+def test_adding_later_streams_moved_no_earlier_stream() -> None:
+    """The six streams of plan 09 are still the first six children, as before the later ones."""
     children = np.random.SeedSequence(4).spawn(6)
     streams = derive_streams(4)
     for name, child in zip(STREAM_NAMES[:5], children[:5], strict=True):
