@@ -153,13 +153,20 @@ class BaselineFedAvg:
         self._weights = fedavg_weights(self._run().n_train, returned)
         return weighted_average(w_global, updates, self._weights)
 
-    def observe(self, t: int, selected: Sequence[int], returned: Sequence[int]) -> None:
+    def observe(
+        self,
+        t: int,
+        selected: Sequence[int],
+        returned: Sequence[int],
+        times: Mapping[int, float],
+    ) -> None:
         """Do nothing: the baseline does not learn from earlier rounds.
 
         Args:
             t: the round.
             selected: S(t).
-            returned: A(t).
+            returned: the stations that answered.
+            times: how long each of them took.
         """
 
     def state_for_log(self) -> SelectorState:
