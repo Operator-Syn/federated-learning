@@ -72,17 +72,17 @@ def _check_run_size(k: int, t: int, n_stations: int) -> None:
         raise SelectionError(f"T must be 1 round or more, got {t}")
 
 
-def _check_deadline(deadline: float) -> None:
-    """Check D.
+def _check_median_time(median_time: float) -> None:
+    """Check the median station time.
 
     Args:
-        deadline: D.
+        median_time: the median of d(s).
 
     Raises:
         SelectionError: when it is not a finite number above 0.
     """
-    if not (math.isfinite(deadline) and deadline > 0):
-        raise SelectionError(f"the deadline must be a number above 0, got {deadline}")
+    if not (math.isfinite(median_time) and median_time > 0):
+        raise SelectionError(f"the median station time must be a number above 0, got {median_time}")
 
 
 @dataclass(frozen=True)
@@ -94,8 +94,9 @@ class RunContext:
         K: stations selected per round (``fl.K``).
         T: rounds in the run (``fl.T``).
         streams: the run's named random streams (:mod:`ambagai.engine.seeds`).
-        deadline: D, how long the server waits in a round, in the time units of ``timing``. The
-            server sets it, so a mechanism may know it.
+        median_time: the median of the station times d(s) (Eq 3.15), in the time units of
+            ``timing``. It is only a unit: RBCS-F measures times in it, because its paper's settings
+            are in seconds. It says nothing about any single station.
 
     Raises:
         SelectionError: when a value cannot belong to a run.
@@ -105,13 +106,13 @@ class RunContext:
     K: int
     T: int
     streams: SeedStreams
-    deadline: float
+    median_time: float
 
     def __post_init__(self) -> None:
         """Check the values, so a mechanism can use them without checking again."""
         _check_training_rows(self.n_train)
         _check_run_size(self.K, self.T, self.n_stations)
-        _check_deadline(self.deadline)
+        _check_median_time(self.median_time)
 
     @property
     def n_stations(self) -> int:
@@ -132,6 +133,9 @@ class SelectorState(TypedDict, total=False):
         queue: virtual queue length, one number per station (RBCS-F).
         probability: selection probability, one number per station (E3CS).
         score: selection score, one number per station, NaN for a station that was not scored.
+        time_expected: exchange time the mechanism expects, one number per station (RBCS-F).
+        time_lowest: lowest exchange time it still thinks possible, the value its choice uses, one
+            number per station (RBCS-F).
         h_r: selection variance H(r), Eq 3.8 (F3AST).
         floor_set_size: how many stations were behind the floor, the size of F(t).
         floor_picks: stations taken through the floor.
@@ -144,6 +148,8 @@ class SelectorState(TypedDict, total=False):
     queue: np.ndarray
     probability: np.ndarray
     score: np.ndarray
+    time_expected: np.ndarray
+    time_lowest: np.ndarray
     h_r: float
     floor_set_size: int
     floor_picks: Sequence[int]
