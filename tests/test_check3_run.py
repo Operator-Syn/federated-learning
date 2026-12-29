@@ -31,7 +31,7 @@ from ambagai.experiments.check3.wrong import (
 )
 from ambagai.experiments.validation import CheckResult, validation_folder
 from ambagai.logging.file_lock import FileLock
-from ambagai.logging.finished_run import find_runs
+from ambagai.logging.finished_run import FinishedRun, find_runs
 from ambagai.logging.log_files import EVENTS_FILE
 from ambagai.logging.read_events import read_events
 from ambagai.selection import floor as floor_module
@@ -132,6 +132,24 @@ def test_a_spoiled_table_breaks_its_rule(
     spoiled = audit(spoil(replay(record, right_floor)))
     rules = record_rules([spoiled])
     assert not rules[broken].passed and "seed 0 from round" in rules[broken].found
+
+
+def test_a_mistake_in_a_later_seed_fails_the_check(
+    finished: CheckResult, small_dataset: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every seed is judged and not only the first: here seed 1 played without a floor."""
+    assert finished.passed
+
+    def without_a_floor_in_seed_1(run: FinishedRun) -> Record:
+        """Read seed 0 as it is and seed 1 as if nobody had looked at the floor."""
+        written = read_record(run)
+        return written if run.seed == 0 else replay(written, no_floor)
+
+    monkeypatch.setattr(check3_run, "read_record", without_a_floor_in_seed_1)
+    result = run_check3(config_for(small_dataset), [0, 1], small_dataset, 1)
+    passed_over = result.rules[3]
+    assert not result.passed and not passed_over.passed
+    assert "seed 1 from round" in passed_over.found and "seed 0" not in passed_over.found
 
 
 def test_an_accepted_mistake_or_a_rejected_right_floor_fails_the_check(record: Record) -> None:
