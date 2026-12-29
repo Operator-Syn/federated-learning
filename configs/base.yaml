@@ -139,8 +139,14 @@ selection:
     tie_break: random                # random | station_index
     candidates: checked_in           # checked_in | all
   f3ast: {beta: null, r0: null, data_share: n_train_proportional, weight_clip: null}  # beta, r0 derived
-  rbcs_f: {target_rate: null, tradeoff: null, bandit: {}}   # to be filled from the paper
-  e3cs: {min_prob: null, lr: null, sees_availability: false}  # to be filled from the paper
+  rbcs_f:                            # T. Huang et al. (2021), see docs/mechanism_review.md
+    target_rate: null                # null = 0.75 x K / 47, the paper's 0.15 at 8 of 40 clients
+    tradeoff: 5.0                    # V, the fairest value the paper tried
+    bandit: {ridge: 1.0, exploration: 0.1, seconds_per_median: 4.6}
+  e3cs:                              # T. Huang et al. (2022), see docs/mechanism_review.md
+    min_prob: null                   # null = 0.5 x K / 47, the paper's E3CS-0.5
+    lr: 0.5
+    sees_availability: false
 
 exp:
   seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]

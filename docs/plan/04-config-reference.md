@@ -154,8 +154,17 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `selection.f3ast.beta` | `1/T` | float | Eq 3.14 |
 | `selection.f3ast.r0` | `K/47` | float | Eq 3.13 |
 | `selection.f3ast.data_share` | `n_train(s) / sum n_train` | fixed | Eq 3.7 |
-| `selection.rbcs_f.*` | take from T. Huang et al. (2021) | see 07 | Ch3 3.4.3 (`ASSUMPTION` values until the paper check) |
-| `selection.e3cs.*` | take from T. Huang et al. (2022) | see 07 | Ch3 3.4.3 (`ASSUMPTION` values until the paper check) |
+| `selection.rbcs_f.target_rate` | null = 0.75 x K / 47 | above 0, at most 1 | beta; T. Huang et al. (2021), Table 2, p. 9: 0.15 at 8 of 40 (`ASSUMPTION`) |
+| `selection.rbcs_f.tradeoff` | `5.0` | 0 or more | V; the paper tries 5, 10, 20 and 50 (`ASSUMPTION`) |
+| `selection.rbcs_f.bandit.ridge` | `1.0` | above 0 | lambda; Table 2, p. 9 |
+| `selection.rbcs_f.bandit.exploration` | `0.1` | 0 or more | alpha; Table 2, p. 9 |
+| `selection.rbcs_f.bandit.seconds_per_median` | `4.6` | above 0 | how many of the paper's seconds the median station time counts as; from the setup on p. 9 (`ASSUMPTION`) |
+| `selection.e3cs.min_prob` | null = 0.5 x K / 47 | 0 to K / 47 | sigma; T. Huang et al. (2022), E3CS-0.5, p. 11 (`ASSUMPTION`) |
+| `selection.e3cs.lr` | `0.5` | above 0, below 1 | eta; Table I, p. 11 |
+| `selection.e3cs.sees_availability` | `false` | fixed | Ch3 3.4.5: E3CS draws from all 47 stations |
+
+The settings of RBCS-F and E3CS count in the config hash only of runs that use that mechanism, so runs of the
+baseline and of F3AST keep their ids.
 
 ## experiments, metrics and statistics (Ch3 3.5)
 

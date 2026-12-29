@@ -46,7 +46,7 @@ import hashlib
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Annotated, Any, Literal
 
 import yaml
@@ -128,6 +128,25 @@ def _must_be_true(path: str, why: str):
         return value
 
     return check
+
+
+def _null_means(value: float) -> Callable[[Any], Any]:
+    """Build a field validator that reads null as a value.
+
+    Configs written before M5 hold null for the settings that were still to come from the papers.
+
+    Args:
+        value: what null stands for.
+
+    Returns:
+        The validator.
+    """
+
+    def fill(given: Any) -> Any:
+        """Return the value for null and anything else unchanged."""
+        return value if given is None else given
+
+    return fill
 
 
 # --------------------------------------------------------------------------------------- data
@@ -482,20 +501,40 @@ class F3ASTConfig(_Section):
     weight_clip: float | None = Field(default=None, gt=0)
 
 
-class RBCSFConfig(_Section):
-    """RBCS-F (T. Huang et al., 2021). Values are filled from the paper later (null = unset)."""
+class RBCSFBanditConfig(_Section):
+    """How RBCS-F learns the stations' times (T. Huang et al., 2021, Table 2, p. 9)."""
 
-    target_rate: float | None = Field(default=None, gt=0, le=1)
-    tradeoff: float | None = Field(default=None, ge=0)
-    bandit: dict[str, Any] = Field(default_factory=dict)
+    ridge: float = Field(default=1.0, gt=0, description="lambda of the ridge regression")
+    exploration: float = Field(default=0.1, ge=0, description="alpha, the same in every round")
+    seconds_per_median: float = Field(
+        default=4.6,
+        gt=0,
+        description="how many of the paper's seconds the median station time counts as",
+    )
+
+
+class RBCSFConfig(_Section):
+    """RBCS-F (T. Huang et al., 2021). Spec and pages: ``docs/mechanism_review.md``."""
+
+    target_rate: float | None = Field(
+        default=None, gt=0, le=1, description="beta; null = 0.75 of an equal share, fl.K / 47"
+    )
+    tradeoff: float = Field(default=5.0, ge=0, description="V, units of queue per second")
+    bandit: RBCSFBanditConfig = Field(default_factory=RBCSFBanditConfig)
+
+    _tradeoff_from_paper = field_validator("tradeoff", mode="before")(_null_means(5.0))
 
 
 class E3CSConfig(_Section):
-    """E3CS (T. Huang et al., 2022). Values are filled from the paper later (null = unset)."""
+    """E3CS (T. Huang et al., 2022). Spec and pages: ``docs/mechanism_review.md``."""
 
-    min_prob: float | None = Field(default=None, ge=0, le=1)
-    lr: float | None = Field(default=None, gt=0)
-    sees_availability: bool = False
+    min_prob: float | None = Field(
+        default=None, ge=0, le=1, description="sigma; null = 0.5 of an equal share, fl.K / 47"
+    )
+    lr: float = Field(default=0.5, gt=0, lt=1, description="eta, how fast the weights move")
+    sees_availability: Literal[False] = False
+
+    _lr_from_paper = field_validator("lr", mode="before")(_null_means(0.5))
 
 
 class SelectionConfig(_Section):
@@ -796,7 +835,8 @@ class ResolvedConfig(_Section):
     def _derive_and_cross_check(self) -> ResolvedConfig:
         """Fill the derived values and check the keys that depend on another section.
 
-        Fills F3AST's beta and r0 and the number of historical levels. Then checks that each S4
+        Fills F3AST's beta and r0, the minimum shares of RBCS-F and E3CS and the number of
+        historical levels. Then checks that each S4
         label in ``exp3.scenarios`` is one of the sweep's values and that every sensitivity variant
         changes a key that exists.
 
@@ -814,6 +854,7 @@ class ResolvedConfig(_Section):
             "selection.f3ast.r0",
             f"fl.K / {N_CLIENTS}",
         )
+        _fill_from_papers(self.selection, self.fl.K / N_CLIENTS)
         if self.features.historical_levels_months is None:
             self.features.historical_levels_months = self.features.input_window
         low_values = set(self.availability.S4_low_tier_values)
@@ -894,6 +935,14 @@ _PLAN_IN_IDS = {
 }
 
 
+# What stands for RBCS-F's and E3CS's settings in the id of a run that uses another mechanism: what
+# these sections held when the first runs were made. Never change it either.
+_UNUSED_MECHANISMS_IN_IDS = {
+    "rbcs_f": {"target_rate": None, "tradeoff": None, "bandit": {}},
+    "e3cs": {"min_prob": None, "lr": None, "sees_availability": False},
+}
+
+
 # The same for ``exp.seeds``.
 _SEEDS_IN_IDS = list(range(10))
 
@@ -919,6 +968,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     seed repeats none of the first ten. The tuning names its own three seeds there, which are also
     ``exp.tuning_seeds``. That list stays in the id, because the 324 finished runs have it.
 
+    The settings of RBCS-F and E3CS count only in runs that use them
+    (:data:`_UNUSED_MECHANISMS_IN_IDS`).
+
     Args:
         settings: a complete config as nested dicts, from ``to_dict()`` or a run's
             ``config.resolved.yaml``.
@@ -929,6 +981,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload = json.loads(json.dumps(settings))
     floor, mechanism = payload["selection"]["floor"], payload["selection"]["mechanism"]
     floor["rho"] = _rho_in_force(mechanism, floor["rho"])
+    for name, unused in _UNUSED_MECHANISMS_IN_IDS.items():
+        if mechanism != name:
+            payload["selection"][name] = unused
     payload["timing"]["model_size"] = None
     payload["engine"]["workers"] = None
     payload["log"].pop("level", None)
@@ -963,6 +1018,37 @@ def _derive(section: BaseModel, field: str, expected: float, path: str, formula:
         raise ValueError(
             f"{path} is derived ({formula} = {expected!r}) and must not be set by hand; "
             f"got {current!r}. Remove it or set it to null."
+        )
+
+
+# The papers state their minimum for clients that are selected 8 of 40 (2021) or 20 of 100 (2022) at
+# a time. As a part of an equal share: 0.15 / (8 / 40) = 0.75 and 0.10 / (20 / 100) = 0.5.
+_RBCSF_PART_OF_EQUAL_SHARE = 0.75
+_E3CS_PART_OF_EQUAL_SHARE = 0.5
+
+
+def _fill_from_papers(selection: SelectionConfig, equal_share: float) -> None:
+    """Fill the minimum shares of RBCS-F and E3CS that were left null, and check E3CS's.
+
+    With K = 10 of 47 stations an equal share is 0.213, so RBCS-F's target rate is
+    0.75 x 0.213 = 0.160 and E3CS's minimum chance is 0.5 x 0.213 = 0.106.
+
+    Args:
+        selection: the ``selection`` section; changed in place.
+        equal_share: K / 47, how often each station would be selected if all were equal.
+
+    Raises:
+        ValueError: when E3CS's minimum chance is above an equal share. The 47 minimums would then
+            add up to more than K places.
+    """
+    if selection.rbcs_f.target_rate is None:
+        selection.rbcs_f.target_rate = _RBCSF_PART_OF_EQUAL_SHARE * equal_share
+    if selection.e3cs.min_prob is None:
+        selection.e3cs.min_prob = _E3CS_PART_OF_EQUAL_SHARE * equal_share
+    if selection.e3cs.min_prob > equal_share:
+        raise ValueError(
+            f"selection.e3cs.min_prob = {selection.e3cs.min_prob:g} is above fl.K / {N_CLIENTS} = "
+            f"{equal_share:g}; {N_CLIENTS} stations cannot all have that chance"
         )
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from scipy.optimize import brentq
+from scipy.optimize import root_scalar
 
 from ambagai.selection.chances import Chances, allocate_chances, draw_stations, raise_weights
 
@@ -21,7 +21,8 @@ def chances_by_search(weights: np.ndarray, k: int, minimum: float) -> np.ndarray
     if allocate(np.inf).max() <= 1:
         return allocate(np.inf)
     lowest, highest = np.log(weights.min()), np.log(weights.max())
-    return allocate(np.exp(brentq(lambda cap: allocate(np.exp(cap)).max() - 1, lowest, highest)))
+    found = root_scalar(lambda cap: allocate(np.exp(cap)).max() - 1, bracket=(lowest, highest))
+    return allocate(np.exp(found.root))
 
 
 # ------------------------------------------------------------------------------------ the chances
