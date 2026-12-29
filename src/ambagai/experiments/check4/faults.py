@@ -213,7 +213,26 @@ class AveragesEqually(PassedOn):
 
 
 class CountsFailuresAsSuccesses(PassedOn):
-    """Learns as if every selected station had sent its model."""
+    """Learns as if every selected station had sent its model.
+
+    A mechanism may take a success from the average or from the report after it, so both say so.
+    """
+
+    @override
+    def aggregate(
+        self,
+        w_global: Params,
+        updates: dict[int, Params],
+        selected: Sequence[int],
+        returned: Sequence[int],
+    ) -> Params:
+        """Hand in the current model for those that sent nothing.
+
+        E3CS uses the current model in their place anyway, so the average itself stays right and
+        only what is learned from the round is wrong.
+        """
+        everyone = dict.fromkeys(selected, w_global) | updates
+        return super().aggregate(w_global, everyone, selected, selected)
 
     @override
     def observe(
