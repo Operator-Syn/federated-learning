@@ -211,7 +211,7 @@ from it. Needs a data build; it trains nothing, looks at no score and takes unde
 uv run ambagai data build
 uv run python scripts/compare_participation.py
 uv run python scripts/compare_participation.py --k 5 --seeds 100
-uv run python scripts/compare_participation.py --set availability.scenario=S4   # another scenario; the default is S2
+uv run python scripts/compare_participation.py --set availability.scenario=S4 --set availability.S4_low_tier_p=0.1   # the default is S2
 ```
 
 It prints averages over groups of stations and over the seeds, never the figures of one station.
