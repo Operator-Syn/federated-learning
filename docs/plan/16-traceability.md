@@ -22,8 +22,8 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 | 3.3, 3.4 | 12-month median and demand level (six positive months, zero = no label) | `data/labels.py` |
 | 3.5 | Markov outage transitions and expected outage length | `availability/markov.py` |
 | 3.6 | FedAvg aggregation | `selection/aggregators.py` |
-| 3.7 to 3.11 | F3AST data share, variance, score, rate update, aggregation | `selection/f3ast.py` |
-| 3.12 | participation floor set | `selection/floor.py` |
+| 3.7 to 3.11 | F3AST data share, variance, score, rate update, aggregation | `selection/f3ast.py`; [one round as a picture](07-selection-and-aggregation.md#f3ast-ribero-et-al-2023-as-adapted-in-ch3-344-and-346) |
+| 3.12 | participation floor set | `selection/floor.py` ([picture](07-selection-and-aggregation.md#participation-floor-ch3-345-eq-312-selectionfloorpy)); worked out again in `metrics/floor_audit.py` for [validation check 3](11-experiments.md#how-check-3-decides) |
 | 3.13, 3.14 | F3AST starting rate and rate step | `selection/f3ast.py` |
 | 3.15, 3.16 | station round time and deadline | `timing/round_time.py` |
 | 3.17 | participation rate | `metrics/participation.py` |

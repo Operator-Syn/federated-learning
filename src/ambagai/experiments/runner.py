@@ -72,7 +72,7 @@ class Checked:
 
 # ----------------------------------------------------------------------------- before anything runs
 @contextmanager
-def _only_plan(folder: Path) -> Iterator[None]:
+def only_plan(folder: Path) -> Iterator[None]:
     """Keep a second plan for the same experiment out.
 
     Args:
@@ -376,7 +376,7 @@ def run_experiment(
     reasons = why_trial(name, overrides)
     if freeze_choice and reasons:
         raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
-    with _only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
+    with only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
         side_by_side = runs_at_once(workers, config.engine.name)
         jobs, roots = _run_stages(name, config, root, overrides, side_by_side)
         events.log_origins([job.folder for job in jobs])

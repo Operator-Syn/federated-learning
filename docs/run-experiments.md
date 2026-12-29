@@ -162,14 +162,17 @@ They show that the simulation works before the experiments are compared. With th
 ```bash
 uv run ambagai validate check1
 uv run ambagai validate check2
+uv run ambagai validate check3
 uv run ambagai validate check4
 ```
 
 Check 1 compares training over the stations with training on all records together. It does 10 runs on Flower and 10
 trainings without stations, about 9 minutes on the cloud computer with four at a time. Add `--seed 0` for a small version
 of about 3 minutes. It can be stopped and started again like an experiment. Check 2 only draws who is online and takes
-about 10 seconds. Check 4 compares the three selection mechanisms with their papers on made-up stations, needs no data
-and takes about 40 seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
+about 10 seconds. Check 3 does 10 runs of the adapted mechanism with a participation floor, about 4 minutes, and counts
+from their records whether an online station behind the floor was ever left out. It can be stopped and started again too.
+Check 4 compares the three selection mechanisms with their papers on made-up stations, needs no data and takes about 40
+seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
 
 ## The other experiments
 

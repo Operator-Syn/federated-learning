@@ -73,7 +73,7 @@ MAY_BE_EMPTY = {
     "jain_u": "no station was ever part of the average",
     "n_below_rho": "no participation floor is in force",
     "floor_slot_share": "no participation floor is in force",
-    "floor_violations": "validation check 3 counts them (M5)",
+    "floor_violations": "no participation floor is in force",
     "time_to_tau": "tau is made from the finished S0 runs, so the analysis works this out",
     "reached_tau": "tau is made from the finished S0 runs, so the analysis works this out",
 }

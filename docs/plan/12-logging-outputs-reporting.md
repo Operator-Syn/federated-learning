@@ -94,7 +94,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
-| `validate check1`, `validate check2`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of check 1 has its own log beside its result in `runs/validation_check1/` too |
+| `validate check1`, `validate check2`, `validate check3`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of checks 1 and 3 has its own log beside its result in `runs/validation_check1/` and `runs/validation_check3/` too |
 | `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
@@ -207,9 +207,12 @@ federated runs, `trainings_compared` with both gaps, the scores of every seed an
 `overfitting_looked_for` with the pooled model's scores in training and in validation after every pass. Check 2 logs
 `availability_checked` for every scenario, with the result under the original rule and the spread of the number
 of stations online beside it, and `wrong_generator_checked` for every
-generator that is wrong on purpose. Check 4 logs `mechanism_checked` for each of the three mechanisms, with every
-rule, the settings and expected numbers of each case and a code of all its selections, and `wrong_mechanism_checked` for
-every planted mistake, with the rules that noticed it. A failed check is a `WARNING`, its report is written all the same, and the
+generator that is wrong on purpose. Check 3 logs the events of an experiment for its runs, `floor_audited` for every
+seed, with the rounds and stations of every broken rule, the rounds with more than K behind and the floor's share of the
+places, and `wrong_floor_checked` for every mistake that is put in on purpose. Check 4 logs `mechanism_checked` for each
+of the three mechanisms, with every rule, the settings and expected numbers of each case and a code of all its
+selections, and `wrong_mechanism_checked` for every planted mistake, with the rules that noticed it. A failed check is a
+`WARNING`, its report is written all the same, and the
 command ends with exit status 4. Exit status 5 means that a training is missing: the same command keeps the finished
 ones and goes on.
 

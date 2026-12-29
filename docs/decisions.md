@@ -620,3 +620,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** four entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_selection_f3ast.py`, `tests/test_selection_floor.py`, `tests/test_selection_floor_real.py`, `tests/test_engine_run_points.py`
+
+## 2026-12-29: Validation check 3 counts the participation floor again from the records (M5)
+
+- **Decision:** `ambagai validate check3` does ten runs of the adapted mechanism with a floor of 0.10 and works out for every round who was behind the floor and who should have been selected. It takes who was online from the simulator's matrix and who was selected from the round table. The code that does this (`metrics/floor_audit.py`) shares nothing with the floor itself, and what the floor logged is only compared at the end. Every run with a floor also reports `floor_violations` from it, so Experiment 2 is audited run by run.
+- **Why:** a check that believed the floor's own log would pass a floor that is wrong and says it is right. It also has to be able to fail, so 12 records with a mistake put in on purpose are judged every time, from no floor at all to one station forgotten in one round.
+- **Outcome, F3AST under S2, K = 10, seeds 0 to 9:** passed. In 1,500 rounds nobody behind the floor was left out while there was room. In 4 to 8 rounds per run more than 10 stations were behind, which Chapter 3 allows. Between 15.7% and 16.1% of the places went to stations behind the floor.
+- **Still to do:** the check runs with the mechanism that Yash chooses at CP5. Until then it is F3AST.
+- **Assumed:** the two entries of 2026-12-29 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; `tests/test_check3_run.py`, `tests/test_metrics_floor_audit.py`

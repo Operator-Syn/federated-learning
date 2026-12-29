@@ -151,6 +151,21 @@ def _check_weighted(weights: Mapping[int, float], updates: Mapping[int, Params])
         )
 
 
+def _check_weights_finite(weights: Mapping[int, float]) -> None:
+    """Check that every weight is a number, so that a broken one is not taken for a large one.
+
+    Args:
+        weights: the weight of each station.
+
+    Raises:
+        SelectionError: when a weight is not a finite number. The message names the stations.
+    """
+    broken = [station for station in sorted(weights) if not np.isfinite(weights[station])]
+    if broken:
+        found = ", ".join(f"station {station} has {weights[station]}" for station in broken)
+        raise SelectionError(f"an averaging weight is not a finite number: {found}")
+
+
 def _rounded_once(totals: Sequence[np.ndarray], w_global: Params) -> Params:
     """Turn sums in double precision into a model with the types of the global one."""
     return [
@@ -213,10 +228,12 @@ def add_weighted_changes(
 
     Raises:
         SelectionError: when the weighted stations are not the ones that sent a model, a model
-            cannot be averaged, or the weights are so large that the new model is no longer finite.
+            cannot be averaged, a weight is not a finite number, or the weights are so large that
+            the new model is no longer finite.
     """
     _check_models(w_global, updates)
     _check_weighted(weights, updates)
+    _check_weights_finite(weights)
     before = [array.astype(np.float64) for array in w_global]
     totals = [array.copy() for array in before]
     for station in sorted(weights):

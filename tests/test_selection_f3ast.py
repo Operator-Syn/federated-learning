@@ -9,6 +9,7 @@ import pytest
 
 from ambagai.config.schema import ResolvedConfig, SelectionConfig
 from ambagai.engine.seeds import derive_streams
+from ambagai.logging.events import EVENT_DATA, EVENT_NAME
 from ambagai.selection.base import RunContext, SelectionError
 from ambagai.selection.f3ast import (
     F3AST,
@@ -178,6 +179,50 @@ def test_without_places_left_the_round_is_still_scored() -> None:
     )
     assert chosen == []
     assert np.isfinite(np.asarray(selector.state_for_log().get("score"))).all()
+
+
+# ------------------------------------------------------------------------------------ the start log
+def test_the_start_message_says_how_large_a_weight_can_get(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Three rounds, r0 = 0.5 and a step of 0.5: 0.5 x 0.5 x 0.5 = 0.125 is the lowest rate.
+
+    The rate moves after round 1 and after round 2, so round 3 is the last to use it. The larger
+    station has a share of 0.75, and 0.75 / 0.125 = 6 is the largest weight.
+    """
+    mechanism = three_stations(beta=0.5, r0=0.5)
+    with caplog.at_level("INFO", logger="ambagai.selection.f3ast"):
+        mechanism.reset(context([100, 300], k=1, t=3))
+    [record] = caplog.records
+    data = getattr(record, EVENT_DATA)
+    assert getattr(record, EVENT_NAME) == "f3ast_started"
+    assert (data["start_rate"], data["beta"]) == (0.5, 0.5)
+    assert data["lowest_possible_rate"] == 0.125 and data["largest_possible_weight"] == 6.0
+    assert data["data_shares"].tolist() == [0.25, 0.75]
+    assert "starts every rate at 0.5000 and moves it by 0.5 of the way" in record.getMessage()
+    assert "never selected would be at 0.1250 in round 3" in record.getMessage()
+
+
+def test_a_run_of_one_round_has_the_starting_rate_as_its_lowest(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The step is then 1, but round 1 uses the starting rate and no other round follows."""
+    mechanism = three_stations(beta=1.0, r0=0.5)
+    with caplog.at_level("INFO", logger="ambagai.selection.f3ast"):
+        mechanism.reset(context([100, 300], k=1, t=1))
+    data = getattr(caplog.records[0], EVENT_DATA)
+    assert data["lowest_possible_rate"] == 0.5 and data["largest_possible_weight"] == 1.5
+
+
+def test_the_lowest_rate_of_the_log_is_the_one_a_forgotten_station_reaches() -> None:
+    """Station 1 is never online in 150 rounds, and ends at the rate the start message names."""
+    online = np.array([[True, False]] * 150)
+    config = resolved(k=1)
+    states = play_selections(F3AST(config), online, np.array([10, 30]), 1).states
+    start, beta = config.f3ast.r0, config.f3ast.beta
+    assert isinstance(start, float) and isinstance(beta, float)
+    last = states[-1].get("rate", np.zeros(2))[1]
+    assert last == pytest.approx(start * (1 - beta) ** 149)
 
 
 # ------------------------------------------------------------------------------------- long runs

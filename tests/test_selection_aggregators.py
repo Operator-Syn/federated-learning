@@ -211,6 +211,14 @@ def test_weights_that_make_the_model_overflow_are_named() -> None:
         add_weighted_changes([np.array([0.0], np.float32)], update, {0: 1e39})
 
 
+@pytest.mark.parametrize("weight", [np.nan, np.inf])
+def test_a_weight_that_is_no_number_is_not_called_too_large(weight: float) -> None:
+    """The message names the station, because the cause is in how its weight was worked out."""
+    model = made_up_model(1)
+    with pytest.raises(SelectionError, match="not a finite number: station 4 has (nan|inf)$"):
+        add_weighted_changes(made_up_model(0), {2: model, 4: model}, {2: 0.5, 4: weight})
+
+
 # ------------------------------------------------------------------------------- bad updates
 @pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
 def test_a_value_that_is_not_a_number_never_reaches_the_average(bad: float) -> None:
