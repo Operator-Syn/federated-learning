@@ -398,7 +398,7 @@ Add the rates and multiply the total by itself. Then divide by 47 times the sum 
 
 **With K = 5** the two are closer. Rounds take 0.60 of the deadline with RBCS-F and 0.65 with F3AST, the evenness is 0.97 and 0.99, and the low tier has 0.11 and 0.10. The floor then fills most places, so the method matters less. It also has no room to spare: 0.10 x 47 = 4.7 of the 5 places are needed in every round. Over 100 seeds an average of 0.2 stations per seed stay below 0.10 with F3AST and 0.4 with RBCS-F.
 
-**E3CS does not reach the floor.** With it, 13.9 stations stay below 0.10 at K = 10 and 24.1 at K = 5. E3CS does not know who is online, so the floor gives places to stations that cannot be reached, and those places are lost.
+**E3CS stays below 0.10 even with the floor.** The floor counts how often a station is selected (Eq 3.12), and with it every station is selected in at least 0.10 of the rounds. But E3CS also draws stations that are offline, about 2.4 of the 10 places in each round. Such a draw counts as a selection although no update comes back, so the floor does not step in. Counted by the updates that arrived, 13.9 stations are below 0.10 at K = 10 and 24.1 at K = 5. F3AST and RBCS-F only select stations that are online, so for them both ways of counting give the same here.
 
 **F3AST favors stations with much data.** Its score is highest where the data share is large for the rate, so in the long run the rates follow the shares:
 
