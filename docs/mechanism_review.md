@@ -465,7 +465,7 @@ The mechanisms excluded from the detailed review in Ch3 3.2 are kept as related 
 
 ## Checks added during implementation
 
-Ch3 3.4 asks to add every check made while building. Validation check 4 tests every row on the mechanisms of the simulator (`ambagai validate check4`).
+Ch3 3.4 asks to add every check made while building. Validation check 4 tests the rows on a mechanism with the simulator's own F3AST, RBCS-F and E3CS (`ambagai validate check4`). Check 3 tests the floor (`ambagai validate check3`).
 
 | Check | Mechanism or option | Result | Supporting run or page |
 |---|---|---|---|
@@ -478,6 +478,8 @@ Ch3 3.4 asks to add every check made while building. Validation check 4 tests ev
 | Does it end where its paper says? | F3AST | Yes. In the example with two clients it selects them in 0.373 and 0.505 of the rounds, and the paper has 0.375 and 0.5. | Table I, p. 2; validation check 4 |
 | Does every station get its promised share? | RBCS-F | Yes with V = 5: the lowest share is 0.148 for a target of 0.150. With V = 50 the slowest clients are still far behind after 3,000 rounds, as the paper warns (p. 8). | Theorem 4, p. 8; validation check 4 |
 | Does the minimum chance hold, and do as many clients succeed? | E3CS | Yes. The lowest share of rounds is 0.0996 for a minimum of 0.100, which is luck of the draw, and 64.6% of the selected clients succeed, where Fig 4 shows about 65%. | Eq 10, p. 7; Fig 4, p. 12; validation check 4 |
+| Does the participation floor select every station that is behind? | floor of 0.10 around F3AST | Yes. In 1,500 rounds (S2, K = 10, seeds 0 to 9) no online station behind the floor was left out while there was a place. In 4 to 8 rounds of each run more than 10 stations were behind, which Ch3 3.4.5 allows, and then the ones furthest behind were selected. | Ch3 Eq 3.12; validation check 3 |
+| Does the floor also bring every station's updates to its rate? | floor of 0.10 around each | Yes with F3AST and RBCS-F at K = 10. No with E3CS: every station is selected often enough, but some of those selections fall on rounds in which the station is offline. | "Who takes part, and how long a round lasts" above, `scripts/compare_participation.py` |
 
 ## Choice for Experiments 2 and 3
 
