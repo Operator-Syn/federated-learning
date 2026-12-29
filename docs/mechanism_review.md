@@ -2,7 +2,7 @@
 
 This file is the Objective 1 record for the mechanism review in Ch3 3.2. It checks three selection mechanisms against the five criteria, says why six others are left out, and collects what the checks during implementation add (Ch3 3.4). It answers the first research question together with the choice at the end, which is Yash's.
 
-**In short:** all three mechanisms can meet all five criteria, so the criteria alone do not decide. With the participation floor, which this study adds to any of them, RBCS-F and F3AST bring every station to a rate of 0.10. RBCS-F has a small lead at K = 10: the stations that are rarely online take part more often, and rounds are about 40% shorter. Against it, it prefers fast stations, so over all stations F3AST spreads the turns more evenly. F3AST also leaves less to choose. This is a judgement for Yash and not a clear result. E3CS fits least, because it draws stations without knowing who is online.
+**In short:** all three mechanisms can meet all five criteria, so the criteria alone do not decide. With the participation floor, which this study adds to any of them, RBCS-F and F3AST bring every station to a rate of 0.10 at K = 10. At K = 5 a station still misses it in some seeds. RBCS-F has a small lead at K = 10: the stations that are rarely online take part more often, and rounds are about 40% shorter. Against it, it prefers fast stations, so over all stations F3AST spreads the turns more evenly. F3AST also leaves less to choose. This is a judgement for Yash and not a clear result. E3CS fits least, because it draws stations without knowing who is online.
 
 Page numbers are those printed on the pages of the PDFs in `docs/federated-learning/`. All nine papers have highlights and a review note from the group in the Zotero library "Thesis_BJY".
 
@@ -284,7 +284,11 @@ quota of 0, 0.5, 0.8 and 1, as in its Fig. 4, p. 12 (`tests/test_selection_publi
 
 ## Who takes part, and how long a round lasts
 
-The criteria come from the papers. This part adds what the rules do with the stations of this study: the real numbers of training rows and tiers, the study's own availability and times, scenario S2, 150 rounds, seeds 0 to 9. Nothing was trained and no score was looked at.
+The criteria come from the papers. This part adds what the rules do with the stations of this study: the real numbers of training rows and tiers, the study's own availability and times, scenario S2, 150 rounds, seeds 0 to 9. Nothing was trained and no score was looked at. After `ambagai data build` this command prints all the numbers again:
+
+```bash
+uv run python scripts/compare_participation.py
+```
 
 **With a floor of 0.10**, which is how the study would use either of them:
 
@@ -309,7 +313,9 @@ Jain's index = (sum of the rates)^2 / (47 x sum of the squared rates)
 
 Add the rates and multiply the total by itself. Then divide by 47 times the sum of each rate multiplied by itself. If all rates are the same the result is 1.
 
-**With K = 5** the two are closer. Rounds take 0.60 of the deadline with RBCS-F and 0.65 with F3AST, the evenness is 0.97 and 0.99, and the low tier has 0.11 and 0.10. The floor then fills most places, so the method matters less.
+**With K = 5** the two are closer. Rounds take 0.60 of the deadline with RBCS-F and 0.65 with F3AST, the evenness is 0.97 and 0.99, and the low tier has 0.11 and 0.10. The floor then fills most places, so the method matters less. It also has no room to spare: 0.10 x 47 = 4.7 of the 5 places are needed in every round. Over 100 seeds an average of 0.2 stations per seed stay below 0.10 with F3AST and 0.4 with RBCS-F.
+
+**E3CS does not reach the floor.** With it, 13.9 stations stay below 0.10 at K = 10 and 24.1 at K = 5. E3CS does not know who is online, so the floor gives places to stations that cannot be reached, and those places are lost.
 
 **F3AST favors stations with much data.** Its score is highest where the data share is large for the rate, so in the long run the rates follow the shares:
 
@@ -340,7 +346,7 @@ RBCS-F has a small lead at K = 10. It is a judgement for Yash and not a clear re
 
 | | RBCS-F | F3AST |
 |---|---|---|
-| Lowest rate, with the floor | 0.100 | 0.100 |
+| Lowest rate at K = 10, with the floor | 0.100 | 0.100 |
 | Stations that are rarely online | About as many turns as the others | About half as many, because they also have the fewest records |
 | Turns over all stations | Less even: fast stations get more than twice as many as slow ones | More even (Table 3.4 of the thesis counts this as better) |
 | Round time | About 40% shorter at K = 10, 8% at K = 5 | Does not look at time |
@@ -353,7 +359,7 @@ RBCS-F has a small lead at K = 10. It is a judgement for Yash and not a clear re
 
 - **For RBCS-F** speaks the low tier, which this study is about, and the round time.
 - **For F3AST** speak the evenness over all stations, the correction in the averaging and the few settings. If these count more, F3AST comes first.
-- **E3CS** is third. Without a floor it leaves 15 stations below 0.10. It spends places on stations that are offline and moves the model slowly.
+- **E3CS** is third. Without a floor it leaves 15 stations below 0.10. With one it still leaves 14. It spends places on stations that are offline and moves the model slowly.
 
 What this does not show:
 
