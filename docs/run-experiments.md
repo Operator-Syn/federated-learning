@@ -79,11 +79,14 @@ uv run ambagai exp exp1 --dry-run
 Press Ctrl+C once and wait a few seconds. To go on, give the same command as in step 2 again.
 
 A finished run is never lost and never done twice. That also holds after a crash, an empty battery or a closed terminal.
-A run that was in the middle goes on too. After Ctrl+C it goes on with the round it was in. After a crash or an empty
-battery it goes on from its last saved point, so it does at most ten rounds again, which takes a few seconds. The
-results are the same as without a stop. If you pull new code in between, the finished runs still count, and
-a run that was in the middle starts from its first round. Its log says why. A picture of all this is in
-[chapter 09](plan/09-fl-engine.md) of the plan, under "Saved points of a run".
+A run that was in the middle goes on too. After Ctrl+C or a closed terminal it goes on with the round it was in. After a
+crash or an empty battery, and after any stop on Windows, it goes on from its last saved point, so it does at most ten
+rounds again, which takes a few seconds. The results are the same as without a stop. If you pull new code in between, the
+finished runs still count, and a run that was in the middle starts from its first round. Its log says why. A picture of
+all this is in [chapter 09](plan/09-fl-engine.md) of the plan, under "Saved points of a run".
+
+After a crash or `kill -9` on Linux, up to 220 MB per run can stay in use by two helpers of Ray. When no experiment is
+going, `uv run ray stop --force` removes them.
 
 ## 5. What the messages mean
 

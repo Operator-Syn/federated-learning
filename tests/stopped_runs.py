@@ -7,8 +7,10 @@ without a warning, like a power cut, where nothing is done any more.
 from __future__ import annotations
 
 import os
+import signal
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -51,6 +53,24 @@ MOMENTS: dict[str, tuple[ModuleType, str]] = {
     "model": (engine_run, "write_final_model"),
     "last_step": (run_folder, "_flush_folder"),
 }
+
+
+@contextmanager
+def signals_as_in_a_terminal() -> Iterator[None]:
+    """Have the programs started inside the block take Ctrl+C and a closed terminal as usual.
+
+    A shell that runs the tests in the background has them ignore Ctrl+C, and ``nohup`` a closed
+    terminal. A new process would do the same.
+    """
+    usual: dict[int, Any] = {signal.SIGINT: signal.default_int_handler}
+    if sys.platform != "win32":
+        usual[signal.SIGHUP] = signal.SIG_DFL
+    before = {number: signal.signal(number, handler) for number, handler in usual.items()}
+    try:
+        yield
+    finally:
+        for number, handler in before.items():
+            signal.signal(number, handler)
 
 
 def stoppable_config(root: Path, *overrides: str) -> ResolvedConfig:

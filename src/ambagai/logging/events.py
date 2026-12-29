@@ -63,7 +63,7 @@ def log_stop(logger: logging.Logger, error: BaseException) -> None:
 
     Args:
         logger: the calling module's own logger.
-        error: what stopped it: an error, Ctrl+C or the computer's stop signal
+        error: what stopped it: an error, Ctrl+C, the computer's stop signal or a closed terminal
             (:mod:`ambagai.stop_signal`).
     """
     message = f"stopped: {type(error).__name__}: {error}"
