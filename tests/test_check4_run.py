@@ -1,7 +1,7 @@
 """Validation check 4 from the made-up stations to its report (T-EXP-07).
 
-The mechanisms here are the small ones of ``tests/paper_mechanisms.py``, so these tests are about
-the check and not about the simulator's mechanisms. ``test_check4_simulator.py`` judges those.
+The whole check runs once, on the simulator's own F3AST, RBCS-F and E3CS. So a change that takes one
+of them away from its paper is noticed with the other tests.
 """
 
 from __future__ import annotations
@@ -25,21 +25,15 @@ from ambagai.experiments.check4.outcomes import Outcome, places_filled, same_num
 from ambagai.experiments.check4.play import Played, play
 from ambagai.experiments.check4.run import SUBJECTS, run_check4
 from ambagai.experiments.check4.stages import Stage
-from ambagai.experiments.check4.subjects import Case, f3ast_cases
+from ambagai.experiments.check4.subjects import Case, e3cs_cases, f3ast_cases
 from ambagai.experiments.validation import CheckResult, Rule, trial_reasons, validation_folder
 from ambagai.logging.log_files import EVENTS_FILE
 from ambagai.logging.read_events import read_events
-from tests.paper_mechanisms import PaperE3CS, PaperF3AST, paper_mechanisms
+from ambagai.selection.e3cs import E3CS
+from ambagai.selection.f3ast import F3AST
 
 CONFIG = load_config(experiment="validation_check4")
 _EVENTS = ("validation_started", "mechanism_checked", "wrong_mechanism_checked")
-
-
-@pytest.fixture(scope="module", autouse=True)
-def correct_mechanisms() -> Iterator[None]:
-    """Use the small mechanisms in every test of this file."""
-    with paper_mechanisms():
-        yield
 
 
 @pytest.fixture(scope="module")
@@ -56,7 +50,7 @@ def results() -> list[CheckResult]:
 
 @pytest.fixture(scope="module")
 def command_output(root: Path, results: list[CheckResult]) -> str:
-    """Run the whole check once, with the command, on correct mechanisms."""
+    """Run the whole check once, with the command, on the simulator's mechanisms."""
 
     def keep_result(config: ResolvedConfig, seed: int, folder: Path) -> CheckResult:
         results.append(run_check4(config, seed, folder))
@@ -77,8 +71,8 @@ def finished(command_output: str, results: list[CheckResult]) -> CheckResult:
     return results[0]
 
 
-# ------------------------------------------------------------------------------- correct mechanisms
-def test_correct_mechanisms_pass_every_rule(finished: CheckResult) -> None:
+# ----------------------------------------------------------------------- the simulator's mechanisms
+def test_the_simulators_mechanisms_follow_their_papers(finished: CheckResult) -> None:
     """Six rules for F3AST, six for RBCS-F, seven for E3CS and one for the planted mistakes."""
     assert finished.passed, [rule for rule in finished.rules if not rule.passed]
     assert len(finished.rules) == 6 + 6 + 7 + 1
@@ -117,8 +111,8 @@ def small_stage(online: list[list[int]], rows: list[int], k: int) -> Stage:
 
 def test_the_weights_are_read_from_the_averaged_model() -> None:
     """E3CS with 1 of 4 rows returned: that station counts 0.25 and the old model 0.75."""
-    config = f3ast_cases(CONFIG, 0)[0].selection
-    played = play(PaperE3CS(config), small_stage([[1, 0]], [100, 300], 2))
+    config = e3cs_cases(CONFIG, 0)[0].selection
+    played = play(E3CS(config), small_stage([[1, 0]], [100, 300], 2))
     assert played.weights.tolist() == [[0.25, 0.0]]
     assert played.kept.tolist() == [0.75]
     assert played.returned.tolist() == [[True, False]]
@@ -127,7 +121,7 @@ def test_the_weights_are_read_from_the_averaged_model() -> None:
 def test_the_state_is_the_one_the_round_used() -> None:
     """The first reported rate is the starting rate, not the one after the first round."""
     toy = f3ast_cases(CONFIG, 0)[0]
-    played = play(PaperF3AST(toy.selection), small_stage([[1, 1], [1, 1]], [100, 100], 1))
+    played = play(F3AST(toy.selection), small_stage([[1, 1], [1, 1]], [100, 100], 1))
     assert played.states["rate"][0].tolist() == [0.5, 0.5]
     assert played.states["rate"][1] == pytest.approx([0.5005, 0.4995])
 
@@ -162,7 +156,7 @@ class ForgetfulF3AST(NeverLearns):
 
     def __init__(self, config: SelectionConfig) -> None:
         """Wrap the correct one."""
-        super().__init__(PaperF3AST(config))
+        super().__init__(F3AST(config))
 
 
 @pytest.fixture
