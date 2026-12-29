@@ -592,3 +592,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** all limits, until Yash accepts them (`docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_check4_paper.py`, `tests/test_check4_run.py`, and seeds 0 to 9 of all rules
+
+## 2026-12-28: F3AST and the participation floor are built as Chapter 3 writes them
+
+- **Decision:** F3AST follows Eq 3.7 to 3.11, 3.13 and 3.14. The participation floor follows Eq 3.12 and works around any mechanism. Where the paper by Ribero et al. says something else or leaves a point open, the code follows Chapter 3, and chapter 07 of the plan lists every such point with its page.
+- **Why:** the thesis is the source of truth. The plan had one point to confirm: the rate of F3AST counts selections and not returned updates, and the paper does the same (Eq 5, page 5).
+- **Checked:** every equation on a hand example; the three guarantees of 3.4.5 on made-up availability; a floor of 0 gives the published mechanism with the same random draws; and the older simulation behind Chapter 3 (`floor_sim.py`), which shares no code with this one, gives the same selections, rates and share of floor places, on made-up stations and on the 47 real ones.
+- **Not built:** a limit on F3AST's averaging weights. Neither Chapter 3 nor the paper has one. With a rate step of 1 / T a weight can grow to at most 2.71 times its starting value in 150 rounds.
+- **Assumed:** four entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_f3ast.py`, `tests/test_selection_floor.py`, `tests/test_selection_floor_real.py`, `tests/test_engine_run_points.py`
