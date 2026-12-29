@@ -52,7 +52,6 @@ from ambagai.data.ingest import (
 from ambagai.data.labels import compute_labels
 from ambagai.data.manifests import STAGE_VERSION, BuildResult, code_hash, hash_config, run_stage
 from ambagai.data.paths import LABEL_SETTINGS_FILE, MANIFEST_FILE, DataPaths
-from ambagai.data.relabel import relabel
 from ambagai.data.quality_run import (
     PreparedCells,
     log_quality,
@@ -60,6 +59,7 @@ from ambagai.data.quality_run import (
     relax_reference_checks,
     report_quality,
 )
+from ambagai.data.relabel import relabel
 from ambagai.data.report import ReportError, report, station_tiers
 from ambagai.data.splits import TARGET_SPLITS, assign_split, is_target
 from ambagai.data.window import apply_window, months_between
@@ -168,13 +168,15 @@ def _unknown_medicines_message(unknown: list[str], groups_file: Path) -> str:
     lines.extend(f"  - {name!r}" for name in unknown)
     lines.append(
         "The medicine name comes from the workbook's file name. If a file was renamed (for "
-        "example \" (1)\" added by a second download), rename it back; if it is a new medicine, "
+        'example " (1)" added by a second download), rename it back; if it is a new medicine, '
         f"add a row for it to {groups_file}."
     )
     return "\n".join(lines)
 
 
-def _require_known_medicines(config: ResolvedConfig, paths: DataPaths, files: list[RawFile]) -> None:
+def _require_known_medicines(
+    config: ResolvedConfig, paths: DataPaths, files: list[RawFile]
+) -> None:
     """Stop before reading when a workbook's file name gives a medicine the groups file lacks.
 
     Without this, a renamed workbook is read in full and the build stops much later, at the
