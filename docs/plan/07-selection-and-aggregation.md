@@ -97,15 +97,16 @@ Log per round: r(s, t) for all 47, H(r), the score of every checked-in station, 
 One round of F3AST, with the floor in front of it:
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
 flowchart TB
     rates[("Rates r(s, t)<br/>round 1: K / 47")] --> score["Score of every checked-in station<br/>p x p / (r x r), Eq 3.9"]
     floor["Participation floor, Eq 3.12<br/>stations behind go first"] --> chosen["S(t), K stations"]
-    score -- "highest scores fill<br/>the places left" --> chosen
+    score -->|"highest scores fill<br/>the places left"| chosen
     chosen --> train["Stations train and return"]
     train --> average["Add each change times p / r<br/>Eq 3.11"]
-    rates -- "the same rates" --> average
+    rates -->|"the same rates"| average
     chosen --> update["Rates move by 1 / T<br/>Eq 3.10, 3.14"]
-    update -- "next round" --> rates
+    update -->|"next round"| rates
     average --> model(["w(t + 1)"])
 ```
 
@@ -167,14 +168,15 @@ are combined with the mechanism's own weights. rho = 0 must give exactly the inn
 What a mechanism inside the floor can count on, every round:
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
 flowchart LR
     loop["Round loop<br/>V(t), counts, K"] --> floor["Floor picks the stations<br/>furthest behind, up to K"]
-    ties[("Stream floor_ties")] -. "order of equal counts" .-> floor
-    floor -- "candidates without the picks,<br/>places left (can be 0)" --> inner["Mechanism's own rule"]
-    own[("Stream mechanism_select")] -. "its own draws" .-> inner
-    floor --> all["S(t) = picks + the mechanism's choice"]
+    ties[("Stream floor_ties")] -.->|"order of equal counts"| floor
+    floor -->|"candidates without the picks,<br/>places left (can be 0)"| inner["Mechanism's own rule"]
+    own[("Stream mechanism_select")] -.->|"its own draws"| inner
+    floor --> all["S(t) = the picks and<br/>the mechanism's choice"]
     inner --> all
-    all -- "all of S(t)" --> learn["aggregate, then observe"]
+    all -->|"all of S(t)"| learn["aggregate, then observe"]
 ```
 
 - `select` is called exactly once per round, also when the floor has filled every place. k is then 0, the mechanism
@@ -187,6 +189,9 @@ flowchart LR
 - A mechanism whose weights need not add up to 1 averages with `add_weighted_changes`: w(t) plus every returned station's
   change times its weight. A station that failed or was rejected has neither a model nor a weight there.
 - The floor breaks ties with its own stream, `floor_ties`, so it never moves the mechanism's own draws.
+- `metrics/floor_audit.py` works F(t) out a second time from who was online and who was selected, without using the
+  floor's code or its log. Every run with a floor reports the result as `floor_violations`, and validation check 3 judges
+  by it ([11](11-experiments.md#how-check-3-decides)).
 
 Behaviour notes for tests and the write-up:
 
