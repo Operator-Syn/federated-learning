@@ -1,9 +1,9 @@
 """Saved points of a whole run: a run that was stopped goes on after its last saved round.
 
 A point is written every ``log.save_every`` rounds, after the last round, and when the run is
-stopped in good order (Ctrl+C, the system's stop signal, an error). After a power cut or a kill the
-run goes on from the last one that was written. The two newest files are kept, so a damaged one
-costs no more than the rounds since the one before it.
+stopped in good order (Ctrl+C, the system's stop signal, a closed terminal, an error). After a
+power cut or a kill the run goes on from the last one that was written. The two newest files are
+kept, so a damaged one costs no more than the rounds since the one before it.
 
 What a point holds is in :mod:`ambagai.engine.saved_run`, and what it belongs to in
 :mod:`ambagai.engine.run_identity`. Saved points only save time: a disk that takes none never stops

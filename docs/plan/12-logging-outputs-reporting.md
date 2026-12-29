@@ -213,10 +213,10 @@ places, and `wrong_floor_checked` for every mistake that is put in on purpose. A
 command ends with exit status 4. Exit status 5 means that a training is missing: the same command keeps the finished
 ones and goes on.
 
-**What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
-shutdown, a job scheduler, `kill`) ended the command, with the reason. The exit status is then 130 for Ctrl+C and
-143 for the stop signal, and a stopped run keeps its `unfinished_` folder. Only a program that is killed outright or
-a power cut leaves a log without a last word.
+**What stops a command.** The last event is `stopped` when an error, Ctrl+C, the computer's own stop signal (a
+shutdown, a job scheduler, `kill`) or a closed terminal ended the command, with the reason. The exit status is then 130
+for Ctrl+C, 143 for the stop signal and 129 for a closed terminal, and a stopped run keeps its `unfinished_` folder. Only a
+program that is killed outright, a power cut, or a closed window on Windows leaves a log without a last word.
 
 **Following one station.** Stations are positions 0 to 46, in the order of `tiers.json` in the run folder, which
 has their ids and tiers. This prints what happened to one of them in every round. Change the first two lines:

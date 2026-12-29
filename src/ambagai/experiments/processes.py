@@ -227,8 +227,9 @@ def work_side_by_side[Task](
     """Do every task, at most ``workers`` at a time, and report each one as it ends.
 
     A task that fails never stops the others. When this program stops (an error where the results
-    are used, Ctrl+C, a stop signal), the processes at work are asked to stop too, and the call
-    returns only when all of them are gone. Close the iterator when leaving it early.
+    are used, Ctrl+C, a stop signal, a closed terminal), the processes at work are asked to stop
+    too, and the call returns only when all of them are gone. Close the iterator when leaving it
+    early.
 
     Args:
         work: a function at the top level of a module, since every process imports it anew.

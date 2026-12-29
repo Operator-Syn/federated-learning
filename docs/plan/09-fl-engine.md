@@ -154,9 +154,11 @@ flowchart TD
 ### Saved points of a run
 
 A run saves a point after every 10 rounds (`log.save_every`), after the last one, and when it is stopped in good order
-(Ctrl+C, the system's stop signal, an error). Starting the same run again goes on from there: after a stop in good order
-with the round that was going on, and after a power cut or a kill with the round after the last point. This holds for
-`ambagai run` and for `ambagai exp`, on both engines, and on Windows with the native one.
+(Ctrl+C, the system's stop signal, a closed terminal, an error). Starting the same run again goes on from there: after a
+stop in good order with the round that was going on, and after a power cut or a kill with the round after the last point.
+On Windows a closed window counts as a kill, and so does stopping a plan for its runs, because Windows has no stop signal
+that a program could answer. This holds for `ambagai run` and for `ambagai exp`, on both engines, and on Windows with the
+native one.
 
 ```mermaid
 flowchart TD
@@ -176,7 +178,7 @@ flowchart TD
     save --> left
     left -- "yes" --> round
     left -- "no" --> finish(["Score, write the files,<br/>delete the points,<br/>take the name seed_k"])
-    round -. "Ctrl+C, stop signal or error:<br/>save the last whole round" .-> stopped(["Stopped: the same<br/>command goes on"])
+    round -. "Ctrl+C, stop signal, closed<br/>terminal or error: save the<br/>last whole round" .-> stopped(["Stopped: the same<br/>command goes on"])
     round -. "power cut or kill:<br/>nothing more is saved" .-> stopped
     stopped -.-> start
 ```
@@ -248,15 +250,18 @@ The tests are in `tests/test_engine_run_points.py`, the last one in `tests/test_
   comes for 10 minutes, the workers that are still busy are killed, which ends that try in the same way. The new
   process finds the saved point in a file and goes on from there. See
   "When a station fails" above.
-- **Stopping a run.** After Ctrl+C or the system's stop signal the stations that are training finish first,
-  Flower ends in its usual order, and the program leaves with the usual status (130 and 143). A worker that is
+- **Stopping a run.** After Ctrl+C, the system's stop signal or a closed terminal the stations that are training finish first,
+  Flower ends in its usual order, and the program leaves with the usual status (130, 143 and 129). A worker that is
   still busy 30 seconds later is killed. No process, scratch folder or finished run folder is left, and the run's
   log says what stopped it. A stop signal that is repeated changes nothing. Ray's own handler for that signal is
   switched off, because it ends the program at once. A second Ctrl+C changes nothing either.
+  A run that was started with `nohup` goes on when its terminal is closed, as it should.
 - **A signal to the whole group.** A terminal and `timeout` send their signal to the run and to everything it started. When
   that ended Ray's processes first, Flower could wait for ever for an answer, and after 60 seconds Ray ended the program with
   no reason in the log and two scratch folders left (in about 1 of 12 tries with the stop signal, never with one Ctrl+C). So Ray's
-  processes have a group of their own on Linux, as Ray itself does on Windows, and the signal reaches the run alone. When
+  processes have a group of their own on Linux, as Ray itself does on Windows, and the signal reaches the run alone. The
+  run has to end them itself then, also when the terminal is closed: before it did, two helpers of Ray stayed in memory for
+  every run, about 220 MB together (Dec 28). When
   Ray's main process dies by itself, for example for lack of memory, the run still ends after 60 seconds without a reason
   in its log. A plan then starts it again, and it goes on from its last saved point.
 - **Speed.** Starting and stopping the workers takes about 15 seconds per run and a round at least 0.1 seconds,
