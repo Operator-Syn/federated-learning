@@ -16,7 +16,7 @@ from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import SelectionConfig
 from ambagai.selection.aggregators import add_weighted_changes, fedavg_weights, weighted_average
 from ambagai.selection.base import Params, RunContext, SelectorState
-from ambagai.selection.chances import allocate_chances, draw_stations, raise_weights
+from ambagai.selection.chances import Chances, allocate_chances, draw_stations, raise_weights
 from ambagai.selection.exchange_time import ExchangeTimes
 from ambagai.selection.queues import choose_stations, grow_queues
 
@@ -171,10 +171,10 @@ class PaperE3CS:
     def reset(self, ctx: RunContext) -> None:
         """Start with equal weights."""
         self.shares = ctx.n_train / ctx.n_train.sum()
-        fair = 0.5 * ctx.K / ctx.n_stations
-        self.minimum = fair if self.set_minimum is None else self.set_minimum
+        fair = ctx.K / ctx.n_stations
+        # The minimum chance as a part of an equal share.
+        self.part = 0.5 if self.set_minimum is None else self.set_minimum / fair
         self.log_weights = np.zeros(ctx.n_stations)
-        self.k = ctx.K
 
     def select(
         self,
@@ -185,9 +185,20 @@ class PaperE3CS:
         counts: np.ndarray,
         rng: np.random.Generator,
     ) -> list[int]:
-        """Draw k stations by their chances."""
-        self.chances = allocate_chances(self.log_weights, k, self.minimum)
-        return draw_stations(candidates, self.chances.values, k, rng)
+        """Draw k stations by their chances.
+
+        A station that the floor has taken is no candidate. It has a chance of 1, and its weight
+        stays as it is, like one whose chance was cut to 1.
+        """
+        n = len(candidates)
+        self.chances = Chances(np.ones(counts.size), np.ones(counts.size, dtype=np.bool_))
+        self.step = k * (1 - self.part) * self.lr / n
+        if k == 0:
+            return []
+        drawn_from = allocate_chances(self.log_weights[candidates], k, self.part * k / n)
+        self.chances.values[candidates] = drawn_from.values
+        self.chances.overflowed[candidates] = drawn_from.overflowed
+        return draw_stations(candidates, drawn_from.values, k, rng)
 
     def aggregate(
         self,
@@ -207,9 +218,7 @@ class PaperE3CS:
         times: Mapping[int, float],
     ) -> None:
         """Raise the weights of those that returned."""
-        n = self.log_weights.size
-        step = (self.k - n * self.minimum) * self.lr / n
-        self.log_weights = raise_weights(self.log_weights, self.chances, returned, step)
+        self.log_weights = raise_weights(self.log_weights, self.chances, returned, self.step)
 
     def state_for_log(self) -> SelectorState:
         """Report the chances the round used."""
