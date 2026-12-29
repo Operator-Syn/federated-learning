@@ -218,3 +218,4 @@ log:
   round_level: full                  # full | summary
   save_final_model: true
   level: INFO                        # DEBUG | INFO | WARNING; not part of the config hash
+  save_every: 10                     # rounds between two saved points of a run, 0 = none; not part of the config hash
