@@ -2,7 +2,7 @@
 
 This file is the Objective 1 record for the mechanism review in Ch3 3.2. It checks three selection mechanisms against the five criteria, says why six others are left out, and collects what the checks during implementation add (Ch3 3.4). It answers the first research question together with the choice at the end, which is Yash's.
 
-**In short:** all three mechanisms can meet all five criteria, so the criteria alone do not decide. RBCS-F and F3AST are close. RBCS-F has a small lead on what this study measures: almost every station reaches a rate of 0.10 even without a floor, and its rounds are about half as long. F3AST is simpler to set up, comes with its own averaging weights and is the one the thesis writes out, but without a floor the eight stations with the fewest records stay below a rate of 0.10. E3CS fits least, because it draws stations without knowing who is online.
+**In short:** all three mechanisms can meet all five criteria, so the criteria alone do not decide. With the participation floor, which this study adds to any of them, RBCS-F and F3AST bring every station to a rate of 0.10. RBCS-F has a small lead at K = 10: the stations that are rarely online take part more often, and rounds are about 40% shorter. Against it, it prefers fast stations, so over all stations F3AST spreads the turns more evenly. F3AST also leaves less to choose. This is a judgement for Yash and not a clear result. E3CS fits least, because it draws stations without knowing who is online.
 
 Page numbers are those printed on the pages of the PDFs in `docs/federated-learning/`. All nine papers have highlights and a review note from the group in the Zotero library "Thesis_BJY".
 
@@ -284,18 +284,32 @@ quota of 0, 0.5, 0.8 and 1, as in its Fig. 4, p. 12 (`tests/test_selection_publi
 
 ## Who takes part, and how long a round lasts
 
-The criteria come from the papers. This part adds what the three rules do with the stations of this study: the real numbers of training rows and tiers, the study's own availability and times, K = 10 and 150 rounds, seeds 0 to 9. Nothing was trained and no score was looked at.
+The criteria come from the papers. This part adds what the rules do with the stations of this study: the real numbers of training rows and tiers, the study's own availability and times, scenario S2, 150 rounds, seeds 0 to 9. Nothing was trained and no score was looked at.
 
-| Mechanism, scenario S2 | Stations below 0.10 | Lowest rate of a station | High, medium and low tier | Round time, as a part of the deadline |
-|---|---|---|---|---|
-| Baseline | 7.1 of 47 | 0.047 | 0.19, 0.17, 0.10 | 0.99 |
-| F3AST | 8 of 47 | 0 | 0.30, 0.25, 0.09 | 0.76 |
-| RBCS-F | 0.4 of 47 | 0.053 | 0.22, 0.22, 0.21 | 0.42 |
-| E3CS | 15 of 47 | 0.013 | 0.22, 0.18, 0.08 | 0.99 |
-| F3AST with a floor of 0.10 | 0 | 0.100 | 0.29, 0.23, 0.12 | 0.75 |
-| RBCS-F with a floor of 0.10 | 0 | 0.100 | 0.22, 0.22, 0.21 | 0.47 |
+**With a floor of 0.10**, which is how the study would use either of them:
 
-A rate is the share of rounds in which a station was selected and returned. The stations below 0.10 and the round times are averages over the ten seeds, and the lowest rate is the lowest of all ten.
+| K = 10 | RBCS-F | F3AST | Better in this study |
+|---|---|---|---|
+| Stations below a rate of 0.10 | 0 | 0 | the same |
+| Lowest rate of a station | 0.100 | 0.100 | the same |
+| Low tier, rarely online | 0.21 | 0.12 | RBCS-F |
+| High and medium tier | 0.22 and 0.22 | 0.29 and 0.23 | |
+| The 12 fastest and the 12 slowest stations | 0.34 and 0.14 | 0.19 and 0.24 | F3AST |
+| The 12 stations with the most and with the fewest rows | 0.22 and 0.22 | 0.30 and 0.11 | RBCS-F |
+| Evenness over all 47 stations (Jain's index, 1 is even) | 0.85 | 0.90 | F3AST |
+| Round time, as a part of the deadline | 0.47 | 0.76 | RBCS-F |
+
+A rate is the share of rounds in which a station was selected and returned. All numbers are averages over the ten seeds, only the lowest rate is the lowest of all ten.
+
+Evenness is worked out from the 47 rates:
+
+```
+Jain's index = (sum of the rates)^2 / (47 x sum of the squared rates)
+```
+
+Add the rates and multiply the total by itself. Then divide by 47 times the sum of each rate multiplied by itself. If all rates are the same the result is 1.
+
+**With K = 5** the two are closer. Rounds take 0.60 of the deadline with RBCS-F and 0.65 with F3AST, the evenness is 0.97 and 0.99, and the low tier has 0.11 and 0.10. The floor then fills most places, so the method matters less.
 
 **F3AST favors stations with much data.** Its score is highest where the data share is large for the rate, so in the long run the rates follow the shares:
 
@@ -303,36 +317,49 @@ A rate is the share of rounds in which a station was selected and returned. The 
 rate of a station = K x its share of all rows
 ```
 
-A station with half of the average number of rows is wanted in about half as many rounds: 10 x 0.5 / 47 = 0.106 in place of 10 / 47 = 0.213. In this study the stations with few rows are the ones that are rarely online. The low tier has a median of 119 training rows, the high tier 212. The eight stations with the fewest rows are all in the low tier, hold 7.5% of the rows and stayed below 0.10 with every seed. Two or three of them were never selected in 150 rounds. This happens in S0 too, where every station is always online, so it is the data share and not the availability. F3AST's larger weight for rarely selected stations does not help a station that is never selected. The floor repairs this.
+A station with half of the average number of rows is wanted in about half as many rounds: 10 x 0.5 / 47 = 0.106 in place of 10 / 47 = 0.213. In this study the stations with few rows are the ones that are rarely online: the low tier has a median of 119 training rows, the high tier 212.
 
-**RBCS-F makes rounds shorter.** It counts a slow station as a cost, while neither F3AST nor the baseline looks at time. Its rounds took 0.42 of the deadline against 0.76 for F3AST, or 0.47 against 0.75 with the floor. In this study a station needs the same time in every round, so its time is easy to learn. With times that change, the gain can be smaller.
+**RBCS-F favors fast stations.** It counts a slow station as a cost, so it takes one only when its queue is long. That makes rounds shorter and turns less even. Which stations are fast is drawn at random for each seed, so this has nothing to do with the tiers. In this study a station needs the same time in every round, which is easy to learn. With times that change, the gain in time can be smaller.
 
-**With K = 5** the floor is needed under every mechanism. Without it 14 stations stay below 0.10 under F3AST and 35 under RBCS-F, whose target is then 0.75 x 5 / 47 = 0.08. With it almost all reach 0.10.
+**Without a floor**, as background:
 
-F3AST is the simulator's own here. RBCS-F and E3CS are small versions with the settings of this study, and the numbers are to be repeated with the finished ones when validation check 4 is added, together with the script that gives them.
+| K = 10 | Below 0.10 | Lowest rate | High, medium and low tier | Evenness | Round time |
+|---|---|---|---|---|---|
+| Baseline | 7.1 of 47 | 0.047 | 0.19, 0.17, 0.10 | 0.91 | 0.99 |
+| F3AST | 8 of 47 | 0 | 0.30, 0.25, 0.09 | 0.82 | 0.76 |
+| RBCS-F | 0.4 of 47 | 0.053 | 0.22, 0.22, 0.21 | 0.85 | 0.42 |
+| E3CS | 15 of 47 | 0.013 | 0.22, 0.18, 0.08 | 0.75 | 0.99 |
+
+The eight stations below 0.10 under F3AST are the eight with the fewest rows. All are in the low tier. Two or three of them were never selected, and a larger weight does not help a station that is never selected. The same eight are below 0.10 in S0, where every station is always online, so the data share causes it and not the availability. The floor repairs this. At K = 5 without a floor 14 stations are below 0.10 under F3AST and 35 under RBCS-F, whose target is then 0.75 x 5 / 47 = 0.08.
+
+F3AST and the floor are the simulator's own here. RBCS-F and E3CS are small versions with the settings of this study. The numbers are to be repeated with the finished ones when validation check 4 is added, together with the script that gives them and E3CS with the floor.
 
 ## Which one fits best
 
-RBCS-F and F3AST are too close for the criteria to settle. Taken together with who takes part and how long rounds last, RBCS-F has a small lead. What speaks for each:
+RBCS-F has a small lead at K = 10. It is a judgement for Yash and not a clear result, because each of the two is better on something that the study measures.
 
 | | RBCS-F | F3AST |
 |---|---|---|
-| Stations that are rarely online | Selected about as often as the others, also without a floor | Selected least without a floor, because they also have the fewest records. The floor brings them to 0.10 |
-| Correction in the averaging | None. It evens out how often a station is picked | Divides each update by the rate, so a station that is selected rarely counts more when it is |
-| Time | Weighs slow stations, rounds about half as long | Does not look at time |
+| Lowest rate, with the floor | 0.100 | 0.100 |
+| Stations that are rarely online | About as many turns as the others | About half as many, because they also have the fewest records |
+| Turns over all stations | Less even: fast stations get more than twice as many as slow ones | More even (Table 3.4 of the thesis counts this as better) |
+| Round time | About 40% shorter at K = 10, 8% at K = 5 | Does not look at time |
+| Averaging | None of its own, so FedAvg's weights | Divides each update by the rate, which corrects for how often a station takes part |
 | Third criterion | Guarantees a rate and tracks it | Tracks a rate, promises none |
 | Tested at this size | 40 clients, 8 per round | 100 clients and more |
-| Choices left to the study | Six. One of them, the averaging weights, is hardly mentioned in the paper | Two, and both follow from K and T |
-| The floor's effect (fourth research question) | Small at K = 10, because few stations are behind | Easy to see, because eight stations depend on it |
+| Choices left to the study | Six, among them V, the averaging weights and the unit of time | Two, and both follow from K and T |
+| The floor's effect (fourth research question) | Small at K = 10, because few stations are behind without it | Easy to see, because eight stations depend on it |
 | Work on the thesis | 3.4.4 and 3.4.6 have to be written for it | Already written out |
 
-The lead rests on the first and the third row, because the study compares participation (the lowest rate decides whether the adapted mechanism is better) and round time. If the choices left open count more, F3AST comes first. E3CS is third: it leaves 15 stations below 0.10, spends places on stations that are offline and moves the model slowly.
+- **For RBCS-F** speaks the low tier, which this study is about, and the round time.
+- **For F3AST** speak the evenness over all stations, the correction in the averaging and the few settings. If these count more, F3AST comes first.
+- **E3CS** is third. Without a floor it leaves 15 stations below 0.10. It spends places on stations that are offline and moves the model slowly.
 
 What this does not show:
 
 - **Which one predicts better.** No run was compared for it.
-- **An unbiased choice of a winner.** The table uses the study's own scenario, so choosing by it leans toward what Experiment 3 will measure. It uses no test months and no scores. The choice and its reason should be written down before Experiments 2 and 3 are run.
-- **How the guarantees hold in 150 rounds.** Both are for the long run. F3AST's rates are then still partly the starting value, and RBCS-F's lowest rate was 0.053 for a target of 0.16.
+- **An unbiased choice of a winner.** The tables use the study's own scenario, so choosing by them leans toward what Experiment 3 will measure. They use no test months and no scores. The choice and its reason should be written down before Experiments 2 and 3 are run.
+- **How the guarantees hold in 150 rounds.** Both are for the long run. F3AST's rates are then still partly the starting value, and RBCS-F's lowest rate without a floor was 0.053 for a target of 0.16.
 
 ## Excluded mechanisms
 
