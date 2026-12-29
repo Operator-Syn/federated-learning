@@ -92,9 +92,9 @@ class NeverLearns(PassedOn):
 
     @override
     def reset(self, ctx: RunContext) -> None:
-        """Keep the context, to start over from it."""
-        self.context = ctx
+        """Remember what the mechanism knows before the first round."""
         super().reset(ctx)
+        self.nothing_learned = self.inner.state_to_save()
 
     @override
     def observe(
@@ -104,14 +104,14 @@ class NeverLearns(PassedOn):
         returned: Sequence[int],
         times: Mapping[int, float],
     ) -> None:
-        """Learn, so that the round is reported as usual, and start over before the next one."""
+        """Learn, so that the round is reported as usual, and forget it before the next one."""
         super().observe(t, selected, returned, times)
         self.reported = super().state_for_log()
-        self.inner.reset(self.context)
+        self.inner.restore(self.nothing_learned)
 
     @override
     def state_for_log(self) -> SelectorState:
-        """Return what was reported before starting over."""
+        """Return what was reported before the round was forgotten."""
         return self.reported
 
 
