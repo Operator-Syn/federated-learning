@@ -124,7 +124,9 @@ in it to a new computer. Without the file the build says "none found" and keeps 
 typed.
 
 After the build, `uv run ambagai validate check2` compares the simulated availability with Table 3.2 and writes
-its report, table and figure to `results/validation/`.
+its report, table and figure to `results/validation/`. `uv run ambagai validate check3` does ten runs with a participation floor and
+works out from their records whether the floor was kept. `uv run ambagai validate check4` compares the three selection
+mechanisms with their papers. It needs no data.
 
 Everything the build writes (`data/interim/`, `data/processed/`, including the station id map
 and the 47 client folders, and `results/tables/`) is rebuilt from the dataset folder alone, and two

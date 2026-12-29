@@ -25,9 +25,9 @@ def test_the_record_says_how_this_computer_calculates(monkeypatch: pytest.Monkey
         "instructions": torch.backends.cpu.get_cpu_capability(),
         "threads": torch.get_num_threads(),
     }
-    assert record["numpy"]["instructions"]  # type: ignore[index]
+    assert record["numpy"]["instructions"]
     pools = record["thread_pools"]
-    assert "openblas" in [pool["library"] for pool in pools]  # type: ignore[attr-defined]
+    assert "openblas" in [pool["library"] for pool in pools]
     assert record["switches"] == {"OPENBLAS_CORETYPE": "Haswell"} | {
         name: value for name, value in record["switches"].items() if name != "OPENBLAS_CORETYPE"
     }

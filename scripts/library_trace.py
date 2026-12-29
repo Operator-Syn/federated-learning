@@ -88,7 +88,7 @@ def arxiv_in(text: str) -> str:
 
 def tokens(text: str) -> set[str]:
     """Return the significant words of a title."""
-    return {word for word in re.findall(r"[a-z]{4,}", text.lower())}
+    return set(re.findall(r"[a-z]{4,}", text.lower()))
 
 
 def openalex_record(title: str) -> tuple[str, str, str]:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
 
@@ -43,7 +44,9 @@ def picture_of_the_workspace_check(folder: Path) -> bytes:
 @pytest.mark.parametrize(
     "draw", [picture_of_check2, picture_of_the_exploration, picture_of_the_workspace_check]
 )
-def test_a_figure_outside_the_reports_has_300_dpi(draw, tmp_path: Path) -> None:
+def test_a_figure_outside_the_reports_has_300_dpi(
+    draw: Callable[[Path], bytes], tmp_path: Path
+) -> None:
     """The style decides, and this computer's own settings are the same afterwards."""
     before = dict(rcParams)
     with Image.open(BytesIO(draw(tmp_path))) as picture:

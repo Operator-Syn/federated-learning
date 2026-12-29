@@ -8,7 +8,7 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 
 | RQ | Objective | Ch3 | Modules | Config keys | Metrics | Experiment / check | Outputs | Milestone |
 |---|---|---|---|---|---|---|---|---|
-| RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 | `docs/mechanism_review.md`, `check4.md` | M5 |
+| RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 ([its diagram](11-experiments.md#validation-checks-ch3-355-all-before-any-comparison)) | `docs/mechanism_review.md`, `check4.md`, `check4.csv`, `check4.png` | M5 |
 | RQ2 how counts, levels and gaps differ; scenarios supported | SO2 | 3.3, 3.3.2, 3.3.3, 3.3.4, 3.3.5, Table 3.2 | `data.*`, `availability.tiers`, `availability.scenarios` | `labels.*`, `features.*`, `splits.*`, `tiers.*`, `availability.*` | class shares per split; per-station registered counts, level frequencies, zero-allocation share; tier ranges | Data checks; validation check 2 | T-data-1, T-data-2, T-data-3, T-tier, `check2.csv` | M1, M2 |
 | RQ3 baseline under intermittency | SO3 build, SO4(a) | 3.4.1, 3.5 Exp 1 | `selection.baseline`, `engine`, `metrics`, `experiments.exp1` | `availability.scenario`, `fl.K`, `fl.T` | u(s), min u, stations below 0.10, overall BA, station BA (tier means, lowest 10%) | Experiment 1 (S0 to S4), validation check 1 | T-exp1, F-1, F-2, F-3, `tau.json` | M4, M7 |
 | RQ4 configuration meeting the participation target | SO3 floor, SO4(b) | 3.4.5, 3.4.10, 3.5 Exp 2 | `selection.floor`, mechanism plugin, `experiments.exp2` | `selection.floor.rho`, `fl.K`, `exp2.participation_target`, `exp2.feasible_if` | feasibility (u(s) >= 0.10; every seed is an `ASSUMPTION`), overall val BA, floor slot share, floor violations | Experiment 2 (13 configs, S2), validation check 3 | T-exp2, F-4, `exp2_choice.json`, `check3.md` | M5, M6, M7 |
@@ -22,8 +22,8 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 | 3.3, 3.4 | 12-month median and demand level (six positive months, zero = no label) | `data/labels.py` |
 | 3.5 | Markov outage transitions and expected outage length | `availability/markov.py` |
 | 3.6 | FedAvg aggregation | `selection/aggregators.py` |
-| 3.7 to 3.11 | F3AST data share, variance, score, rate update, aggregation | `selection/f3ast.py` |
-| 3.12 | participation floor set | `selection/floor.py` |
+| 3.7 to 3.11 | F3AST data share, variance, score, rate update, aggregation | `selection/f3ast.py`; [one round as a picture](07-selection-and-aggregation.md#f3ast-ribero-et-al-2023-as-adapted-in-ch3-344-and-346) |
+| 3.12 | participation floor set | `selection/floor.py` ([picture](07-selection-and-aggregation.md#participation-floor-ch3-345-eq-312-selectionfloorpy)); worked out again in `metrics/floor_audit.py` for [validation check 3](11-experiments.md#how-check-3-decides) |
 | 3.13, 3.14 | F3AST starting rate and rate step | `selection/f3ast.py` |
 | 3.15, 3.16 | station round time and deadline | `timing/round_time.py` |
 | 3.17 | participation rate | `metrics/participation.py` |

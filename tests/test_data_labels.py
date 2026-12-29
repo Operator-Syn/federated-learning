@@ -17,6 +17,8 @@ usual and 31 is surge. N(t) counts the positive months among the 12 before t.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -37,7 +39,7 @@ from ambagai.data.window import months_between
 NAN = float("nan")
 
 
-def last(values: list[float], **config: object) -> tuple[int, str, float, int]:
+def last(values: list[float], **config: Any) -> tuple[int, str, float, int]:
     """Label of the last month of ``values``.
 
     Runs ``label_series`` on a hand series and keeps only its last month, which is the month the

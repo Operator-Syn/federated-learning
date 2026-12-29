@@ -8,8 +8,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.axes import Axes
 from matplotlib.collections import PathCollection
 from matplotlib.colors import to_hex
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 from typer.testing import CliRunner
 
 from ambagai.cli import app
@@ -90,6 +93,26 @@ def test_a_run_from_an_older_version_stops_the_report() -> None:
 
 
 # --------------------------------------------------------------------------------- the figures
+def bars_of(axes: Axes) -> list[Rectangle]:
+    """The bars of a panel, from left to right."""
+    return [patch for patch in axes.patches if isinstance(patch, Rectangle)]
+
+
+def heights(line: Line2D) -> list[float]:
+    """The heights of a drawn line."""
+    return np.asarray(line.get_ydata()).tolist()
+
+
+def points_of(axes: Axes) -> list[PathCollection]:
+    """The groups of points in a panel."""
+    return [item for item in axes.collections if isinstance(item, PathCollection)]
+
+
+def places_of(points: PathCollection) -> list[tuple[float, float]]:
+    """Where the points of a group are, as (x, y)."""
+    return [(float(x), float(y)) for x, y in np.asarray(points.get_offsets())]
+
+
 def test_the_curve_leaves_out_rounds_that_were_not_scored() -> None:
     """Round 2 has no score; round 3 averages 0.6, 0.7 and 0.8."""
     curve = mean_curve(group("S2").runs, T_INTERVAL)
@@ -116,8 +139,8 @@ def test_the_second_line_is_s0_and_not_the_scenario_itself() -> None:
     s0 = group("S0", overall_test_ba=0.9)
     _, panel = draw_curves([s0, group("S2")], T_INTERVAL).axes
     own, undisturbed = panel.lines
-    assert list(own.get_ydata()) == pytest.approx([0.4, 0.7])
-    assert list(undisturbed.get_ydata()) == pytest.approx([0.4, 0.9])
+    assert heights(own) == pytest.approx([0.4, 0.7])
+    assert heights(undisturbed) == pytest.approx([0.4, 0.9])
 
 
 def test_the_curve_to_compare_with_has_a_colour_of_its_own() -> None:
@@ -128,11 +151,11 @@ def test_the_curve_to_compare_with_has_a_colour_of_its_own() -> None:
 def test_participation_is_sorted_and_coloured_by_tier() -> None:
     """The bars fall from 0.3 to 0 and carry the colours high, medium, low, low."""
     [axes] = draw_participation([group("S2")], 0.10).axes
-    bars = axes.patches
+    bars = bars_of(axes)
     assert [bar.get_height() for bar in bars] == pytest.approx([0.3, 0.2, 0.1, 0.0])
     wanted = [TIER_LOOKS[tier].colour for tier in ("high", "medium", "low", "low")]
     assert [to_hex(bar.get_facecolor()) for bar in bars] == wanted
-    assert list(axes.lines[0].get_ydata()) == [0.10, 0.10]
+    assert heights(axes.lines[0]) == [0.10, 0.10]
 
 
 def mixed_group() -> RunGroup:
@@ -151,16 +174,16 @@ def mixed_group() -> RunGroup:
 def test_a_bar_keeps_the_tier_of_its_station_and_the_mean_of_its_seeds() -> None:
     """After sorting, the bars belong to the stations 1, 3, 2 and 0: high, medium, low, low."""
     [axes] = draw_participation([mixed_group()], 0.10).axes
-    assert [bar.get_height() for bar in axes.patches] == pytest.approx([0.4, 0.3, 0.2, 0.1])
+    bars = bars_of(axes)
+    assert [bar.get_height() for bar in bars] == pytest.approx([0.4, 0.3, 0.2, 0.1])
     wanted = [TIER_LOOKS[tier].colour for tier in ("high", "medium", "low", "low")]
-    assert [to_hex(bar.get_facecolor()) for bar in axes.patches] == wanted
+    assert [to_hex(bar.get_facecolor()) for bar in bars] == wanted
 
 
 def test_a_point_stands_where_its_score_is_and_not_its_station() -> None:
     """The low tier has stations 0 (0.9) and 2 (0.6); from left to right the scores rise."""
     [axes] = draw_station_scores([mixed_group()]).axes
-    points = [i for i in axes.collections if isinstance(i, PathCollection)]
-    places = sorted((float(x), float(y)) for item in points for x, y in item.get_offsets())
+    places = sorted(place for item in points_of(axes) for place in places_of(item))
     # Tiers from left to right: high, medium, low.
     assert [score for _, score in places] == pytest.approx([0.4, 0.5, 0.6, 0.9])
     assert [round(place) for place, _ in places] == [0, 1, 2, 2]
@@ -169,11 +192,10 @@ def test_a_point_stands_where_its_score_is_and_not_its_station() -> None:
 def test_station_scores_show_who_lacks_a_level() -> None:
     """Station 2 is hollow; station 3 has no test month, so it has no score and no point."""
     [axes] = draw_station_scores([group("S2")]).axes
-    points = [i for i in axes.collections if isinstance(i, PathCollection)]
-    shown = sorted(float(y) for item in points for y in item.get_offsets()[:, 1])
+    shown = sorted(y for item in points_of(axes) for _, y in places_of(item))
     assert shown == pytest.approx([0.5, 0.6, 1.0])
-    [hollow] = [i for i in points if not len(i.get_facecolor()) and len(i.get_offsets())]
-    assert hollow.get_offsets()[:, 1].tolist() == [1.0]
+    [hollow] = [i for i in points_of(axes) if not np.size(i.get_facecolor()) and places_of(i)]
+    assert [y for _, y in places_of(hollow)] == [1.0]
 
 
 def test_tiers_that_change_with_the_seed_have_no_station_figure() -> None:

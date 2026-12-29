@@ -200,6 +200,7 @@ def verify_scope(root: Path) -> str | None:
 
 
 def local_only(span: str) -> bool:
+    """Whether a path is made on each computer and is never in the repository."""
     prefixes = tuple(PREFIX + folder for folder in LOCAL_ONLY) + (".git/",)
     return any(span.startswith(p) or span.rstrip("/") + "/" == p for p in prefixes)
 
@@ -362,11 +363,14 @@ def check(root: Path, map_path: Path, skill_dir: Path) -> tuple[list[str], list[
 
 
 class Args(argparse.Namespace):
+    """The options of the command line."""
+
     root: Path | None = None
     map_path: Path | None = None
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Compare the map with the checkout and return the exit status."""
     skill_dir = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Check the repository map against the checkout.")
     _ = parser.add_argument(

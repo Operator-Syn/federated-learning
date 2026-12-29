@@ -118,7 +118,7 @@ class _Section(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-def _must_be_true(path: str, why: str):
+def _must_be_true(path: str, why: str) -> Callable[[bool], bool]:
     """Build a field validator that rejects anything but ``True``."""
 
     def check(value: bool) -> bool:
@@ -732,10 +732,10 @@ class SensitivityConfig(_Section):
 
 # ------------------------------------------------------------------------------- validation checks
 class ValidationConfig(_Section):
-    """Limits of validation checks 1 and 2 (Ch3 3.5.5). Every value is an ``ASSUMPTION`` (plan 15).
+    """Limits of validation checks 1, 2 and 4 (Ch3 3.5.5).
 
-    They decide how a check judges finished numbers and change no run, so this section is not part
-    of the config hash.
+    Every value is an ``ASSUMPTION`` (plan 15). They decide how a check judges finished numbers and
+    change no run, so this section is not part of the config hash.
     """
 
     check1_ba_tolerance: float = Field(
@@ -762,6 +762,24 @@ class ValidationConfig(_Section):
         gt=0,
         lt=1,
         description="how far the spread of the number online may be off, of its expected spread",
+    )
+    check4_toy_tolerance: float = Field(
+        default=0.02, gt=0, lt=1, description="how far F3AST's example may end from the paper's"
+    )
+    check4_rate_tolerance: float = Field(
+        default=0.01, gt=0, lt=1, description="how far F3AST's rate may be from the real share"
+    )
+    check4_share_tolerance: float = Field(
+        default=0.01, gt=0, lt=1, description="how far RBCS-F may stay below its promised share"
+    )
+    check4_queue_growth: float = Field(
+        default=0.05, gt=0, lt=1, description="how much RBCS-F's queues may still grow at the end"
+    )
+    check4_standard_errors: float = Field(
+        default=3.9, gt=0, description="standard errors E3CS may draw a station below its minimum"
+    )
+    check4_success_tolerance: float = Field(
+        default=0.02, gt=0, lt=1, description="how far E3CS's successes may be from the paper's"
     )
 
 

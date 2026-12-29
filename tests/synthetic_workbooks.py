@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
@@ -43,7 +44,8 @@ HEADINGS = (
     "Stock Balance",
 )
 
-Cell = tuple[object, object, object]  # allocation, distributed, registered
+# Allocation, distributed and registered. A workbook cell can hold anything, mistakes included.
+Cell = tuple[Any, Any, Any]
 ValueFn = Callable[[int, int, int], Cell]  # (station index, band index, month index) -> cell
 
 _BLOCK_WIDTH = 9  # columns per month block (plan 05 section 1)

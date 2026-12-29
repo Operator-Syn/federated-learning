@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -116,7 +117,7 @@ def _client_manifest(
 
 def write_clients(
     flat: pd.DataFrame, station_ids: list[str], out_dir: Path, feature_hash: str
-) -> dict[str, object]:
+) -> dict[str, Any]:
     """Write every station folder and the pooled sets; return the manifest written.
 
     Args:

@@ -20,6 +20,7 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
@@ -132,7 +133,7 @@ def _pool_record(pool: dict[str, object]) -> dict[str, object]:
     }
 
 
-def arithmetic_record() -> dict[str, object]:
+def arithmetic_record() -> dict[str, Any]:
     """Describe how this process calculates right now.
 
     Call it after the engine has set PyTorch's number of threads. Nothing is changed by asking.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +22,7 @@ LABELS, SPLITS = LabelsConfig(), SplitsConfig()
 
 
 def one_series(
-    values: list[float], station: str = "BHS01", medicine: str = "Med A"
+    values: Sequence[float], station: str = "BHS01", medicine: str = "Med A"
 ) -> pd.DataFrame:
     """A 24-month window for one station-medicine pair, with ``values`` as the patient counts."""
     counts = np.array(values, dtype="float64")
@@ -54,7 +54,7 @@ def test_relabel_uses_the_chapter_3_split_and_history(step_up: pd.DataFrame) -> 
     by_month = step_up.set_index("period")
     assert by_month.loc["2024-06", "label_reason"] == "no_history"
     assert by_month.loc["2024-07", "y"] == USUAL  # the first month with six earlier months
-    assert by_month.loc["2025-01", ["y", "split"]].tolist() == [SURGE, "train"]
+    assert list(by_month.loc["2025-01", ["y", "split"]]) == [SURGE, "train"]
     assert set(levels.targets_only(step_up)["split"]) == {"train", "val", "test"}
 
 
@@ -62,8 +62,8 @@ def test_level_ratio_ranges_do_not_overlap() -> None:
     """Each level keeps to its own side of 0.7 and 1.5 times the median."""
     frame = labelled(one_series([20] * 12 + [40, 10] + [20] * 10))
     ranges = levels.level_ratio_ranges(frame).set_index("level")
-    assert ranges.loc["below_usual", "largest x / M"] < 0.7
-    assert ranges.loc["usual", "largest x / M"] <= 1.5 < ranges.loc["surge", "smallest x / M"]
+    largest, smallest = ranges["largest x / M"], ranges["smallest x / M"]
+    assert largest["below_usual"] < 0.7 and largest["usual"] <= 1.5 < smallest["surge"]
 
 
 def test_repeats_skip_zero_and_blank_months() -> None:
@@ -96,14 +96,14 @@ def test_targets_by_medicine_shows_zero_for_an_empty_split() -> None:
     """A medicine without targets stays in the table with zeros."""
     late = one_series([np.nan] * 12 + [5] * 12)
     table = levels.targets_by_medicine(labelled(late), ["Med A", "Med B"]).set_index("medicine")
-    assert table.loc["Med A", ["train", "val", "test"]].tolist() == [2, 2, 2]
-    assert table.loc["Med B"].sum() == 0
+    assert list(table.loc["Med A", ["train", "val", "test"]]) == [2, 2, 2]
+    assert list(table.loc["Med B", ["train", "val", "test"]]) == [0, 0, 0]
 
 
 def test_median_bins_put_a_median_of_two_in_the_first_bin() -> None:
     """The upper edge of a bin belongs to that bin."""
     bins = levels.median_bins(labelled(one_series([2] * 23 + [4]))).set_index("12-month median")
-    assert bins.loc["up to 2", ["usual", "surge", "months"]].tolist() == [17, 1, 18]
+    assert list(bins.loc["up to 2", ["usual", "surge", "months"]]) == [17, 1, 18]
     assert bins["months"].sum() == 18
 
 

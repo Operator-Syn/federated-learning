@@ -47,6 +47,7 @@ class MLP(Classifier):
     def __init__(
         self, n_inputs: int, hidden: Sequence[int], n_classes: int, dropout: float = 0.0
     ) -> None:
+        """Build the layers."""
         super().__init__()
         widths = [n_inputs, *hidden]
         layers: list[nn.Module] = []

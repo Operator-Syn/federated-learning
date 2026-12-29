@@ -559,6 +559,19 @@ Entries for later milestones are added in the same format when decisions are mad
 - **What the trial cannot show:** intervals. With two seeds some 95% intervals are wider than the scores themselves, and in F-1 they reach below 0 and above 1.
 - **Supporting runs:** `ambagai exp exp1 --set "exp.seeds=[0,1]"` and `ambagai results report --experiment exp1 --set "exp.seeds=[0,1]"` at 97b222d (runs at a48ff0e)
 
+## 2026-12-27: ruff and basedpyright check formatting, docstrings, types and the tests too
+
+- **Date:** 2026-12-27
+- **Decision:** `make check`, and with it every pull request, also stops at untidy formatting (`ruff format --check`), at a missing docstring outside the tests (ruff's D1 rules), at a function without types on its arguments or its return (ANN), at a few needless detours (C4, SIM), and at type errors in `tests/`, on the same level as `src/`. Both versions are fixed in `uv.lock`, so every computer gives the same result.
+- **Not in the plan:** chapter 03 named ruff for linting and formatting, and mypy as an option. ruff's formatting was only a warning, and basedpyright took the place of mypy without a record.
+- **Left out on purpose:** docstrings in tests, where the name says what is checked (about 200 have none); `Any` as a type, for values read from YAML or JSON; formatting of notebooks, which would disturb an open one; and the other rule sets of ruff, which would have changed many files for little.
+- **Two folders were hidden until now:** ruff's settings leave out the top folder `data/`, and the way that was written also hid `src/ambagai/data` and `src/ambagai_eda/data`, without a word. Both are checked now and their findings are repaired. `tests/test_lint_coverage.py` stops at any Python file that ruff or basedpyright leaves out, apart from the frozen scripts in `docs/plan` and `docs/literature/snapshots` and, for basedpyright, the one script in `.agents`.
+- **What it does to prepared data and runs:** any change in `src/ambagai/data` makes the next `ambagai data build` prepare the data again. The tables come out the same to the byte, but runs made before this change count as made with another build of the data. An experiment with only a part of its runs finished then stops with a message and does not mix or repeat them; one whose runs are all finished can still be reported. So a set of runs is finished before this change is pulled, as `docs/run-experiments.md` asks for every pull. A set that was stopped by the pull goes on with the commit before this change and its data built again.
+- **What a groupmate notices:** `make format` tidies everything. The hook at a commit still only warns about formatting, so a commit is never held up by it.
+- **Cost:** `make check` takes about two seconds longer.
+- **Decided by:** Yash (Dec 27: "use ruff llinter basedpywright for consistency and linting"); the choice of rules is an assumption
+- **Supporting runs:** none; no program behaves differently, and the feature and sequence tables built before and after are equal to the byte
+
 ## 2026-12-28: Values that the papers of RBCS-F and E3CS leave open (M5, issues #62 and #63)
 
 - **Date:** 2026-12-28
@@ -571,6 +584,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** all defaults named here, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_selection_published_figures.py`, `tests/test_selection_queues.py`, `tests/test_selection_exchange_time.py`, `tests/test_selection_chances.py`
+
 
 ## 2026-12-28: How RBCS-F and E3CS fit this study (M5, issues #62, #63 and #64)
 
@@ -597,6 +611,19 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_selection_base.py`, `tests/test_selection_aggregators.py`, `tests/test_engine_native.py`; the baseline under S2, seed 0, ends at 7f818f621ce1 on both engines as before
 
+## 2026-12-28: Validation check 4 built (M5, issue #96)
+
+- **Date:** 2026-12-28
+- **Decision:** `ambagai validate check4` plays the simulator's F3AST, RBCS-F and E3CS on made-up stations, without training and without the floor, once with each paper's own clients and settings and once with this study's. Nineteen rules compare them with the papers: the equations in every round, and the published behaviour in the long run. Nineteen broken versions have to be rejected.
+- **Not in the plan:** the plan asked for three behaviours of F3AST and the guarantees of the other two. Added are the comparison of every number in every round with a second writing of the equations, the averaging weights read from the averaged model itself, the study's own settings beside the papers', and the broken versions.
+- **Why:** a mechanism can reach the right long-run rates with a wrong step in between, and a check that accepts everything looks the same as a passed one.
+- **Judged with V = 5 only:** RBCS-F's promise is for endless training. With V = 50 its slowest clients are still below their share after 3,000 rounds, as the paper warns (section 5.2.2, p. 8). The report shows both.
+- **E3CS's shares only from below:** it draws stations one after another, so a station's share of rounds is close to its chance but not equal to it. The chances themselves are tested exactly.
+- **Not tuned:** no record of this study is used. The limits were set before the simulator's own mechanisms were finished, on small versions of them written from the papers, and not changed afterwards.
+- **Assumed:** all limits, until Yash accepts them (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_check4_paper.py`, `tests/test_check4_run.py`, and all rules on the simulator's own mechanisms with seeds 0 to 9
+
 ## 2026-12-28: F3AST and the participation floor are built as Chapter 3 writes them
 
 - **Decision:** F3AST follows Eq 3.7 to 3.11, 3.13 and 3.14. The participation floor follows Eq 3.12 and works around any mechanism. Where the paper by Ribero et al. says something else or leaves a point open, the code follows Chapter 3, and chapter 07 of the plan lists every such point with its page.
@@ -606,3 +633,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** four entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_selection_f3ast.py`, `tests/test_selection_floor.py`, `tests/test_selection_floor_real.py`, `tests/test_engine_run_points.py`
+
+## 2026-12-29: Validation check 3 counts the participation floor again from the records (M5)
+
+- **Decision:** `ambagai validate check3` does ten runs of the adapted mechanism with a floor of 0.10 and works out for every round who was behind the floor and who should have been selected. It takes who was online from the simulator's matrix and who was selected from the round table. The code that does this (`metrics/floor_audit.py`) shares nothing with the floor itself, and what the floor logged is only compared at the end. Every run with a floor also reports `floor_violations` from it, so Experiment 2 is audited run by run.
+- **Why:** a check that believed the floor's own log would pass a floor that is wrong and says it is right. It also has to be able to fail, so 12 records with a mistake put in on purpose are judged every time, from no floor at all to one station forgotten in one round.
+- **Outcome, F3AST under S2, K = 10, seeds 0 to 9:** passed. In 1,500 rounds nobody behind the floor was left out while there was room. In 4 to 8 rounds per run more than 10 stations were behind, which Chapter 3 allows. Between 15.7% and 16.1% of the places went to stations behind the floor.
+- **Still to do:** the check runs with the mechanism that Yash chooses at CP5. Until then it is F3AST.
+- **Assumed:** the two entries of 2026-12-29 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; `tests/test_check3_run.py`, `tests/test_metrics_floor_audit.py`
