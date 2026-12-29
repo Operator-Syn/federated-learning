@@ -13,7 +13,7 @@ station is dropped in step 1, so no engine ever trains it.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -184,6 +184,19 @@ def without_failed(simulation: Simulation, opened: OpenRound, failed: list[int])
     return replace(opened, outcome=outcome)
 
 
+def times_of(stations: Sequence[int], opened: OpenRound) -> dict[int, float]:
+    """Return how long some stations took in a round.
+
+    Args:
+        stations: the stations.
+        opened: the round.
+
+    Returns:
+        d(s, t) by station position.
+    """
+    return {station: float(opened.round_times[station]) for station in stations}
+
+
 def close_round(
     simulation: Simulation,
     opened: OpenRound,
@@ -216,7 +229,9 @@ def close_round(
     # Only usable updates are averaged. With none, the mechanism keeps w(t) (fl.empty_round_policy).
     new_params = selector.aggregate(params, updates.accepted, opened.selected, updates.aggregated)
     # The mechanism learns who answered: a station with a broken update did, a failed one did not.
-    selector.observe(opened.number, opened.selected, opened.returned)
+    selector.observe(
+        opened.number, opened.selected, opened.returned, times_of(opened.returned, opened)
+    )
     state = selector.state_for_log()
     check_weights(state.get("weights", {}), [*updates.rejected, *failed], opened.number)
     record = RoundRecord(

@@ -558,3 +558,11 @@ Entries for later milestones are added in the same format when decisions are mad
 - **The trial:** all 16 runs finished at the first try in 5 minutes 17 seconds, three at a time on 4 cores. No training failed and no station was skipped. The same 16 runs on the native engine end at the same 16 models and validation scores.
 - **What the trial cannot show:** intervals. With two seeds some 95% intervals are wider than the scores themselves, and in F-1 they reach below 0 and above 1.
 - **Supporting runs:** `ambagai exp exp1 --set "exp.seeds=[0,1]"` and `ambagai results report --experiment exp1 --set "exp.seeds=[0,1]"` at 97b222d (runs at a48ff0e)
+
+## 2026-12-28: What every selection mechanism gets from the round loop
+
+- **Decision:** a mechanism is told the median of the station times before round 1 and, after each round, how long every station took that answered. The participation floor sits around the mechanism: it picks first, and the mechanism fills the places that are left, also when there are none. Ties inside the floor have a random stream of their own. Mechanisms whose weights do not add up to 1 share one tested sum, w(t) plus each station's change times its weight.
+- **Why:** F3AST, RBCS-F and E3CS have to fit one interface, so that the round loop, both engines, the logs and the saved points never ask which one runs (chapter 07 has the picture). RBCS-F learns exchange times and weighs them in seconds, which needs the times of the answers. Its paper gives the settings in seconds, so it also needs a unit that turns our times into theirs. The median station time is that unit and nothing else. No mechanism uses the deadline, so it is not passed on. `mechanism_state.parquet` has a column for each value a mechanism can report, RBCS-F's two times included.
+- **Assumed:** the two entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_base.py`, `tests/test_selection_aggregators.py`, `tests/test_engine_native.py`; the baseline under S2, seed 0, ends at 7f818f621ce1 on both engines as before

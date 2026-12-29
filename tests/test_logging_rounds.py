@@ -120,9 +120,15 @@ def test_mechanism_state_has_a_row_for_every_station() -> None:
 
 def test_floor_picks_are_recorded() -> None:
     """The floor's part of the selection (M5) already has its columns."""
-    record = replace(ROUND, state={**ROUND.state, "floor_set_size": 4, "floor_picks": [3, 1]})
+    floor = {"floor_set_size": 4, "floor_picks": [3, 1], "floor_deficit": 1.5}
+    record = replace(ROUND, state={**ROUND.state, **floor})
     row = round_row(record, FACTS, 0.0)
-    assert (row["floor_set_size"], row["floor_picks"]) == (4, [1, 3])
+    assert (row["floor_set_size"], row["floor_picks"], row["floor_deficit"]) == (4, [1, 3], 1.5)
+
+
+def test_a_round_without_a_floor_has_no_deficit() -> None:
+    """Null and not 0, which would read as a floor that nobody was behind."""
+    assert round_row(ROUND, FACTS, 0.0)["floor_deficit"] is None
 
 
 def test_a_round_with_nobody_selected_has_a_round_row_only() -> None:

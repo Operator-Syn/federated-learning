@@ -16,6 +16,7 @@ This package needs NumPy only: no torch and no federated learning framework.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol, TypedDict
@@ -71,6 +72,19 @@ def _check_run_size(k: int, t: int, n_stations: int) -> None:
         raise SelectionError(f"T must be 1 round or more, got {t}")
 
 
+def _check_median_time(median_time: float) -> None:
+    """Check the median station time.
+
+    Args:
+        median_time: the median of d(s).
+
+    Raises:
+        SelectionError: when it is not a finite number above 0.
+    """
+    if not (math.isfinite(median_time) and median_time > 0):
+        raise SelectionError(f"the median station time must be a number above 0, got {median_time}")
+
+
 @dataclass(frozen=True)
 class RunContext:
     """What a mechanism may know before round 1. The same object holds for the whole run.
@@ -80,6 +94,9 @@ class RunContext:
         K: stations selected per round (``fl.K``).
         T: rounds in the run (``fl.T``).
         streams: the run's named random streams (:mod:`ambagai.engine.seeds`).
+        median_time: the median of the station times d(s) (Eq 3.15), in the time units of
+            ``timing``. It is only a unit: RBCS-F measures times in it, because its paper's settings
+            are in seconds. It says nothing about any single station.
 
     Raises:
         SelectionError: when a value cannot belong to a run.
@@ -89,11 +106,13 @@ class RunContext:
     K: int
     T: int
     streams: SeedStreams
+    median_time: float
 
     def __post_init__(self) -> None:
         """Check the values, so a mechanism can use them without checking again."""
         _check_training_rows(self.n_train)
         _check_run_size(self.K, self.T, self.n_stations)
+        _check_median_time(self.median_time)
 
     @property
     def n_stations(self) -> int:
@@ -114,9 +133,14 @@ class SelectorState(TypedDict, total=False):
         queue: virtual queue length, one number per station (RBCS-F).
         probability: selection probability, one number per station (E3CS).
         score: selection score, one number per station, NaN for a station that was not scored.
+        time_expected: exchange time the mechanism expects, one number per station (RBCS-F).
+        time_lowest: lowest exchange time it still thinks possible, the value its choice uses, one
+            number per station (RBCS-F).
         h_r: selection variance H(r), Eq 3.8 (F3AST).
         floor_set_size: how many stations were behind the floor, the size of F(t).
         floor_picks: stations taken through the floor.
+        floor_deficit: how many selections the station furthest behind is short of rho * t, over all
+            stations, online or not. 0 when none is behind.
     """
 
     weights: Mapping[int, float]
@@ -124,9 +148,12 @@ class SelectorState(TypedDict, total=False):
     queue: np.ndarray
     probability: np.ndarray
     score: np.ndarray
+    time_expected: np.ndarray
+    time_lowest: np.ndarray
     h_r: float
     floor_set_size: int
     floor_picks: Sequence[int]
+    floor_deficit: float
 
 
 class Selector(Protocol):
@@ -154,13 +181,18 @@ class Selector(Protocol):
         counts: np.ndarray,
         rng: np.random.Generator,
     ) -> list[int]:
-        """Return S(t): min(k, number of candidates) different stations out of ``candidates``.
+        """Return min(k, number of candidates) different stations out of ``candidates``.
+
+        It is called exactly once in every round. Around a mechanism with a participation floor, the
+        floor picks its stations first. The mechanism then gets the candidates without them and the
+        number of places that are left, which can be 0: it returns an empty list and still works
+        out what ``state_for_log`` reports about the round.
 
         Args:
             t: the round, from 1.
             candidates: the stations the mechanism's own rule may choose from.
-            checked_in: V(t). The floor always chooses from these (Eq 3.12).
-            k: how many stations to select.
+            checked_in: V(t), floor picks included. The floor chooses from these (Eq 3.12).
+            k: how many stations to select, 0 or more.
             counts: c(s, t), rounds each station was selected in before round t.
             rng: the mechanism's random stream.
         """
@@ -173,11 +205,29 @@ class Selector(Protocol):
         selected: Sequence[int],
         returned: Sequence[int],
     ) -> Params:
-        """Return w(t + 1) from w(t) and the returned models; w(t) itself when none returned."""
+        """Return w(t + 1) from w(t) and the returned models; w(t) itself when none returned.
+
+        ``selected`` is all of S(t): the floor picks count like the mechanism's own choices, and get
+        the mechanism's own weights (Ch3 3.4.5).
+        """
         ...
 
-    def observe(self, t: int, selected: Sequence[int], returned: Sequence[int]) -> None:
-        """Learn from the finished round, for example F3AST's rate update (Eq 3.10)."""
+    def observe(
+        self,
+        t: int,
+        selected: Sequence[int],
+        returned: Sequence[int],
+        times: Mapping[int, float],
+    ) -> None:
+        """Learn from the finished round, for example F3AST's rate update (Eq 3.10).
+
+        Args:
+            t: the round.
+            selected: all of S(t), floor picks included.
+            returned: the stations that answered.
+            times: d(s, t) of every station in ``returned`` and of no other one: the server never
+                learns how long a station would have taken that did not answer.
+        """
         ...
 
     def state_for_log(self) -> SelectorState:
