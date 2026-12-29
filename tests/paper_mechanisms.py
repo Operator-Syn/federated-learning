@@ -23,18 +23,7 @@ from ambagai.selection.queues import choose_stations, grow_queues
 _CONTEXT = np.array([1.0, 0.0, 1.0])
 
 
-class NothingToSave:
-    """The two steps of a stopped run, which the check never makes."""
-
-    def state_to_save(self) -> dict[str, np.ndarray]:
-        """Save nothing."""
-        return {}
-
-    def restore(self, state: Mapping[str, np.ndarray]) -> None:
-        """Stay as it is."""
-
-
-class PaperF3AST(NothingToSave):
+class PaperF3AST:
     """F3AST: the highest share / rate first, weights share / rate."""
 
     name = "f3ast"
@@ -90,8 +79,16 @@ class PaperF3AST(NothingToSave):
         """Report the rate the round used."""
         return {"rate": self.used}
 
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """Save the rates."""
+        return {"rate": self.rate.copy()}
 
-class PaperRBCSF(NothingToSave):
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Go on with saved rates."""
+        self.rate = state["rate"].copy()
+
+
+class PaperRBCSF:
     """RBCS-F: long queues first, unless that makes a slow round."""
 
     name = "rbcs_f"
@@ -150,8 +147,18 @@ class PaperRBCSF(NothingToSave):
         """Report the queue the round used."""
         return {"queue": self.used}
 
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """Save the queues and what was learned about the times."""
+        tables, sums = self.learned.tables.copy(), self.learned.sums.copy()
+        return {"queue": self.queue.copy(), "tables": tables, "sums": sums}
 
-class PaperE3CS(NothingToSave):
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Go on with saved queues and times."""
+        self.queue = state["queue"].copy()
+        self.learned.tables, self.learned.sums = state["tables"].copy(), state["sums"].copy()
+
+
+class PaperE3CS:
     """E3CS: a minimum chance and a share by weight; the weight grows with every success."""
 
     name = "e3cs"
@@ -207,6 +214,14 @@ class PaperE3CS(NothingToSave):
     def state_for_log(self) -> SelectorState:
         """Report the chances the round used."""
         return {"probability": self.chances.values}
+
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """Save the weights."""
+        return {"log_weights": self.log_weights.copy()}
+
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Go on with saved weights."""
+        self.log_weights = state["log_weights"].copy()
 
 
 @contextmanager
