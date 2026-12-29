@@ -66,7 +66,9 @@ r(s, t + 1) = (1 - beta) * r(s, t) + beta * 1[s in S(t)]
 ```
 
 Keep (1 - beta) of the old rate and add beta if the station was selected this round (add 0 otherwise).
-`ASSUMPTION` to confirm against the paper: the indicator is "selected", as Ch3 writes, not "returned".
+Checked against the paper: it counts "selected" too (Eq 5 and line 5 of Algorithm 1, page 5). There every selected
+client returns, so the paper does not say what happens to one that fails. Here it still counts as selected, as Ch3
+writes.
 
 Aggregation (Eq 3.11):
 
@@ -88,14 +90,60 @@ Every station starts at K divided by 47 (about 0.213 for K = 10), and the rate s
 
 Order inside a round: floor and selection use r(s, t); aggregation uses r(s, t); then r is updated.
 
-Log per round: r(s, t) for all 47, H(r), the score of each selected station, and the sum of p/r weights
-(F3AST weights are not normalized; a large sum is a warning sign worth plotting). `ASSUMPTION`: no weight
-clipping (`selection.f3ast.weight_clip: null`).
+Log per round: r(s, t) for all 47, H(r), the score of every checked-in station, and the sum of p/r weights
+(F3AST weights are not normalized; a large sum is a warning sign worth plotting). There is no weight clipping
+(`selection.f3ast.weight_clip: null`), neither in Ch3 nor in the paper. Another value stops the run with a message.
+
+One round of F3AST, with the floor in front of it:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    rates[("Rates r(s, t)<br/>round 1: K / 47")] --> score["Score of every checked-in station<br/>p x p / (r x r), Eq 3.9"]
+    floor["Participation floor, Eq 3.12<br/>stations behind go first"] --> chosen["S(t), K stations"]
+    score -->|"highest scores fill<br/>the places left"| chosen
+    chosen --> train["Stations train and return"]
+    train --> average["Add each change times p / r<br/>Eq 3.11"]
+    rates -->|"the same rates"| average
+    chosen --> update["Rates move by 1 / T<br/>Eq 3.10, 3.14"]
+    update -->|"next round"| rates
+    average --> model(["w(t + 1)"])
+```
+
+### Where Chapter 3 and the paper differ
+
+The code follows Chapter 3. Pages are those of Ribero et al. in `docs/federated-learning/selection-and-inclusion/pdf/`.
+
+| Point | Paper | Chapter 3 and the code |
+|---|---|---|
+| Rate that weighs an update | Not the same everywhere: Algorithm 1 moves the rate in line 5 and divides by the moved one in line 9; the text and Eq 5 write the moved rate as r(t + 1) and divide by r(t) (page 5) | r(s, t), the rate before the move (Eq 3.11), like the paper's text |
+| Starting rate | any value ("arbitrarily", Algorithm 1, line 1) | K / 47 (Eq 3.13) |
+| Rate step | of the order of 1 / T; 0.001 in all experiments, which had 500 or 1,000 rounds (page 17) | exactly 1 / T (Eq 3.14) |
+| Selection variance | two forms (Eq 3, page 4): p / r when clients tend to be online together, p x p / r otherwise | p x p / r (Eq 3.8), because the scenarios draw each station on its own |
+| Clients per round | up to K(t), which may change | the same K in every round |
+| Clients that fail | none: every selected client returns | a failed station counts as selected and has no weight |
+| Equal scores | open | station order (`ASSUMPTION`) |
+
+The first point is small. For a selected station with r = 0.2128 and T = 150 the moved rate is
+0.2128 x 149 / 150 + 1 / 150 = 0.2181, so its weight would be 2.4% smaller.
+
+### How large a weight can get
+
+The weight p / r grows while a station is not selected. How far is limited by the length of the run: a station that is
+never selected keeps 149 / 150 of its rate in every round, and
+
+```
+r(s, 150) = (K / 47) x (1 - 1 / T)^(T - 1)
+```
+
+With K = 10 and T = 150 that is 0.2128 x 0.369 = 0.0785. Its weight is then 0.2128 / 0.0785 = 2.71 times what it was
+in round 1, and never more, however long the station was offline. This holds because the rate step is 1 / T. The event
+`f3ast_started` logs the largest weight that is possible in the run.
 
 ## Participation floor (Ch3 3.4.5, Eq 3.12), `selection/floor.py`
 
 ```
-F(t) = { s in candidates(t) : c(s, t) < rho * t }
+F(t) = { s in V(t) : c(s, t) < rho * t }
 ```
 
 A checked-in station is a floor station when its selection count so far is less than rho times the round
@@ -116,6 +164,34 @@ S(t) = floor_picks + rest
 Floor stations take up to K places, the mechanism's own rule fills the remaining places, and model updates
 are combined with the mechanism's own weights. rho = 0 must give exactly the inner mechanism's selection
 (same RNG consumption included).
+
+What a mechanism inside the floor can count on, every round:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart LR
+    loop["Round loop<br/>V(t), counts, K"] --> floor["Floor picks the stations<br/>furthest behind, up to K"]
+    ties[("Stream floor_ties")] -.->|"order of equal counts"| floor
+    floor -->|"candidates without the picks,<br/>places left (can be 0)"| inner["Mechanism's own rule"]
+    own[("Stream mechanism_select")] -.->|"its own draws"| inner
+    floor --> all["S(t) = the picks and<br/>the mechanism's choice"]
+    inner --> all
+    all -->|"all of S(t)"| learn["aggregate, then observe"]
+```
+
+- `select` is called exactly once per round, also when the floor has filled every place. k is then 0, the mechanism
+  returns an empty list and still works out what it logs about the round.
+- `aggregate` and `observe` get all of S(t). A floor pick is weighted and counted like the mechanism's own choice.
+- `observe` also gets d(s, t) of every station that answered, because the server sees when an answer
+  arrives. It gets no time of a station that did not answer. RBCS-F learns its exchange times this way.
+- `reset` gets the median of the 47 station times d(s). It is only a unit: RBCS-F's paper gives its settings in seconds,
+  and dividing by the median makes them fit our times. It names no station, and the deadline D is not passed on.
+- A mechanism whose weights need not add up to 1 averages with `add_weighted_changes`: w(t) plus every returned station's
+  change times its weight. A station that failed or was rejected has neither a model nor a weight there.
+- The floor breaks ties with its own stream, `floor_ties`, so it never moves the mechanism's own draws.
+- `metrics/floor_audit.py` works F(t) out a second time from who was online and who was selected, without using the
+  floor's code or its log. Every run with a floor reports the result as `floor_violations`, and validation check 3 judges
+  by it ([11](11-experiments.md#how-check-3-decides)).
 
 Behaviour notes for tests and the write-up:
 
@@ -143,9 +219,11 @@ Z(s, t + 1) = max( Z(s, t) + target_rate(s) - 1[s in S(t)], 0 )
 Each round the queue grows by the station's target selection rate and drops by 1 when it is selected,
 never going below 0, so a station that keeps missing selection builds up a large queue.
 
-TODO from the paper: the selection objective (queue against estimated exchange time), the trade-off
-weight, the bandit estimator of exchange time and its exploration setting, the target rate, and its
-aggregation weights. Record each value and its page in `docs/mechanism_review.md`.
+The paper confirms this form (Eq 6, p. 4). The selection objective, the trade-off weight, the estimator of the
+exchange time with its exploration setting and the averaging weights are in `docs/mechanism_review.md`
+("Specification of RBCS-F"), each with its page. The queues and the choice are in `selection/queues.py` and the
+estimator in `selection/exchange_time.py`. The target rate is 0.75 x K / 47, and the median station time of a run
+counts as 4.6 of the paper's seconds, so that the paper's V keeps its meaning.
 
 ## E3CS (T. Huang et al., 2022), `selection/e3cs.py`
 
@@ -156,19 +234,27 @@ the floor acts on actual selection counts alongside the minimum probability.
 Aggregation replacement rule:
 
 ```
-w(t + 1) = sum over s in S(t) of weight(s) * v(s, t),   v(s, t) = w(s, t) if s returned, else w(t)
+w(t + 1) = sum over all 47 stations of share(s) * v(s, t),   share(s) = n(s) / (sum of n over all 47 stations)
+v(s, t) = w(s, t) if s was selected and returned, else w(t)
 ```
 
-Every selected station contributes; a station that failed contributes the current global model in place
-of its update.
+Corrected on Dec 28: this sum ran over the selected stations only, and the paper (Eq 5, p. 6) sums over all
+clients. A station that was not selected or failed contributes the current global model, so the same rule reads
+
+```
+w(t + 1) = w(t) + sum over the returned stations of share(s) * (w(s, t) - w(t))
+```
+
+With 10 of 47 equally large stations returning, the shares add up to 10 / 47 = 0.21. E3CS therefore moves the
+model about a fifth as far per round as the baseline, whatever stations it selects.
 
 A station whose update the round loop rejected (a NaN or infinite value, chapter 09) is handled like one that
 failed: `aggregate` gets it neither in `updates` nor in `returned`. It must not appear in the `weights` that
 `state_for_log` reports, because the loop stops when a rejected station has an averaging weight. So report
 weights only for the stations in `returned`, and count the share of the failed ones as weight on w(t).
 
-TODO from the paper: the probability update (exponential weights), the fairness quota or minimum
-probability, the learning rate, how K stations are drawn from the probabilities, and the weights.
+The update of the chances (exponential weights), the minimum chance, the learning rate and how K stations are drawn
+are in `docs/mechanism_review.md` ("Specification of E3CS"), each with its page, and in `selection/chances.py`.
 
 Floor under E3CS (Ch3 3.4.5, Eq 3.12, fixed Dec 25): E3CS, as published, does not see availability, so
 its own rule still draws from all 47 stations (`e3cs.sees_availability = False`). The floor does not
@@ -177,6 +263,21 @@ change with the mechanism: it always takes its floor stations from the checked-i
 does not, picks the behind stations that checked in, and E3CS fills the remaining places from all 47.
 `candidates = all` stays only as an alternative for Q5.
 
+A floor pick has a chance of 1 and keeps its E3CS weight. The published rule runs on the places and stations that
+are left, with a minimum chance of 0.5 x places left / stations left. With 7 places and 44 stations left that is
+0.5 x 7 / 44 = 0.080. The paper has no floor, so this rule is an `ASSUMPTION` (`docs/mechanism_review.md`).
+
+## What every mechanism saves
+
+A run that was stopped goes on from a saved point (chapter 09), and a mechanism that learns has to go on with what it
+had learned. `state_to_save` returns everything that `select`, `aggregate` or `observe` of a later round reads and that
+`reset` does not set: F3AST's rates, RBCS-F's queues and bandit estimates, E3CS's weights. `restore` gets the same
+arrays back after `reset`. The baseline learns nothing and returns an empty dict. The floor passes both on to the
+mechanism inside it. The selection counts and the random stream are not part of it, because the round loop saves them.
+
+`tests/test_engine_run_points.py` stops and continues a run of every mechanism in the registry and compares it with one
+that was never stopped. It skips a mechanism that is not built, so a new one is tested from its first day.
+
 ## Registry and config
 
 ```yaml
@@ -184,8 +285,11 @@ selection:
   mechanism: f3ast            # baseline_fedavg | f3ast | rbcs_f | e3cs
   floor: {rho: 0.10, tie_break: random, candidates: checked_in}   # checked_in for every mechanism (Eq 3.12)
   f3ast: {beta: auto, r0: auto, weight_clip: null}   # auto = 1/T and K/47
-  rbcs_f: {target_rate: null, tradeoff: null, bandit: {}}   # fill from paper
-  e3cs: {min_prob: null, lr: null, sees_availability: false}  # fill from paper
+  rbcs_f:
+    target_rate: null         # null = 0.75 x K / 47
+    tradeoff: 5.0             # V
+    bandit: {ridge: 1.0, exploration: 0.1, seconds_per_median: 4.6}
+  e3cs: {min_prob: null, lr: 0.5, sees_availability: false}   # min_prob null = 0.5 x K / 47
 ```
 
 The baseline never gets a floor (`rho` is ignored when `mechanism = baseline_fedavg`; assert this).
@@ -197,5 +301,7 @@ The baseline never gets a floor (`rho` is ignored when `mechanism = baseline_fed
 - F3AST: rates start at K/47; Eq 3.10 on a hand example; selection equals top-K score on a hand example;
   Eq 3.11 on a hand example; selects only from V(t).
 - Floor: rho = 0 equals the inner mechanism; guarantees (a), (b), (c) above on synthetic availability;
-  regression against `data-check/scripts/floor_sim.py` outputs on the real shares and tiers.
+  regression against `reference/data-check-scripts/floor_sim.py`, the simulation behind Ch3. The test runs that script's
+  own function on made-up stations and compares selections, rates and the floor's share. The same comparison on the
+  real shares and tiers (`tests/test_selection_floor_real.py`) needs the prepared data and is skipped without it.
 - Every selector returns min(K, |candidates|) stations, no duplicates, deterministic for a fixed stream.

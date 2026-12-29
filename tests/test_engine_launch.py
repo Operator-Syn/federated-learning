@@ -50,7 +50,7 @@ def test_the_command_writes_the_run_where_the_plan_says(run_command, tmp_path: P
     ("overrides", "status", "needle"),
     [
         (("engine.name=nvflare",), 1, "engine.name=native"),
-        ((NATIVE, "selection.mechanism=e3cs"), 1, "e3cs"),
+        ((NATIVE, "selection.e3cs.min_prob=0.5"), 2, "cannot all have that chance"),
         ((NATIVE, "availability.scenario=S4"), 2, "S4_low_tier_p"),
         ((NATIVE, "timing.sigma=2000"), 2, "timing.sigma"),
         ((NATIVE, "labels.upper_ratio=1.3"), 3, "ambagai data build"),

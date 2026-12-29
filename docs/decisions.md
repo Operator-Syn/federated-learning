@@ -408,6 +408,21 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
 - **Supporting runs:** `tests/test_checkpoint_point_file.py`, `tests/test_training_saved_state.py`, `tests/test_engine_station_points.py`, and a worker process that is killed on purpose in `tests/test_engine_flower_processes.py`
 
+## 2026-12-27: A run that was stopped goes on from its last saved round
+
+- **Date:** 2026-12-27
+- **Decision:** A run saves a point every 10 rounds, after the last round, and when it is stopped in good order. The same command goes on from there, with `ambagai run` and `ambagai exp`, on both engines. Before, a run that was in the middle started again from round 1.
+- **Not in the plan:** the plan has no saved points, and Chapter 3 does not mention them. No method and no result changes.
+- **Exact:** the tables, the summary and the final model are the same bytes as without a stop. A run on the real data (baseline, S2, seed 0, 150 rounds) that was killed at round 80 ended at the same model `7f818f621ce1` as one without a stop, on both engines.
+- **Safe:** a point is refused when it is damaged, or when the settings, the seed, the data, the code, the package versions or the processor are not the same. The run then uses the point before it, or starts from round 1, and the log says why. So pulling new code in the middle of an experiment costs the runs that were going their finished rounds. Finished runs still count, also the ones made before this change: 8 runs from commit `f2902cd` were kept as they were, and only 4 stopped ones were played.
+- **On record:** `continued` in `provenance.json`, and the events `point_saved`, `run_continued`, `point_refused` and `point_not_saved`. A finished run has no saved points left.
+- **To trace it:** the diagrams of a station and of a run, and the table from each step to its code, log event and test, are in `docs/plan/09-fl-engine.md` ("Saved points of a station" and "Saved points of a run")
+- **For the mechanisms of M5:** each one has to say what it has learned (`state_to_save`, `restore`; `docs/plan/07-selection-and-aggregation.md`). A test stops and continues every mechanism as soon as it is built.
+- **Stopping:** a second Ctrl+C no longer cuts the clean-up of a Flower run short, and a stop signal to the whole terminal no longer ends Ray before the run. Both could leave temporary folders, and the second one a log without a reason. A closed terminal now ends every command like the stop signal, with status 129 (Dec 28). Before, it ended Python at once: no reason in the log, the last rounds not saved, and temporary folders left. A command started with `nohup` still goes on.
+- **Assumed:** 10 rounds (`log.save_every`), because 15 points cost 0.18 seconds in a run of 24 to 39 seconds (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
+- **Supporting runs:** `tests/test_engine_run_points.py` (a stop in every round and at every step after the last one, during the writing of a point, again and again, and with the power cut), and in `tests/test_engine_flower_processes.py` four Flower runs side by side that are stopped and go on together, and one whose terminal is closed; `tests/test_stop_signal.py`
+
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
 - **Date:** 2026-12-27
@@ -556,3 +571,75 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Cost:** `make check` takes about two seconds longer.
 - **Decided by:** Yash (Dec 27: "use ruff llinter basedpywright for consistency and linting"); the choice of rules is an assumption
 - **Supporting runs:** none; no program behaves differently, and the feature and sequence tables built before and after are equal to the byte
+
+## 2026-12-28: Values that the papers of RBCS-F and E3CS leave open (M5, issues #62 and #63)
+
+- **Date:** 2026-12-28
+- **Decision:** `docs/mechanism_review.md` now has every rule, value and starting state of RBCS-F and E3CS with its page. Where a paper gives several values or none, a default is chosen and marked: V = 5 for RBCS-F, a minimum chance of half an equal share (0.5 x K / 47) for E3CS, a random order for equal queues, and FedAvg's weights for RBCS-F.
+- **Not in the plan:** plan chapter 07 left these values to be taken from the papers, and the papers do not settle all of them.
+- **Why:** V = 5 is the fairest of the values the paper tries, and there a smaller V ended at a higher accuracy (p. 12). Half an equal share did best on uneven data in the E3CS paper (p. 13 and 14) and is the 0.10 that Ch3 3.5 quotes from it.
+- **Not tuned:** no value was chosen by looking at this study's records.
+- **Checked against the papers:** with the papers' own simulated clients, the queues of RBCS-F level off where its Fig. 2 (p. 9) shows it, and the share of successes under E3CS is the one in its Fig. 4 (p. 12).
+- **Settled in the next entry:** the averaging of E3CS, how it treats stations picked by the floor, and the target rate and unit of time of RBCS-F.
+- **Assumed:** all defaults named here, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_published_figures.py`, `tests/test_selection_queues.py`, `tests/test_selection_exchange_time.py`, `tests/test_selection_chances.py`
+
+
+## 2026-12-28: How RBCS-F and E3CS fit this study (M5, issues #62, #63 and #64)
+
+- **Date:** 2026-12-28
+- **Decision, RBCS-F:** the target rate is 0.75 x K / 47, and the median station time of a run counts as 4.6 seconds. V = 5, alpha = 0.1 and lambda = 1 are the paper's, and the updates are averaged with FedAvg's weights (Ch3 Eq 3.6).
+- **Decision, E3CS:** a returned update counts with its station's share of the training rows of all 47 stations, and the current global model stands in for everyone else, as in the paper (Eq 5, p. 6; Algorithm 1, line 9, p. 9).
+- **Decision, E3CS with the floor:** the floor's picks go first, have a chance of 1 and keep their weight. The published rule runs on the places and stations left: the minimum chance is 0.5 x places left / stations left, and the weight update uses the same two numbers. With no places left nothing is drawn and no weight changes.
+- **Not in the plan:** plan chapter 07 averaged E3CS's updates over the selected stations only. That was a mistake and is corrected there. The papers have no floor, and RBCS-F's paper has times in seconds, 40 clients and no text about averaging weights.
+- **Why the target rate:** the paper's 0.15 is 0.75 of its equal share of 8 / 40. With K = 5 an equal share is 5 / 47 = 0.106, so a fixed 0.15 could not be reached and the queues would grow for ever.
+- **Why 4.6 seconds:** V weighs time against queue length. In the paper's setup (p. 9) the four classes of clients need about 2.4, 3.7, 5.6 and 11.4 seconds, so the median client needs 4.6. Our times have no unit, so the median is used to set one. It is the same number for all stations and all rounds and tells RBCS-F nothing about a single station.
+- **Why the weight update follows the places left:** with one place and 38 stations left, the step for ten places would multiply a weight by 7.5 after one success, against 1.28 without a floor.
+- **What follows for the comparison:** with 10 of 47 equally large stations returning, E3CS moves the model 10 / 47 = 0.21 of the way that the baseline does. It learns more slowly per round because of its averaging, whatever stations it selects.
+- **Run ids:** the new settings count only in runs of the mechanism they belong to. The finished runs keep their ids.
+- **Not tuned:** no value was chosen by looking at an accuracy.
+- **Assumed:** all of this, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_rbcs_f.py`, `tests/test_selection_e3cs.py`, `tests/test_selection_published_figures.py`, `tests/test_config_mechanisms.py`
+
+## 2026-12-28: What every selection mechanism gets from the round loop
+
+- **Decision:** a mechanism is told the median of the station times before round 1 and, after each round, how long every station took that answered. The participation floor sits around the mechanism: it picks first, and the mechanism fills the places that are left, also when there are none. Ties inside the floor have a random stream of their own. Mechanisms whose weights do not add up to 1 share one tested sum, w(t) plus each station's change times its weight.
+- **Why:** F3AST, RBCS-F and E3CS have to fit one interface, so that the round loop, both engines, the logs and the saved points never ask which one runs (chapter 07 has the picture). RBCS-F learns exchange times and weighs them in seconds, which needs the times of the answers. Its paper gives the settings in seconds, so it also needs a unit that turns our times into theirs. The median station time is that unit and nothing else. No mechanism uses the deadline, so it is not passed on. `mechanism_state.parquet` has a column for each value a mechanism can report, RBCS-F's two times included.
+- **Assumed:** the two entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_base.py`, `tests/test_selection_aggregators.py`, `tests/test_engine_native.py`; the baseline under S2, seed 0, ends at 7f818f621ce1 on both engines as before
+
+## 2026-12-28: Validation check 4 built (M5, issue #96)
+
+- **Date:** 2026-12-28
+- **Decision:** `ambagai validate check4` plays the simulator's F3AST, RBCS-F and E3CS on made-up stations, without training and without the floor, once with each paper's own clients and settings and once with this study's. Nineteen rules compare them with the papers: the equations in every round, and the published behaviour in the long run. Nineteen broken versions have to be rejected.
+- **Not in the plan:** the plan asked for three behaviours of F3AST and the guarantees of the other two. Added are the comparison of every number in every round with a second writing of the equations, the averaging weights read from the averaged model itself, the study's own settings beside the papers', and the broken versions.
+- **Why:** a mechanism can reach the right long-run rates with a wrong step in between, and a check that accepts everything looks the same as a passed one.
+- **Judged with V = 5 only:** RBCS-F's promise is for endless training. With V = 50 its slowest clients are still below their share after 3,000 rounds, as the paper warns (section 5.2.2, p. 8). The report shows both.
+- **E3CS's shares only from below:** it draws stations one after another, so a station's share of rounds is close to its chance but not equal to it. The chances themselves are tested exactly.
+- **Not tuned:** no record of this study is used. The limits were set before the simulator's own mechanisms were finished, on small versions of them written from the papers, and not changed afterwards.
+- **Assumed:** all limits, until Yash accepts them (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_check4_paper.py`, `tests/test_check4_run.py`, and all rules on the simulator's own mechanisms with seeds 0 to 9
+
+## 2026-12-28: F3AST and the participation floor are built as Chapter 3 writes them
+
+- **Decision:** F3AST follows Eq 3.7 to 3.11, 3.13 and 3.14. The participation floor follows Eq 3.12 and works around any mechanism. Where the paper by Ribero et al. says something else or leaves a point open, the code follows Chapter 3, and chapter 07 of the plan lists every such point with its page.
+- **Why:** the thesis is the source of truth. The plan had one point to confirm: the rate of F3AST counts selections and not returned updates, and the paper does the same (Eq 5, page 5).
+- **Checked:** every equation on a hand example; the three guarantees of 3.4.5 on made-up availability; a floor of 0 gives the published mechanism with the same random draws; and the older simulation behind Chapter 3 (`floor_sim.py`), which shares no code with this one, gives the same selections, rates and share of floor places, on made-up stations and on the 47 real ones.
+- **Not built:** a limit on F3AST's averaging weights. Neither Chapter 3 nor the paper has one. With a rate step of 1 / T a weight can grow to at most 2.71 times its starting value in 150 rounds.
+- **Assumed:** four entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_f3ast.py`, `tests/test_selection_floor.py`, `tests/test_selection_floor_real.py`, `tests/test_engine_run_points.py`
+
+## 2026-12-29: Validation check 3 counts the participation floor again from the records (M5)
+
+- **Decision:** `ambagai validate check3` does ten runs of the adapted mechanism with a floor of 0.10 and works out for every round who was behind the floor and who should have been selected. It takes who was online from the simulator's matrix and who was selected from the round table. The code that does this (`metrics/floor_audit.py`) shares nothing with the floor itself, and what the floor logged is only compared at the end. Every run with a floor also reports `floor_violations` from it, so Experiment 2 is audited run by run.
+- **Why:** a check that believed the floor's own log would pass a floor that is wrong and says it is right. It also has to be able to fail, so 12 records with a mistake put in on purpose are judged every time, from no floor at all to one station forgotten in one round.
+- **Outcome, F3AST under S2, K = 10, seeds 0 to 9:** passed. In 1,500 rounds nobody behind the floor was left out while there was room. In 4 to 8 rounds per run more than 10 stations were behind, which Chapter 3 allows. Between 15.7% and 16.1% of the places went to stations behind the floor.
+- **Still to do:** the check runs with the mechanism that Yash chooses at CP5. Until then it is F3AST.
+- **Assumed:** the two entries of 2026-12-29 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; `tests/test_check3_run.py`, `tests/test_metrics_floor_audit.py`

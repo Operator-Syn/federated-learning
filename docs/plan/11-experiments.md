@@ -21,7 +21,8 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 ```
 
 - **Stopping:** the same command goes on where it was, after Ctrl+C, a crash or a power cut. A finished run is
-  never repeated, and two of the same command cannot run at once.
+  never repeated, a run that was in the middle goes on from its last saved point (chapter 09, "Saved points of a run"),
+  and two of the same command cannot run at once.
 - **What counts as finished:** a run folder without the prefix `unfinished_`, whose files can all be read and fit each
   other, whose config hash is the job's, and which used the prepared data that is there now. The hashes of the saved
   settings and of the final model are worked out again. The rounds, the stations online, the stations that
@@ -29,7 +30,7 @@ uv run ambagai exp tuning --freeze      # also fix what it chose in configs/base
 - **A damaged folder** is renamed to `damaged_seed_<k>_<n>` and its run is repeated. So is a run that
   went on without a station after errors (`skipped_station_seed_<k>_<n>`). The log names the damaged file.
 - **Other data:** a run made with another build of the data stops the plan. Whether to keep it is a decision for a person.
-- **A run that fails** gets one more try after the others. If it fails again, the experiment is not concluded:
+- **A run that fails** gets one more try after the others, which goes on from the last saved point. If it fails again, the experiment is not concluded:
   no table is written and the message names the run. Five failures in a row stop the plan at once.
 - **How many at once:** as many as the real cores less one and the free memory allow, 2.2 GB for a run on Flower and 1 GB on
   native. Each gets one worker (`engine.workers`). Measured on 4 cores with Flower: four runs take 62 seconds side by side with one
@@ -85,16 +86,58 @@ Ch3 names two pilots, and they are run at different points.
 |---|---|---|---|
 | 1 | Federated training under S0 with all 47 stations selected every round (baseline, K = 47) vs centralized training, same model, pooled training records | Final overall validation BA within 0.05 of the centralized run after equally many training steps (mean over seeds). The first wording let the centralized model train for equally many passes, 300, after which it has overfitted; that comparison is shown beside it (Yash, Dec 27; chapter 15). All 47 stations averaged in every round. With one step per station the averaged model equals the pooled one up to rounding, and three wrong averages do not. Larger gaps are explained in the report | `check1.md`, `check1.csv`, `check1_curves.csv`, `check1.png`, `check1_training.png`, `check1.meta.json` in `results/validation/` |
 | 2 | Observed availability rate per station vs assigned probability, every scenario | Over 10,000 independent rounds (190,000 under S3): every station within 3.9 standard errors of its assigned p; tier averages within 0.01; mean outage length per tier within 10% of L; the spread of the number of stations online within 5% of that of independent stations; every generator that is wrong on purpose rejected. The first wording, a 99% binomial interval per station, rejects correct code and is shown beside it (chapter 15) | `check2.md`, `check2.csv`, `check2.png` in `results/validation/` |
-| 3 | Floor rule in the adapted mechanism's selection records | Zero rounds where a checked-in station with c < rho t was left out while the floor set had at most K members; report rounds with more than K behind and the floor slot share | `check3.md` |
-| 4 | Mechanism behaves as its reference study describes, under controlled conditions | F3AST: with rho = 0, the rate estimates track realized selection frequencies, low-rate stations get larger aggregation weights, and the toy setting from Ribero et al. (2023) shows the expected pattern (transcribe the setting from the paper); RBCS-F and E3CS: their published guarantees (queue-backed long-term rate, minimum probability) hold on synthetic availability | `check4.md` |
+| 3 | Floor rule in the adapted mechanism's selection records | Worked out again from `rounds.parquet` and `availability.npy`, in every round of every seed: zero rounds where a checked-in station with c < rho t was left out while the floor set had at most K members; with more than K behind, the K furthest behind are selected; the round table lists who was really online; K stations per round; the floor's own log says the same. Every floor that is wrong on purpose rejected. Reported and not judged: rounds with more than K behind and the floor slot share | `check3.md`, `check3.csv`, `check3.png`, `check3.meta.json` in `results/validation/` |
+| 4 | Mechanism behaves as its reference study describes, under controlled conditions | F3AST: with rho = 0, the rate estimates track realized selection frequencies, low-rate stations get larger aggregation weights, and the toy setting from Ribero et al. (2023) shows the expected pattern (transcribe the setting from the paper); RBCS-F and E3CS: their published guarantees (queue-backed long-term rate, minimum probability) hold on synthetic availability. Nineteen rules in all, and 19 broken versions that have to be rejected; see "Check 4 in detail" | `check4.md`, `check4.csv`, `check4.png` in `results/validation/` |
 
 These checks confirm the implementation, not the real stations' computing and connectivity (Ch3 3.5.5).
 
-**Running checks 1 and 2.** Both need `ambagai data build` once. From the repository folder:
+### How check 3 decides
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    RUNS(["10 runs with a floor<br/>runs/validation_check3/"])
+    ONLINE["Who was online<br/>availability.npy"]
+    CHOSEN["Who was selected<br/>rounds.parquet"]
+    AGAIN["Count again who was behind<br/>metrics/floor_audit.py"]
+    WRONG["12 records with a mistake<br/>put in on purpose<br/>experiments/check3/wrong.py"]
+    PLANNED["Nobody behind is left out<br/>while there is room"]
+    ADDED["Too many behind: furthest first<br/>Tables: who was online, K stations<br/>The floor's log says the same"]
+    CAUGHT["All 12 mistakes rejected,<br/>the right floor accepted"]
+    ALL{"Do all six<br/>rules hold?"}
+    PASS(["Passed<br/>results/validation/check3.md"])
+    FAIL(["FAILED, exit status 4,<br/>with the same report"])
+
+    RUNS --> ONLINE
+    RUNS --> CHOSEN
+    ONLINE --> AGAIN
+    CHOSEN --> AGAIN
+    ONLINE --> WRONG
+    WRONG --> AGAIN
+    AGAIN --> PLANNED
+    AGAIN --> ADDED
+    AGAIN --> CAUGHT
+    PLANNED --> ALL
+    ADDED --> ALL
+    CAUGHT --> ALL
+    ALL -->|"yes"| PASS
+    ALL -->|"no"| FAIL
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class WRONG,ADDED,CAUGHT later
+```
+
+Read it from the top; the command is `ambagai validate check3`. The check does its runs, or uses the finished ones again,
+and then ignores what the floor said about itself. It counts every station's selections, works out who was behind in every
+round, and compares that with who was selected. Only the rule on the log uses the floor's own words. The yellow boxes are
+not in the original plan ([15](15-assumptions-and-open-questions.md), entry of 2026-12-29 on validation check 3).
+
+**Running checks 1, 2 and 3.** All need `ambagai data build` once. From the repository folder:
 
 ```bash
 uv run ambagai validate check1    # 10 federated runs and 10 pooled trainings
 uv run ambagai validate check2    # draws only, no training
+uv run ambagai validate check3    # 10 runs of the adapted mechanism with a floor of 0.10
 ```
 
 | Command | On 4 cores |
@@ -102,12 +145,69 @@ uv run ambagai validate check2    # draws only, no training
 | `validate check1 --workers 4`, all 10 seeds on Flower, the default engine | about 9 minutes |
 | `validate check1 --seed 0`, a small version with one seed | about 3 minutes |
 | `validate check2` | about 10 seconds |
+| `validate check3 --workers 4`, all 10 seeds on Flower | about 4 minutes; 10 seconds when the runs are finished |
 
 `--workers` says how many trainings run at once. Without it the cores and the free memory decide, and one core stays
 free for other work. With `--set engine.name=native` it runs without Flower. All 10 seeds ended at the same models on both
 engines, with the tuned settings and all 47 stations, so the scores are the same. A check that is stopped goes on where
 it was when the same command is given again. The small version is a trial: it writes
 `check1_trial.*` and leaves the real report alone.
+
+Check 3 uses the mechanism of `configs/experiments/validation_check3.yaml`, F3AST until Yash has chosen one at CP5. Another one
+can be tried with `--set selection.mechanism=rbcs_f` or `e3cs`; that is a trial too.
+
+**Check 4 in detail.** It needs no data and takes about 40 seconds:
+
+```bash
+uv run ambagai validate check4
+```
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    STAGE["Made-up stations, online at random<br/>experiments/check4/stages.py"]
+    OURS["The simulator's F3AST,<br/>RBCS-F and E3CS"]
+    BROKEN["19 versions that are<br/>wrong on purpose<br/>experiments/check4/faults.py"]
+    PLAY["Play thousands of rounds,<br/>without training<br/>experiments/check4/play.py"]
+    PAPER["The papers' equations,<br/>written a second time<br/>experiments/check4/paper.py"]
+    EXACT["Every round: same rate, queue<br/>or chance, choice and weights"]
+    LONG["In the long run: the paper's<br/>rates, promise and figure"]
+    CAUGHT["All 19 broken versions rejected"]
+    ALL{"Do all 20<br/>rules hold?"}
+    PASS(["Passed<br/>results/validation/check4.md"])
+    FAIL(["FAILED, exit status 4,<br/>with the same report"])
+
+    STAGE --> PLAY
+    OURS --> PLAY
+    BROKEN --> PLAY
+    PLAY --> EXACT
+    PAPER --> EXACT
+    PLAY --> LONG
+    PLAY --> CAUGHT
+    EXACT --> ALL
+    LONG --> ALL
+    CAUGHT --> ALL
+    ALL -->|"yes"| PASS
+    ALL -->|"no"| FAIL
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class BROKEN,CAUGHT later
+```
+
+The yellow boxes were added after the original plan. Every mechanism plays the clients of its own paper and 47 made-up
+stations with the chances of S2 and the study's settings, always without the floor:
+
+| Mechanism | Made-up clients | The same as its equations in every round | Where it has to end |
+|---|---|---|---|
+| F3AST | 2 clients online in 37.5 and 80% of 20,000 rounds, one place (p. 1 and 2) | rate, choice, weight = data share / rate, and a lower rate always weighs more | selected in 0.375 and 0.5 of the rounds; on the 47 stations the estimated rate is the real share |
+| RBCS-F | 40 clients in four speeds, 8 places, online in 80% of 3,000 rounds, V = 5 and 50 (p. 9) | queue, cheapest group, weight = share of the returned rows | every station gets its promised share with V = 5; the queues level off; the larger V gives shorter rounds and longer queues |
+| E3CS | 100 clients that succeed in 10, 30, 60 and 90% of 2,500 rounds, 20 places (p. 11) | chance, minimum, K stations drawn, weight = share of all rows with the old model for the rest | selected at least as often as the minimum chance; the most reliable first; 65% successes, as in Fig 4 (p. 12) |
+
+- **Chance and share are not the same under E3CS.** Stations are drawn one after another, so a small chance is drawn a
+  little more often than it says and a large one less often. The chances are tested exactly and the shares only from below.
+- **The promise of RBCS-F needs time.** With V = 50 some slow clients are far below it after 3,000 rounds, as the paper
+  warns (section 5.2.2, p. 8). This is shown in the report and not judged.
+- **These are no results of the study.** The stations are made up, and no model is trained.
 
 ## Experiment 1: baseline under intermittent connectivity (RQ3, SO4(a))
 

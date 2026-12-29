@@ -201,6 +201,21 @@ It prints totals over all stations, never the figures of one station. By default
 model size, so that training and upload take equal time; `--parameters` alone therefore prints the same table.
 With `--bandwidth` set, the model size does change it.
 
+## `compare_participation.py`
+
+Compares who takes part and how long rounds last under the baseline, F3AST, RBCS-F and E3CS, with and without the
+participation floor. The tables in `docs/mechanism_review.md`, "Who takes part, and how long a round lasts", come
+from it. Needs a data build; it trains nothing, looks at no score and takes under a minute.
+
+```bash
+uv run ambagai data build
+uv run python scripts/compare_participation.py
+uv run python scripts/compare_participation.py --k 5 --seeds 100
+uv run python scripts/compare_participation.py --set availability.scenario=S4 --set availability.S4_low_tier_p=0.1   # the default is S2
+```
+
+It prints averages over groups of stations and over the seeds, never the figures of one station.
+
 ## `measure_overfitting.py`
 
 Compares the global model on the training and the validation months after every round. The table on overfitting in

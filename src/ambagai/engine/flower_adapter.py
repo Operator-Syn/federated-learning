@@ -18,6 +18,7 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.flower.runtime import simulate
 from ambagai.engine.flower.station import StationJob, TrainStation, build_client_app
 from ambagai.engine.flower.strategy import play_rounds
+from ambagai.engine.round_steps import RoundBook
 from ambagai.engine.run import run_simulation
 from ambagai.engine.simulation import Simulation
 from ambagai.logging.runlog import RunLog
@@ -65,14 +66,14 @@ class FlowerEngine:
         Raises:
             PreparedDataError: when ``data build`` has to run first.
             RunFolderError: when ``out_dir`` already holds a run.
-            NotImplementedError: when the mechanism or the floor is not built yet.
+            NotImplementedError: when the mechanism is not built yet.
             StationFailedError: when the stations cannot be reached or their program is broken. A
                 station whose training fails does not stop the run (plan chapter 09).
             ValueError: when a setting or a value cannot be used (the message says which).
         """
 
-        def play(simulation: Simulation) -> tuple[Params, RunLog]:
-            """Play the rounds with Flower."""
+        def play(simulation: Simulation, book: RoundBook) -> tuple[Params, RunLog]:
+            """Play the rounds that are left with Flower."""
             # A missing GPU is said here in one line, not later by every worker.
             training_device(config.train)
             files = find_prepared_data(config, self.root)
@@ -82,7 +83,7 @@ class FlowerEngine:
                     config,
                     build_client_app(job, self._train),
                     simulation.n_stations,
-                    lambda grid: play_rounds(grid, simulation),
+                    lambda grid: play_rounds(grid, simulation, book),
                     job.attempts,
                 )
 

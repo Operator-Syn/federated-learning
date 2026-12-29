@@ -79,8 +79,14 @@ uv run ambagai exp exp1 --dry-run
 Press Ctrl+C once and wait a few seconds. To go on, give the same command as in step 2 again.
 
 A finished run is never lost and never done twice. That also holds after a crash, an empty battery or a closed terminal.
-A run that was in the middle starts again from its first round, which costs at most a minute or two for each run
-that was going.
+A run that was in the middle goes on too. After Ctrl+C or a closed terminal it goes on with the round it was in. After a
+crash or an empty battery, and after any stop on Windows, it goes on from its last saved point, so it does at most ten
+rounds again, which takes a few seconds. The results are the same as without a stop. If you pull new code in between, the
+finished runs still count, and a run that was in the middle starts from its first round. Its log says why. A picture of
+all this is in [chapter 09](plan/09-fl-engine.md) of the plan, under "Saved points of a run".
+
+After a crash or `kill -9` on Linux, up to 220 MB per run can stay in use by two helpers of Ray. When no experiment is
+going, `uv run ray stop --force` removes them.
 
 ## 5. What the messages mean
 
@@ -149,19 +155,24 @@ Then keep two things:
 If something went wrong, the newest folder in `runs/exp1/logs/` has the story: `log.txt` to read and `events.jsonl` with the
 details. A single run has the same two files in its own folder.
 
-## The two validation checks
+## The validation checks
 
 They show that the simulation works before the experiments are compared. With the data built as in step 1:
 
 ```bash
 uv run ambagai validate check1
 uv run ambagai validate check2
+uv run ambagai validate check3
+uv run ambagai validate check4
 ```
 
 Check 1 compares training over the stations with training on all records together. It does 10 runs on Flower and 10
 trainings without stations, about 9 minutes on the cloud computer with four at a time. Add `--seed 0` for a small version
 of about 3 minutes. It can be stopped and started again like an experiment. Check 2 only draws who is online and takes
-about 10 seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
+about 10 seconds. Check 3 does 10 runs of the adapted mechanism with a participation floor, about 4 minutes, and counts
+from their records whether an online station behind the floor was ever left out. It can be stopped and started again too.
+Check 4 compares the three selection mechanisms with their papers on made-up stations, needs no data and takes about 40
+seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
 
 ## The other experiments
 

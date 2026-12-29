@@ -149,13 +149,22 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `selection.floor.rho` | `0.10` | grid `[0, 0.05, 0.10, 0.15, 0.20]` | Ch3 3.4.5, 3.4.10 |
 | `selection.floor.counts` | `selections` (rounds selected, not rounds aggregated) | fixed | Eq 3.12 |
 | `selection.floor.order` | `furthest_behind_first` (lowest count first) | fixed | Ch3 3.4.5 |
-| `selection.floor.tie_break` | `random` (selection stream) | `random`, `station_index` | `ASSUMPTION` |
+| `selection.floor.tie_break` | `random` (its own stream, `floor_ties`) | `random`, `station_index` | `ASSUMPTION` |
 | `selection.floor.candidates` | `checked_in` for every mechanism, E3CS included (floor stations are drawn only from V(t)) | `checked_in`; `all` kept only as an alternative for Q5 | Eq 3.12, Ch3 3.4.5 ("every available station ... is selected first"; the floor "does not depend on the mechanism") |
 | `selection.f3ast.beta` | `1/T` | float | Eq 3.14 |
 | `selection.f3ast.r0` | `K/47` | float | Eq 3.13 |
 | `selection.f3ast.data_share` | `n_train(s) / sum n_train` | fixed | Eq 3.7 |
-| `selection.rbcs_f.*` | take from T. Huang et al. (2021) | see 07 | Ch3 3.4.3 (`ASSUMPTION` values until the paper check) |
-| `selection.e3cs.*` | take from T. Huang et al. (2022) | see 07 | Ch3 3.4.3 (`ASSUMPTION` values until the paper check) |
+| `selection.rbcs_f.target_rate` | null = 0.75 x K / 47 | above 0, at most 1 | beta; T. Huang et al. (2021), Table 2, p. 9: 0.15 at 8 of 40 (`ASSUMPTION`) |
+| `selection.rbcs_f.tradeoff` | `5.0` | 0 or more | V; the paper tries 5, 10, 20 and 50 (`ASSUMPTION`) |
+| `selection.rbcs_f.bandit.ridge` | `1.0` | above 0 | lambda; Table 2, p. 9 |
+| `selection.rbcs_f.bandit.exploration` | `0.1` | 0 or more | alpha; Table 2, p. 9 |
+| `selection.rbcs_f.bandit.seconds_per_median` | `4.6` | above 0 | how many of the paper's seconds the median station time counts as; from the setup on p. 9 (`ASSUMPTION`) |
+| `selection.e3cs.min_prob` | null = 0.5 x K / 47 | 0 to K / 47 | sigma; T. Huang et al. (2022), E3CS-0.5, p. 11 (`ASSUMPTION`) |
+| `selection.e3cs.lr` | `0.5` | above 0, below 1 | eta; Table I, p. 11 |
+| `selection.e3cs.sees_availability` | `false` | fixed | Ch3 3.4.5: E3CS draws from all 47 stations |
+
+The settings of RBCS-F and E3CS count in the config hash only of runs that use that mechanism, so runs of the
+baseline and of F3AST keep their ids.
 
 ## experiments, metrics and statistics (Ch3 3.5)
 
@@ -191,7 +200,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `stats.outperform_rule` | adapted outperforms the baseline in a scenario when its minimum participation rate is significantly higher AND its overall balanced accuracy is not significantly lower (Wilcoxon, Holm) | fixed | Ch3 3.5 Exp 3 (Dec 25) |
 | `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5`, `per_round_jitter 0.2` and `0.5` (each with `timeout_reachable true`) | list | Ch3 3.5.5; the two noise variants from Yash Dec 26 |
 
-## validation (limits of checks 1 and 2, Ch3 3.5.5)
+## validation (limits of checks 1, 2 and 4, Ch3 3.5.5)
 
 They decide how a check judges finished numbers and change no run, so they are not part of the config hash.
 The log of each check records the values it used. A check with other settings than those in `configs/` is a trial:
@@ -206,6 +215,12 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 | `validation.check2_tier_limit` | `0.01` | 0 to 1 | `ASSUMPTION` (chapter 11) |
 | `validation.check2_outage_tolerance` | `0.10` of L | 0 to 1 | `ASSUMPTION` (chapter 11) |
 | `validation.check2_spread_tolerance` | `0.05` of the spread of independent stations | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_toy_tolerance` | `0.02`, F3AST's example against its paper | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_rate_tolerance` | `0.01`, F3AST's rate against the real share | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_share_tolerance` | `0.01` below the share RBCS-F promises | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_queue_growth` | `0.05`, RBCS-F's queues in the last quarter | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_standard_errors` | `3.9` below E3CS's minimum chance, as in check 2 | number > 0 | `ASSUMPTION` (see 15) |
+| `validation.check4_success_tolerance` | `0.02`, E3CS's successes against Fig 4 of its paper | 0 to 1 | `ASSUMPTION` (see 15) |
 
 ## engine, logging, reproducibility
 
@@ -218,6 +233,7 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 | `log.round_level` | `full` | `full`, `summary` | Ch3 3.4.1 |
 | `log.save_final_model` | `true` | bool | n/a |
 | `log.level` | `INFO` | `DEBUG`, `INFO`, `WARNING`: the lowest level kept in `log.txt` and `events.jsonl` (chapter 12). Changes no result, so it is not part of the config hash | Yash Dec 26 |
+| `log.save_every` | `10` | 0 or more: after how many rounds a run saves a point from which it goes on when it is stopped; 0 saves none (chapter 09, "Saved points of a run"). Changes no result, so it is not part of the config hash | `ASSUMPTION` (see 15) |
 
 ## Example `configs/base.yaml` (abridged)
 

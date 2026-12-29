@@ -25,7 +25,8 @@ from ambagai.logging.round_record import RoundRecord
 from ambagai.logging.run_folder import RunFolderError, expected_files
 from ambagai.models.build import build_model
 from ambagai.models.params import get_params, params_hash, set_params
-from ambagai.selection.base import SelectionError
+from ambagai.selection.base import RunContext, SelectionError
+from ambagai.selection.baseline import BaselineFedAvg
 from ambagai.training.local import LocalUpdate, local_train
 from ambagai.training.prepared import find_prepared_data
 from ambagai.training.stations import load_run_data, read_input_shape
@@ -315,7 +316,7 @@ def test_the_mechanism_hears_of_every_answer_also_a_broken_one(
     break_stations(monkeypatch, {"BHS05"})
     heard: list[tuple[int, list[int], list[int]]] = []
     monkeypatch.setattr(
-        simulation.selector, "observe", lambda t, s, r: heard.append((t, list(s), list(r)))
+        simulation.selector, "observe", lambda t, s, r, _: heard.append((t, list(s), list(r)))
     )
     _, record = play_round(simulation, 1, simulation.first_params, np.zeros(47, dtype=np.int64))
     assert record.rejected == [4]
@@ -406,3 +407,21 @@ def test_the_first_model_is_not_changed_by_the_run(small_dataset: Path) -> None:
     before = params_hash(get_params(simulation.model))
     run_rounds(simulation)
     assert params_hash(simulation.first_params) == before
+
+
+def test_a_mechanism_is_told_the_median_time_and_only_the_times_of_who_answered(
+    small_dataset: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The median is a unit and names no station. The server sees when an answer arrives, and never
+    the time of an offline station, so a mechanism that got one would know more than a server."""
+    contexts: list[RunContext] = []
+    monkeypatch.setattr(BaselineFedAvg, "reset", lambda self, ctx: contexts.append(ctx))
+    simulation = prepared(small_dataset, baseline_config(small_dataset, "fl.K=47"))
+    monkeypatch.undo()
+    simulation.selector.reset(contexts[0])
+    heard: list[dict[int, float]] = []
+    monkeypatch.setattr(simulation.selector, "observe", lambda t, s, r, times: heard.append(times))
+    _, record = play_round(simulation, 1, simulation.first_params, np.zeros(47, dtype=np.int64))
+    assert contexts[0].median_time == np.median(simulation.conditions.timing.round_times)
+    assert len(record.returned) < 47
+    assert heard == [{station: record.round_times[station] for station in record.returned}]

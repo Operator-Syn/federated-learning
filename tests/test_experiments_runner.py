@@ -14,10 +14,14 @@ from collections.abc import Callable, Generator, Sequence
 from dataclasses import replace
 from pathlib import Path
 
+import pandas as pd
 import pytest
+import yaml
 
-from ambagai.config.loader import load_config
+from ambagai.config.loader import load_config, load_resolved_config
 from ambagai.config.schema import ResolvedConfig
+from ambagai.engine import round_steps
+from ambagai.engine.native import NativeEngine
 from ambagai.experiments import runner
 from ambagai.experiments.capacity import Computer
 from ambagai.experiments.planner import PlanError, experiment_folder
@@ -34,6 +38,7 @@ from tests.small_plans import (
     small_job,
     small_overrides,
 )
+from tests.stopped_runs import signals_as_in_a_terminal, stop_at
 
 
 @pytest.fixture
@@ -127,6 +132,46 @@ def test_a_damaged_run_is_logged_with_its_file_and_done_again(
     assert reasons[0].startswith("config.resolved.yaml") and reasons[1].startswith("final_model.pt")
 
 
+def test_a_run_from_before_the_saved_points_still_counts(root: Path, overrides: list[str]) -> None:
+    """Such a run has no ``log.save_every``, no ``continued`` and no ``epochs_kept``. Someone who
+    updates the code in the middle of an experiment keeps all finished runs."""
+    run_experiment("tuning", root, overrides, workers=2)
+    for folder in finished_folders(root):
+        settings = yaml.safe_load((folder / "config.resolved.yaml").read_text())
+        del settings["log"]["save_every"]
+        (folder / "config.resolved.yaml").write_text(yaml.safe_dump(settings))
+        record = json.loads((folder / "provenance.json").read_text())
+        del record["continued"]
+        (folder / "provenance.json").write_text(json.dumps(record))
+        failures = pd.read_parquet(folder / "training_failures.parquet")
+        failures.drop(columns="epochs_kept").to_parquet(folder / "training_failures.parquet")
+    before = finished_folders(root)
+    run_experiment("tuning", root, overrides, workers=2)
+    assert names(last_log(root))["run_finished"] == 0 and finished_folders(root) == before
+
+
+def test_a_run_stopped_in_the_middle_goes_on_and_counts_like_any_other(
+    root: Path, overrides: list[str]
+) -> None:
+    """The plan goes on from its saved point, and later finds nothing wrong with its folder."""
+    run_experiment("tuning", root, overrides, workers=2)
+    chosen, *others = finished_folders(root)
+    summary = (chosen / "summary.json").read_bytes()
+    config, seed = load_resolved_config(chosen / "config.resolved.yaml"), int(chosen.name[-1])
+    shutil.rmtree(chosen)
+    with pytest.MonkeyPatch.context() as patch:
+        stop_at(patch, round_steps, "check_updates", 2)
+        with pytest.raises(KeyboardInterrupt):
+            NativeEngine(root).run(config, seed, chosen)
+    for _ in range(2):
+        run_experiment("tuning", root, overrides, workers=2)
+    assert names(last_log(root))["run_finished"] == 0, "the second time every run counts as done"
+    assert finished_folders(root) == [chosen, *others]
+    assert (chosen / "summary.json").read_bytes() == summary
+    [went_on] = json.loads((chosen / "provenance.json").read_text())["continued"]
+    assert went_on["after_round"] == 1
+
+
 def test_a_failed_run_gets_one_more_try(
     root: Path, overrides: list[str], marks: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -214,7 +259,9 @@ def test_a_trial_cannot_be_frozen(root: Path, overrides: list[str]) -> None:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such signals")
-@pytest.mark.parametrize(("name", "status"), [("SIGINT", 130), ("SIGTERM", 143), ("SIGKILL", -9)])
+@pytest.mark.parametrize(
+    ("name", "status"), [("SIGINT", 130), ("SIGTERM", 143), ("SIGHUP", 129), ("SIGKILL", -9)]
+)
 def test_a_stopped_plan_goes_on_where_it_was(
     root: Path, small_dataset: Path, name: str, status: int
 ) -> None:
@@ -224,11 +271,8 @@ def test_a_stopped_plan_goes_on_where_it_was(
     )
     command = [sys.executable, "-m", "ambagai.cli", "exp", "tuning", "--workers", "1"]
     command += [part for text in changed for part in ("--set", text)]
-    # A shell that runs the tests in the background has them ignore Ctrl+C, and a new process
-    # would do the same.
-    before = signal.signal(signal.SIGINT, signal.default_int_handler)
-    plan = subprocess.Popen(command, cwd=root, stderr=subprocess.DEVNULL)
-    signal.signal(signal.SIGINT, before)
+    with signals_as_in_a_terminal():
+        plan = subprocess.Popen(command, cwd=root, stderr=subprocess.DEVNULL)
     end = time.monotonic() + 60
     while not finished_folders(root):
         assert plan.poll() is None and time.monotonic() < end

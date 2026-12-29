@@ -2,9 +2,10 @@
 
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
-``results report`` for exp1 (M4) do real work. Every other command exists so that the interface is
-fixed and discoverable: it validates its config options (when it takes any), then exits with status
-1 and a message naming the milestone that implements it. A stub never exits 0.
+``results report`` for exp1 (M4) and ``validate check4`` (M5) do real work. Every other command
+exists so that the interface is fixed and discoverable: it validates its config options (when it
+takes any), then exits with status 1 and a message naming the milestone that implements it. A stub
+never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
@@ -25,7 +26,7 @@ docstring can document the arguments for readers of the code without showing up 
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
@@ -758,42 +759,6 @@ def results_report(
             typer.echo(f"wrote {path}")
 
 
-def _validate_command(check: str, milestone: str) -> Callable[..., None]:
-    """Make the stub command for one validation check (Ch3 3.5.5).
-
-    They share their options and behaviour, so one factory builds all of them.
-
-    Args:
-        check: the check name, ``check1`` to ``check4``; its config overlay is
-            ``validation_<check>``.
-        milestone: the milestone that implements the check.
-
-    Returns:
-        The command function; its help text is set where it is registered.
-    """
-
-    def command(
-        config: ConfigOption = None,
-        set_: SetOption = None,
-        seed: SeedOption = None,
-    ) -> None:
-        """Validate the check's config, then exit with status 1.
-
-        Args:
-            config: extra YAML overlay (``--config``).
-            set_: ``key=value`` overrides (``--set``).
-            seed: run a single seed (``--seed``).
-
-        Raises:
-            typer.Exit: with ``EXIT_USAGE`` on a config error, otherwise
-                ``EXIT_NOT_IMPLEMENTED``.
-        """
-        _resolve(f"validation_{check}", config, set_)
-        _not_implemented(f"validate {check}", milestone)
-
-    return command
-
-
 WorkersOption = Annotated[
     int | None,
     typer.Option(
@@ -890,6 +855,94 @@ def validate_check2(
         raise typer.Exit(EXIT_CHECK_FAILED)
 
 
+@validate_app.command(
+    "check3", help="Work the participation floor out again from what the runs wrote down (M5)."
+)
+def validate_check3(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    workers: WorkersOption = None,
+) -> None:
+    """Run validation check 3 and write its report under ``results/validation/``.
+
+    Finished runs in ``runs/validation_check3/`` are used again, so a stopped check goes on where it
+    was.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: a single seed for a quick try (``--seed``); all of ``exp.seeds`` by default.
+        workers: how many runs at once (``--workers``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error or without a floor, ``EXIT_DATA`` when the
+            prepared data cannot be used, ``EXIT_UNFINISHED`` when a run could not be finished, or
+            ``EXIT_CHECK_FAILED`` when the check does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check3.run import NoFloorError, run_check3
+    from ambagai.experiments.planner import PlanError
+    from ambagai.experiments.validation import validation_folder
+    from ambagai.training.prepared import PreparedDataError
+
+    resolved, root = _resolve("validation_check3", config, set_), Path.cwd()
+    seeds = resolved.exp.seeds if seed is None else [seed]
+    options = {"config": config, "set": set_, "seeds": seeds, "workers": workers}
+    folder = validation_folder(root)
+    try:
+        # The runs take minutes, so their progress is always shown.
+        with (
+            _progress_on_screen(),
+            _logged(folder, "validate-check3", resolved, options, (PreparedDataError,)),
+        ):
+            result = run_check3(resolved, seeds, root, workers)
+            _echo_check(result)
+    except NoFloorError as error:
+        _fail(str(error), EXIT_USAGE)
+    except PlanError as error:
+        _fail(str(error), EXIT_UNFINISHED)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
+@validate_app.command(
+    "check4", help="Compare every selection mechanism with its paper on made-up stations (M5)."
+)
+def validate_check4(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Run validation check 4 and write its report under ``results/validation/``.
+
+    It needs no prepared data.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: the seed to draw with (``--seed``); the first of ``exp.seeds`` by default.
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_CHECK_FAILED`` when the check
+            does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check4.run import run_check4
+    from ambagai.experiments.validation import validation_folder
+
+    resolved, root = _resolve("validation_check4", config, set_), Path.cwd()
+    chosen = resolved.exp.seeds[0] if seed is None else seed
+    options = {"config": config, "set": set_, "seed": chosen}
+    with _logged(validation_folder(root), "validate-check4", resolved, options, (), verbose):
+        result = run_check4(resolved, chosen, root)
+        _echo_check(result)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
 def _echo_check(result: CheckResult) -> None:
     """Print the outcome of a validation check and where its report is.
 
@@ -901,13 +954,6 @@ def _echo_check(result: CheckResult) -> None:
     for rule in result.rules:
         typer.echo(f"{verdict_word(rule.passed)}: {rule.name}: {rule.found} (limit: {rule.limit})")
     typer.echo(f"{result.check} {verdict_word(result.passed)}; report: {result.files[0]}")
-
-
-# Register the checks that are not built yet with the milestone that implements each.
-for _check, _milestone in (("check3", "M5"), ("check4", "M5")):
-    validate_app.command(_check, help=f"Run validation {_check} (needs {_milestone}).")(
-        _validate_command(_check, _milestone)
-    )
 
 
 def main() -> None:

@@ -110,7 +110,7 @@ Lists of 47 are in station order. Demand levels are in the order below usual, us
 | `sd_u`, `jain_u` | spread of u: the standard deviation over the 47 stations (divided by 47, `ASSUMPTION`), and Jain's index, null when nobody ever took part |
 | `selection_rate` | 47 values |
 | `n_below_rho`, `floor_slot_share` | floor audit only: null when no floor is in force |
-| `floor_violations` | filled by validation check 3 (M5) |
+| `floor_violations` | rounds in which the floor broke its rule, worked out again from who was online and who was selected (`metrics/floor_audit.py`). A floor that works gives 0; null when no floor is in force |
 | `time_to_tau`, `reached_tau` | stay null, see above |
 | `mean_round_duration`, `total_time` | round duration of the run (Eq 3.20) and the sum of RD |
 | `n_stations_d_gt_D`, `D` | stations whose usual round time is past the deadline, and the deadline |

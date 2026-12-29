@@ -122,6 +122,26 @@ def test_a_restarted_run_keeps_only_the_log_of_the_stopped_one(tmp_path: Path) -
     assert "unfinished_seed_0" not in names(tmp_path)
 
 
+def test_saved_points_outlast_a_stop_and_go_when_the_run_is_finished(tmp_path: Path) -> None:
+    """Every other file of the stopped try is deleted. The record says where the run went on."""
+    out_dir, config = tmp_path / "seed_0", baseline_config()
+    with pytest.raises(KeyboardInterrupt), start_run(out_dir, config, 0) as run:
+        assert (run.try_number, run.points_folder.exists()) == (1, False)
+        run.points_folder.mkdir()
+        (run.points_folder / "round_00010.point").write_bytes(b"a point")
+        (run.path / "half_a_table.parquet").write_bytes(b"")
+        raise KeyboardInterrupt
+    went_on = {"after_round": 10, "saved_by_try": 1, "saved_at": "2026-12-27T06:00:00Z"}
+    with start_run(out_dir, config, 0) as run:
+        assert run.try_number == 2 and not (run.path / "half_a_table.parquet").exists()
+        assert (run.points_folder / "round_00010.point").read_bytes() == b"a point"
+        summary = fill_folder(run, config, 0)
+        run.note_continued([went_on])
+        run.finish(summary)
+    assert "saved_points" not in names(out_dir)
+    assert json.loads((out_dir / "provenance.json").read_text())["continued"] == [went_on]
+
+
 def test_a_killed_process_leaves_an_unfinished_run_that_can_restart(tmp_path: Path) -> None:
     """A kill gives the program no chance to clean up. The lock goes with the process."""
     code = (
@@ -353,7 +373,7 @@ def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
 ) -> None:
     """Every file is flushed first, so a power cut cannot leave the name on empty files."""
     events: list[str] = []
-    real_flush, real_rename = run_folder._flush_file, os.rename
+    real_flush, real_rename = run_folder.flush_file, os.rename
 
     def flush(path: Path) -> None:
         """Note the flush and do it."""
@@ -365,7 +385,7 @@ def test_the_run_folder_is_written_to_the_disk_before_it_gets_its_name(
         events.append("rename")
         real_rename(source, target)
 
-    monkeypatch.setattr(run_folder, "_flush_file", flush)
+    monkeypatch.setattr(run_folder, "flush_file", flush)
     monkeypatch.setattr(run_folder.os, "rename", rename)
     folder = do_run(tmp_path / "seed_0", baseline_config())
     assert set(names(folder)) <= set(events[: events.index("rename")])

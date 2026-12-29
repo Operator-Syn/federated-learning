@@ -7,6 +7,7 @@ A round loop creates one :class:`RunLog`, calls :meth:`RunLog.add` after every r
 from __future__ import annotations
 
 import io
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -30,6 +31,13 @@ ROUNDS_FILE = "rounds.parquet"
 STATION_ROUNDS_FILE = "station_rounds.parquet"
 MECHANISM_STATE_FILE = "mechanism_state.parquet"
 TRAINING_FAILURES_FILE = "training_failures.parquet"
+
+_SCHEMAS = {
+    ROUNDS_FILE: ROUNDS,
+    STATION_ROUNDS_FILE: STATION_ROUNDS,
+    MECHANISM_STATE_FILE: MECHANISM_STATE,
+    TRAINING_FAILURES_FILE: TRAINING_FAILURES,
+}
 
 
 def round_files(level: Literal["full", "summary"]) -> list[str]:
@@ -132,6 +140,42 @@ class RunLog:
             counts[str(row["reason"])][cast(int, row["station"])] += 1
         return counts
 
+    def rows_until(self, round_number: int) -> dict[str, list[Row]]:
+        """Return the rows of all tables up to a round, for a saved point.
+
+        Args:
+            round_number: t; later rounds are left out.
+
+        Returns:
+            The rows by file name.
+        """
+        return {
+            name: [row for row in rows if cast(int, row["round"]) <= round_number]
+            for name, rows in self._tables().items()
+        }
+
+    def restore(self, rows: Mapping[str, list[Row]]) -> None:
+        """Take over the rounds of a stopped run.
+
+        Args:
+            rows: what :meth:`rows_until` returned. They were checked when they were added.
+        """
+        for name, table in self._tables().items():
+            table.extend(rows[name])
+        if self._rounds:
+            self.total_time = cast(float, self._rounds[-1]["cum_time"])
+        self._n_trainings_failed = len({(row["round"], row["station"]) for row in self._failures})
+        self._n_skipped = sum(len(cast(list[int], row["failed"])) for row in self._rounds)
+
+    def _tables(self) -> dict[str, list[Row]]:
+        """Return the rows of every table by its file name."""
+        return {
+            ROUNDS_FILE: self._rounds,
+            STATION_ROUNDS_FILE: self._stations,
+            MECHANISM_STATE_FILE: self._states,
+            TRAINING_FAILURES_FILE: self._failures,
+        }
+
     def _check_order(self, record: RoundRecord) -> None:
         """Check that the rounds arrive as 1, 2, ..., T.
 
@@ -182,13 +226,8 @@ class RunLog:
             raise RoundRecordError(
                 f"only {self.n_rounds} of {self.facts.n_rounds} rounds were recorded"
             )
-        tables = {
-            ROUNDS_FILE: (self._rounds, ROUNDS),
-            STATION_ROUNDS_FILE: (self._stations, STATION_ROUNDS),
-            MECHANISM_STATE_FILE: (self._states, MECHANISM_STATE),
-            TRAINING_FAILURES_FILE: (self._failures, TRAINING_FAILURES),
-        }
+        tables = self._tables()
         paths = [run_dir / name for name in round_files(level)]
         for path in paths:
-            write_whole(path, table_bytes(*tables[path.name]))
+            write_whole(path, table_bytes(tables[path.name], _SCHEMAS[path.name]))
         return paths
