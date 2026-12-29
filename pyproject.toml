@@ -71,7 +71,9 @@ line-length = 100
 src = ["src", "notebooks", "scripts"]
 # runs/ and data/ are generated or partner-supplied; docs/literature/snapshots and docs/plan hold
 # frozen one-off analysis scripts kept as evidence, not as maintained code.
-extend-exclude = ["runs", "data", "docs/literature/snapshots", "docs/plan"]
+# The "/*" ties a pattern to the repository root: a bare "data" would also hide src/ambagai/data
+# without a word. tests/test_lint_coverage.py finds any other Python file that is left out.
+extend-exclude = ["runs/*", "data/*", "docs/literature/snapshots", "docs/plan"]
 
 [tool.ruff.lint]
 # E, F, I, UP, B: errors, unused names, import order, current syntax, likely bugs.
