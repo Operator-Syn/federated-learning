@@ -183,10 +183,13 @@ def test_the_config_string_builds_the_baseline_without_a_floor() -> None:
     assert (selector.name, selector.sees_availability) == ("baseline_fedavg", False)
 
 
-def test_a_mechanism_that_is_not_built_yet_says_so() -> None:
-    """RBCS-F and E3CS stop with a message instead of running something else."""
-    with pytest.raises(NotImplementedError, match="e3cs"):
-        build_selector(config_for("e3cs"))
+@pytest.mark.parametrize(
+    ("name", "sees_availability"), [("f3ast", True), ("rbcs_f", True), ("e3cs", False)]
+)
+def test_every_adapted_mechanism_is_built(name: str, sees_availability: bool) -> None:
+    """Only E3CS chooses without knowing who is online (Ch3 3.4.5)."""
+    selector = build_selector(config_for(name))
+    assert (selector.name, selector.sees_availability) == (name, sees_availability)
 
 
 def test_the_floor_is_there_when_rho_is_above_0() -> None:
