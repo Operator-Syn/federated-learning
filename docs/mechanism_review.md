@@ -207,6 +207,81 @@ If all stations had equally many records and all 10 selected ones returned, the 
 
 **What a rare station gets.** It favors clients that return reliably. In the paper's own runs the clients with the highest success rate were selected most, even with a high minimum chance (Fig 3, p. 12). For this study that is the wrong direction, and only the minimum chance and the floor work against it.
 
+### Specification of E3CS
+
+The rules as published, for `src/ambagai/selection/chances.py`. Pages are those of the PDF in
+`docs/federated-learning/selection-and-inclusion/pdf/`. "Our choice" marks what the paper leaves open; every such choice
+is an `ASSUMPTION`. The paper writes k for the places in a round and K for the number of clients. Here K is the places,
+as in the thesis, and there are 47 stations.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    ALL["All 47 stations,<br/>online or not"]
+    WEIGHT["Weight of every station:<br/>how well it did before"]
+    CHANCE["Chance of every station:<br/>a minimum plus a share by weight<br/>selection/chances.py"]
+    DRAW["Draw K different stations"]
+    TRAIN["They train, some fail"]
+    RAISE["Raise the weight of a station<br/>that sent a usable update"]
+
+    ALL --> CHANCE
+    WEIGHT --> CHANCE
+    CHANCE --> DRAW
+    DRAW --> TRAIN
+    TRAIN --> RAISE
+    RAISE -->|"next round"| WEIGHT
+```
+
+**The chances** (Eq 17, p. 8):
+
+```
+p(s) = sigma + (K - 47 * sigma) * w(s) / (sum of all w)
+```
+
+Every station first gets the minimum chance sigma. What is left of the K places is shared out by weight. With 4
+stations, 2 places and sigma = 0.25, 4 x 0.25 = 1 place is given away as minimum and 1 is left. Weights of 1, 1, 1 and
+2 give the last station 0.25 + 1 x 2 / 5 = 0.65 and the others 0.25 + 1 x 1 / 5 = 0.45. Together that is 2, the number
+of places.
+
+A chance above 1 is cut to 1, and the rest is shared again among the others (Eq 18 to 23, p. 8 and 9; Algorithm 2,
+p. 10). Weights of 1, 1 and 8 with 2 places and no minimum would give the last station 2 x 8 / 10 = 1.6. It gets 1, and
+the other two share the second place, 0.5 each.
+
+**The draw** (p. 6 and p. 9): K different stations, one after another, each time in proportion to the chances of the
+stations that are left. The paper calls this a multinomial draw without replacement. It takes p(s) as the exact chance
+of being selected, which is close but not exact, because the chances change after every draw.
+
+**The weights** (Eq 15 and 16, p. 8):
+
+```
+x(s) = 1 / p(s) when s was selected and sent a usable update, otherwise 0
+w(s, t + 1) = w(s, t) * e^( (K - 47 * sigma) * eta * x(s) / 47 )
+```
+
+A success raises a station's weight, and it raises it more when the station had a small chance. With K = 10 and sigma =
+0.106 the first part is (10 - 47 x 0.106) x 0.5 / 47 = 0.053. A station selected with a chance of 0.2 grows by the
+factor e^(0.053 / 0.2) = e^0.27 = 1.3. A failure changes nothing. A station whose chance was cut to 1 keeps its weight.
+
+| Part | Value here | Where in the paper | Note |
+|---|---|---|---|
+| Stations to choose from | all 47, online or not | Algorithm 1, line 4, p. 9 | as published (Ch3 3.4.5) |
+| Start | every weight 1, so every chance is K / 47 | Algorithm 1, line 1, p. 9 | as published |
+| sigma, minimum chance | half an equal share, 0.5 x K / 47; 0.106 for K = 10 | E3CS-0.5, p. 11: 0.5 x 20 / 100 = 0.10 | our choice among the paper's 0, 0.5, 0.8 and "inc" |
+| eta, learning rate | 0.5 | Table I, p. 11 | as published |
+| Success | the update was used in the average | Eq 5 and 8, p. 6 and 7: one mark for both | as published; a rejected update counts as a failure (p. 5: the server checks what comes back) |
+| Averaging, and stations picked by the floor | not settled yet | Eq 5, p. 6; the paper has no floor | added with the mechanism itself |
+
+Why sigma is half an equal share: Ch3 3.4.3 describes E3CS by its minimum chance in every round. E3CS-0 has none, and
+E3CS-inc has none in the first quarter of the rounds (p. 11). Of 0.5 and 0.8, 0.5 reached the highest final accuracy of
+all seven schemes on both data sets when the clients' data were uneven and FedAvg was used (Tables II and III, p. 13
+and 14). It is also the 0.10 that the thesis quotes for this paper in Ch3 3.5.
+
+The code keeps logarithms of the weights, because a weight can grow too large for a computer number. Only ratios of
+weights are used, so this changes no chance.
+
+**Check against the paper:** with the paper's 100 clients, 84, 65, 54 and 47.5% of the selected clients succeed for a
+quota of 0, 0.5, 0.8 and 1, as in its Fig. 4, p. 12 (`tests/test_selection_published_figures.py`).
+
 ## Who takes part, and how long a round lasts
 
 The criteria come from the papers. This part adds what the rules do with the stations of this study: the real numbers of training rows and tiers, the study's own availability and times, scenario S2, 150 rounds, seeds 0 to 9. Nothing was trained and no score was looked at.
@@ -285,81 +360,6 @@ What this does not show:
 - **Which one predicts better.** No run was compared for it.
 - **An unbiased choice of a winner.** The tables use the study's own scenario, so choosing by them leans toward what Experiment 3 will measure. They use no test months and no scores. The choice and its reason should be written down before Experiments 2 and 3 are run.
 - **How the guarantees hold in 150 rounds.** Both are for the long run. F3AST's rates are then still partly the starting value, and RBCS-F's lowest rate without a floor was 0.053 for a target of 0.16.
-
-### Specification of E3CS
-
-The rules as published, for `src/ambagai/selection/chances.py`. Pages are those of the PDF in
-`docs/federated-learning/selection-and-inclusion/pdf/`. "Our choice" marks what the paper leaves open; every such choice
-is an `ASSUMPTION`. The paper writes k for the places in a round and K for the number of clients. Here K is the places,
-as in the thesis, and there are 47 stations.
-
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
-flowchart TB
-    ALL["All 47 stations,<br/>online or not"]
-    WEIGHT["Weight of every station:<br/>how well it did before"]
-    CHANCE["Chance of every station:<br/>a minimum plus a share by weight<br/>selection/chances.py"]
-    DRAW["Draw K different stations"]
-    TRAIN["They train, some fail"]
-    RAISE["Raise the weight of a station<br/>that sent a usable update"]
-
-    ALL --> CHANCE
-    WEIGHT --> CHANCE
-    CHANCE --> DRAW
-    DRAW --> TRAIN
-    TRAIN --> RAISE
-    RAISE -->|"next round"| WEIGHT
-```
-
-**The chances** (Eq 17, p. 8):
-
-```
-p(s) = sigma + (K - 47 * sigma) * w(s) / (sum of all w)
-```
-
-Every station first gets the minimum chance sigma. What is left of the K places is shared out by weight. With 4
-stations, 2 places and sigma = 0.25, 4 x 0.25 = 1 place is given away as minimum and 1 is left. Weights of 1, 1, 1 and
-2 give the last station 0.25 + 1 x 2 / 5 = 0.65 and the others 0.25 + 1 x 1 / 5 = 0.45. Together that is 2, the number
-of places.
-
-A chance above 1 is cut to 1, and the rest is shared again among the others (Eq 18 to 23, p. 8 and 9; Algorithm 2,
-p. 10). Weights of 1, 1 and 8 with 2 places and no minimum would give the last station 2 x 8 / 10 = 1.6. It gets 1, and
-the other two share the second place, 0.5 each.
-
-**The draw** (p. 6 and p. 9): K different stations, one after another, each time in proportion to the chances of the
-stations that are left. The paper calls this a multinomial draw without replacement. It takes p(s) as the exact chance
-of being selected, which is close but not exact, because the chances change after every draw.
-
-**The weights** (Eq 15 and 16, p. 8):
-
-```
-x(s) = 1 / p(s) when s was selected and sent a usable update, otherwise 0
-w(s, t + 1) = w(s, t) * e^( (K - 47 * sigma) * eta * x(s) / 47 )
-```
-
-A success raises a station's weight, and it raises it more when the station had a small chance. With K = 10 and sigma =
-0.106 the first part is (10 - 47 x 0.106) x 0.5 / 47 = 0.053. A station selected with a chance of 0.2 grows by the
-factor e^(0.053 / 0.2) = e^0.27 = 1.3. A failure changes nothing. A station whose chance was cut to 1 keeps its weight.
-
-| Part | Value here | Where in the paper | Note |
-|---|---|---|---|
-| Stations to choose from | all 47, online or not | Algorithm 1, line 4, p. 9 | as published (Ch3 3.4.5) |
-| Start | every weight 1, so every chance is K / 47 | Algorithm 1, line 1, p. 9 | as published |
-| sigma, minimum chance | half an equal share, 0.5 x K / 47; 0.106 for K = 10 | E3CS-0.5, p. 11: 0.5 x 20 / 100 = 0.10 | our choice among the paper's 0, 0.5, 0.8 and "inc" |
-| eta, learning rate | 0.5 | Table I, p. 11 | as published |
-| Success | the update was used in the average | Eq 5 and 8, p. 6 and 7: one mark for both | as published; a rejected update counts as a failure (p. 5: the server checks what comes back) |
-| Averaging, and stations picked by the floor | not settled yet | Eq 5, p. 6; the paper has no floor | added with the mechanism itself |
-
-Why sigma is half an equal share: Ch3 3.4.3 describes E3CS by its minimum chance in every round. E3CS-0 has none, and
-E3CS-inc has none in the first quarter of the rounds (p. 11). Of 0.5 and 0.8, 0.5 reached the highest final accuracy of
-all seven schemes on both data sets when the clients' data were uneven and FedAvg was used (Tables II and III, p. 13
-and 14). It is also the 0.10 that the thesis quotes for this paper in Ch3 3.5.
-
-The code keeps logarithms of the weights, because a weight can grow too large for a computer number. Only ratios of
-weights are used, so this changes no chance.
-
-**Check against the paper:** with the paper's 100 clients, 84, 65, 54 and 47.5% of the selected clients succeed for a
-quota of 0, 0.5, 0.8 and 1, as in its Fig. 4, p. 12 (`tests/test_selection_published_figures.py`).
 
 ## Excluded mechanisms
 
