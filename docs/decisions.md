@@ -606,10 +606,10 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Why:** a mechanism can reach the right long-run rates with a wrong step in between, and a check that accepts everything looks the same as a passed one.
 - **Judged with V = 5 only:** RBCS-F's promise is for endless training. With V = 50 its slowest clients are still below their share after 3,000 rounds, as the paper warns (section 5.2.2, p. 8). The report shows both.
 - **E3CS's shares only from below:** it draws stations one after another, so a station's share of rounds is close to its chance but not equal to it. The chances themselves are tested exactly.
-- **Not tuned:** no record of this study is used. The limits were set on small versions of the mechanisms in `tests/`, before the simulator's own were finished.
+- **Not tuned:** no record of this study is used. The limits were set before the simulator's own mechanisms were finished, on small versions of them written from the papers, and not changed afterwards.
 - **Assumed:** all limits, until Yash accepts them (`docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** recorded for Yash
-- **Supporting runs:** `tests/test_check4_paper.py`, `tests/test_check4_run.py`, and seeds 0 to 9 of all rules
+- **Supporting runs:** `tests/test_check4_paper.py`, `tests/test_check4_run.py`, and all rules on the simulator's own mechanisms with seeds 0 to 9
 
 ## 2026-12-28: F3AST and the participation floor are built as Chapter 3 writes them
 
