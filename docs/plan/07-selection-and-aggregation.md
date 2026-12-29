@@ -217,7 +217,8 @@ never going below 0, so a station that keeps missing selection builds up a large
 The paper confirms this form (Eq 6, p. 4). The selection objective, the trade-off weight, the estimator of the
 exchange time with its exploration setting and the averaging weights are in `docs/mechanism_review.md`
 ("Specification of RBCS-F"), each with its page. The queues and the choice are in `selection/queues.py` and the
-estimator in `selection/exchange_time.py`. The target rate and the unit of time follow with `selection/rbcs_f.py`.
+estimator in `selection/exchange_time.py`. The target rate is 0.75 x K / 47, and the median station time of a run
+counts as 4.6 of the paper's seconds, so that the paper's V keeps its meaning.
 
 ## E3CS (T. Huang et al., 2022), `selection/e3cs.py`
 
@@ -228,11 +229,19 @@ the floor acts on actual selection counts alongside the minimum probability.
 Aggregation replacement rule:
 
 ```
-w(t + 1) = sum over s in S(t) of weight(s) * v(s, t),   v(s, t) = w(s, t) if s returned, else w(t)
+w(t + 1) = sum over all 47 stations of share(s) * v(s, t),   share(s) = n(s) / (sum of n over all 47 stations)
+v(s, t) = w(s, t) if s was selected and returned, else w(t)
 ```
 
-Every selected station contributes; a station that failed contributes the current global model in place
-of its update.
+Corrected on Dec 28: this sum ran over the selected stations only, and the paper (Eq 5, p. 6) sums over all
+clients. A station that was not selected or failed contributes the current global model, so the same rule reads
+
+```
+w(t + 1) = w(t) + sum over the returned stations of share(s) * (w(s, t) - w(t))
+```
+
+With 10 of 47 equally large stations returning, the shares add up to 10 / 47 = 0.21. E3CS therefore moves the
+model about a fifth as far per round as the baseline, whatever stations it selects.
 
 A station whose update the round loop rejected (a NaN or infinite value, chapter 09) is handled like one that
 failed: `aggregate` gets it neither in `updates` nor in `returned`. It must not appear in the `weights` that
@@ -240,8 +249,7 @@ failed: `aggregate` gets it neither in `updates` nor in `returned`. It must not 
 weights only for the stations in `returned`, and count the share of the failed ones as weight on w(t).
 
 The update of the chances (exponential weights), the minimum chance, the learning rate and how K stations are drawn
-are in `docs/mechanism_review.md` ("Specification of E3CS"), each with its page, and in `selection/chances.py`. The
-averaging and the stations picked by the floor follow with `selection/e3cs.py`.
+are in `docs/mechanism_review.md` ("Specification of E3CS"), each with its page, and in `selection/chances.py`.
 
 Floor under E3CS (Ch3 3.4.5, Eq 3.12, fixed Dec 25): E3CS, as published, does not see availability, so
 its own rule still draws from all 47 stations (`e3cs.sees_availability = False`). The floor does not
@@ -249,6 +257,10 @@ change with the mechanism: it always takes its floor stations from the checked-i
 (`selection.floor.candidates = checked_in`). So the wrapper receives V(t) even when the inner mechanism
 does not, picks the behind stations that checked in, and E3CS fills the remaining places from all 47.
 `candidates = all` stays only as an alternative for Q5.
+
+A floor pick has a chance of 1 and keeps its E3CS weight. The published rule runs on the places and stations that
+are left, with a minimum chance of 0.5 x places left / stations left. With 7 places and 44 stations left that is
+0.5 x 7 / 44 = 0.080. The paper has no floor, so this rule is an `ASSUMPTION` (`docs/mechanism_review.md`).
 
 ## What every mechanism saves
 
@@ -268,8 +280,11 @@ selection:
   mechanism: f3ast            # baseline_fedavg | f3ast | rbcs_f | e3cs
   floor: {rho: 0.10, tie_break: random, candidates: checked_in}   # checked_in for every mechanism (Eq 3.12)
   f3ast: {beta: auto, r0: auto, weight_clip: null}   # auto = 1/T and K/47
-  rbcs_f: {target_rate: null, tradeoff: null, bandit: {}}   # fill from paper
-  e3cs: {min_prob: null, lr: null, sees_availability: false}  # fill from paper
+  rbcs_f:
+    target_rate: null         # null = 0.75 x K / 47
+    tradeoff: 5.0             # V
+    bandit: {ridge: 1.0, exploration: 0.1, seconds_per_median: 4.6}
+  e3cs: {min_prob: null, lr: 0.5, sees_availability: false}   # min_prob null = 0.5 x K / 47
 ```
 
 The baseline never gets a floor (`rho` is ignored when `mechanism = baseline_fedavg`; assert this).

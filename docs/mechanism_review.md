@@ -34,9 +34,10 @@ For each mechanism, the review records which criteria it meets as published and 
 
 ### Specification of RBCS-F
 
-The rules as published, for `src/ambagai/selection/queues.py` and `src/ambagai/selection/exchange_time.py`. Pages are
-those of the PDF in `docs/federated-learning/selection-and-inclusion/pdf/`. "Our choice" marks what the paper leaves
-open; every such choice is an `ASSUMPTION`.
+The rules as published, for `src/ambagai/selection/rbcs_f.py` and the two parts it is made of,
+`src/ambagai/selection/queues.py` and `src/ambagai/selection/exchange_time.py`. Pages are those of the PDF in
+`docs/federated-learning/selection-and-inclusion/pdf/`. "Our choice" marks what the paper leaves open; every such choice
+is an `ASSUMPTION`.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
@@ -106,7 +107,40 @@ answered, so such a station looks fast and gets tried.
 | Two equal queues | random order | not said | our choice; in round 1 all queues are equal |
 | A selected station that sends nothing | its queue goes down, no time is learned | Eq 6 counts the selection; line 16 of Algorithm 2 needs a time | our choice: the paper assumes that every selected client answers |
 | Averaging weights | n(s) / N(t), as in FedAvg (Ch3 Eq 3.6) | the text gives none (p. 3, stage 4); Fig. 1 shows a plain mean | our choice: it is criterion C5, and the same as the baseline's |
-| beta and the unit of time | not settled yet | Table 2, p. 9: beta = 0.15 when 8 of 40 are selected; times in seconds | added with the mechanism itself |
+| beta, target rate | 0.75 of an equal share, 0.75 x K / 47; 0.160 for K = 10 | Table 2, p. 9: 0.15 when 8 of 40 are selected | our choice: the same part of an equal share, 0.15 / (8 / 40) = 0.75 |
+| Unit of time | the median station time of the run counts as 4.6 seconds | Tables 1 and 2 and the setup on p. 9 | our choice, explained below |
+
+**Why beta is not 0.15 itself.** Eq 4 (p. 4) asks that every client is selected in at least a share beta of the rounds.
+With K = 5 an equal share is only 5 / 47 = 0.106, so 47 stations cannot all reach 0.15 and every queue would grow for
+ever. The paper's 0.15 is three quarters of its own equal share of 8 / 40 = 0.20. Three quarters of ours is 0.160 for
+K = 10, 0.080 for K = 5 and 0.239 for K = 15. This beta belongs to RBCS-F. It is neither the participation floor rho
+nor the 0.10 target of Experiment 2.
+
+**The unit of time.** V weighs time against queue length, so it only means something together with a unit. The paper
+measures seconds, and the times in this study (Ch3 Eq 3.15) have no unit. Every time is therefore changed first:
+
+```
+seconds(s, t) = d(s, t) / (median of d(s) over the 47 stations) * 4.6
+```
+
+With a median of 800, a station that takes 1,600 counts as 1,600 / 800 x 4.6 = 9.2 seconds. The median is one number,
+fixed before round 1 and the same for every station. The mechanism uses it only as a unit and learns each station's own
+time from its answers.
+
+The 4.6 seconds are what the median client of the paper needs. It follows from the paper's setup (p. 9), where a client
+of class 1, 2, 3 or 4 needs that many seconds to train at full speed, its free computing share lies between 0.5 and 2,
+and a client that was not selected last (8 in 10) starts cold for 1 second:
+
+| Class | Training | Cold start | Upload | Together |
+|---|---|---|---|---|
+| 1 | 1 x 0.92 | 0.8 | 0.70 | 2.4 |
+| 2 | 2 x 0.92 | 0.8 | 1.04 | 3.7 |
+| 3 | 3 x 0.92 | 0.8 | 2.00 | 5.6 |
+| 4 | 4 x 0.92 | 0.8 | 6.93 | 11.4 |
+
+Half of the clients are in classes 1 and 2, so the median lies between 3.7 and 5.6, at (3.7 + 5.6) / 2 = 4.6. Without
+this step the longest time in a group would be in the hundreds. V times that number would outweigh every queue, and
+RBCS-F would only look for fast stations.
 
 Two places where the paper disagrees with itself:
 
@@ -130,26 +164,31 @@ Two places where the paper disagrees with itself:
 
 ### Specification of E3CS
 
-The rules as published, for `src/ambagai/selection/chances.py`. Pages are those of the PDF in
-`docs/federated-learning/selection-and-inclusion/pdf/`. "Our choice" marks what the paper leaves open; every such choice
-is an `ASSUMPTION`. The paper writes k for the places in a round and K for the number of clients. Here K is the places,
-as in the thesis, and there are 47 stations.
+The rules as published, for `src/ambagai/selection/e3cs.py` and its part `src/ambagai/selection/chances.py`. Pages are
+those of the PDF in `docs/federated-learning/selection-and-inclusion/pdf/`. "Our choice" marks what the paper leaves
+open; every such choice is an `ASSUMPTION`. The paper writes k for the places in a round and K for the number of
+clients. Here K is the places, as in the thesis, and there are 47 stations.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
 flowchart TB
-    ALL["All 47 stations,<br/>online or not"]
+    FLOOR["The floor takes its places first<br/>(off when rho = 0)"]
+    ALL["All other stations,<br/>online or not"]
     WEIGHT["Weight of every station:<br/>how well it did before"]
     CHANCE["Chance of every station:<br/>a minimum plus a share by weight<br/>selection/chances.py"]
-    DRAW["Draw K different stations"]
+    DRAW["Draw a different station<br/>for every place left"]
     TRAIN["They train, some fail"]
-    RAISE["Raise the weight of a station<br/>that sent a usable update"]
+    RAISE["Raise the weight of a drawn station<br/>that sent a usable update"]
+    AVERAGE["Average: each usable update by its share<br/>of all rows, the current model for the rest<br/>selection/e3cs.py"]
 
+    FLOOR --> ALL
+    FLOOR --> TRAIN
     ALL --> CHANCE
     WEIGHT --> CHANCE
     CHANCE --> DRAW
     DRAW --> TRAIN
     TRAIN --> RAISE
+    TRAIN --> AVERAGE
     RAISE -->|"next round"| WEIGHT
 ```
 
@@ -190,12 +229,56 @@ factor e^(0.053 / 0.2) = e^0.27 = 1.3. A failure changes nothing. A station whos
 | sigma, minimum chance | half an equal share, 0.5 x K / 47; 0.106 for K = 10 | E3CS-0.5, p. 11: 0.5 x 20 / 100 = 0.10 | our choice among the paper's 0, 0.5, 0.8 and "inc" |
 | eta, learning rate | 0.5 | Table I, p. 11 | as published |
 | Success | the update was used in the average | Eq 5 and 8, p. 6 and 7: one mark for both | as published; a rejected update counts as a failure (p. 5: the server checks what comes back) |
-| Averaging, and stations picked by the floor | not settled yet | Eq 5, p. 6; the paper has no floor | added with the mechanism itself |
+| Averaging | a station counts with its share of the training rows of all 47 stations; w(t) stands in for everyone who sent nothing usable | Eq 5, p. 6; Algorithm 1, line 9, p. 9 | as published |
+| Stations picked by the floor | chance 1, weight unchanged; the rule above then runs on the places and stations left | the paper has no floor | our choice, explained below |
 
 Why sigma is half an equal share: Ch3 3.4.3 describes E3CS by its minimum chance in every round. E3CS-0 has none, and
 E3CS-inc has none in the first quarter of the rounds (p. 11). Of 0.5 and 0.8, 0.5 reached the highest final accuracy of
 all seven schemes on both data sets when the clients' data were uneven and FedAvg was used (Tables II and III, p. 13
 and 14). It is also the 0.10 that the thesis quotes for this paper in Ch3 3.5.
+
+**The averaging** (Eq 5, p. 6; Algorithm 1, line 9, p. 9):
+
+```
+w(t + 1) = sum over all 47 stations of share(s) * v(s, t)      share(s) = n(s) / (n(1) + ... + n(47))
+v(s, t) = w(s, t) when s was selected and sent a usable update, otherwise w(t)
+```
+
+The shares of all stations add up to 1, so this is the same as moving the current model by part of each change:
+
+```
+w(t + 1) = w(t) + sum over the returned stations of share(s) * ( w(s, t) - w(t) )
+```
+
+With four stations of 100, 200, 300 and 400 rows, of which the first two return, the shares are 0.1 and 0.2. The new
+model is 0.1 of the first update, 0.2 of the second and 0.7 of the current model.
+
+FedAvg divides by the rows of the returned stations only, so there the two updates would count 1/3 and 2/3 and nothing
+would be left of the current model. **E3CS therefore moves the model much less in a round than the baseline does.** With
+10 of 47 equally large stations returning, the shares add up to 10 / 47 = 0.21, about a fifth of the way. This comes from
+the averaging alone and not from which stations are selected, so it has to be kept in mind when learning curves are
+compared.
+
+**Stations picked by the floor** (our rule). The floor's picks take their places first. E3CS then draws the places left
+from all other stations, online or not, with its own rule:
+
+```
+sigma(t) = 0.5 * (places left) / (stations left)
+step(t) = ( places left - stations left * sigma(t) ) * eta / (stations left)
+```
+
+- When the floor picks 3 of 10 places, 7 places and 44 stations are left. The minimum chance is 0.5 x 7 / 44 = 0.080, and
+  the step in the exponent is (7 - 44 x 0.080) x 0.5 / 44 = 0.040.
+- When the floor picks nobody, both are the published values: 0.5 x 10 / 47 = 0.106 and 0.053.
+- When the floor fills all places, nothing is drawn and no weight changes.
+
+A floor pick was in the round for certain, so its chance is 1. The paper leaves the weight of a client alone whose chance
+was cut to 1 (Eq 16), and a floor pick is handled the same way.
+
+The step has to follow the places left. With one place and 38 stations left a chance is about 1 / 38 = 0.026. With the
+step for ten places, 0.053, one success would multiply a weight by e^(0.053 / 0.026) = 7.5. With the step above it is
+0.0066, and e^(0.0066 / 0.026) = 1.28. That is what a success gives without a floor when all weights are equal,
+e^(0.053 / 0.213) = 1.28.
 
 The code keeps logarithms of the weights, because a weight can grow too large for a computer number. Only ratios of
 weights are used, so this changes no chance.

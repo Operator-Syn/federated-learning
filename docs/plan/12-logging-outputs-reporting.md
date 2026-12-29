@@ -329,11 +329,11 @@ not.
 |---|---|---|
 | `round`, `station` | int | t and one of the 47 stations |
 | `rate` | float | r(s, t) as used in round t (F3AST) |
-| `queue` | float | virtual queue (RBCS-F) |
-| `probability` | float | selection probability (E3CS) |
-| `score` | float | selection score of the stations that were scored |
-| `time_expected` | float | exchange time the mechanism expects of the station (RBCS-F) |
-| `time_lowest` | float | lowest exchange time it still thinks possible, the value its choice uses (RBCS-F) |
+| `queue` | float | length of the virtual queue that round t was selected with (RBCS-F) |
+| `probability` | float | selection probability in round t; 1 for a floor pick (E3CS) |
+| `score` | float | selection score of the stations that were scored; for E3CS the natural logarithm of its weight, 0 at the start |
+| `time_expected` | float | exchange time the mechanism expects of the station, in the paper's seconds: 4.6 is the median station (RBCS-F) |
+| `time_lowest` | float | lowest exchange time it still thinks possible, in the same seconds, the value its choice uses (RBCS-F) |
 | `weight_sum` | float | the round's `weight_sum` again, beside the state that produced it |
 
 A column the mechanism does not have is null. The baseline fills only `weight_sum`.
