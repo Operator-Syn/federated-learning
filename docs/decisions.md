@@ -408,6 +408,21 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
 - **Supporting runs:** `tests/test_checkpoint_point_file.py`, `tests/test_training_saved_state.py`, `tests/test_engine_station_points.py`, and a worker process that is killed on purpose in `tests/test_engine_flower_processes.py`
 
+## 2026-12-27: A run that was stopped goes on from its last saved round
+
+- **Date:** 2026-12-27
+- **Decision:** A run saves a point every 10 rounds, after the last round, and when it is stopped in good order. The same command goes on from there, with `ambagai run` and `ambagai exp`, on both engines. Before, a run that was in the middle started again from round 1.
+- **Not in the plan:** the plan has no saved points, and Chapter 3 does not mention them. No method and no result changes.
+- **Exact:** the tables, the summary and the final model are the same bytes as without a stop. A run on the real data (baseline, S2, seed 0, 150 rounds) that was killed at round 80 ended at the same model `7f818f621ce1` as one without a stop, on both engines.
+- **Safe:** a point is refused when it is damaged, or when the settings, the seed, the data, the code, the package versions or the processor are not the same. The run then uses the point before it, or starts from round 1, and the log says why. So pulling new code in the middle of an experiment costs the runs that were going their finished rounds. Finished runs still count, also the ones made before this change: 8 runs from commit `f2902cd` were kept as they were, and only 4 stopped ones were played.
+- **On record:** `continued` in `provenance.json`, and the events `point_saved`, `run_continued`, `point_refused` and `point_not_saved`. A finished run has no saved points left.
+- **To trace it:** the diagrams of a station and of a run, and the table from each step to its code, log event and test, are in `docs/plan/09-fl-engine.md` ("Saved points of a station" and "Saved points of a run")
+- **For the mechanisms of M5:** each one has to say what it has learned (`state_to_save`, `restore`; `docs/plan/07-selection-and-aggregation.md`). A test stops and continues every mechanism as soon as it is built.
+- **Stopping:** a second Ctrl+C no longer cuts the clean-up of a Flower run short, and a stop signal to the whole terminal no longer ends Ray before the run. Both could leave temporary folders, and the second one a log without a reason. A closed terminal now ends every command like the stop signal, with status 129 (Dec 28). Before, it ended Python at once: no reason in the log, the last rounds not saved, and temporary folders left. A command started with `nohup` still goes on.
+- **Assumed:** 10 rounds (`log.save_every`), because 15 points cost 0.18 seconds in a run of 24 to 39 seconds (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
+- **Supporting runs:** `tests/test_engine_run_points.py` (a stop in every round and at every step after the last one, during the writing of a point, again and again, and with the power cut), and in `tests/test_engine_flower_processes.py` four Flower runs side by side that are stopped and go on together, and one whose terminal is closed; `tests/test_stop_signal.py`
+
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
 - **Date:** 2026-12-27

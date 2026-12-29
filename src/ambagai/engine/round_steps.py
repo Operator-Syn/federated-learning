@@ -13,7 +13,7 @@ station is dropped in step 1, so no engine ever trains it.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -33,6 +33,7 @@ from ambagai.engine.rounds import (
 from ambagai.engine.simulation import Simulation
 from ambagai.engine.updates import check_updates, skipped_stations
 from ambagai.logging.round_record import RoundRecord, ValidationScores
+from ambagai.logging.round_rows import Row
 from ambagai.logging.runlog import RunLog
 from ambagai.logging.stopwatch import Stopwatch
 from ambagai.logging.training_failures import warn_failures
@@ -240,35 +241,62 @@ def close_round(
 
 # ------------------------------------------------------------------------- what the rounds leave
 class RoundBook:
-    """What a run remembers from round to round besides the model.
+    """What a run remembers from round to round, and all it needs to go on from there.
 
     Attributes:
+        params: the global model after the last finished round; the first model before round 1.
         counts: c(s, t), rounds each station was selected in so far.
         rounds: the record of every finished round.
     """
 
-    def __init__(self, simulation: Simulation) -> None:
+    def __init__(
+        self, simulation: Simulation, after_round: Callable[[RoundBook], None] | None = None
+    ) -> None:
         """Start with no round played.
 
         Args:
             simulation: the run.
+            after_round: called with this book after every round, for example to save a point.
         """
+        self.params: Params = simulation.first_params
         self.counts: NDArray[np.int64] = np.zeros(simulation.n_stations, dtype=np.int64)
         self.rounds = RunLog(simulation.facts)
+        self._after_round = after_round
         self._watch = Stopwatch()
 
-    def add(self, record: RoundRecord) -> None:
+    @property
+    def rounds_left(self) -> range:
+        """The numbers of the rounds that still have to be played."""
+        return range(self.rounds.n_rounds + 1, self.rounds.facts.n_rounds + 1)
+
+    def restore(self, params: Params, rows: Mapping[str, list[Row]]) -> None:
+        """Take over the finished rounds of a stopped run.
+
+        Args:
+            params: the global model after the last of them.
+            rows: their rows, from :meth:`ambagai.logging.runlog.RunLog.rows_until`.
+        """
+        self.params = params
+        self.rounds.restore(rows)
+        for selected in self.rounds.column("selected"):
+            self.counts[selected] += 1
+
+    def add(self, record: RoundRecord, params: Params) -> None:
         """Keep a finished round and log it.
 
         Args:
             record: the round, the next one in order.
+            params: the global model it ended with.
 
         Raises:
             RoundRecordError: when its facts contradict each other or the run.
         """
         self.rounds.add(record)
+        self.params = params
         warn_failures(record.round, record.failures, record.failed)
         warn_rejected(record)
         log_round(record, self.rounds.facts, self._watch.seconds)
         self._watch = Stopwatch()
         self.counts[list(record.selected)] += 1
+        if self._after_round is not None:
+            self._after_round(self)

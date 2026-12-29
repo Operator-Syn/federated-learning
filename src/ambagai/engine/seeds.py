@@ -25,7 +25,9 @@ from it, for example ``torch.Generator().manual_seed(int(streams.model_init.inte
 from __future__ import annotations
 
 import operator
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -41,6 +43,8 @@ STREAM_NAMES = (
     "round_noise",
 )
 _LOCAL_KEY = STREAM_NAMES.index("local")
+# "local" has no running generator: SeedStreams.local makes one per station and round.
+_RUNNING_NAMES = tuple(name for name in STREAM_NAMES if name != "local")
 
 
 def _checked_index(name: str, value: int) -> int:
@@ -129,6 +133,23 @@ class SeedStreams:
         )
         return _generator(np.random.SeedSequence(self.seed, spawn_key=key))
 
+    def states(self) -> dict[str, Any]:
+        """Say where every running stream is, for a saved point.
+
+        Returns:
+            One state per stream name, as plain values.
+        """
+        return {name: getattr(self, name).bit_generator.state for name in _RUNNING_NAMES}
+
+    def go_to(self, states: Mapping[str, Any]) -> None:
+        """Move every running stream to where it was.
+
+        Args:
+            states: what :meth:`states` returned in a run with the same seed.
+        """
+        for name in _RUNNING_NAMES:
+            getattr(self, name).bit_generator.state = states[name]
+
 
 def derive_streams(seed: int) -> SeedStreams:
     """Derive a run's named streams from its seed.
@@ -147,10 +168,9 @@ def derive_streams(seed: int) -> SeedStreams:
     """
     checked = _checked_index("seed", seed)
     children = np.random.SeedSequence(checked).spawn(len(STREAM_NAMES))
-    # "local" has no running generator: SeedStreams.local makes one per station and round.
     running = {
         name: _generator(child)
         for name, child in zip(STREAM_NAMES, children, strict=True)
-        if name != "local"
+        if name in _RUNNING_NAMES
     }
     return SeedStreams(seed=checked, **running)

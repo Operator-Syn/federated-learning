@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pytest
@@ -75,6 +75,14 @@ class RateSelector:
         """Report the rates the round used."""
         return {"rate": self.used}
 
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """The rates; the step follows from the run's settings."""
+        return {"rate": self.rate}
+
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Take the rates back."""
+        self.rate = state["rate"].copy()
+
 
 # -------------------------------------------------------------------------------- run context
 def test_the_context_carries_the_rows_the_sizes_and_the_streams() -> None:
@@ -131,6 +139,19 @@ def test_a_mechanism_with_state_fits_the_interface() -> None:
     assert selector.select(2, [0, 1], [0, 1], 1, counts, rng) == [1]
     selector.observe(2, [1], [1])
     assert selector.state_for_log().get("rate", np.array([])).tolist() == [0.75, 0.25]
+
+
+def test_a_mechanism_goes_on_with_the_state_it_saved() -> None:
+    """A new object that gets the saved state ends its next round like the first one."""
+    ctx = RunContext(np.array([1, 1, 1]), K=1, T=4, streams=derive_streams(0))
+    first, second = RateSelector(), RateSelector()
+    for selector in (first, second):
+        selector.reset(ctx)
+    first.observe(1, [2], [2])
+    second.restore(first.state_to_save())
+    for selector in (first, second):
+        selector.observe(2, [0], [0])
+    assert first.rate.tolist() == second.rate.tolist()
 
 
 # ------------------------------------------------------------------------------------ builder

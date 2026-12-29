@@ -177,6 +177,17 @@ change with the mechanism: it always takes its floor stations from the checked-i
 does not, picks the behind stations that checked in, and E3CS fills the remaining places from all 47.
 `candidates = all` stays only as an alternative for Q5.
 
+## What every mechanism saves
+
+A run that was stopped goes on from a saved point (chapter 09), and a mechanism that learns has to go on with what it
+had learned. `state_to_save` returns everything that `select`, `aggregate` or `observe` of a later round reads and that
+`reset` does not set: F3AST's rates, RBCS-F's queues and bandit estimates, E3CS's weights. `restore` gets the same
+arrays back after `reset`. The baseline learns nothing and returns an empty dict. The floor passes both on to the
+mechanism inside it. The selection counts and the random stream are not part of it, because the round loop saves them.
+
+`tests/test_engine_run_points.py` stops and continues a run of every mechanism in the registry and compares it with one
+that was never stopped. It skips a mechanism that is not built, so a new one is tested from its first day.
+
 ## Registry and config
 
 ```yaml

@@ -14,18 +14,21 @@ from ambagai.engine.conditions import write_conditions
 from ambagai.engine.evaluate import score_test, score_validation
 from ambagai.engine.events import log_measures, log_rounds_end, log_scores
 from ambagai.engine.measures import run_measures
+from ambagai.engine.round_steps import RoundBook
+from ambagai.engine.run_identity import run_identity
+from ambagai.engine.run_points import RunPoints
 from ambagai.engine.simulation import Simulation, load_simulation
 from ambagai.logging.final_model import write_final_model
 from ambagai.logging.provenance import data_manifests
-from ambagai.logging.run_folder import start_run
+from ambagai.logging.run_folder import RunFolder, start_run
 from ambagai.logging.runlog import RunLog
 from ambagai.logging.summary import RunSummary, empty_metrics
 from ambagai.logging.training_failures import warn_skipped
 from ambagai.models.params import Params, params_hash, set_params
 
-# Plays rounds 1 to T of a prepared run. Returns the final global model w(T + 1) and the record of
-# every round.
-PlayRounds = Callable[[Simulation], tuple[Params, RunLog]]
+# Plays the rounds of a prepared run that its book does not have yet. Returns the final global model
+# w(T + 1) and the record of every round.
+PlayRounds = Callable[[Simulation, RoundBook], tuple[Params, RunLog]]
 
 
 # ------------------------------------------------------------------------------------- the results
@@ -66,6 +69,32 @@ def summarize(simulation: Simulation, seed: int, params: Params, rounds: RunLog)
 
 
 # ---------------------------------------------------------------------------------------- the run
+def play_or_go_on(
+    run: RunFolder, simulation: Simulation, play: PlayRounds
+) -> tuple[Params, RunLog]:
+    """Play the rounds, after the ones that an earlier try of the same run saved.
+
+    Args:
+        run: the run's folder, already described.
+        simulation: the run, before round 1.
+        play: plays the rounds.
+
+    Returns:
+        The final global model and the record of every round, the same as from a run that was never
+        stopped.
+    """
+    identity = run_identity(simulation, run.provenance)
+    points = RunPoints(run.points_folder, simulation, identity, run.try_number)
+    book = points.open_book()
+    if points.continued:
+        run.note_continued(points.continued)
+    if not book.rounds_left:
+        # It was stopped after its last round, while the model was scored or the files written.
+        return book.params, book.rounds
+    with points.saved_when_stopped(book):
+        return play(simulation, book)
+
+
 def run_simulation(
     config: ResolvedConfig, seed: int, root: Path, out_dir: Path, play: PlayRounds
 ) -> RunSummary:
@@ -75,14 +104,15 @@ def run_simulation(
     log that says why.
 
     The folder gets its final name only when every file is in it, so a run that is stopped at any
-    point never looks complete (:mod:`ambagai.logging.run_folder`).
+    point never looks complete (:mod:`ambagai.logging.run_folder`). Starting it again goes on after
+    the last round that was saved (:mod:`ambagai.engine.run_points`).
 
     Args:
         config: the resolved run config.
         seed: the run's seed.
         root: the repository root, which holds ``data/processed``.
         out_dir: the run's final folder.
-        play: plays the rounds; this is where the engines differ.
+        play: plays the rounds that are left; this is where the engines differ.
 
     Returns:
         The run's summary.
@@ -97,7 +127,7 @@ def run_simulation(
         simulation = load_simulation(config, seed, root)
         run.describe(simulation.config, data_manifests(root))
         write_conditions(run.path, simulation.conditions)
-        params, rounds = play(simulation)
+        params, rounds = play_or_go_on(run, simulation, play)
         log_rounds_end(rounds, params)
         summary = summarize(simulation, seed, params, rounds)
         rounds.write(run.path, config.log.round_level)
