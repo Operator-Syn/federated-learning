@@ -559,6 +559,36 @@ Entries for later milestones are added in the same format when decisions are mad
 - **What the trial cannot show:** intervals. With two seeds some 95% intervals are wider than the scores themselves, and in F-1 they reach below 0 and above 1.
 - **Supporting runs:** `ambagai exp exp1 --set "exp.seeds=[0,1]"` and `ambagai results report --experiment exp1 --set "exp.seeds=[0,1]"` at 97b222d (runs at a48ff0e)
 
+## 2026-12-28: Values that the papers of RBCS-F and E3CS leave open (M5, issues #62 and #63)
+
+- **Date:** 2026-12-28
+- **Decision:** `docs/mechanism_review.md` now has every rule, value and starting state of RBCS-F and E3CS with its page. Where a paper gives several values or none, a default is chosen and marked: V = 5 for RBCS-F, a minimum chance of half an equal share (0.5 x K / 47) for E3CS, a random order for equal queues, and FedAvg's weights for RBCS-F.
+- **Not in the plan:** plan chapter 07 left these values to be taken from the papers, and the papers do not settle all of them.
+- **Why:** V = 5 is the fairest of the values the paper tries, and there a smaller V ended at a higher accuracy (p. 12). Half an equal share did best on uneven data in the E3CS paper (p. 13 and 14) and is the 0.10 that Ch3 3.5 quotes from it.
+- **Not tuned:** no value was chosen by looking at this study's records.
+- **Checked against the papers:** with the papers' own simulated clients, the queues of RBCS-F level off where its Fig. 2 (p. 9) shows it, and the share of successes under E3CS is the one in its Fig. 4 (p. 12).
+- **Settled in the next entry:** the averaging of E3CS, how it treats stations picked by the floor, and the target rate and unit of time of RBCS-F.
+- **Assumed:** all defaults named here, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_published_figures.py`, `tests/test_selection_queues.py`, `tests/test_selection_exchange_time.py`, `tests/test_selection_chances.py`
+
+## 2026-12-28: How RBCS-F and E3CS fit this study (M5, issues #62, #63 and #64)
+
+- **Date:** 2026-12-28
+- **Decision, RBCS-F:** the target rate is 0.75 x K / 47, and the median station time of a run counts as 4.6 seconds. V = 5, alpha = 0.1 and lambda = 1 are the paper's, and the updates are averaged with FedAvg's weights (Ch3 Eq 3.6).
+- **Decision, E3CS:** a returned update counts with its station's share of the training rows of all 47 stations, and the current global model stands in for everyone else, as in the paper (Eq 5, p. 6; Algorithm 1, line 9, p. 9).
+- **Decision, E3CS with the floor:** the floor's picks go first, have a chance of 1 and keep their weight. The published rule runs on the places and stations left: the minimum chance is 0.5 x places left / stations left, and the weight update uses the same two numbers. With no places left nothing is drawn and no weight changes.
+- **Not in the plan:** plan chapter 07 averaged E3CS's updates over the selected stations only. That was a mistake and is corrected there. The papers have no floor, and RBCS-F's paper has times in seconds, 40 clients and no text about averaging weights.
+- **Why the target rate:** the paper's 0.15 is 0.75 of its equal share of 8 / 40. With K = 5 an equal share is 5 / 47 = 0.106, so a fixed 0.15 could not be reached and the queues would grow for ever.
+- **Why 4.6 seconds:** V weighs time against queue length. In the paper's setup (p. 9) the four classes of clients need about 2.4, 3.7, 5.6 and 11.4 seconds, so the median client needs 4.6. Our times have no unit, so the median is used to set one. It is the same number for all stations and all rounds and tells RBCS-F nothing about a single station.
+- **Why the weight update follows the places left:** with one place and 38 stations left, the step for ten places would multiply a weight by 7.5 after one success, against 1.28 without a floor.
+- **What follows for the comparison:** with 10 of 47 equally large stations returning, E3CS moves the model 10 / 47 = 0.21 of the way that the baseline does. It learns more slowly per round because of its averaging, whatever stations it selects.
+- **Run ids:** the new settings count only in runs of the mechanism they belong to. The finished runs keep their ids.
+- **Not tuned:** no value was chosen by looking at an accuracy.
+- **Assumed:** all of this, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_rbcs_f.py`, `tests/test_selection_e3cs.py`, `tests/test_selection_published_figures.py`, `tests/test_config_mechanisms.py`
+
 ## 2026-12-28: What every selection mechanism gets from the round loop
 
 - **Decision:** a mechanism is told the median of the station times before round 1 and, after each round, how long every station took that answered. The participation floor sits around the mechanism: it picks first, and the mechanism fills the places that are left, also when there are none. Ties inside the floor have a random stream of their own. Mechanisms whose weights do not add up to 1 share one tested sum, w(t) plus each station's change times its weight.
