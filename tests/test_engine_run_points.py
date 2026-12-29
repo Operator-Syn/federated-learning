@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -14,11 +15,13 @@ from typing import Any
 import pandas as pd
 import pytest
 
+from ambagai.checkpoints.point_file import PointError
 from ambagai.config.registry import MECHANISMS
 from ambagai.config.schema import ResolvedConfig
 from ambagai.engine import flower_adapter, run_identity, run_points, updates
 from ambagai.engine.flower_adapter import FlowerEngine
 from ambagai.engine.native import NativeEngine
+from ambagai.engine.simulation import Simulation, load_simulation
 from ambagai.logging.read_events import Event, read_events
 from tests.engine_faults import fails_at_bhs05
 from tests.in_process_grid import InProcessSimulation
@@ -364,6 +367,79 @@ def test_a_point_from_other_code_data_or_another_computer_is_refused(
     assert_same_results(went_on, never_stopped())
     refused = events_of(went_on, "point_refused")
     assert [event["reason"] for event in refused] == [f"it comes from {reason}"] * 2
+
+
+def with_another_first_model(simulation: Simulation) -> Simulation:
+    """Change one weight of the model round 1 starts with, by very little."""
+    first, *others = simulation.first_params
+    moved = first.copy()
+    moved.flat[0] += 1e-6
+    return replace(simulation, first_params=[moved, *others])
+
+
+def with_another_availability(simulation: Simulation) -> Simulation:
+    """Turn one station around in one round, from online to offline or back."""
+    conditions = simulation.conditions
+    online = conditions.availability.online.copy()
+    online[-1, -1] = not online[-1, -1]
+    turned = replace(conditions.availability, online=online)
+    return replace(simulation, conditions=replace(conditions, availability=turned))
+
+
+def with_other_station_times(simulation: Simulation) -> Simulation:
+    """Make one station slower by a millisecond in one round."""
+    conditions = simulation.conditions
+    times = conditions.round_times.times.copy()
+    times[-1, -1] += 1e-3
+    slower = replace(conditions.round_times, times=times)
+    return replace(simulation, conditions=replace(conditions, round_times=slower))
+
+
+@pytest.fixture
+def before_round_1(small_dataset: Path, never_stopped: Play) -> tuple[Simulation, dict[str, Any]]:
+    """Return what a run is described from: everything before round 1, and its record."""
+    simulation = load_simulation(stoppable_config(small_dataset), 0, small_dataset)
+    return simulation, json.loads((never_stopped() / "provenance.json").read_text())
+
+
+@pytest.mark.parametrize(
+    "change", [with_another_first_model, with_another_availability, with_other_station_times]
+)
+def test_the_description_of_a_run_sees_another_start_of_round_1(
+    before_round_1: tuple[Simulation, dict[str, Any]], change: Callable[[Simulation], Simulation]
+) -> None:
+    """The real values are compared here, not made-up ones as above."""
+    simulation, provenance = before_round_1
+    saved = run_identity.run_identity(simulation, provenance)
+    run_identity.check_identity(saved, run_identity.run_identity(simulation, provenance))
+    with pytest.raises(PointError, match="^it comes from another start of round 1$"):
+        run_identity.check_identity(
+            saved, run_identity.run_identity(change(simulation), provenance)
+        )
+
+
+@pytest.mark.parametrize("part", ["processor", "torch", "numpy", "switches"])
+def test_the_description_of_a_run_sees_another_processor(
+    before_round_1: tuple[Simulation, dict[str, Any]], part: str
+) -> None:
+    """Its name, its instructions and the switches that change how it calculates."""
+    simulation, provenance = before_round_1
+    saved = run_identity.run_identity(simulation, provenance)
+    provenance["arithmetic"][part] = "something else"
+    with pytest.raises(PointError, match="^it comes from another processor$"):
+        run_identity.check_identity(saved, run_identity.run_identity(simulation, provenance))
+
+
+def test_the_description_of_a_run_sees_another_source(
+    before_round_1: tuple[Simulation, dict[str, Any]],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The next test shows which changes of the source count."""
+    saved = run_identity.run_identity(*before_round_1)
+    monkeypatch.setattr(run_identity.ambagai, "__file__", str(tmp_path / "__init__.py"))
+    with pytest.raises(PointError, match="^it comes from another version of the code$"):
+        run_identity.check_identity(saved, run_identity.run_identity(*before_round_1))
 
 
 def test_the_code_of_the_source_sees_every_change(
