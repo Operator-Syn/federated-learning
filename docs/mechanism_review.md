@@ -2,7 +2,7 @@
 
 This file is the Objective 1 record for the mechanism review in Ch3 3.2. It checks three selection mechanisms against the five criteria, says why six others are left out, and collects what the checks during implementation add (Ch3 3.4). It answers the first research question together with the choice at the end, which is Yash's.
 
-**In short:** all three mechanisms can meet all five criteria, so the criteria alone do not decide. F3AST fits the stations best, by a small margin: it is the only one that corrects the global model for stations that are rarely online, and its settings follow from K and T. RBCS-F is close behind and is stronger on the third criterion. E3CS fits least, because it draws stations without knowing who is online.
+**In short:** all three mechanisms can meet all five criteria, so the criteria alone do not decide. RBCS-F and F3AST are close. RBCS-F has a small lead on what this study measures: almost every station reaches a rate of 0.10 even without a floor, and its rounds are about half as long. F3AST is simpler to set up, comes with its own averaging weights and is the one the thesis writes out, but without a floor the eight stations with the fewest records stay below a rate of 0.10. E3CS fits least, because it draws stations without knowing who is online.
 
 Page numbers are those printed on the pages of the PDFs in `docs/federated-learning/`. All nine papers have highlights and a review note from the group in the Zotero library "Thesis_BJY".
 
@@ -121,20 +121,57 @@ If all stations had equally many records and all 10 selected ones returned, the 
 
 **What a rare station gets.** It favors clients that return reliably. In the paper's own runs the clients with the highest success rate were selected most, even with a high minimum chance (Fig 3, p. 12). For this study that is the wrong direction, and only the minimum chance and the floor work against it.
 
+## Who takes part, and how long a round lasts
+
+The criteria come from the papers. This part adds what the three rules do with the stations of this study: the real numbers of training rows and tiers, the study's own availability and times, K = 10 and 150 rounds, seeds 0 to 9. Nothing was trained and no score was looked at.
+
+| Mechanism, scenario S2 | Stations below 0.10 | Lowest rate of a station | High, medium and low tier | Round time, as a part of the deadline |
+|---|---|---|---|---|
+| Baseline | 7.1 of 47 | 0.047 | 0.19, 0.17, 0.10 | 0.99 |
+| F3AST | 8 of 47 | 0 | 0.30, 0.25, 0.09 | 0.76 |
+| RBCS-F | 0.4 of 47 | 0.053 | 0.22, 0.22, 0.21 | 0.42 |
+| E3CS | 15 of 47 | 0.013 | 0.22, 0.18, 0.08 | 0.99 |
+| F3AST with a floor of 0.10 | 0 | 0.100 | 0.29, 0.23, 0.12 | 0.75 |
+| RBCS-F with a floor of 0.10 | 0 | 0.100 | 0.22, 0.22, 0.21 | 0.47 |
+
+A rate is the share of rounds in which a station was selected and returned. The stations below 0.10 and the round times are averages over the ten seeds, and the lowest rate is the lowest of all ten.
+
+**F3AST favors stations with much data.** Its score is highest where the data share is large for the rate, so in the long run the rates follow the shares:
+
+```
+rate of a station = K x its share of all rows
+```
+
+A station with half of the average number of rows is wanted in about half as many rounds: 10 x 0.5 / 47 = 0.106 in place of 10 / 47 = 0.213. In this study the stations with few rows are the ones that are rarely online. The low tier has a median of 119 training rows, the high tier 212. The eight stations with the fewest rows are all in the low tier, hold 7.5% of the rows and stayed below 0.10 with every seed. Two or three of them were never selected in 150 rounds. This happens in S0 too, where every station is always online, so it is the data share and not the availability. F3AST's larger weight for rarely selected stations does not help a station that is never selected. The floor repairs this.
+
+**RBCS-F makes rounds shorter.** It counts a slow station as a cost, while neither F3AST nor the baseline looks at time. Its rounds took 0.42 of the deadline against 0.76 for F3AST, or 0.47 against 0.75 with the floor. In this study a station needs the same time in every round, so its time is easy to learn. With times that change, the gain can be smaller.
+
+**With K = 5** the floor is needed under every mechanism. Without it 14 stations stay below 0.10 under F3AST and 35 under RBCS-F, whose target is then 0.75 x 5 / 47 = 0.08. With it almost all reach 0.10.
+
+F3AST is the simulator's own here. RBCS-F and E3CS are small versions with the settings of this study, and the numbers are to be repeated with the finished ones when validation check 4 is added, together with the script that gives them.
+
 ## Which one fits best
 
-F3AST fits best by these criteria, and the lead is small. The reasons, in the order of their weight:
+RBCS-F and F3AST are too close for the criteria to settle. Taken together with who takes part and how long rounds last, RBCS-F has a small lead. What speaks for each:
 
-1. **It acts on the problem the study is about.** Chapter 1 names the bias toward stations that are often online. F3AST corrects for it in the averaging. RBCS-F only corrects how often a station is picked, and E3CS favors the reliable ones.
-2. **It leaves the least to choose.** Its two settings follow from K and T. E3CS needs two values that do not, the minimum chance and the learning rate. RBCS-F needs six choices, and one of them, the averaging weights, is hardly mentioned in the paper.
-3. **It needs the floor most.** It promises no minimum, so the effect of the floor (the fourth research question) can be seen clearly.
+| | RBCS-F | F3AST |
+|---|---|---|
+| Stations that are rarely online | Selected about as often as the others, also without a floor | Selected least without a floor, because they also have the fewest records. The floor brings them to 0.10 |
+| Correction in the averaging | None. It evens out how often a station is picked | Divides each update by the rate, so a station that is selected rarely counts more when it is |
+| Time | Weighs slow stations, rounds about half as long | Does not look at time |
+| Third criterion | Guarantees a rate and tracks it | Tracks a rate, promises none |
+| Tested at this size | 40 clients, 8 per round | 100 clients and more |
+| Choices left to the study | Six. One of them, the averaging weights, is hardly mentioned in the paper | Two, and both follow from K and T |
+| The floor's effect (fourth research question) | Small at K = 10, because few stations are behind | Easy to see, because eight stations depend on it |
+| Work on the thesis | 3.4.4 and 3.4.6 have to be written for it | Already written out |
 
-What speaks against it:
+The lead rests on the first and the third row, because the study compares participation (the lowest rate decides whether the adapted mechanism is better) and round time. If the choices left open count more, F3AST comes first. E3CS is third: it leaves 15 stations below 0.10, spends places on stations that are offline and moves the model slowly.
 
-- **RBCS-F is stronger on C3.** It is the only one that both guarantees a rate and tracks it, and it was tested at nearly the size of this study. If the third criterion counted most, RBCS-F would come first.
-- **F3AST's guarantee is for the long run.** In 150 rounds its rates are still partly the starting value. RBCS-F has the same weakness in another form. E3CS does not.
+What this does not show:
 
-The criteria do not say how much each one counts, so this order is a judgement and not a calculation. None of it says which mechanism gives better predictions. No run was used for it.
+- **Which one predicts better.** No run was compared for it.
+- **An unbiased choice of a winner.** The table uses the study's own scenario, so choosing by it leans toward what Experiment 3 will measure. It uses no test months and no scores. The choice and its reason should be written down before Experiments 2 and 3 are run.
+- **How the guarantees hold in 150 rounds.** Both are for the long run. F3AST's rates are then still partly the starting value, and RBCS-F's lowest rate was 0.053 for a target of 0.16.
 
 ## Excluded mechanisms
 
@@ -156,10 +193,10 @@ Ch3 3.4 asks to add every check made while building. Rows without a supporting t
 | Check | Mechanism or option | Result | Supporting run or page |
 |---|---|---|---|
 | Is the rate updated by selection or by return? | F3AST | By selection, as Eq 3.10 has it. | Eq 5, p. 5 |
-| Is the rate updated before or after the averaging? | F3AST | The paper updates it first and divides by the new rate. Eq 3.11 divides by the old one. For a selected station with a rate of 0.02 and T = 150 the new rate is 0.0265, so the paper's weight is a quarter smaller. The code follows Eq 3.11 (`ASSUMPTION`, Yash can still choose the paper's order). | Algorithm 1 lines 5 and 9, p. 5 |
+| Is the rate updated before or after the averaging? | F3AST | The paper has both. Algorithm 1 updates it first and divides by the new rate. The text writes the updated rate as r(t + 1) and divides by r(t), the old one, as Eq 3.11 does. The code follows Eq 3.11 (`ASSUMPTION`). For a selected station at the starting rate of 0.213 and T = 150 the other order makes the weight 2.4% smaller. | Algorithm 1 lines 5 and 9, against Eq 5 and the text below it, p. 5 |
 | Does the paper give averaging weights? | RBCS-F | Not in the text. Fig 1 shows a plain mean. | Stage 4 and Fig 1, p. 3 |
 | Whom does the global model stand in for? | E3CS | For every client that is not in the average, not only for those that failed. | Eq 5, p. 6 |
-| Does the draw give each client its stated chance? | E3CS | Not exactly. The paper draws without replacement, one after the other. In a trial with 47 clients and K = 10 a client with a chance of 1 was drawn in 71% of the rounds, and clients at the minimum of 0.10 in 11.7%. The minimum holds, the exact chance does not. | Claim, p. 6; way of drawing, p. 9; the trial is to be repeated in check 4 |
+| Does the draw give each client its stated chance? | E3CS | Not exactly. The paper draws without replacement, one after the other. Two trials with 47 clients, K = 10 and a minimum of 0.10: with 3 clients of weight 1000 and 44 of weight 1, the three have a chance of 1 and were drawn in 71.4% of the rounds. With 12 clients of weight 1000 and 35 of weight 1, the 35 have a chance of 0.10 and were drawn in 11.7%. Other weights give other numbers. The minimum holds, the exact chance does not. | Claim, p. 6; way of drawing, p. 9; the trial is to be repeated in check 4 |
 
 ## Choice for Experiments 2 and 3
 
