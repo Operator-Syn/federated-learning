@@ -890,6 +890,57 @@ def validate_check2(
         raise typer.Exit(EXIT_CHECK_FAILED)
 
 
+@validate_app.command(
+    "check3", help="Work the participation floor out again from what the runs wrote down (M5)."
+)
+def validate_check3(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    workers: WorkersOption = None,
+) -> None:
+    """Run validation check 3 and write its report under ``results/validation/``.
+
+    Finished runs in ``runs/validation_check3/`` are used again, so a stopped check goes on where it
+    was.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: a single seed for a quick try (``--seed``); all of ``exp.seeds`` by default.
+        workers: how many runs at once (``--workers``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error or without a floor, ``EXIT_DATA`` when the
+            prepared data cannot be used, ``EXIT_UNFINISHED`` when a run could not be finished, or
+            ``EXIT_CHECK_FAILED`` when the check does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check3.run import NoFloorError, run_check3
+    from ambagai.experiments.planner import PlanError
+    from ambagai.experiments.validation import validation_folder
+    from ambagai.training.prepared import PreparedDataError
+
+    resolved, root = _resolve("validation_check3", config, set_), Path.cwd()
+    seeds = resolved.exp.seeds if seed is None else [seed]
+    options = {"config": config, "set": set_, "seeds": seeds, "workers": workers}
+    folder = validation_folder(root)
+    try:
+        # The runs take minutes, so their progress is always shown.
+        with (
+            _progress_on_screen(),
+            _logged(folder, "validate-check3", resolved, options, (PreparedDataError,)),
+        ):
+            result = run_check3(resolved, seeds, root, workers)
+            _echo_check(result)
+    except NoFloorError as error:
+        _fail(str(error), EXIT_USAGE)
+    except PlanError as error:
+        _fail(str(error), EXIT_UNFINISHED)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
 def _echo_check(result: CheckResult) -> None:
     """Print the outcome of a validation check and where its report is.
 
@@ -904,7 +955,7 @@ def _echo_check(result: CheckResult) -> None:
 
 
 # Register the checks that are not built yet with the milestone that implements each.
-for _check, _milestone in (("check3", "M5"), ("check4", "M5")):
+for _check, _milestone in (("check4", "M5"),):
     validate_app.command(_check, help=f"Run validation {_check} (needs {_milestone}).")(
         _validate_command(_check, _milestone)
     )
