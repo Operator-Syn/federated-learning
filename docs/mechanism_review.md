@@ -380,11 +380,11 @@ uv run python scripts/compare_participation.py
 | Stations below a rate of 0.10 | 0 | 0 | the same |
 | Lowest rate of a station | 0.100 | 0.100 | the same |
 | Low tier, rarely online | 0.21 | 0.12 | RBCS-F |
-| High and medium tier | 0.22 and 0.22 | 0.29 and 0.23 | |
-| The 12 fastest and the 12 slowest stations | 0.34 and 0.14 | 0.19 and 0.24 | F3AST |
-| The 12 stations with the most and with the fewest rows | 0.22 and 0.22 | 0.30 and 0.11 | RBCS-F |
+| High and medium tier | 0.21 and 0.22 | 0.28 and 0.23 | |
+| The 12 fastest and the 12 slowest stations | 0.34 and 0.14 | 0.18 and 0.24 | F3AST |
+| The 12 stations with the most and with the fewest rows | 0.21 and 0.22 | 0.30 and 0.11 | RBCS-F |
 | Evenness over all 47 stations (Jain's index, 1 is even) | 0.85 | 0.90 | F3AST |
-| Round time, as a part of the deadline | 0.47 | 0.76 | RBCS-F |
+| Round time, as a part of the deadline | 0.47 | 0.75 | RBCS-F |
 
 A rate is the share of rounds in which a station was selected and returned. All numbers are averages over the ten seeds, only the lowest rate is the lowest of all ten.
 
@@ -421,7 +421,7 @@ A station with half of the average number of rows is wanted in about half as man
 
 The eight stations below 0.10 under F3AST are the eight with the fewest rows. All are in the low tier. Two or three of them were never selected, and a larger weight does not help a station that is never selected. The same eight are below 0.10 in S0, where every station is always online, so the data share causes it and not the availability. The floor repairs this. At K = 5 without a floor 14 stations are below 0.10 under F3AST and 35 under RBCS-F, whose target is then 0.75 x 5 / 47 = 0.08.
 
-F3AST and the floor are the simulator's own here. RBCS-F and E3CS are small versions with the settings of this study. The numbers are to be repeated with the finished ones when validation check 4 is added, together with the script that gives them and E3CS with the floor.
+All mechanisms and the floor are the simulator's own, the same ones that the experiments run.
 
 ## Which one fits best
 
@@ -465,7 +465,7 @@ The mechanisms excluded from the detailed review in Ch3 3.2 are kept as related 
 
 ## Checks added during implementation
 
-Ch3 3.4 asks to add every check made while building. Rows without a supporting test yet are repeated in validation check 4.
+Ch3 3.4 asks to add every check made while building. Validation check 4 tests every row on the mechanisms of the simulator (`ambagai validate check4`).
 
 | Check | Mechanism or option | Result | Supporting run or page |
 |---|---|---|---|
@@ -474,6 +474,7 @@ Ch3 3.4 asks to add every check made while building. Rows without a supporting t
 | Does the paper give averaging weights? | RBCS-F | Not in the text. Fig 1 shows a plain mean. | Stage 4 and Fig 1, p. 3 |
 | Whom does the global model stand in for? | E3CS | For every client that is not in the average, not only for those that failed. | Eq 5, p. 6 |
 | Does the draw give each client its stated chance? | E3CS | Not exactly. The paper draws without replacement, one after the other. On its own 100 clients those with an average chance of 0.485 were selected in 0.439 of the rounds, and those with 0.102 in 0.117. The minimum holds, the exact chance does not. | Claim, p. 6; way of drawing, p. 9; validation check 4 |
+| Does the simulator follow the equations of the papers in every round? | all three | Yes. Rates, queues, chances, choices and averaging weights are the same as those of a second writing of the equations, over 20,000, 3,000 and 2,500 rounds with the papers' settings and 3,000 with this study's. No gap is larger than what rounding gives. | validation check 4 |
 | Does it end where its paper says? | F3AST | Yes. In the example with two clients it selects them in 0.373 and 0.505 of the rounds, and the paper has 0.375 and 0.5. | Table I, p. 2; validation check 4 |
 | Does every station get its promised share? | RBCS-F | Yes with V = 5: the lowest share is 0.148 for a target of 0.150. With V = 50 the slowest clients are still far behind after 3,000 rounds, as the paper warns (p. 8). | Theorem 4, p. 8; validation check 4 |
 | Does the minimum chance hold, and do as many clients succeed? | E3CS | Yes. The lowest share of rounds is 0.0996 for a minimum of 0.100, which is luck of the draw, and 64.6% of the selected clients succeed, where Fig 4 shows about 65%. | Eq 10, p. 7; Fig 4, p. 12; validation check 4 |
