@@ -1,6 +1,6 @@
 """The script behind the tables in ``docs/mechanism_review.md``, "Who takes part".
 
-It runs here on a made-up dataset and on the small mechanisms of ``tests/paper_mechanisms.py``.
+It runs here on a made-up dataset.
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ import pytest
 from ambagai.config.loader import load_config
 from ambagai.experiments.check4.play import Played
 from ambagai.experiments.check4.stages import Stage
-from tests.paper_mechanisms import paper_mechanisms
 from tests.small_dataset import data_overrides
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "compare_participation.py"
@@ -41,8 +40,7 @@ def test_the_table_has_every_mechanism_with_and_without_the_floor(
 ) -> None:
     """The baseline has no floor, so there are seven rows for one K, and no station id."""
     settings = [part for one in data_overrides(small_dataset) for part in ("--set", one)]
-    with paper_mechanisms():
-        code = script.main(["--k", "10", "--seeds", "1", *settings], small_dataset)
+    code = script.main(["--k", "10", "--seeds", "1", *settings], small_dataset)
     shown = capsys.readouterr()
     assert code == 0, shown.err
     rows = [line.split("|") for line in shown.out.splitlines()[2:]]
