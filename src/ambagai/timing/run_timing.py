@@ -36,6 +36,11 @@ class RunTiming:
     deadline: float
     model_size: int
 
+    @property
+    def median_time(self) -> float:
+        """The middle one of the stations' round times d(s): half of them are faster."""
+        return float(np.median(self.round_times))
+
     def late(self) -> np.ndarray:
         """Mark the stations with d(s) > D, True or False per station."""
         return slower_than_deadline(self.round_times, self.deadline)

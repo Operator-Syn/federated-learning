@@ -6,7 +6,7 @@ floor.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 
@@ -153,15 +153,33 @@ class BaselineFedAvg:
         self._weights = fedavg_weights(self._run().n_train, returned)
         return weighted_average(w_global, updates, self._weights)
 
-    def observe(self, t: int, selected: Sequence[int], returned: Sequence[int]) -> None:
+    def observe(
+        self,
+        t: int,
+        selected: Sequence[int],
+        returned: Sequence[int],
+        times: Mapping[int, float],
+    ) -> None:
         """Do nothing: the baseline does not learn from earlier rounds.
 
         Args:
             t: the round.
             selected: S(t).
-            returned: A(t).
+            returned: the stations that answered.
+            times: how long each of them took.
         """
 
     def state_for_log(self) -> SelectorState:
         """Return the weights of the round's average, the only state the baseline has."""
         return {"weights": dict(self._weights)}
+
+    def state_to_save(self) -> dict[str, np.ndarray]:
+        """Return nothing: the baseline does not learn, and its stream is saved by the loop."""
+        return {}
+
+    def restore(self, state: Mapping[str, np.ndarray]) -> None:
+        """Do nothing: ``reset`` has set everything.
+
+        Args:
+            state: empty.
+        """

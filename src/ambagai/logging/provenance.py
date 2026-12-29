@@ -182,7 +182,7 @@ def start_provenance(
         started_at: when the run started, from :func:`utc_now`.
 
     Returns:
-        The record, with ``ended_at`` None.
+        The record, with ``ended_at`` None and nothing under ``continued``.
 
     Raises:
         ProvenanceError: when a manifest is missing.
@@ -196,6 +196,8 @@ def start_provenance(
         "seed": seed,
         "started_at": started_at,
         "ended_at": None,
+        # Filled when the run goes on from a saved point of an earlier try.
+        "continued": [],
         "git": code_version(Path(__file__).resolve()),
         "versions": library_versions(),
         "host": host_record(),

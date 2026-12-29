@@ -23,6 +23,7 @@ runs/<experiment>/<condition_id>/seed_<k>/
   log.txt                  # the event log to read, from the first step to the end or what stopped the run ("Event log" below)
   events.jsonl             # the same events to analyse, with the numbers behind each
   earlier_tries/<n>/       # only after a stopped run was started again: the two logs of each stopped try
+  saved_points/            # only while the run is unfinished: the points from which it goes on (chapter 09)
 ```
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
@@ -30,13 +31,13 @@ runs/<experiment>/<condition_id>/seed_<k>/
 the features, which are hashed, so a run has the same id before and after its model is built. The size
 itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`. `engine.workers` changes
 the speed of a run and none of its results, so a condition has one id on every computer. `log.level` decides how
-much the log holds and nothing else. The keys that only say which runs there are (`exp.seeds`, `exp.tuning_grid`,
+much the log holds and nothing else, and `log.save_every` how many rounds a stopped run does again. The keys that only say which runs there are (`exp.seeds`, `exp.tuning_grid`,
 `exp.pilot_rule`) count with fixed values, so a longer list adds runs and repeats none (chapter 15).
 
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
-leaves only the `unfinished_` folder, and starting it again begins from an empty one, but keeps the logs of
-the stopped tries in `earlier_tries/`. The folder and its log are opened before the data is read, so a run that
+leaves only the `unfinished_` folder. Starting it again clears that folder, but keeps the logs of the stopped tries in
+`earlier_tries/` and goes on from the newest point in `saved_points/`. A finished run has no saved points. The folder and its log are opened before the data is read, so a run that
 cannot even start leaves a log that says why. A finished folder is
 never overwritten, whatever the settings, and two processes cannot work in the same one: the running one
 holds `unfinished_seed_<k>.lock` beside it. A killed run can leave that file behind; it blocks nobody. All of
@@ -50,7 +51,8 @@ name, the system, the processor type and the number of cores. `arithmetic` says 
 result on that computer: the processor's name, the instructions and threads that PyTorch and NumPy use, and the
 environment variables that change them. Two computers can end with slightly different models for the same config,
 seed and data, because their processors add numbers up in another order; compare this part first. `commit` and `dirty` are null when the code
-is not in a git checkout. `data_manifests` has the SHA-256 of the workbook list, of the clients manifest
+is not in a git checkout. `continued` has one entry for every time the run was stopped and went on: `after_round`, the last round it did not have
+to do again, `saved_by_try` and `saved_at`. It is empty for a run without a break. `data_manifests` has the SHA-256 of the workbook list, of the clients manifest
 and of the manifest with the hash of every client file.
 
 `summary.json` has `condition_id`, `config_hash`, `seed`, `T`, `D`, `n_stations_d_gt_D` and
@@ -183,6 +185,10 @@ records.
 | `run_measured` | the measures of `summary.json`: which stations took part least, are below the target and have the lowest scores, the quartiles of the round durations, and why a field is empty |
 | `nobody_ever_took_part` | a warning that no update was averaged in any round, so the final model is the first one |
 | `flower_message` | an error that Flower reported by itself |
+| `point_saved` | after which round a point was saved and why; its size and the seconds it took are in `clock` |
+| `run_continued` | after which round the run goes on, and which try saved the point |
+| `point_refused` | a warning that a saved point was not used, and why: it is damaged, or it comes from other settings, another seed, other data, other code, other package versions or another processor |
+| `point_not_saved` | a warning that the disk took no point; the run goes on |
 
 A round's line in `log.txt` names the stations by position, for example `round 6: averaged 5, 6, 14; offline 12,
 19; validation balanced accuracy 0.412`. `round_finished` also lists everyone who was online in that round, also
@@ -190,7 +196,9 @@ those who were not selected. Right after the settings are written, `arithmetic_n
 `provenance.json` in its `clock`, because it differs between computers.
 
 The tables are written when a run ends. Until then `round_finished` is the only record of its rounds, so a run
-that was stopped can still be read up to its last round.
+that was stopped can still be read up to its last round. In a run that was stopped and went on, the events of the
+rounds before are in `earlier_tries/<n>/events.jsonl`. After a power cut the same round can be in two of the logs, because
+the rounds after the last saved point were done again, with the same result. The tables hold every round once.
 
 **What a validation check says.** `validation_started` has the limits it judges by, and `validation_finished`
 every rule with its limit, what was found and the verdict. In between, check 1 logs `exact_case_checked`,
@@ -203,10 +211,10 @@ generator that is wrong on purpose. A failed check is a `WARNING`, its report is
 command ends with exit status 4. Exit status 5 means that a training is missing: the same command keeps the finished
 ones and goes on.
 
-**What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
-shutdown, a job scheduler, `kill`) ended the command, with the reason. The exit status is then 130 for Ctrl+C and
-143 for the stop signal, and a stopped run keeps its `unfinished_` folder. Only a program that is killed outright or
-a power cut leaves a log without a last word.
+**What stops a command.** The last event is `stopped` when an error, Ctrl+C, the computer's own stop signal (a
+shutdown, a job scheduler, `kill`) or a closed terminal ended the command, with the reason. The exit status is then 130
+for Ctrl+C, 143 for the stop signal and 129 for a closed terminal, and a stopped run keeps its `unfinished_` folder. Only a
+program that is killed outright, a power cut, or a closed window on Windows leaves a log without a last word.
 
 **Following one station.** Stations are positions 0 to 46, in the order of `tiers.json` in the run folder, which
 has their ids and tiers. This prints what happened to one of them in every round. Change the first two lines:
@@ -255,7 +263,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `checked_in` | list[int] | V(t) as the mechanism saw it, so empty for availability-blind selectors |
 | `available_all` | list[int] | V(t), for every selector |
 | `selected` | list[int] | S(t) |
-| `floor_set_size` | int | size of F(t) |
+| `floor_set_size` | int | size of F(t). Above K some stations of F(t) have to wait, and the event `floor_over_full` says how many |
 | `floor_picks` | list[int] | stations taken through the floor |
 | `returned` | list[int] | selected stations that answered with a model |
 | `rejected` | list[int] | returned stations whose model holds NaN or infinite values; left out of the average. Empty in a normal round |
@@ -269,6 +277,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `val_recall_below`, `val_recall_usual`, `val_recall_surge` | float | per-class recall |
 | `val_loss`, `val_loss_weighted` | float | pooled validation loss, unweighted and class-weighted |
 | `h_r` | float | F3AST selection variance (null for others) |
+| `floor_deficit` | float | how many selections the station furthest behind the floor is short of rho x t before the round, over all 47 stations, online or not; 0 when none is behind, null without a floor |
 | `weight_sum` | float | sum of aggregation weights used; 1 for FedAvg, 0 when nothing was averaged |
 | `model_change` | float | distance between the global model before and after the round (below) |
 
@@ -323,6 +332,8 @@ not.
 | `queue` | float | virtual queue (RBCS-F) |
 | `probability` | float | selection probability (E3CS) |
 | `score` | float | selection score of the stations that were scored |
+| `time_expected` | float | exchange time the mechanism expects of the station (RBCS-F) |
+| `time_lowest` | float | lowest exchange time it still thinks possible, the value its choice uses (RBCS-F) |
 | `weight_sum` | float | the round's `weight_sum` again, beside the state that produced it |
 
 A column the mechanism does not have is null. The baseline fills only `weight_sum`.

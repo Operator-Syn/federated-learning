@@ -1,4 +1,4 @@
-"""FedAvg, Eq 3.6, with the empty-round carry-over (T-SEL-03)."""
+"""The two ways to combine returned models: FedAvg (T-SEL-03) and weighted changes (T-SEL-04)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from ambagai.selection.aggregators import fedavg_weights, weighted_average
+from ambagai.selection.aggregators import add_weighted_changes, fedavg_weights, weighted_average
 from ambagai.selection.base import Params, SelectionError
 
 SHAPES = [(4, 3), (3,), (3, 2), (2,)]
@@ -140,6 +140,75 @@ def test_the_inputs_are_left_alone() -> None:
     weighted_average(model, {0: update, 1: model}, {0: 0.5, 1: 0.5})
     assert_same_bytes(model, made_up_model(6))
     assert_same_bytes(update, made_up_model(7))
+
+
+# --------------------------------------------------------------------------- weighted changes
+def test_weighted_changes_by_hand() -> None:
+    """One parameter at 2; stations send 3 and 6 with weights 0.5 and 0.25: 2 + 0.5 + 1 = 3.5."""
+    new = add_weighted_changes(
+        [np.array([2.0])], {0: [np.array([3.0])], 4: [np.array([6.0])]}, {0: 0.5, 4: 0.25}
+    )
+    assert new[0].tolist() == [3.5]
+
+
+def test_weights_that_add_up_to_1_give_the_average() -> None:
+    """Adding the changes is then another way to write Eq 3.6."""
+    model, updates = made_up_model(0), {s: made_up_model(10 + s) for s in range(4)}
+    weights = fedavg_weights(np.array([12, 250, 3, 77]), range(4))
+    changed = add_weighted_changes(model, updates, weights)
+    for got, expected in zip(changed, weighted_average(model, updates, weights), strict=True):
+        np.testing.assert_allclose(got, expected, rtol=1e-6)
+
+
+def test_the_order_of_return_changes_nothing_for_weighted_changes() -> None:
+    """Sums of very different sizes give the same bytes in any order of return."""
+    rng = np.random.default_rng(0)
+    model = [np.zeros(500)]
+    updates = {s: [rng.normal(size=500) * 10.0**s] for s in range(6)}
+    weights = {s: (s + 1) / 7 for s in range(6)}
+    first = add_weighted_changes(model, updates, weights)
+    again = add_weighted_changes(
+        model, dict(reversed(updates.items())), dict(reversed(weights.items()))
+    )
+    assert_same_bytes(first, again)
+
+
+def test_a_station_that_sends_the_global_model_changes_nothing() -> None:
+    """E3CS puts w(t) in place of a failed update, which is the same as leaving the station out."""
+    model, update = made_up_model(0), made_up_model(1)
+    without = add_weighted_changes(model, {1: update}, {1: 0.3})
+    assert_same_bytes(add_weighted_changes(model, {0: model, 1: update}, {0: 9.0, 1: 0.3}), without)
+
+
+def test_weighted_changes_of_nobody_carry_the_model_over() -> None:
+    """w(t + 1) = w(t) bit for bit, in arrays of its own."""
+    model = made_up_model(4)
+    carried = add_weighted_changes(model, {}, {})
+    assert_same_bytes(carried, model)
+    assert not any(np.shares_memory(a, b) for a, b in zip(carried, model, strict=True))
+
+
+@pytest.mark.parametrize("weights", [{}, {0: 0.5}, {0: 0.5, 1: 0.5, 2: 0.5}])
+def test_weighted_changes_need_exactly_one_weight_per_model(weights: dict[int, float]) -> None:
+    """A rejected station has no model here, so a weight for it stops the run (issue #70)."""
+    model = made_up_model(1)
+    with pytest.raises(SelectionError, match="sent a model"):
+        add_weighted_changes(made_up_model(0), {0: model, 1: model}, weights)
+
+
+def test_a_broken_model_never_reaches_the_weighted_changes() -> None:
+    """The message names the station, as for the average."""
+    broken = made_up_model(8)
+    broken[0][0] = np.nan
+    with pytest.raises(SelectionError, match="station 3 .*not a finite number"):
+        add_weighted_changes(made_up_model(0), {3: broken}, {3: 0.5})
+
+
+def test_weights_that_make_the_model_overflow_are_named() -> None:
+    """A model full of infinities would be rejected at every station from then on."""
+    update = {0: [np.array([1.0], np.float32)]}
+    with pytest.raises(SelectionError, match="weights are too large"):
+        add_weighted_changes([np.array([0.0], np.float32)], update, {0: 1e39})
 
 
 # ------------------------------------------------------------------------------- bad updates

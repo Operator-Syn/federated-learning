@@ -51,20 +51,22 @@ def play_round(
     return close_round(simulation, opened, params, updates)
 
 
-def run_rounds(simulation: Simulation) -> tuple[Params, RunLog]:
-    """Play rounds 1 to T.
+def run_rounds(simulation: Simulation, book: RoundBook | None = None) -> tuple[Params, RunLog]:
+    """Play the rounds that are left, which are rounds 1 to T unless the run goes on from a point.
 
     Args:
-        simulation: the run, not used before: its random streams move forward.
+        simulation: the run, at the start of the first round to play: its random streams move
+            forward.
+        book: the rounds that are finished; none by default.
 
     Returns:
         The final global model w(T + 1) and the record of every round.
     """
-    params, book = simulation.first_params, RoundBook(simulation)
-    for round_number in range(1, simulation.config.fl.T + 1):
-        params, record = play_round(simulation, round_number, params, book.counts)
-        book.add(record)
-    return params, book.rounds
+    book = book or RoundBook(simulation)
+    for round_number in book.rounds_left:
+        params, record = play_round(simulation, round_number, book.params, book.counts)
+        book.add(record, params)
+    return book.params, book.rounds
 
 
 class NativeEngine:
@@ -94,7 +96,7 @@ class NativeEngine:
         Raises:
             PreparedDataError: when ``data build`` has to run first.
             RunFolderError: when ``out_dir`` already holds a run.
-            NotImplementedError: when the mechanism or the floor is not built yet.
+            NotImplementedError: when the mechanism is not built yet.
             ValueError: when a setting or a value cannot be used (the message says which).
         """
         return run_simulation(config, seed, self.root, out_dir, run_rounds)

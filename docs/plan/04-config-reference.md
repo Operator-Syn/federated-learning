@@ -149,7 +149,7 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `selection.floor.rho` | `0.10` | grid `[0, 0.05, 0.10, 0.15, 0.20]` | Ch3 3.4.5, 3.4.10 |
 | `selection.floor.counts` | `selections` (rounds selected, not rounds aggregated) | fixed | Eq 3.12 |
 | `selection.floor.order` | `furthest_behind_first` (lowest count first) | fixed | Ch3 3.4.5 |
-| `selection.floor.tie_break` | `random` (selection stream) | `random`, `station_index` | `ASSUMPTION` |
+| `selection.floor.tie_break` | `random` (its own stream, `floor_ties`) | `random`, `station_index` | `ASSUMPTION` |
 | `selection.floor.candidates` | `checked_in` for every mechanism, E3CS included (floor stations are drawn only from V(t)) | `checked_in`; `all` kept only as an alternative for Q5 | Eq 3.12, Ch3 3.4.5 ("every available station ... is selected first"; the floor "does not depend on the mechanism") |
 | `selection.f3ast.beta` | `1/T` | float | Eq 3.14 |
 | `selection.f3ast.r0` | `K/47` | float | Eq 3.13 |
@@ -218,6 +218,7 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 | `log.round_level` | `full` | `full`, `summary` | Ch3 3.4.1 |
 | `log.save_final_model` | `true` | bool | n/a |
 | `log.level` | `INFO` | `DEBUG`, `INFO`, `WARNING`: the lowest level kept in `log.txt` and `events.jsonl` (chapter 12). Changes no result, so it is not part of the config hash | Yash Dec 26 |
+| `log.save_every` | `10` | 0 or more: after how many rounds a run saves a point from which it goes on when it is stopped; 0 saves none (chapter 09, "Saved points of a run"). Changes no result, so it is not part of the config hash | `ASSUMPTION` (see 15) |
 
 ## Example `configs/base.yaml` (abridged)
 
