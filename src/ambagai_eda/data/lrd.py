@@ -20,6 +20,7 @@ from pathlib import Path
 
 import openpyxl
 import pandas as pd
+from openpyxl.worksheet.worksheet import Worksheet
 
 MONTH_NAMES: dict[str, int] = {
     "january": 1,
@@ -177,7 +178,7 @@ def _number(value: object) -> float:
     return float("nan")
 
 
-def _cell_at(worksheet, row: int, col: int | None) -> object:
+def _cell_at(worksheet: Worksheet, row: int, col: int | None) -> object:
     """Read one cell, returning ``None`` when the block has no such column.
 
     Several blocks omit a field heading, so the column index is optional by construction.
@@ -194,7 +195,7 @@ def _cell_at(worksheet, row: int, col: int | None) -> object:
     return None if col is None else worksheet.cell(row, col).value
 
 
-def _find_block(worksheet, month_row: int, month_col: int) -> MonthBlock | None:
+def _find_block(worksheet: Worksheet, month_row: int, month_col: int) -> MonthBlock | None:
     """Locate the field columns belonging to the month header at ``(month_row, month_col)``.
 
     The label row is not at a fixed offset: it is found by scanning downward for the row
@@ -362,9 +363,7 @@ def load_lrd(directory: Path) -> pd.DataFrame:
     # 2. Add the period key every downstream groupby uses, and keep it as a real
     #    datetime so trends and windows are ordered correctly across year boundaries.
     frame["period"] = pd.to_datetime(
-        pd.DataFrame(
-            {"year": frame["year"], "month": frame["month"], "day": 1}
-        )
+        pd.DataFrame({"year": frame["year"], "month": frame["month"], "day": 1})
     )
     frame = frame.sort_values(["medicine", "station", "period"]).reset_index(drop=True)
 
