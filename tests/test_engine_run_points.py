@@ -239,12 +239,16 @@ def test_a_run_whose_power_is_cut_goes_on_from_the_last_point(
 
 
 # ----------------------------------------------------------------------------- everything it needs
+@pytest.mark.parametrize("rho", [0.0, 0.2])
 @pytest.mark.parametrize("name", [*MECHANISMS.names(), "stand_in"])
 def test_every_mechanism_goes_on_with_what_it_had_learned(
-    play: Play, play_until: Play, name: str
+    play: Play, play_until: Play, name: str, rho: float
 ) -> None:
-    """The stand-in draws random numbers and scores the stations. The real ones join when built."""
-    settings = (f"selection.mechanism={name}", "selection.floor.rho=0.0")
+    """The stand-in draws random numbers and scores the stations. The real ones join when built.
+
+    With a floor, the order of stations that are equally far behind goes on as well.
+    """
+    settings = (f"selection.mechanism={name}", f"selection.floor.rho={rho}")
     with registered_stand_in():
         try:
             never_stopped = play("never", *settings)
