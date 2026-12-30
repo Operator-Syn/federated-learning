@@ -2,23 +2,19 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
 from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import settings_hash
-from ambagai.experiments.adapted_setup import (
-    CHOICE_FILE,
-    RUN_KEYS,
-    AdaptedSetup,
-    choice_for,
-    setup_of,
-)
+from ambagai.experiments.adapted_setup import AdaptedSetup, choice_for, setup_of
+from ambagai.experiments.exp2.choice import follow_edge
+from ambagai.experiments.exp2.choice_file import CHOICE_FILE, make_choice, write_choice
 from ambagai.experiments.planner import Job, PlanError
 from ambagai.experiments.runner import plan_jobs, run_experiment, why_trial
 from ambagai.logging.read_events import read_events
+from tests.exp2_outcomes import outcome
 from tests.small_plans import copy_dataset, small_overrides
 
 METHODS = ("f3ast", "rbcs_f", "e3cs")
@@ -30,12 +26,26 @@ def by_hand(mechanism: str = "rbcs_f", k: int = 10, rho: float = 0.1) -> list[st
     return [f"exp3.adapted.{part}={value}" for part, value in parts.items()]
 
 
-def choose(root: Path, *, trial: object = False, **choice: object) -> None:
-    """Leave the part that is read of the file that Experiment 2 writes."""
-    path = root / CHOICE_FILE
-    path.parent.mkdir(parents=True, exist_ok=True)
-    settings = {RUN_KEYS[part]: value for part, value in choice.items()}
-    path.write_text(json.dumps({"trial": trial, "settings": settings}))
+def choose(
+    root: Path,
+    mechanism: str = "f3ast",
+    k: int = 10,
+    rho: float = 0.1,
+    *,
+    lowest: float = 0.2,
+    why_trial: tuple[str, ...] = (),
+) -> Path:
+    """Let Experiment 2 choose between its winner here and a worse configuration, and write that."""
+    rule = load_config("exp2").exp2.model_copy(update={"max_extensions": 0})
+    reached = (lowest, lowest)
+    outcomes = [
+        outcome(mechanism, k, rho, val=(0.75, 0.75), lowest=reached),
+        outcome("f3ast", 5, 0.0, val=(0.60, 0.60), lowest=reached),
+    ]
+    state = follow_edge(outcomes, [one.cell for one in outcomes], rule)
+    path = root / "results" / CHOICE_FILE
+    write_choice(path, make_choice(state, rule, why_trial))
+    return path
 
 
 def found(root: Path, *overrides: str) -> AdaptedSetup:
@@ -48,14 +58,14 @@ def found(root: Path, *overrides: str) -> AdaptedSetup:
 
 # ----------------------------------------------------------------------- where the setup comes from
 def test_the_choice_of_experiment_2_is_used(tmp_path: Path) -> None:
-    choose(tmp_path, mechanism="e3cs", K=15, rho=0.05)
+    choose(tmp_path, "e3cs", 15, 0.05)
     setup = found(tmp_path)
     assert (setup.mechanism, setup.K, setup.rho, setup.by_hand) == ("e3cs", 15, 0.05, ())
     assert setup.origin == "mechanism, K, rho chosen by Experiment 2"
 
 
 def test_a_value_given_by_hand_wins_over_the_choice(tmp_path: Path) -> None:
-    choose(tmp_path, mechanism="e3cs", K=15, rho=0.05)
+    choose(tmp_path, "e3cs", 15, 0.05)
     setup = found(tmp_path, "exp3.adapted.mechanism=rbcs_f", "exp3.adapted.rho=0")
     assert (setup.mechanism, setup.K, setup.rho) == ("rbcs_f", 15, 0.0)
     assert setup.origin == "mechanism, rho given by hand; K chosen by Experiment 2"
@@ -72,32 +82,41 @@ def test_with_neither_it_stops_and_names_both_ways(tmp_path: Path) -> None:
     assert "exp3.adapted.mechanism" not in str(stopped.value)
 
 
-@pytest.mark.parametrize(
-    "choice",
-    [
-        {"mechanism": "f3ast", "K": 10},
-        {"mechanism": "baseline_fedavg", "K": 10, "rho": 0.1},
-        {"mechanism": "f3ast", "K": 60, "rho": 0.1},
-        {"mechanism": None, "K": 10, "rho": 0.1},
-    ],
-)
-def test_a_choice_that_cannot_be_used_stops_it(tmp_path: Path, choice: dict[str, object]) -> None:
-    choose(tmp_path, **choice)
-    with pytest.raises(PlanError, match=r"exp2_choice|not complete"):
+def test_a_choice_without_a_winner_is_not_taken(tmp_path: Path) -> None:
+    choose(tmp_path, lowest=0.01)
+    with pytest.raises(PlanError, match=r"has no winner.*give what is missing by hand"):
         found(tmp_path)
 
 
 def test_the_choice_of_a_trial_is_not_taken(tmp_path: Path) -> None:
-    choose(tmp_path, trial=True, mechanism="e3cs", K=15, rho=0.05)
-    with pytest.raises(PlanError, match="the choice of a trial"):
+    choose(tmp_path, "e3cs", 15, 0.05, why_trial=("two seeds",))
+    with pytest.raises(PlanError, match=r"only a trial \(two seeds\)"):
+        found(tmp_path)
+
+
+def test_a_choice_changed_by_hand_is_not_taken(tmp_path: Path) -> None:
+    """Experiment 2's reader applies its rule again. The message has no path of this computer."""
+    path = choose(tmp_path, "e3cs", 15, 0.05)
+    path.write_text(path.read_text().replace('"fl.K": 15', '"fl.K": 10'))
+    with pytest.raises(PlanError, match=r"2\. results/exp2_choice\.json was changed by hand"):
         found(tmp_path)
 
 
 def test_a_damaged_choice_file_stops_it(tmp_path: Path) -> None:
-    choose(tmp_path)
-    (tmp_path / CHOICE_FILE).write_text('{"mechanism": "f3')
-    with pytest.raises(PlanError, match="cannot be used"):
+    choose(tmp_path).write_text('{"mechanism": "f3')
+    with pytest.raises(PlanError, match="is not a choice of Experiment 2"):
         found(tmp_path)
+
+
+def test_the_winners_runs_under_s2_have_the_ids_of_experiment_2(tmp_path: Path) -> None:
+    """The same settings make the same run, so both experiments speak of one configuration."""
+    planned = plan_jobs("exp2", tmp_path, ["exp.seeds=[0]"])
+    hashes = {job.config.config_hash() for job in planned}
+    for mechanism, k, rho in (("f3ast", 5, 0.1), ("rbcs_f", 10, 0.05), ("e3cs", 15, 0.0)):
+        choose(tmp_path, mechanism, k, rho)
+        few = ["exp3.scenarios=[S2]", "exp.seeds=[0]"]
+        _, [adapted] = split(plan_jobs("exp3", tmp_path, few))
+        assert adapted.config.config_hash() in hashes
 
 
 # The usual name of each part, with the value that the config has anyway and with another one.
@@ -116,8 +135,8 @@ def test_a_part_given_under_its_usual_name_wins(
     tmp_path: Path, part: str, key: str, value: object
 ) -> None:
     """Also when it equals the default: Experiment 2 chose something else here."""
+    choose(tmp_path, "e3cs", 15, 0.05)
     chosen = {"mechanism": "e3cs", "K": 15, "rho": 0.05}
-    choose(tmp_path, **chosen)
     jobs = plan_jobs("exp3", tmp_path, [f"{key}={value}"])
     wanted = chosen | {part: value}
     _, adapted = split(jobs)
@@ -264,7 +283,7 @@ def test_experiment_1_is_used_again_and_the_rest_runs(small: tuple[Path, list[st
 @pytest.mark.parametrize("mechanism", METHODS)
 def test_every_method_runs(small: tuple[Path, list[str]], mechanism: str) -> None:
     root, quick = small
-    choose(root, mechanism=mechanism, K=5, rho=0.05)
+    choose(root, mechanism, 5, 0.05)
     run_experiment("exp3", root, quick, workers=2)
     names = {path.parent.name.rsplit("_", 1)[0] for path in (root / "runs/exp3").glob("*/seed_0")}
     assert names == {"baseline_fedavg_S2_K5", f"{mechanism}_S2_K5_rho0.05"}
