@@ -21,23 +21,10 @@ from ambagai.experiments.catalog import Conclusion, Experiment, Results
 from ambagai.experiments.exp2 import events
 from ambagai.experiments.exp2.choice import GridState, follow_edge
 from ambagai.experiments.exp2.choice_file import CHOICE_FILE, make_choice, write_choice
-from ambagai.experiments.exp2.grid import Cell, pilot_cells, planned_cells
+from ambagai.experiments.exp2.grid import Cell, cell_of, pilot_cells, planned_cells
 from ambagai.experiments.exp2.outcome import Outcome, read_outcomes
 from ambagai.experiments.planner import Condition, Job, PlanError
 from ambagai.logging.finished_run import FinishedRun, open_run
-
-
-def cell_of(job: Job) -> Cell:
-    """Say which configuration a run belongs to.
-
-    Args:
-        job: a run of the experiment.
-
-    Returns:
-        Its cell, from the settings of the run itself.
-    """
-    config = job.config
-    return Cell(config.selection.mechanism, config.fl.K, config.selection.floor.rho)
 
 
 def measure(jobs: Sequence[Job]) -> list[Outcome]:
@@ -51,7 +38,7 @@ def measure(jobs: Sequence[Job]) -> list[Outcome]:
     """
     groups: dict[Cell, list[FinishedRun]] = {}
     for job in jobs:
-        groups.setdefault(cell_of(job), []).append(open_run(job.folder))
+        groups.setdefault(cell_of(job.config), []).append(open_run(job.folder))
     return read_outcomes(groups)
 
 
