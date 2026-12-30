@@ -9,7 +9,13 @@ import pytest
 
 from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import settings_hash
-from ambagai.experiments.adapted_setup import CHOICE_FILE, AdaptedSetup, choice_for, setup_of
+from ambagai.experiments.adapted_setup import (
+    CHOICE_FILE,
+    RUN_KEYS,
+    AdaptedSetup,
+    choice_for,
+    setup_of,
+)
 from ambagai.experiments.planner import Job, PlanError
 from ambagai.experiments.runner import plan_jobs, run_experiment, why_trial
 from ambagai.logging.read_events import read_events
@@ -24,11 +30,12 @@ def by_hand(mechanism: str = "rbcs_f", k: int = 10, rho: float = 0.1) -> list[st
     return [f"exp3.adapted.{part}={value}" for part, value in parts.items()]
 
 
-def choose(root: Path, **choice: object) -> None:
-    """Leave the file that Experiment 2 writes."""
+def choose(root: Path, *, trial: object = False, **choice: object) -> None:
+    """Leave the part that is read of the file that Experiment 2 writes."""
     path = root / CHOICE_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(choice))
+    settings = {RUN_KEYS[part]: value for part, value in choice.items()}
+    path.write_text(json.dumps({"trial": trial, "settings": settings}))
 
 
 def found(root: Path, *overrides: str) -> AdaptedSetup:
@@ -41,7 +48,7 @@ def found(root: Path, *overrides: str) -> AdaptedSetup:
 
 # ----------------------------------------------------------------------- where the setup comes from
 def test_the_choice_of_experiment_2_is_used(tmp_path: Path) -> None:
-    choose(tmp_path, mechanism="e3cs", K=15, rho=0.05, feasible=True)
+    choose(tmp_path, mechanism="e3cs", K=15, rho=0.05)
     setup = found(tmp_path)
     assert (setup.mechanism, setup.K, setup.rho, setup.by_hand) == ("e3cs", 15, 0.05, ())
     assert setup.origin == "mechanism, K, rho chosen by Experiment 2"
@@ -77,6 +84,12 @@ def test_with_neither_it_stops_and_names_both_ways(tmp_path: Path) -> None:
 def test_a_choice_that_cannot_be_used_stops_it(tmp_path: Path, choice: dict[str, object]) -> None:
     choose(tmp_path, **choice)
     with pytest.raises(PlanError, match=r"exp2_choice|not complete"):
+        found(tmp_path)
+
+
+def test_the_choice_of_a_trial_is_not_taken(tmp_path: Path) -> None:
+    choose(tmp_path, trial=True, mechanism="e3cs", K=15, rho=0.05)
+    with pytest.raises(PlanError, match="the choice of a trial"):
         found(tmp_path)
 
 
