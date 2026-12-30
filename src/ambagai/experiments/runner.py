@@ -25,7 +25,12 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.launch import build_engine
 from ambagai.experiments import plan_events as events
 from ambagai.experiments.capacity import runs_at_once, workers_per_run
-from ambagai.experiments.catalog import Conclusion, Results, find_experiment
+from ambagai.experiments.catalog import (
+    Conclusion,
+    Results,
+    find_experiment,
+    overrides_as_meant,
+)
 from ambagai.experiments.data_variants import (
     build_variant,
     data_roots,
@@ -300,6 +305,7 @@ def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
     Returns:
         The runs.
     """
+    overrides = overrides_as_meant(name, overrides)
     experiment, asked = find_experiment(name), load_config(name, overrides=overrides)
     _, overrides = _with_earlier_choices(name, asked, root, overrides)
     config = load_config(name, overrides=overrides)
@@ -346,7 +352,7 @@ def why_trial(name: str, overrides: Sequence[str]) -> list[str]:
         One reason per setting that differs from the experiment's own; empty when none does. Seeds
         beyond the planned ones are no reason.
     """
-    used = load_config(name, overrides=overrides)
+    used = load_config(name, overrides=overrides_as_meant(name, overrides))
     return [*changed_by_hand(load_config(name), used), *find_experiment(name).why_trial(used)]
 
 
@@ -397,9 +403,10 @@ def run_experiment(
         PlanError: when the plan cannot start or has to stop.
         PlanIncompleteError: when some runs failed twice; no conclusion is drawn then.
     """
+    options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
+    overrides = overrides_as_meant(name, overrides)
     config = load_config(name, overrides=overrides)
     folder = experiment_folder(config, name, root)
-    options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
     reasons = why_trial(name, overrides)
     if freeze_choice and reasons:
         raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
