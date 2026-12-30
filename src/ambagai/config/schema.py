@@ -723,7 +723,8 @@ class StatsConfig(_Section):
     """Statistics (Ch3 3.5.5).
 
     ``holm_family`` and ``tested`` say how finished runs are compared and change no run, so they are
-    not part of the config hash.
+    not part of the config hash. One family per experiment is Ch3 3.5.5; ``per_metric`` departs from
+    it.
     """
 
     alpha: float = Field(default=0.05, gt=0, lt=1)
