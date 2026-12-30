@@ -449,7 +449,7 @@ RBCS-F has a small lead at K = 10. It is a judgement for Yash and not a clear re
 What this does not show:
 
 - **Which one predicts better.** No run was compared for it.
-- **An unbiased choice of a winner.** The tables use the study's own scenario, so choosing by them leans toward what Experiment 3 will measure. They use no test months and no scores. That is why the rule at the end of this file was written down before Experiments 2 and 3 are run.
+- **An unbiased choice of a winner.** The tables use the study's own scenario, so choosing by them leans toward what Experiment 3 will measure. They use no test months and no scores. That is why the rule at the end of this file was written down before Experiment 2 started.
 - **How the guarantees hold in 150 rounds.** Both are for the long run. F3AST's rates are then still partly the starting value, and RBCS-F's lowest rate without a floor was 0.053 for a target of 0.16.
 
 ## Excluded mechanisms
@@ -485,10 +485,10 @@ Ch3 3.4 asks to add every check made while building. Validation check 4 tests th
 
 ## Choice for Experiments 2 and 3
 
-**Experiment 2 runs all three mechanisms, each with the participation floor, and the best one goes into Experiment 3.** Yash decided this on December 29, 2026, before any run of either experiment. The entry is in [decisions.md](decisions.md).
+**Experiment 2 runs all three mechanisms, each with the participation floor, and the best one goes into Experiment 3.** Yash decided this on December 29, 2026, before either experiment started. The entry in [decisions.md](decisions.md) says what was already known from earlier runs.
 
 - **No mechanism was picked from the tables above.** The review shows that all three meet the criteria, and its small lead for RBCS-F is a judgement on made-up rounds without training. Experiment 2 measures all three under the same conditions.
-- **The rule is written down beforehand:** among the configurations that keep every station at 0.10 or more in every seed, the highest mean balanced accuracy on the validation months wins, whatever mechanism it belongs to. The full rule is in [chapter 11](plan/11-experiments.md#how-the-configuration-is-chosen) of the plan.
+- **The rule was written down before Experiment 2 started,** on December 30: among the configurations that keep every station at 0.10 or more in every seed, the highest mean balanced accuracy on the validation months wins, whatever mechanism it belongs to. The full rule is in [chapter 11](plan/11-experiments.md#how-the-configuration-is-chosen) of the plan.
 - **What the review expects:** E3CS has the hardest time reaching 0.10 for every station, because it also draws stations that are offline. It runs anyway, so that this is measured and not assumed.
 - **Where the outcome goes:** `results/exp2_choice.json` and T-exp2, with the best configuration of each mechanism beside the winner.
 
