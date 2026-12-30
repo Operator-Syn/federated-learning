@@ -112,18 +112,19 @@ So don't split the seeds between two laptops, and don't add the runs from the cl
 This also means that your model hashes need not be the ones in `docs/decisions.md`. Your scores should be close to
 them: the baseline under S2 with seed 0 has 0.721 on the validation months there.
 
-More seeds can follow later on the same computer. The study plans ten (Ch3 3.4.10), so decide on more before you look at
-the results, and not because of them. Add the longer list to the command of step 2 and to the last command, the one for
-the tables. Only the runs of the new seed are done:
+**Ten seeds, no more and no fewer.** The study plans ten (Ch3 3.4.10 and 3.5.5), and only those give results and tau. Any
+other list, a longer one too, makes a trial. The tables now say what is significant, and seeds that are added after a
+look can turn a "no" into a "yes" by luck.
+
+If you already ran more than ten, nothing is lost. Use the commands without `--set`: they take the ten planned seeds, and
+the log names the runs that are left out. To look at an eleventh seed anyway:
 
 ```bash
 uv run ambagai exp exp1 --set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"
 uv run ambagai results report --experiment exp1 --set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"
 ```
 
-A list with all ten planned seeds and more still counts as the full set. If one of the ten is missing, it is a trial and
-gives no tau. More seeds change tau a little, and all later experiments have to use the same tau, so settle the number
-before those start.
+Only the runs of the new seed are done, and the tables go to `results/exp1/trial/`.
 
 ## 7. The tables, and what to send back
 
