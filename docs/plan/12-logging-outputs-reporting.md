@@ -364,6 +364,8 @@ availability and timing hashes. Analysis refuses to run until this passes.
   (`runs_grouped`), and runs on another build of the prepared data stop it.
 - The numbers are results only when the settings are fixed and the experiment's own, every planned run is there, and
   no run went on without a station. Until then everything goes into `results/<experiment>/trial/`, which git ignores.
+- An experiment whose later runs depend on the earlier ones, as Experiment 2 past the edge of its grid, says in its report
+  which conditions follow (`Report.further`). The report looks for those runs as well, and it is a trial until they are there.
 - Runs from more than one kind of processor, set of package versions or version of the code may stand in one table,
   but the table and the log (`runs_from_different_sources`) warn of it, because the last digits can differ.
 - The same runs give the same bytes: figures hold no time and no version, and their fonts come with matplotlib.
