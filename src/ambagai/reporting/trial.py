@@ -19,6 +19,8 @@ from ambagai.timing.events import has_placeholder_bandwidth
 # Settings that change how a run is done and recorded, and none of its numbers.
 _WITHOUT_EFFECT = ("engine.", "log.")
 _SEEDS = "exp.seeds"
+# Inside the result folder of the experiment.
+TRIAL_FOLDER = "trial"
 
 
 def _not_fixed_yet(config: ResolvedConfig) -> list[str]:
