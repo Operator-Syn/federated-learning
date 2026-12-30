@@ -395,6 +395,11 @@ Everything that a table says about significance can be worked out again from the
 | `family_corrected` | how many tests were corrected together, how many are significant, and the smallest corrected p that was possible. A warning when that is above `stats.alpha`, because then no test could succeed |
 | `outperform_judged` | both halves of the rule for RQ5 in one scenario, and whether the seeds could decide it |
 | `scenarios_not_compared` | a warning that Experiment 1 was not compared with S0, and which runs are missing |
+| `pairs_checked` | Experiment 3: how many pairs met the same conditions, with their seeds; a warning when a scenario has no pair |
+| `approaches_not_compared` | a warning that Experiment 3 has no paired comparison yet, and what it waits for |
+| `tau_times` | tau, the first round in which each run reached it, and the runs that never did |
+| `tau_not_used` | a warning that the time to tau stays open, and why |
+| `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
 ### What the log of an experiment holds
 
