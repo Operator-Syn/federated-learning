@@ -237,7 +237,9 @@ stations with the chances of S2 and the study's settings, always without the flo
 
 ### How the configuration is chosen
 
-The rule was written down on December 29, 2026, before the first run. Experiment 3 gets the winner.
+Yash decided on December 29, 2026 that all three mechanisms run and the best one goes on. The rule in full was written down on
+December 30, before Experiment 2 started. Six of the 39 configurations had been run before for validation check 3 and as trials
+of M5, so some numbers were known; [decisions.md](../decisions.md) lists them. Experiment 3 gets the winner.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
@@ -250,7 +252,7 @@ flowchart TB
     BEST["Among the feasible ones of all three:<br/>highest mean validation<br/>balanced accuracy"]
     TIE["Equal means: a fixed order,<br/>see step 4"]
     EDGE{"Is it on the edge<br/>of the grid?"}
-    MORE["One step further, for this<br/>mechanism only: K + 5 or rho + 0.05.<br/>Run those cells and choose again"]
+    MORE["One step further, for this<br/>mechanism only: K + 5 or rho + 0.05.<br/>Run those cells and choose again<br/>with the same target"]
     WINNER(["results/exp2_choice.json<br/>for Experiment 3"])
 
     RUNS --> AUDIT
@@ -284,7 +286,8 @@ The yellow boxes are not in Ch3 3.5 or the original plan.
 5. **Edge of the grid.** Ch3 3.5 says that the grid may be extended. It is, one step, for the winning mechanism only, and
    the choice is made again. From K = 15 the step goes to K = 20 with every floor of the grid. From rho = 0.20 it
    goes to rho = 0.25 with every K that allows it (0.25 is above 10 / 47 = 0.213, so not K = 5 or 10). Below K = 5 and
-   rho = 0 there is nothing to add. A choice that is still on the edge after the one step stands, and the report says so
+   rho = 0 there is nothing to add. The target of step 2 stays: once it has dropped to 0.05, the added configurations are
+   held to 0.05 as well and 0.10 is not tried again (`ASSUMPTION`). A choice that is still on the edge after the one step stands, and the report says so
    (`ASSUMPTION`: one step, because at K = 25 and more half of the stations are selected and selection matters less and less).
 
 What to know when reading the outcome, none of it a reason to change the rule:
