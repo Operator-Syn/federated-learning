@@ -37,9 +37,10 @@ def _test_text(result: PairedResult) -> str:
     """Write the p values and what they say."""
     if result.p is None or result.p_corrected is None:
         return result.outcome
+    note = f" ({result.note})" if result.note else ""
     return (
         f"p {result.p:.4g}, corrected for {result.family_size} tests {result.p_corrected:.4g}: "
-        f"{result.outcome}"
+        f"{result.outcome}{note}"
     )
 
 
@@ -73,6 +74,7 @@ def log_comparison(
         smallest_corrected=result.smallest_corrected,
         family=result.family,
         family_size=result.family_size,
+        n_equal=result.n_equal,
         outcome=result.outcome,
     )
 
