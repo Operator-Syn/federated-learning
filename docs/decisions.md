@@ -711,3 +711,15 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the entry "Added seeds" of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_experiments_runner.py`, `tests/test_reporting_run_groups.py`
+
+## 2026-12-30: Equal seeds are a finding, too few seeds are not
+
+- **Decision:** a paired test says "cannot decide" only when its number of pairs and the number of tests could not have given a significant result, whatever the runs showed. Pairs with the same value on both sides are counted before they are taken out. With enough seeds, mostly equal pairs give "no significant difference", and the table, the CSV and the log have the number of equal pairs.
+- **Changes an earlier rule:** in the first version of the same day, equal pairs lowered the number that counts, so ten finished seeds could end at "cannot decide".
+- **Why:** in a trial of Experiment 3, the lowest participation was the same on both sides under most seeds. That is something the runs show: the mechanism did not raise it. "Cannot decide" hid that behind the words for a trial that is too small.
+- **For the verdict:** the mechanism then does not outperform, and `decidable` stays true. Accuracy that is the same is not lower, so it does not stand in the way.
+- **What does not change:** no p value, no corrected p and no "higher" or "lower". The missing values of a time to tau can still lead to "cannot decide".
+- **Not claimed:** that the two sides are equal. The mean difference and its interval stand beside the result.
+- **Assumed:** the entry "Many equal pairs" of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`
