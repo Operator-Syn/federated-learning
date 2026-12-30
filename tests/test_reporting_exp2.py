@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from typer.testing import CliRunner
 
@@ -19,11 +21,13 @@ from ambagai.experiments.exp2.grid import Cell, planned_cells
 from ambagai.experiments.planner import as_overrides
 from ambagai.experiments.runner import run_experiment
 from ambagai.logging.finished_run import FinishedRun
+from ambagai.reporting import exp2
 from ambagai.reporting.catalog import ReportInput
 from ambagai.reporting.exp2 import conditions_past_the_edge, read_grid, write
 from ambagai.reporting.exp2_tables import BEST, CHOSEN, best_rows, grid_rows
 from ambagai.reporting.grid_figure import GridPoint, draw_grids
 from ambagai.reporting.interval_cells import cell_text
+from ambagai.reporting.origin import TRIAL_MARK
 from ambagai.reporting.run_groups import GroupError, group_runs
 from tests.made_up_results import PROVENANCE, TIERS, MadeUpRun, summary_of
 from tests.small_plans import copy_dataset, small_overrides
@@ -117,6 +121,16 @@ def test_t_exp2_has_39_rows_and_names_one_winner(finished: ReportInput) -> None:
     assert (highest["Mechanism"], highest["Feasible"], highest["Choice"]) == ("E3CS", "no", "")
 
 
+def test_the_lowest_rate_is_the_worst_seed_and_not_the_mean() -> None:
+    """0.02 and 0.30 in two seeds: the mean would hide a station that was hardly reached."""
+    data = grid_of({}, cells=[WINNER])
+    first, second = data.runs
+    for run, lowest in ((first, 0.02), (second, 0.30)):
+        run.summary.update(min_u=lowest, u=[0.9, 0.5, 0.5, lowest])
+    [row], _ = rows_of(data)
+    assert (row["Lowest u"], row["Feasible"]) == ("0.020", "no")
+
+
 def test_what_the_floor_did_stands_in_the_row(finished: ReportInput) -> None:
     """A quarter of the places, and in all three rounds someone waited; nothing without a floor."""
     rows, _ = rows_of(finished)
@@ -182,6 +196,63 @@ def test_a_lowered_target_is_said(tmp_path: Path) -> None:
     text = table.read_text("utf-8")
     assert "below 0.05 in any seed" in text and "No configuration reached 0.10" in text
     assert "Chosen for Experiment 3: RBCS-F, K 10, floor 0.10." in text and best.exists()
+
+
+def test_a_report_without_a_winner_leaves_no_earlier_one(
+    finished: ReportInput, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A run went missing after the first report, so nothing in the folder may name a winner."""
+    unfinished = replace(finished, runs=finished.runs[1:])
+    # The same folder in both reports, although only the second one is a trial.
+    first = write(tmp_path / "trial", finished)
+    assert "T-exp2-best.md" in [path.name for path in first]
+    with caplog.at_level("INFO"):
+        write(tmp_path, unfinished)
+    left = {path.name for path in (tmp_path / "trial/tables").iterdir()}
+    assert left == {"T-exp2.csv", "T-exp2.md", "T-exp2.meta.json"}
+    assert "removed T-exp2-best of an earlier report: this report has no winner" in caplog.text
+    # With nothing left to remove, the log says nothing.
+    caplog.clear()
+    write(tmp_path, unfinished)
+    assert "removed" not in caplog.text
+
+
+@pytest.mark.parametrize("is_trial", [True, False])
+def test_the_heat_maps_of_a_trial_carry_its_mark(
+    finished: ReportInput, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, is_trial: bool
+) -> None:
+    """In the picture and beside it, so that a copied picture keeps it. A result has none."""
+    drawn: list[Figure] = []
+
+    def keep(points: list[GridPoint], target: float) -> Figure:
+        drawn.append(draw_grids(points, target))
+        return drawn[-1]
+
+    monkeypatch.setattr(exp2, "draw_grids", keep)
+    data = replace(finished, runs=finished.runs[1:]) if is_trial else finished
+    *_, picture = write(tmp_path, data)
+    assert drawn[0].get_suptitle() == (TRIAL_MARK if is_trial else "")
+    meta = json.loads(picture.with_name("F-4.meta.json").read_text())
+    assert meta["trial"] is is_trial and ("trial" in picture.parts) is is_trial
+
+
+def test_the_table_says_what_was_added_past_the_edge(tmp_path: Path) -> None:
+    """RBCS-F wins with K = 15; K = 20 is tried with every floor and is no better."""
+    edge = Cell("rbcs_f", 15, 0.10)
+    new = [Cell("rbcs_f", 20, rho) for rho in CONFIG.exp2.rho_grid]
+    data = grid_of({edge: 0.74}, cells=[*planned_cells(CONFIG.exp2), *new])
+    text = write(tmp_path, data)[0].read_text("utf-8")
+    assert "lay on its edge, so 5 were added" in text and "edge of what was tried" not in text
+    # A winner at the new edge stays, because the grid takes one step only.
+    beyond = grid_of({edge: 0.74, new[2]: 0.75}, cells=[*planned_cells(CONFIG.exp2), *new])
+    text = write(tmp_path, beyond)[0].read_text("utf-8")
+    assert "RBCS-F, K 20, floor 0.10" in text and "It lies on the edge of what was tried" in text
+
+
+def test_the_rows_do_not_follow_the_order_of_the_runs(finished: ReportInput) -> None:
+    """Mechanism, K and floor rise from row to row, whatever order the configurations come in."""
+    turned = replace(finished, conditions=dict(reversed(list(finished.conditions.items()))))
+    assert rows_of(turned)[0] == rows_of(finished)[0]
 
 
 def test_a_broken_floor_stops_the_report() -> None:
