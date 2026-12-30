@@ -18,6 +18,9 @@ from ambagai.timing.events import has_placeholder_bandwidth
 
 # Settings that change how a run is done and recorded, and none of its numbers.
 _WITHOUT_EFFECT = ("engine.", "log.")
+# What Experiment 3 compares. That experiment itself says when it is not the choice of Experiment 2,
+# and no other experiment reads it.
+_SAID_BY_EXPERIMENT_3 = "exp3.adapted."
 _SEEDS = "exp.seeds"
 
 
@@ -49,7 +52,8 @@ def changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
     return [
         f"{key} is {found}, and the experiment's own setting is {wanted}"
         for key, (wanted, found) in setting_differences(own, used).items()
-        if not key.startswith(_WITHOUT_EFFECT) and not _only_adds_seeds(key, wanted, found)
+        if not key.startswith((*_WITHOUT_EFFECT, _SAID_BY_EXPERIMENT_3))
+        and not _only_adds_seeds(key, wanted, found)
     ]
 
 
