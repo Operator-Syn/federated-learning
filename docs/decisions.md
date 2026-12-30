@@ -700,3 +700,14 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** three entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`; the report of the 16 trial runs of Experiment 1, whose older two tables come out the same to the byte
+
+## 2026-12-30: Only an experiment's own seeds give a result
+
+- **Decision:** a report, a choice and tau count as results only with exactly the seeds of the experiment's own settings: ten for the experiments, three for the tuning. Every other list makes a trial, also one that has all planned seeds and more. The order does not matter.
+- **Changes an earlier rule:** since Dec 27 a longer list counted as the full set.
+- **Why:** the tables now have p values. When seeds are added after a look at them, a result that is not significant can become so by luck, and the table would not show it. The thesis plans ten seeds (Ch3 3.4.10 and 3.5.5).
+- **Runs with an eleventh seed** are not lost: the commands without `--set` use the ten planned ones and name the others in the log.
+- **What does not change:** no run gets another id, and no finished run is repeated.
+- **Assumed:** the entry "Added seeds" of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_experiments_runner.py`, `tests/test_reporting_run_groups.py`
