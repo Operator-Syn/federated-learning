@@ -10,7 +10,7 @@ from collections.abc import Sequence
 
 from ambagai.config.schema import StatsConfig
 from ambagai.reporting.interval_cells import PValue, Row
-from ambagai.stats.compare import NOT_TESTED, PairedResult
+from ambagai.stats.compare import CANNOT_DECIDE, NOT_TESTED, PairedResult
 from ambagai.stats.measures import MEASURES
 
 
@@ -51,15 +51,14 @@ def _about_dropped(results: Sequence[PairedResult]) -> list[str]:
 
 
 def _about_reach(results: Sequence[PairedResult], alpha: float) -> list[str]:
-    """Warn when tests could not have been significant, however clear the runs are."""
-    hopeless = sum(
-        one.smallest_corrected is not None and one.smallest_corrected > alpha for one in results
-    )
+    """Explain "cannot decide" where it stands in the table."""
+    hopeless = sum(one.outcome == CANNOT_DECIDE for one in results)
     if not hopeless:
         return []
     return [
-        f"**Warning:** {hopeless} of the tests could not have reached {alpha:g}, whatever the runs "
-        "show: there are too few seeds for so many tests. Their result says nothing."
+        f"**Warning:** {hopeless} of the tests cannot decide: they could not have reached "
+        f"{alpha:g} even if every seed agreed. There are too few pairs that differ for so many "
+        "tests. This is not the same as finding no difference."
     ]
 
 
