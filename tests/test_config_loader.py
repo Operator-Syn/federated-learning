@@ -144,6 +144,42 @@ def test_another_plan_gives_no_run_another_id() -> None:
     assert len(ids | {base}) == 4
 
 
+@pytest.mark.parametrize("experiment", ["exp1", "exp2", "exp3", "pilot", "validation_check1"])
+@pytest.mark.parametrize("seeds", ["[0]", "[0, 1]", "[0, 1, 2]", "[2, 1, 0]", "[7]"])
+def test_a_few_seeds_give_no_run_another_id(experiment: str, seeds: str) -> None:
+    """A trial is a part of the full set, also with the three seeds that the tuning has."""
+    few = load_config(experiment, overrides=[f"exp.seeds={seeds}"])
+    assert few.config_hash() == load_config(experiment).config_hash()
+
+
+def test_another_way_to_choose_gives_no_run_another_id() -> None:
+    """The grid of Experiment 2 and its rule say which runs there are and which one wins."""
+    plan = [
+        "exp2.K_grid=[10]", "exp2.rho_grid=[0.1]", "exp2.mechanisms=[e3cs]",
+        "exp2.max_extensions=3", "exp2.feasible_if=mean_over_seeds",
+        "exp2.participation_target_fallback=0.02",
+    ]  # fmt: skip
+    assert load_config("exp2", overrides=plan).config_hash() == load_config("exp2").config_hash()
+    # Every run counts its stations below the target, so another one is another run.
+    other = load_config("exp2", overrides=["exp2.participation_target=0.2"])
+    assert other.config_hash() != load_config("exp2").config_hash()
+
+
+def test_the_finished_runs_of_the_mechanisms_keep_their_ids() -> None:
+    """The ids of S2 with K = 10 and a floor of 0.10 from before Experiment 2 had its grid."""
+    ids = {
+        name: load_config("exp2", overrides=[f"selection.mechanism={name}"]).condition_id()
+        for name in ("f3ast", "rbcs_f", "e3cs")
+    }
+    assert ids == {
+        "f3ast": "f3ast_S2_K10_rho0.1_7c770633",
+        "rbcs_f": "rbcs_f_S2_K10_rho0.1_a4cccf67",
+        "e3cs": "e3cs_S2_K10_rho0.1_ffd34a91",
+    }
+    baseline = load_config("exp1", overrides=["availability.scenario=S2"])
+    assert baseline.condition_id() == "baseline_fedavg_S2_K10_77ab0b03"
+
+
 def test_how_runs_are_compared_gives_no_run_another_id() -> None:
     """The paired tests read finished runs. A run from before these settings has the same id too."""
     base = load_config("exp1")

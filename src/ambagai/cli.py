@@ -3,10 +3,9 @@
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
 ``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5) and ``exp`` for
-exp3 (M6) do real work. Every other command
-exists so that the interface is fixed and discoverable: it validates its config options (when it
-takes any), then exits with status 1 and a message naming the milestone that implements it. A stub
-never exits 0.
+exp2 and exp3 (M6) do real work. Every other command exists so that the interface is fixed and
+discoverable: it validates its config options (when it takes any), then exits with status 1 and a
+message naming the milestone that implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
@@ -574,7 +573,7 @@ def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
 
 @app.command("exp", help="Run every condition and seed of a named experiment, or go on with it.")
 def exp(
-    name: Annotated[str, typer.Argument(help="Experiment name, e.g. tuning, pilot, exp1 or exp3.")],
+    name: Annotated[str, typer.Argument(help="Experiment name, e.g. tuning, exp2 or exp3.")],
     set_: SetOption = None,
     dry_run: Annotated[bool, typer.Option(help="List the runs without doing them.")] = False,
     workers: Annotated[

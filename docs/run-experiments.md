@@ -242,6 +242,7 @@ to make its tables again. The runs are kept, and a later full set does not do th
 
 | Message | Meaning | What to do |
 |---|---|---|
-| `there is no results/exp2_choice.json` | Nothing says what to compare | Finish Experiment 2, or give the three values by hand |
+| `results/exp2_choice.json does not exist yet`, or `is only a trial` | Nothing says yet what to compare | Finish Experiment 2, or give the three values by hand |
+| `results/exp2_choice.json was changed by hand` | The file no longer follows from its own numbers | Run `ambagai exp exp2` again; its finished runs count. Give other values with `--set`, not in the file |
 | `the time to tau stays open` | Experiment 1 is not complete, or had other settings | Finish it, then make the report again |
 | `cannot be compared` | The two runs of a pair did not meet the same conditions. The message names what differs | Send the message and the log |
