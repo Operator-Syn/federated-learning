@@ -147,8 +147,8 @@ flowchart TB
     TEST["Exact Wilcoxon signed-rank<br/>test: p<br/>stats/wilcoxon.py"]
     FAMILY["Put all tests of the<br/>experiment together<br/>stats/families.py"]
     HOLM["Holm correction:<br/>corrected p<br/>stats/holm.py"]
-    REACH["Could any test of this<br/>family get below 0.05?<br/>A warning when not"]
-    OUTCOME["Higher, lower or no<br/>significant difference<br/>stats/compare.py"]
+    REACH["Could this test ever<br/>get to 0.05?"]
+    OUTCOME["Higher, lower, no significant<br/>difference or cannot decide<br/>stats/compare.py"]
     RULE["Lowest participation higher and<br/>accuracy not lower?<br/>stats/outperform.py"]
     TABLE(["Table and log<br/>reporting/paired_table.py<br/>stats/events.py"])
 
@@ -166,7 +166,7 @@ flowchart TB
     OUTCOME --> RULE
     OUTCOME --> TABLE
     RULE --> TABLE
-    REACH --> TABLE
+    REACH -->|"no: cannot decide"| OUTCOME
     INTERVAL --> TABLE
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
@@ -241,8 +241,9 @@ One of the 1,024 patterns is that clear in each direction. Holm multiplies the s
 
 In the families of 16 to 24 the first test to pass needs all ten seeds on the same side: with one small difference the other
 way p is already 4 / 1024 = 0.0039, and 16 x 0.0039 = 0.063. After it, the factor falls test by test, and from the factor 12 on 0.0039 is enough. A
-difference of exactly 0 leaves nine pairs, whose smallest p is also 0.0039. A family that cannot succeed is a warning in
-the log and under the table.
+difference of exactly 0 leaves nine pairs, whose smallest p is also 0.0039. A
+test that could not have succeeded says "cannot decide" in the table, the CSV and the log, and not "no significant
+difference". The same holds for a comparison without a pair, or with too few pairs that differ.
 
 Tests per experiment (`stats.tested`, `ASSUMPTION`; Yash chooses for Experiment 3 before it is run):
 
@@ -258,7 +259,7 @@ Tests per experiment (`stats.tested`, `ASSUMPTION`; Yash chooses for Experiment 
 Outperform rule for RQ5 (Ch3 3.5, Experiment 3, Dec 25): in a given scenario, the adapted mechanism
 outperforms the baseline when its minimum participation rate is significantly higher and its overall
 balanced accuracy is not significantly lower, both judged by the Wilcoxon signed-rank test with Holm
-correction. It is `stats.outperform.outperform(scenario, results, settings)`, with `min_u_higher`, `ba_not_lower`, `outperforms`
+correction. It is `stats.outperform.outperform(scenario, results)`, with `min_u_higher`, `ba_not_lower`, `outperforms`
 and `decidable`, and a column of its own in T-exp3 and T-sens. `decidable` is false when the seeds could not have given a
 significant result, so that "does not outperform" says nothing about the mechanism. "Not significantly lower" is no proof of equal accuracy:
 the interval of the difference stands beside the verdict.
