@@ -8,20 +8,20 @@ study needs.
 
 from __future__ import annotations
 
-import json
 import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from ambagai.config.schema import N_CLIENTS, AdaptedConfig, ResolvedConfig
+from ambagai.experiments.exp2.choice_file import CHOICE_FILE, ChoiceFileError, read_choice
 from ambagai.experiments.planner import PlanError
 from ambagai.logging.events import log_event
 
 _LOG = logging.getLogger(__name__)
 
-# Written by Experiment 2 beside the folders of the experiments, like tau.json.
-CHOICE_FILE = Path("results") / "exp2_choice.json"
+# The folder that Experiment 2 writes its choice into, beside the folders of the experiments.
+_RESULTS = "results"
 _SECTION = "exp3.adapted"
 _PARTS = ("mechanism", "K", "rho")
 # Where each part stands in the settings of a single run.
@@ -86,41 +86,35 @@ def setup_of(given: AdaptedConfig, complete: AdaptedConfig) -> AdaptedSetup:
 def _way_out(needed: Sequence[str]) -> str:
     """Write how to give the missing parts by hand, with an example value for each."""
     options = " ".join(f"--set {_SECTION}.{part}={_EXAMPLES[part]}" for part in needed)
-    return f"or give what is missing by hand, for example {options}"
+    return f"give what is missing by hand, for example {options}"
 
 
-def read_choice(path: Path, needed: Sequence[str]) -> dict[str, object]:
-    """Read what Experiment 2 chose.
+def _chosen_parts(root: Path, needed: Sequence[str]) -> dict[str, object]:
+    """Take what Experiment 2 chose, for the parts that are not given by hand.
+
+    Its own reader applies the rule of the choice again, so a file that is damaged, changed by
+    hand, without a winner or from a trial is never used.
 
     Args:
-        path: ``results/exp2_choice.json``.
-        needed: the parts that are not given by hand.
+        root: the repository root.
+        needed: the parts to take.
 
     Returns:
         A value for each needed part.
 
     Raises:
-        PlanError: when there is no file, it is from a trial, or it lacks a part or has an
-            impossible value. The message names both ways to go on.
+        PlanError: when there is no usable choice. The message names both ways to go on.
     """
-    if not path.is_file():
-        raise PlanError(
-            f"Experiment 3 needs the {', '.join(needed)} that Experiment 2 chose, and there is no "
-            f"{CHOICE_FILE.as_posix()} yet. Finish `ambagai exp exp2` first, {_way_out(needed)}"
-        )
     try:
-        choice = json.loads(path.read_text(encoding="utf-8"))
-        if choice["trial"]:
-            raise ValueError("it is the choice of a trial")
-        # Read through the config section, so that a value has to be one a setting could have.
-        found = {part: choice["settings"][RUN_KEYS[part]] for part in needed}
-        section = AdaptedConfig.model_validate(found)
-        return {part: getattr(section, part) for part in needed}
-    except (ValueError, KeyError, TypeError) as error:
+        chosen = read_choice(root / _RESULTS / CHOICE_FILE)
+    except ChoiceFileError as error:
+        # The path from the repository root says enough on every computer.
+        why = str(error).replace(f"{root}/", "")
         raise PlanError(
-            f"{CHOICE_FILE.as_posix()} cannot be used ({type(error).__name__}: {error}). Make it "
-            f"again with `ambagai exp exp2`, {_way_out(needed)}"
+            f"Experiment 3 takes the {', '.join(needed)} from Experiment 2. {why}. "
+            f"Without it, {_way_out(needed)}"
         ) from error
+    return {part: chosen.settings[RUN_KEYS[part]] for part in needed}
 
 
 def given_as_run_setting(given: Mapping[str, object]) -> dict[str, object]:
@@ -191,6 +185,6 @@ def choice_for(config: ResolvedConfig, root: Path) -> Mapping[str, object]:
     """
     given = config.exp3.adapted
     needed = [part for part in _PARTS if getattr(given, part) is None]
-    chosen = read_choice(root / CHOICE_FILE, needed) if needed else {}
+    chosen = _chosen_parts(root, needed) if needed else {}
     _log_setup(setup_of(given, given.model_copy(update=chosen)))
     return {f"{_SECTION}.{part}": value for part, value in chosen.items()}
