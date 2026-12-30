@@ -118,10 +118,10 @@ def log_verdict(
         min_u_higher: whether the lowest participation rate is significantly higher.
         ba_not_lower: whether the balanced accuracy is not significantly lower.
         outperforms: whether both hold.
-        decidable: whether the tests could have been significant at all.
+        decidable: whether both tests could have been significant.
     """
     answer = "outperforms" if outperforms else "does not outperform"
-    doubt = "" if decidable else " (no result of these seeds could have been significant)"
+    doubt = "" if decidable else " (the seeds are too few to decide both tests)"
     log_event(
         _LOG,
         "outperform_judged",
