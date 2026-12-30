@@ -172,7 +172,7 @@ belong to it.
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
-| `exp.seeds` | `[0..9]` (another list adds runs and repeats none, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
+| `exp.seeds` | `[0..9]` (another list, longer ones too, makes a trial; it adds runs and repeats none, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
 | `exp.tuning_seeds` | `[0, 1, 2]` | ints | `ASSUMPTION` |
 | `exp.tuning_scenario` | `S0` with the baseline | fixed | Ch3 3.4.10 |
 | `exp.tuning_grid.*` | the lists named "tuning" above: `local_epochs`, `lr`, `mlp_hidden`, `lstm_hidden`, `input_window` | lists | Table 3.3; the sizes of the hidden layers are an `ASSUMPTION` |

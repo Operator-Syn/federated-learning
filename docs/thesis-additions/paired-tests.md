@@ -45,7 +45,8 @@ reported as a mean difference with its 95% interval.
 
 - Even with 16 tests, at least one of them needs all ten seeds on the same side before anything counts as significant.
 - "Not significantly lower" does not prove equal accuracy. The interval shows how large a fall is still possible.
-- A seed with the same value on both sides is left out of the test (`ASSUMPTION`).
+- A seed with the same value on both sides is left out of the test (`ASSUMPTION`). When most seeds are like that, the table says "no
+  significant difference" and gives their number.
 
 ## Draft text, only if a sentence is wanted
 

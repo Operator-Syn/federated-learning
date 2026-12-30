@@ -384,8 +384,8 @@ availability and timing hashes. Analysis refuses to run until this passes.
   it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 - A trial, which is an experiment run with `--set` for a setting of the study, has its files in
-  `results/<experiment>/trial/`, so it never replaces a result. A list of seeds that holds every planned one and more is
-  no trial. `ambagai exp` and `ambagai results report` decide with the same function.
+  `results/<experiment>/trial/`, so it never replaces a result. Another list of seeds than the experiment's own is a
+  trial too, also a longer one. `ambagai exp` and `ambagai results report` decide with the same function.
 
 ### What the log of a report says about significance
 
@@ -393,7 +393,7 @@ Everything that a table says about significance can be worked out again from the
 
 | Event | Says |
 |---|---|
-| `pairs_compared` | one comparison: the value of every seed on both sides, the differences, the seeds left out, the rank sums, the mean difference with its interval, p, corrected p, the family and the outcome, which is `cannot decide` when the test could not have succeeded. A warning when a pair was left out |
+| `pairs_compared` | one comparison: the value of every seed on both sides, the differences, the seeds left out, the number of equal pairs, the rank sums, the mean difference with its interval, p, corrected p, the family and the outcome, which is `cannot decide` when so few pairs and so many tests could not have been significant. A warning when a pair was left out |
 | `family_corrected` | how many tests were corrected together, how many are significant, and the smallest corrected p that was possible. A warning when that is above `stats.alpha`, because then no test could succeed |
 | `outperform_judged` | both halves of the rule for RQ5 in one scenario, and whether the seeds could decide it |
 | `scenarios_not_compared` | a warning that Experiment 1 was not compared with S0, and which runs are missing |

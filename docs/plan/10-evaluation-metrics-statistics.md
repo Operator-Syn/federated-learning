@@ -147,7 +147,7 @@ flowchart TB
     TEST["Exact Wilcoxon signed-rank<br/>test: p<br/>stats/wilcoxon.py"]
     FAMILY["Put all tests of the<br/>experiment together<br/>stats/families.py"]
     HOLM["Holm correction:<br/>corrected p<br/>stats/holm.py"]
-    REACH["Could this test ever<br/>get to 0.05?"]
+    REACH["Could so many seeds and<br/>tests ever get to 0.05?"]
     OUTCOME["Higher, lower, no significant<br/>difference or cannot decide<br/>stats/compare.py"]
     RULE["Lowest participation higher and<br/>accuracy not lower?<br/>stats/outperform.py"]
     TABLE(["Table and log<br/>reporting/paired_table.py<br/>stats/events.py"])
@@ -193,7 +193,7 @@ patterns. With differences 1, 2, 3 and -4, W- = 4. Of the 16 patterns, 7 have a 
 p = 2 x 7 / 16 = 0.875.
 
 - **Zero differences** are left out before ranking (`ASSUMPTION`: Wilcoxon's own rule and SciPy's default). When all are
-  zero, p = 1 with a note.
+  zero, p = 1. The table and the log give the number of equal pairs.
 - **Ties** share the mean of their ranks, and the patterns are counted with those ranks. SciPy's `method="exact"` ignores
   ties and is then not exact, so the count is our own. It equals SciPy's exact test without ties, and SciPy's
   permutation test over all patterns with them.
@@ -241,9 +241,20 @@ One of the 1,024 patterns is that clear in each direction. Holm multiplies the s
 
 In the families of 16 to 24 the first test to pass needs all ten seeds on the same side: with one small difference the other
 way p is already 4 / 1024 = 0.0039, and 16 x 0.0039 = 0.063. After it, the factor falls test by test, and from the factor 12 on 0.0039 is enough. A
-difference of exactly 0 leaves nine pairs, whose smallest p is also 0.0039. A
-test that could not have succeeded says "cannot decide" in the table, the CSV and the log, and not "no significant
-difference". The same holds for a comparison without a pair, or with too few pairs that differ.
+difference of exactly 0 leaves nine pairs, whose smallest p is also 0.0039.
+
+Two outcomes look alike and mean different things:
+
+| What happened | Result | What it says |
+|---|---|---|
+| Too few seeds or too many tests, so no data could have been significant | cannot decide | nothing about the two sides |
+| Enough seeds, and no significant p | no significant difference | these seeds show none |
+| Enough seeds, but most pairs are equal | no significant difference, with the number of equal pairs | under most seeds the two are the same |
+
+So "cannot decide" follows from the number of pairs and tests alone, before equal pairs are taken out (`ASSUMPTION`). With 10
+seeds and 16 tests it never appears, whatever the runs show. For example, 7 equal pairs leave 3, whose p is at least
+2 / 2^3 = 0.25: not significant, and still a finding. A pair without a value is different. A time to tau that was never reached is missing data, so it
+lowers the number of pairs and can lead to "cannot decide".
 
 Tests per experiment (`stats.tested`, `ASSUMPTION`; Yash chooses for Experiment 3 before it is run):
 
@@ -261,7 +272,8 @@ outperforms the baseline when its minimum participation rate is significantly hi
 balanced accuracy is not significantly lower, both judged by the Wilcoxon signed-rank test with Holm
 correction. It is `stats.outperform.outperform(scenario, results)`, with `min_u_higher`, `ba_not_lower`, `outperforms`
 and `decidable`, and a column of its own in T-exp3 and T-sens. `decidable` is false when the seeds could not have given a
-significant result, so that "does not outperform" says nothing about the mechanism. "Not significantly lower" is no proof of equal accuracy:
+significant result, so that "does not outperform" says nothing about the mechanism. When the lowest participation is the same under most seeds,
+it stays true: the mechanism then does not outperform. "Not significantly lower" is no proof of equal accuracy:
 the interval of the difference stands beside the verdict.
 
 Robustness rule (Ch3 3.5.5): a comparative finding is robust when the direction of the difference between
@@ -276,3 +288,4 @@ the two approaches stays the same across all sensitivity configurations.
 - Wilcoxon against `scipy.stats.wilcoxon`: exact without ties, and all sign patterns with ties.
 - Holm against `statsmodels.stats.multitest.multipletests(method="holm")`.
 - Wilcoxon wrapper handles all-zero differences (returns p = 1 and a note).
+- Mostly equal pairs give "no significant difference" with ten seeds and "cannot decide" with two.
