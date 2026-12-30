@@ -11,11 +11,13 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from os import PathLike
 from pathlib import Path
 
+from ambagai.config.loader import given_settings
 from ambagai.config.registry import Registry
 from ambagai.config.schema import ResolvedConfig
-from ambagai.experiments.planner import Condition, Job
+from ambagai.experiments.planner import Condition, Job, as_overrides
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,20 @@ class Experiment(ABC):
             ``exp.seeds``, unless the experiment has seeds of its own.
         """
         return config.exp.seeds
+
+    def as_meant(self, given: Mapping[str, object]) -> Mapping[str, object]:
+        """Say where else a setting that the user gave has to be written to have its effect.
+
+        Args:
+            given: what the user gave, nested as in a config, without the defaults.
+
+        Returns:
+            Dotted key to value, added to the user's settings.
+
+        Raises:
+            PlanError: when the user gave two values for one thing.
+        """
+        return {}
 
     def settings_from_before(self, config: ResolvedConfig, root: Path) -> Mapping[str, object]:
         """Give the settings that an earlier experiment decided and the user left open.
@@ -177,3 +193,24 @@ def find_experiment(name: str) -> Experiment:
         UnknownOptionError: when no such experiment is registered.
     """
     return EXPERIMENTS.get_entry(name).resolve()()
+
+
+def overrides_as_meant(
+    name: str, overrides: Sequence[str], config: str | PathLike[str] | None = None
+) -> list[str]:
+    """Add to the user's settings what they mean in an experiment.
+
+    Args:
+        name: the experiment.
+        overrides: ``--set`` values of the user.
+        config: the user's config file.
+
+    Returns:
+        The ``--set`` values with the added ones behind them. Asking twice adds nothing more.
+
+    Raises:
+        PlanError: when the user gave two values for one thing.
+        ConfigError: when a setting does not exist.
+    """
+    meant = find_experiment(name).as_meant(given_settings(config, overrides))
+    return [*overrides, *as_overrides(meant)]

@@ -16,7 +16,13 @@ from pathlib import Path
 
 from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
-from ambagai.experiments.adapted_setup import RUN_KEYS, AdaptedSetup, choice_for, setup_of
+from ambagai.experiments.adapted_setup import (
+    RUN_KEYS,
+    AdaptedSetup,
+    choice_for,
+    given_as_run_setting,
+    setup_of,
+)
 from ambagai.experiments.bandwidth import require_bandwidth
 from ambagai.experiments.catalog import Conclusion, Experiment, Results
 from ambagai.experiments.exp1 import scenario_condition
@@ -91,6 +97,10 @@ def compared_conditions(scenarios: Sequence[str], setup: AdaptedSetup) -> list[C
 
 class Experiment3(Experiment):
     """The adapted mechanism and the baseline in all eight scenario conditions."""
+
+    def as_meant(self, given: Mapping[str, object]) -> Mapping[str, object]:
+        """Take a mechanism, K or floor under its usual name as one of ``exp3.adapted``."""
+        return given_as_run_setting(given)
 
     def settings_from_before(self, config: ResolvedConfig, root: Path) -> Mapping[str, object]:
         """Take what the user left open in ``exp3.adapted`` from Experiment 2."""

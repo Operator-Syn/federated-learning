@@ -233,6 +233,29 @@ def load_config(
     return build_config(data, layers)
 
 
+def given_settings(
+    config: str | os.PathLike[str] | None = None, overrides: Sequence[str] = ()
+) -> dict[str, Any]:
+    """Return only what the user gave, without the defaults beneath it.
+
+    A resolved config no longer shows whether a value was given by hand when it equals the default.
+
+    Args:
+        config: the user's config file.
+        overrides: ``--set`` values.
+
+    Returns:
+        The given settings, nested as in a config.
+
+    Raises:
+        ConfigError: when the file cannot be read, or a key is not one of a config.
+    """
+    data = {} if config is None else _load_layer(Path(config))
+    for text in overrides:
+        apply_override(data, *parse_override(text))
+    return data
+
+
 # -- identity and persistence -----------------------------------------------------------------
 def config_hash(config: ResolvedConfig) -> str:
     """Stable SHA-256 of the canonical (sorted-key) JSON of the resolved config."""

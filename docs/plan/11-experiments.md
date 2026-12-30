@@ -243,7 +243,8 @@ stations with the chances of S2 and the study's settings, always without the flo
 - Both approaches, chosen (K, rho) for the adapted mechanism (the baseline uses the same K, Ch3 3.4.2).
 - **What is compared is a setting.** `exp3.adapted` has the mechanism, K and rho. Each is null, which takes it from
   `results/exp2_choice.json`; a value given by hand wins, one by one. Without the file and without a value the experiment
-  stops and names both ways. The log (`adapted_setup`) and the tables say which of the two was used. Anything given by hand is a trial.
+  stops and names both ways. The usual names `selection.mechanism`, `fl.K` and `selection.floor.rho` mean the same here,
+  also with a value that is the default anyway. The log (`adapted_setup`) and the tables say which of the two was used. Anything given by hand is a trial.
 - Baseline runs: if Experiment 2 picks K = 10, reuse the Experiment 1 baseline runs (same seeds, scenarios,
   T and settings). If it picks any other K (5, 15, or a grid extension), rerun the baseline at that K for
   all 8 scenario conditions and 10 seeds (80 runs) and use those; the planner checks that the baseline's
