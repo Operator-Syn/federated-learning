@@ -285,6 +285,12 @@ def test_each_scenario_is_compared_with_s0(tmp_path: Path) -> None:
     assert found["S2", "Station BA, low"]["p"] == 1.0
 
 
+def test_a_correction_for_each_measure_makes_a_trial(tmp_path: Path) -> None:
+    """Ch3 3.5.5 corrects within each experiment, so a table that does not is marked."""
+    _, text = report_of(tmp_path, {"S0": HIGH, "S2": HIGH}, "stats.holm_family=per_metric")
+    assert "TRIAL, NOT A RESULT" in text and "stats.holm_family is per_metric" in text
+
+
 def test_an_unfinished_experiment_is_not_compared(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
