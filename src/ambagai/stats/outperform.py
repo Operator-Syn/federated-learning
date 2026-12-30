@@ -14,8 +14,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from ambagai.config.schema import StatsConfig
-from ambagai.stats.compare import HIGHER, LOWER, PairedResult
+from ambagai.stats.compare import CANNOT_DECIDE, HIGHER, LOWER, PairedResult
 from ambagai.stats.events import log_verdict
 from ambagai.stats.pairs import PairError
 
@@ -58,19 +57,13 @@ def _find(scenario: str, metric: str, results: Sequence[PairedResult]) -> Paired
     raise PairError(f"{scenario}: the outperform rule needs a test of {metric}")
 
 
-def _could_succeed(result: PairedResult, alpha: float) -> bool:
-    """Whether this test had any chance to be significant."""
-    return result.smallest_corrected is not None and result.smallest_corrected <= alpha
-
-
-def outperform(scenario: str, results: Sequence[PairedResult], settings: StatsConfig) -> Verdict:
+def outperform(scenario: str, results: Sequence[PairedResult]) -> Verdict:
     """Judge one scenario of Experiment 3.
 
     Args:
         scenario: the scenario's label.
         results: every comparison of the experiment, adapted minus baseline, from
             :func:`ambagai.stats.compare.compare_pairs`.
-        settings: the ``stats`` section of the config.
 
     Returns:
         The verdict.
@@ -84,7 +77,7 @@ def outperform(scenario: str, results: Sequence[PairedResult], settings: StatsCo
         scenario=scenario,
         min_u_higher=participation.outcome == HIGHER,
         ba_not_lower=accuracy.outcome != LOWER,
-        decidable=all(_could_succeed(one, settings.alpha) for one in (participation, accuracy)),
+        decidable=CANNOT_DECIDE not in (participation.outcome, accuracy.outcome),
     )
     log_verdict(
         scenario,
