@@ -144,6 +144,14 @@ def test_another_plan_gives_no_run_another_id() -> None:
     assert len(ids | {base}) == 4
 
 
+@pytest.mark.parametrize("experiment", ["exp1", "exp2", "exp3", "pilot", "validation_check1"])
+@pytest.mark.parametrize("seeds", ["[0]", "[0, 1]", "[0, 1, 2]", "[2, 1, 0]", "[7]"])
+def test_a_few_seeds_give_no_run_another_id(experiment: str, seeds: str) -> None:
+    """A trial is a part of the full set, also with the three seeds that the tuning has."""
+    few = load_config(experiment, overrides=[f"exp.seeds={seeds}"])
+    assert few.config_hash() == load_config(experiment).config_hash()
+
+
 def test_another_way_to_choose_gives_no_run_another_id() -> None:
     """The grid of Experiment 2 and its rule say which runs there are and which one wins."""
     plan = [
