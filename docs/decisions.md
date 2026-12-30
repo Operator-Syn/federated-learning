@@ -648,10 +648,12 @@ Entries for later milestones are added in the same format when decisions are mad
 
 - **Date:** decided on 2026-12-29. The rule in full, with the order in a tie and the step at the edge, was written down on 2026-12-30
 - **Decision:** F3AST, RBCS-F and E3CS stay modules that one setting switches (`selection.mechanism`). Experiment 2 runs all three with the participation floor: 13 configurations each, 39 in all, 390 runs with 10 seeds. The best configuration goes into Experiment 3 against the baseline.
-- **Known when the rule was written:** Experiment 2 itself had not started, but six of its 39 configurations had been run before for other reasons, all with K = 10:
+- **Known when the rule was written:** Experiment 2 itself had not started, but seven of its 39 configurations had been run before for other reasons, six of them with K = 10:
   - Validation check 3 ran F3AST with a floor of 0.10 and all ten seeds. That is one of the 39, setting for setting. Every station reached 0.10 in every seed, and the mean validation score was 0.723. So at least one configuration is feasible at 0.10.
-  - The trials of M5 ran all three mechanisms without a floor and with a floor of 0.10, seeds 0 and 1. Their mean validation scores were 0.74 and 0.72 for F3AST, 0.72 and 0.72 for RBCS-F, and 0.59 and 0.59 for E3CS. F3AST without a floor and E3CS both times left stations below 0.10.
-  - Nothing was known about K = 5 or K = 15, or about any other floor.
+  - The trials of M5 ran all three mechanisms without a floor and with a floor of 0.10, seeds 0 and 1. Their mean validation scores were 0.74 and 0.72 for F3AST, 0.72 and 0.72 for RBCS-F, and 0.59 and 0.59 for E3CS. F3AST without a floor and E3CS both times left stations below 0.10. E3CS without a floor also ran with seed 2 and scored 0.59.
+  - One run of E3CS with K = 5 and a floor of 0.10, seed 0, was made in a check. 25 stations stayed below 0.10, and its score was not looked at.
+  - Who takes part was known for K = 5 and K = 10, without a floor and with 0.10, from the simulation in the mechanism review (`scripts/compare_participation.py`, the same ten seeds, no training). With K = 5 and a floor of 0.10, F3AST keeps every station at 0.10 in every seed, and RBCS-F and E3CS do not: their lowest rates are 0.093 and 0.053.
+  - No validation score was known for K = 5 or K = 15 under S2, or for any other floor.
 - **What that means for the rule:** its steps come from the thesis, and none was chosen or changed because of these numbers. Experiment 2 makes all 390 runs in its own folder and does not count the earlier ones. The rule is not changed after its first run.
 - **The rule:**
   1. A configuration is feasible when every station's successful participation rate is at least 0.10 in every one of the 10 seeds.
