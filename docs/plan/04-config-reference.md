@@ -170,7 +170,7 @@ baseline and of F3AST keep their ids.
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
-| `exp.seeds` | `[0..9]` (another list, longer ones too, makes a trial and repeats no finished run, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
+| `exp.seeds` | `[0..9]` (another list, longer ones too, makes a trial; it adds runs and repeats none, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
 | `exp.tuning_seeds` | `[0, 1, 2]` | ints | `ASSUMPTION` |
 | `exp.tuning_scenario` | `S0` with the baseline | fixed | Ch3 3.4.10 |
 | `exp.tuning_grid.*` | the lists named "tuning" above: `local_epochs`, `lr`, `mlp_hidden`, `lstm_hidden`, `input_window` | lists | Table 3.3; the sizes of the hidden layers are an `ASSUMPTION` |
@@ -185,6 +185,9 @@ baseline and of F3AST keep their ids.
 | `exp2.participation_target_fallback` | `0.05` | float | Ch3 3.5 ("the participation target will be reduced to 0.05") |
 | `exp2.grid_extension` | `K +- 5`, `rho +- 0.05` when the choice is on the grid edge | fixed | Ch3 3.5 |
 | `exp2.select_by` | highest mean overall validation BA among feasible configs | fixed | Ch3 3.5 |
+| `exp2.K_grid`, `exp2.rho_grid` | `[5, 10, 15]`, `[0, 0.05, 0.10, 0.15, 0.20]` | lists without a repeat | Ch3 3.4.10 |
+| `exp2.mechanisms` | `[f3ast, rbcs_f, e3cs]` (each one gets the whole grid) | any of the three | Yash, Dec 29 |
+| `exp2.max_extensions` | `1` (steps past the edge of the grid, for the winner's mechanism) | int, 0 for none | `ASSUMPTION`; Ch3 3.5 says "may be extended" |
 | `exp3.scenarios` | `[S0, S1, S2, S3, S4@0.1, S4@0.3, S4@0.5, S4@0.7]` | list | Ch3 3.5 |
 | `metrics.threshold_fraction` | `0.9` | float | Eq 3.19 |
 | `metrics.round_duration` | `RD(t) = min(D, max over selected of d(s, t))`, run value = mean over T | fixed | Ch3 3.5.4, Eq 3.20 |

@@ -294,6 +294,17 @@ The yellow boxes are not in Ch3 3.5 or the original plan.
    held to 0.05 as well and 0.10 is not tried again (`ASSUMPTION`). A choice that is still on the edge after the one step stands, and the report says so
    (`ASSUMPTION`: one step, because at K = 25 and more half of the stations are selected and selection matters less and less).
 
+**Running it.** `uv run ambagai exp exp2` does all of this. The runs come in stages, and each starts when the one before is finished:
+
+1. The pilot: K = 10 with a floor of 0.10 for each mechanism, 30 runs. The log shows its numbers (`pilot_measured`).
+2. The other 36 configurations, 360 runs.
+3. Only when the best one lies on the edge: the added configurations.
+
+The progress lines count the runs of the current stage. `--dry-run` lists all 39 configurations. The rule itself is in
+`experiments/exp2/choice.py`, and `results/exp2_choice.json` holds the winner with the numbers of every configuration. Reading the
+file applies the rule once more, so a file that was changed by hand is refused. With fewer seeds or another grid the choice is a
+trial: it goes to `results/exp2/trial/`, and Experiment 3 does not use it.
+
 What to know when reading the outcome, none of it a reason to change the rule:
 
 - **A floor of 0.10 leaves no room above a target of 0.10.** At K = 10 all ten seeds reached it in about 90% of simulations of S2,
