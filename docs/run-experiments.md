@@ -131,6 +131,9 @@ before those start.
 uv run ambagai results report --experiment exp1
 ```
 
+It writes three tables and three figures. `T-exp1-paired` compares every scenario with S0: read its last column, which says
+higher, lower or no significant difference. If it says "waits for runs" instead, the runs it names are missing.
+
 Then keep two things:
 
 1. **The results, on GitHub.** `results/tau.json` and `results/exp1/`. They hold no station names. Put them on a branch
