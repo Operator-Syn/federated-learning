@@ -32,6 +32,7 @@ class Verdict:
         ba_not_lower: the overall balanced accuracy is not significantly lower.
         decidable: whether both tests could have been significant. With too few seeds or too many
             tests they cannot, and then "does not outperform" says nothing about the mechanism.
+            Seeds with the same value on both sides leave it true: the two did not differ there.
     """
 
     scenario: str

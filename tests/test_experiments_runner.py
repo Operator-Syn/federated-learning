@@ -243,13 +243,26 @@ def test_only_a_changed_setting_makes_a_trial() -> None:
     assert reason == "fl.T is 5, and the experiment's own setting is 150"
 
 
-def test_more_seeds_than_planned_are_no_trial() -> None:
-    """All ten planned seeds and others count as the full set; without one of the ten it is none."""
-    assert why_trial("exp1", ["exp.seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"]) == []
-    assert why_trial("exp1", ["exp.seeds=[11, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]"]) == []
-    for seeds in ("[0, 1]", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"):
-        [reason] = why_trial("exp1", [f"exp.seeds={seeds}"])
-        assert reason.startswith(f"exp.seeds is {seeds}")
+TEN = "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+
+
+@pytest.mark.parametrize(
+    ("name", "own", "others"),
+    [
+        ("exp1", TEN, ("[0, 1]", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]", f"{TEN[:-1]}, 10]")),
+        # The tuning has three seeds of its own, so the ten of the experiments are too many there.
+        ("tuning", "[0, 1, 2]", ("[0, 1]", TEN, "[0, 1, 2, 3]")),
+    ],
+)
+def test_only_an_experiments_own_seeds_give_a_result(
+    name: str, own: str, others: tuple[str, ...]
+) -> None:
+    """Fewer, others and more: seeds that are added after a look can turn a p value."""
+    assert why_trial(name, [f"exp.seeds={own}"]) == []
+    assert why_trial(name, [f"exp.seeds={json.loads(own)[::-1]}"]) == [], "the order is no change"
+    for seeds in others:
+        [reason] = why_trial(name, [f"exp.seeds={seeds}"])
+        assert reason == f"exp.seeds is {seeds}, and the experiment's own setting is {own}"
 
 
 def test_a_trial_cannot_be_frozen(root: Path, overrides: list[str]) -> None:

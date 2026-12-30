@@ -1,9 +1,12 @@
 """Decide whether numbers are results or only a trial, and say why.
 
 The rule: a table or figure is a result only when every planned run is there, with the experiment's
-own settings after they were fixed, and no run had to go on without a station. More seeds than
-planned are welcome, as long as every planned one is among them. Everything else is
+own settings after they were fixed, and no run had to go on without a station. Everything else is
 written with the mark of :mod:`ambagai.reporting.origin` and into a folder of its own.
+
+The seeds are settings too. Another list makes a trial, a longer one as well: a result that is not
+significant yet can become so when seeds are added until it does, and nobody could tell from the
+table.
 """
 
 from __future__ import annotations
@@ -30,9 +33,9 @@ def _not_fixed_yet(config: ResolvedConfig) -> list[str]:
     return ["the model, its settings and the bandwidth are not fixed yet (tuning, M4)"]
 
 
-def _only_adds_seeds(key: str, wanted: Any, found: Any) -> bool:
-    """Whether a changed setting is a list of seeds that still has every planned one."""
-    return key == _SEEDS and set(wanted) <= set(found)
+def _same_seeds(key: str, wanted: Any, found: Any) -> bool:
+    """Whether a changed setting is the experiment's own list of seeds in another order."""
+    return key == _SEEDS and sorted(wanted) == sorted(found)
 
 
 def changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
@@ -51,7 +54,7 @@ def changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
     return [
         f"{key} is {found}, and the experiment's own setting is {wanted}"
         for key, (wanted, found) in setting_differences(own, used).items()
-        if not is_without_effect(key) and not _only_adds_seeds(key, wanted, found)
+        if not is_without_effect(key) and not _same_seeds(key, wanted, found)
     ]
 
 
