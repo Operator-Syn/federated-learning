@@ -193,6 +193,11 @@ stats:
   ci: t_interval_95                  # t_interval_95 | bootstrap_95
   test: wilcoxon_signed_rank
   correction: holm
+  holm_family: per_experiment        # per_experiment | per_metric; ASSUMPTION, plan 10; not part of the config hash
+  tested:                            # who gets a p value; ASSUMPTION, plan 10; not part of the config hash
+    exp1: [overall_test_ba, min_u, low_tier_mean_ba]   # each scenario against S0
+    exp2: []                         # it chooses by the mean; nothing is tested
+    exp3: [overall_test_ba, min_u]   # with 10 seeds, more than 25 tests in a family can show nothing
   outperform_rule: higher_min_participation_and_not_lower_ba
 
 sensitivity:

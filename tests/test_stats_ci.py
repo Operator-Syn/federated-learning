@@ -39,7 +39,21 @@ def test_every_seed_must_have_a_number(values: list) -> None:
         mean_interval(values)
 
 
-def test_the_bootstrap_says_that_it_is_planned() -> None:
-    """An option that is not there must not fall back to another method."""
-    with pytest.raises(NotImplementedError, match="M6"):
-        mean_interval([0.6, 0.7], "bootstrap_95")
+def test_the_bootstrap_is_close_to_scipys_and_repeats() -> None:
+    """Both draw at random, so the ends agree to a part of the interval's width."""
+    values = np.random.default_rng(3).normal(0.7, 0.02, 10)
+    found = mean_interval(values.tolist(), "bootstrap_95")
+    wanted = stats.bootstrap(
+        (values,), np.mean, n_resamples=10_000, method="percentile", rng=np.random.default_rng(1)
+    ).confidence_interval
+    assert found.low == pytest.approx(wanted.low, abs=0.001)
+    assert found.high == pytest.approx(wanted.high, abs=0.001)
+    assert found.mean == pytest.approx(values.mean())
+    assert found == mean_interval(values.tolist(), "bootstrap_95")
+
+
+def test_the_bootstrap_knows_one_seed_and_equal_seeds() -> None:
+    """The same rules as for Student's t."""
+    assert mean_interval([0.7], "bootstrap_95").low is None
+    same = mean_interval([0.7, 0.7, 0.7], "bootstrap_95")
+    assert (same.low, same.high) == (pytest.approx(0.7), pytest.approx(0.7))

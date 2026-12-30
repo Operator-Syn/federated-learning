@@ -1,4 +1,4 @@
-"""T-exp1, T-exp1-tiers and F-1 to F-3, from made-up and from real short runs."""
+"""T-exp1, T-exp1-tiers, T-exp1-paired and F-1 to F-3, from made-up and from real short runs."""
 
 from __future__ import annotations
 
@@ -25,13 +25,13 @@ from ambagai.reporting.curve_figure import draw_curves, mean_curve
 from ambagai.reporting.exp1 import write
 from ambagai.reporting.exp1_tables import check_fields, scenario_rows, tier_rows
 from ambagai.reporting.figures import scenario_panels, thesis_style, write_figure
-from ambagai.reporting.interval_cells import cell_text, for_csv, for_reader
+from ambagai.reporting.interval_cells import PValue, cell_text, for_csv, for_reader
 from ambagai.reporting.looks import BASELINE, REFERENCE, TIER_LOOKS
 from ambagai.reporting.participation_figure import draw_participation
 from ambagai.reporting.run_groups import GroupError, RunGroup
 from ambagai.reporting.station_means import common_tiers
 from ambagai.reporting.station_score_figure import draw_station_scores
-from ambagai.stats.ci import mean_interval
+from ambagai.stats.ci import MeanInterval, mean_interval
 from tests.made_up_results import PROVENANCE, config_of, made_up_run
 from tests.small_dataset import data_overrides
 
@@ -78,10 +78,13 @@ def test_the_csv_has_every_digit_and_both_ends() -> None:
 
 
 def test_how_a_mean_is_written() -> None:
-    """A single seed has no interval, and a long time needs no decimals."""
+    """A single seed has no interval, a long time no decimals, and no p value reads 0.000."""
     assert cell_text(mean_interval([0.7])) == "0.700"
     assert cell_text(mean_interval([123862.7])) == "123,863"
     assert cell_text(mean_interval([90000.0, 90100.0])) == "90,050 ± 635"
+    # A bootstrap interval is not even around its mean, so one half would be wrong.
+    assert [cell_text(PValue(p)) for p in (0.00195, 0.0004)] == ["0.002", "< 0.001"]
+    assert cell_text(MeanInterval(0.7, 0.65, 0.73, 10)) == "0.700 (0.650 to 0.730)"
 
 
 def test_a_run_from_an_older_version_stops_the_report() -> None:
@@ -241,7 +244,78 @@ def test_a_figure_is_the_same_twice_and_marked_as_a_trial(tmp_path: Path) -> Non
     assert first[0].startswith(b"\x89PNG") and first[1].startswith(b"%PDF")
 
 
-def test_both_tables_warn_when_the_runs_have_other_sources(tmp_path: Path) -> None:
+# ----------------------------------------------------------------- each scenario against S0
+def report_of(folder: Path, groups: dict[str, list[float]], *settings: str) -> tuple[Path, str]:
+    """Write the report of these test scores per scenario; return T-exp1-paired's CSV and text."""
+    seeds = f"exp.seeds={list(range(max(map(len, groups.values()))))}"
+    own = config_of("S0")
+    config = load_config("exp1", overrides=[f"exp3.scenarios={json.dumps([*groups])}", seeds,
+                                            *settings])  # fmt: skip
+    conditions = {label: config_of(label, *settings) for label in groups}
+    runs = [
+        made_up_run(label, seed, *settings, overall_test_ba=score, min_u=0.1 + score / 10)
+        for label, scores in groups.items()
+        for seed, score in enumerate(scores)
+    ]
+    write(folder, ReportInput(own, config, conditions, runs))
+    [table] = folder.rglob("T-exp1-paired.csv")
+    return table, table.with_suffix(".md").read_text("utf-8")
+
+
+HIGH = [0.70 + 0.01 * seed for seed in range(10)]
+
+
+def test_each_scenario_is_compared_with_s0(tmp_path: Path) -> None:
+    """S2 is lower under every seed, S3 now higher and now lower. Two scenarios with three measures
+    are 6 tests: 6 x 2 / 1024 = 0.0117."""
+    lower = [score - 0.05 - 0.001 * seed for seed, score in enumerate(HIGH)]
+    mixed = [score + 0.01 * (-1) ** seed for seed, score in enumerate(HIGH)]
+    table, text = report_of(tmp_path, {"S0": HIGH, "S2": lower, "S3": mixed})
+    found = {
+        (row["Scenario"], row["Measure"]): row for row in pd.read_csv(table).to_dict("records")
+    }
+    s2, s3 = found["S2", "Test BA"], found["S3", "Test BA"]
+    assert list(dict.fromkeys(scenario for scenario, _ in found)) == ["S2", "S3"]
+    assert (s2["Result"], s2["p"], s2["Corrected p"]) == ("lower", 2 / 1024, 6 * 2 / 1024)
+    assert s2["Difference"] == pytest.approx(-0.0545)
+    assert s3["Result"] == "no significant difference" and s3["p"] > 0.5
+    assert {(row["Tests corrected together"], row["Pairs"]) for row in found.values()} == {(6, 10)}
+    assert "the scenario minus S0" in text
+    # The tier scores are the same everywhere, so nothing is found there and nothing stops.
+    assert found["S2", "Station BA, low"]["p"] == 1.0
+
+
+def test_an_unfinished_experiment_is_not_compared(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Fewer tests would be corrected less. The file says what is missing in the table's place."""
+    table, text = report_of(tmp_path, {"S0": HIGH, "S2": HIGH[:7]})
+    assert "waits for runs" in text and "S2 lacks the runs of seeds [7, 8, 9]" in text
+    assert "Corrected p" not in table.read_text("utf-8")
+    assert "no comparison with S0" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("groups", "settings", "reason"),
+    [
+        ({"S2": HIGH, "S3": HIGH}, (), "the comparison needs S0"),
+        ({"S0": HIGH}, (), "at least one other scenario"),
+        ({"S0": HIGH, "S2": HIGH}, ("stats.tested.exp1=[]",), "names no measure for exp1"),
+    ],
+)
+def test_a_report_without_a_comparison_says_why(
+    tmp_path: Path, groups: dict[str, list[float]], settings: tuple[str, ...], reason: str
+) -> None:
+    assert reason in report_of(tmp_path, groups, *settings)[1]
+
+
+def test_two_seeds_cannot_show_anything(tmp_path: Path) -> None:
+    """A trial: the smallest p of two pairs is 0.5."""
+    text = report_of(tmp_path, {"S0": HIGH[:2], "S2": HIGH[2:4]})[1]
+    assert "3 of the tests could not have reached 0.05" in text
+
+
+def test_every_table_warns_when_the_runs_have_other_sources(tmp_path: Path) -> None:
     """A run of another processor may stand in the table, but its reader has to know."""
     config, runs = config_of("S0"), group("S0", 2).runs
     made_with = "All runs were made with the `flower` engine."
@@ -251,7 +325,7 @@ def test_both_tables_warn_when_the_runs_have_other_sources(tmp_path: Path) -> No
         return [path.read_text("utf-8") for path in sorted(folder.rglob("T-*.md"))]
 
     same = texts(tmp_path / "same")
-    assert len(same) == 2 and all(made_with in text and "Warning" not in text for text in same)
+    assert len(same) == 3 and all(made_with in text and "Warning" not in text for text in same)
     other = {"processor": "Q", "torch": {"instructions": "AVX2"}}
     runs[1].__dict__["provenance"] = PROVENANCE | {"arithmetic": other}
     mixed = texts(tmp_path / "mixed")
@@ -294,7 +368,7 @@ def test_the_command_from_runs_to_files(
     tables, figures = folder / "tables", folder / "figures"
     kinds = {"csv", "md", "meta.json"}
     assert {p.name for p in tables.iterdir()} == {
-        f"{name}.{kind}" for name in ("T-exp1", "T-exp1-tiers") for kind in kinds
+        f"{name}.{kind}" for name in ("T-exp1", "T-exp1-tiers", "T-exp1-paired") for kind in kinds
     }
     assert {p.name for p in figures.iterdir()} == {
         f"F-{n}.{kind}" for n in (1, 2, 3) for kind in ("png", "pdf", "meta.json")

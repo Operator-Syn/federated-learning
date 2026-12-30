@@ -654,3 +654,15 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the two entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** Yash for the three methods and for keeping it configurable (Dec 29); how it works is recorded for Yash
 - **Supporting runs:** `tests/test_experiments_exp3.py`
+## 2026-12-30: Paired tests, Holm correction and the outperform verdict built (M6, issues #83 to #86 and #88)
+
+- **Decision:** `ambagai.stats` pairs two sets of runs by seed, gives the mean difference with its 95% interval, the exact two-sided Wilcoxon p, the Holm corrected p and whether the first side is higher, lower or neither, and judges the outperform rule of Ch3 3.5. Experiment 1's report has a new table, T-exp1-paired, which compares every scenario with S0.
+- **Not in the plan:** the plan tested five metrics in Experiment 3, all in one family. That is 8 x 5 = 40 tests. Ten seeds give no p below 2 / 1024 = 0.00195, and 40 x 0.00195 = 0.078, so no result could ever have been significant. A family can hold at most 25 tests.
+- **Default until Yash chooses:** one family per experiment stays, which is Ch3 as it stands. In Experiment 3 only the two metrics of the outperform rule are tested (16 tests, smallest corrected p 0.031). Low-tier accuracy, time to tau and round duration have their difference and interval. Both are settings, `stats.tested` and `stats.holm_family`.
+- **When to choose:** before Experiment 3 is run. A list of tests that is picked after seeing the results is no fair test.
+- **Our own count of the sign patterns:** SciPy's exact mode is not exact when differences are equal. The count gives SciPy's value without ties, and that of its permutation test over all patterns with them.
+- **Also new:** a warning in the log and under the table when a family could not have shown anything, and `decidable` beside the verdict.
+- **Run ids:** the new settings compare finished runs and change none, so they are not in the config hash. Every run keeps its id.
+- **Assumed:** three entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`; the report of the 16 trial runs of Experiment 1, whose older two tables come out the same to the byte
