@@ -646,23 +646,27 @@ Entries for later milestones are added in the same format when decisions are mad
 
 ## 2026-12-29: Experiment 2 runs all three mechanisms, and its best one goes into Experiment 3 (M5, issue #114)
 
-- **Date:** 2026-12-29
+- **Date:** decided on 2026-12-29. The rule in full, with the order in a tie and the step at the edge, was written down on 2026-12-30
 - **Decision:** F3AST, RBCS-F and E3CS stay modules that one setting switches (`selection.mechanism`). Experiment 2 runs all three with the participation floor: 13 configurations each, 39 in all, 390 runs with 10 seeds. The best configuration goes into Experiment 3 against the baseline.
-- **Written down before any run:** at this date no run of Experiment 2 or 3 exists. The rule below is not changed after the first numbers are in.
+- **Known when the rule was written:** Experiment 2 itself had not started, but six of its 39 configurations had been run before for other reasons, all with K = 10:
+  - Validation check 3 ran F3AST with a floor of 0.10 and all ten seeds. That is one of the 39, setting for setting. Every station reached 0.10 in every seed, and the mean validation score was 0.723. So at least one configuration is feasible at 0.10.
+  - The trials of M5 ran all three mechanisms without a floor and with a floor of 0.10, seeds 0 and 1. Their mean validation scores were 0.74 and 0.72 for F3AST, 0.72 and 0.72 for RBCS-F, and 0.59 and 0.59 for E3CS. F3AST without a floor and E3CS both times left stations below 0.10.
+  - Nothing was known about K = 5 or K = 15, or about any other floor.
+- **What that means for the rule:** its steps come from the thesis, and none was chosen or changed because of these numbers. Experiment 2 makes all 390 runs in its own folder and does not count the earlier ones. The rule is not changed after its first run.
 - **The rule:**
   1. A configuration is feasible when every station's successful participation rate is at least 0.10 in every one of the 10 seeds.
   2. Among the feasible configurations of all three mechanisms together, the highest mean overall balanced accuracy on the validation months wins.
   3. Equal means are settled in a fixed order: the higher lowest participation rate, the smaller K, the smaller floor, and then F3AST before RBCS-F before E3CS.
   4. The target drops to 0.05 only when no configuration of any mechanism is feasible. When none is feasible then either, nothing is chosen and Yash decides.
-  5. When the winner lies on the edge of the grid, the grid grows by one step, K + 5 or floor + 0.05, for the winning mechanism only, and the choice is made again.
+  5. When the winner lies on the edge of the grid, the grid grows by one step, K + 5 or floor + 0.05, for the winning mechanism only, and the choice is made again. The target stays what it was: once it has dropped to 0.05 it is 0.05 for the added configurations too, and 0.10 is not tried again.
 - **What never decides:** a test record, a single seed, or a trial. The report shows the best configuration of every mechanism beside the winner.
 - **Each mechanism's own parameters** stay at the values settled in M5. None is tuned for this experiment.
-- **From the thesis (3.5):** the target of 0.10, the lower one of 0.05, the highest validation score, no test records, and a grid that may be extended by 5 or 0.05. **Assumed beyond it:** "in every seed" (Yash, Dec 20), one choice over three mechanisms, the order in a tie, one step at the edge and only for the winner, and that one feasible mechanism is enough to keep the target at 0.10 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **From the thesis (3.5):** the target of 0.10, the lower one of 0.05, the highest validation score, no test records, and a grid that may be extended by 5 or 0.05. **Assumed beyond it:** "in every seed" (Yash, Dec 20), one choice over three mechanisms, the order in a tie, one step at the edge and only for the winner, the target that stays at 0.05 once it has dropped, and that one feasible mechanism is enough to keep the target at 0.10 (`docs/plan/15-assumptions-and-open-questions.md`).
 - **Not as the thesis has it:** 3.2 lets the review choose the mechanism, and 3.4.10 and 3.5 speak of one mechanism with 13 configurations. The text of the thesis stays as it is (Yash, Dec 29: "We cannot change the writing now"). What differs is described in `docs/thesis-additions/experiment-2-three-mechanisms.md`.
 - **Why all three:** the review found no clear winner without training. All three can be measured under the same conditions for about three times the runs, and a rule that is fixed beforehand is fairer than a choice by judgement.
 - **Known beforehand, and no reason to change the rule:** a floor of 0.10 leaves no room above the target of 0.10, so at K = 10 all ten seeds reached it in about 90% of simulations; E3CS leaves about 14 of 47 stations below 0.10 even with the floor, because it also draws stations that are offline; and E3CS learns slowly because of the averaging in its paper.
 - **Decided by:** Yash (Dec 29, asked why one mechanism has to be picked and offered this plan with its 390 runs: "Yes I can accept that", and later the same day "I already said this why are we repeating"). The details of the rule are recorded for Yash
-- **Supporting runs:** none yet, on purpose. The rule in full is in `docs/plan/11-experiments.md`, "How the configuration is chosen"
+- **Supporting runs:** none of Experiment 2 yet. The earlier ones above are `runs/validation_check3/` and the trials of M5, which are kept outside the repository. The rule in full is in `docs/plan/11-experiments.md`, "How the configuration is chosen"
 
 ## 2026-12-29: Evidence for checkpoint CP5 (M5, issue #114)
 
