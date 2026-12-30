@@ -127,9 +127,10 @@ def test_a_part_given_under_its_usual_name_wins(
         assert found.selection.mechanism == wanted["mechanism"]
         assert (found.fl.K, found.selection.floor.rho) == (wanted["K"], wanted["rho"])
     assert {job.config.fl.K for job in jobs} == {wanted["K"]}
-    assert f"exp3.adapted.{part} = {value} was given by hand" in why_trial(
-        "exp3", [f"{key}={value}"]
-    )
+    # One reason, as under the other name, and none for the settings that follow from K.
+    assert why_trial("exp3", [f"{key}={value}"]) == [
+        f"exp3.adapted.{part} = {value} was given by hand"
+    ]
 
 
 def test_all_three_under_their_usual_names_need_no_experiment_2(tmp_path: Path) -> None:
