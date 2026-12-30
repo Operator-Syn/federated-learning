@@ -21,7 +21,9 @@ from ambagai.experiments.bandwidth import require_bandwidth
 from ambagai.experiments.catalog import Conclusion, Experiment, Results
 from ambagai.experiments.exp1 import scenario_condition
 from ambagai.experiments.planner import Condition
+from ambagai.logging.finished_run import open_run
 
+_NAME = "exp3"
 BASELINE = "baseline_fedavg"
 # The experiment whose baseline runs can be used again.
 _FIRST = "exp1"
@@ -106,8 +108,20 @@ class Experiment3(Experiment):
         return compared_conditions(config.exp3.scenarios, setup)
 
     def conclude(self, results: Results) -> Conclusion:
-        """Say how many runs there are. The tables follow with the report of this experiment."""
-        again = sum(job.experiment != "exp3" for job in results.jobs)
+        """Write the report, so that one command leads from the plan to the tables and figures."""
+        # Imported here because the report asks this module which conditions there are.
+        from ambagai.reporting.catalog import ReportInput, write_report
+
+        again = sum(job.experiment != _NAME for job in results.jobs)
+        data = ReportInput(
+            own=load_config(_NAME),
+            config=results.config,
+            conditions={job.condition.label: job.config for job in results.jobs},
+            runs=[open_run(job.folder) for job in results.jobs],
+            from_before=results.from_before,
+            results=results.shared_folder,
+        )
         return Conclusion(
-            lines=[f"{len(results.jobs)} runs are finished, {again} of them from Experiment 1"]
+            lines=[f"{len(results.jobs)} runs are finished, {again} of them from Experiment 1"],
+            files=write_report(_NAME, results.shared_folder / _NAME, data),
         )
