@@ -25,9 +25,10 @@ from ambagai.reporting.grid_figure import GridPoint, draw_grids
 from ambagai.reporting.interval_cells import Row, for_csv, for_reader
 from ambagai.reporting.run_groups import GroupError, RunGroup, group_runs, pick_runs
 from ambagai.reporting.sources import warn_of_sources
-from ambagai.reporting.tables import write_table
+from ambagai.reporting.tables import remove_table, write_table
 from ambagai.reporting.trial import TRIAL_FOLDER, reasons_for_trial
 
+_BEST = "T-exp2-best"
 _ABOUT_MEANS = (
     "The validation BA is the balanced accuracy of the final model on the validation months, as "
     "the mean over the seeds with its 95% interval (Student's t). u is the share of rounds in "
@@ -211,9 +212,11 @@ def _write_tables(
         *about, floor, *about_runs,
     )  # fmt: skip
     if not (best := best_rows(results, method)):
+        # An earlier report may have named a winner here.
+        remove_table(folder, _BEST, "this report has no winner")
         return [every]
     title = "T-exp2-best: the best configuration of each mechanism"
-    return [every, table("T-exp2-best", best, title, *about, _ABOUT_LUCK, *about_runs)]
+    return [every, table(_BEST, best, title, *about, _ABOUT_LUCK, *about_runs)]
 
 
 def _write_figure(folder: Path, results: GridResults, why_trial: Sequence[str]) -> Path:
