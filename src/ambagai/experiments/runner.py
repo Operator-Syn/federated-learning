@@ -317,8 +317,8 @@ def why_trial(name: str, overrides: Sequence[str]) -> list[str]:
         overrides: ``--set`` values of the user.
 
     Returns:
-        One reason per setting that differs from the experiment's own; empty when none does. Seeds
-        beyond the planned ones are no reason.
+        One reason per setting that differs from the experiment's own; empty when none does. Other
+        seeds than the experiment's own are a reason, also when they only add to them.
     """
     return changed_by_hand(load_config(name), load_config(name, overrides=overrides))
 
