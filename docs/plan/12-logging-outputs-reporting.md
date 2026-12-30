@@ -390,6 +390,7 @@ availability and timing hashes. Analysis refuses to run until this passes.
 | Event | Says |
 |---|---|
 | `plan_made` | the conditions with their settings, the seeds, the engine and how many runs that makes |
+| `adapted_setup` | Experiment 3 only: the mechanism, K and floor that the baseline is compared with, and which of them were given by hand; a warning when K of 47 stations cannot keep that floor |
 | `runs_at_once` | how many runs go side by side, with the cores and the free memory behind the number |
 | `runs_found` | how many of the runs are finished, missing, damaged or skipped a station, before each try |
 | `run_set_aside` | a run that is done again: the damaged file, or how many trainings were skipped, and where the old folder is |
