@@ -368,6 +368,8 @@ availability and timing hashes. Analysis refuses to run until this passes.
   which conditions follow (`Report.further`). The report looks for those runs as well, and it is a trial until they are there.
 - Runs from more than one kind of processor, set of package versions or version of the code may stand in one table,
   but the table and the log (`runs_from_different_sources`) warn of it, because the last digits can differ.
+- A table that a new report does not have, such as T-exp2-best without a winner, is removed when an earlier report left it, and
+  the log says so (`table_removed`). Nothing in a folder then contradicts the newest tables.
 - The same runs give the same bytes: figures hold no time and no version, and their fonts come with matplotlib.
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
