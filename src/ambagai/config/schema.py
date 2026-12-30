@@ -722,9 +722,9 @@ def _default_tests() -> dict[str, list[TestedMetric]]:
 class StatsConfig(_Section):
     """Statistics (Ch3 3.5.5).
 
-    ``holm_family`` and ``tested`` say how finished runs are compared and change no run, so they are
-    not part of the config hash. One family per experiment is Ch3 3.5.5; ``per_metric`` departs from
-    it.
+    ``ci``, ``holm_family`` and ``tested`` say how finished runs are compared and change no run, so
+    changing them gives no run another id. One family per experiment is Ch3 3.5.5; ``per_metric``
+    departs from it.
     """
 
     alpha: float = Field(default=0.05, gt=0, lt=1)
@@ -998,6 +998,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     ``stats.holm_family`` and ``stats.tested`` how finished runs are compared. Those five are
     left out instead of emptied, so that ids from before they existed stay the same.
 
+    ``stats.ci`` is also about finished runs. It was in the ids before that was noticed, so it
+    always counts with its default value.
+
     ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
     is in its other settings. They always count with the values they had when the tuning ran
     (:data:`_PLAN_IN_IDS`), so one more model size or a longer list of T repeats no finished run.
@@ -1028,6 +1031,8 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload.pop("validation", None)
     for key in ("holm_family", "tested"):
         payload.get("stats", {}).pop(key, None)
+    if "ci" in payload.get("stats", {}):
+        payload["stats"]["ci"] = "t_interval_95"
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
         payload["exp"] |= _PLAN_IN_IDS
