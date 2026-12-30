@@ -15,16 +15,19 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
+from ambagai.config.loader import load_config
 from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.bandwidth import require_bandwidth
 from ambagai.experiments.catalog import Conclusion, Experiment, Results
 from ambagai.experiments.exp2 import events
 from ambagai.experiments.exp2.choice import GridState, follow_edge
 from ambagai.experiments.exp2.choice_file import CHOICE_FILE, make_choice, write_choice
+from ambagai.experiments.exp2.full_set import EXPERIMENT
 from ambagai.experiments.exp2.grid import Cell, cell_of, pilot_cells, planned_cells
 from ambagai.experiments.exp2.outcome import Outcome, read_outcomes
 from ambagai.experiments.planner import Condition, Job, PlanError
 from ambagai.logging.finished_run import FinishedRun, open_run
+from ambagai.reporting.trial import changed_without_effect
 
 
 def measure(jobs: Sequence[Job]) -> list[Outcome]:
@@ -130,7 +133,8 @@ class Experiment2(Experiment):
         targets = (settings.participation_target, settings.participation_target_fallback)
         events.log_choice(state, targets, lines)
         path = _choice_path(results)
-        write_choice(path, make_choice(state, settings, results.why_trial))
+        recorded = changed_without_effect(load_config(EXPERIMENT), results.config)
+        write_choice(path, make_choice(state, settings, results.why_trial, recorded))
         events.log_choice_file(path, bool(results.why_trial))
         return Conclusion(lines, files=[path])
 
