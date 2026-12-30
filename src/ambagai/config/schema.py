@@ -966,6 +966,24 @@ _CHOICE_IN_IDS = {
 
 # The same for ``exp.seeds``.
 _SEEDS_IN_IDS = list(range(10))
+# ``timing.median_bandwidth`` in every run of the tuning (configs/experiments/tuning.yaml). It is
+# the placeholder that every experiment refuses, so it tells the two apart in a run's settings.
+_BANDWIDTH_OF_THE_TUNING = 1.0
+
+
+def _seeds_in_id(exp: Mapping[str, Any], median_bandwidth: float) -> list[int]:
+    """Return the list of seeds that counts in a run's id.
+
+    Args:
+        exp: the ``exp`` section.
+        median_bandwidth: ``timing.median_bandwidth``.
+
+    Returns:
+        The tuning's own three seeds for a run of the tuning, whose 324 finished runs have them in
+        their ids; 0 to 9 for every other run, whatever its list is.
+    """
+    is_tuning = median_bandwidth == _BANDWIDTH_OF_THE_TUNING and exp["seeds"] == exp["tuning_seeds"]
+    return exp["seeds"] if is_tuning else _SEEDS_IN_IDS
 
 
 def canonical_settings(settings: Mapping[str, Any]) -> str:
@@ -986,8 +1004,8 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     is in its other settings. They always count with the values they had when the tuning ran
     (:data:`_PLAN_IN_IDS`), so one more model size or a longer list of T repeats no finished run.
     The same holds for ``exp.seeds``: the seed of a run is in the name of its folder, so an eleventh
-    seed repeats none of the first ten. The tuning names its own three seeds there, which are also
-    ``exp.tuning_seeds``. That list stays in the id, because the 324 finished runs have it.
+    seed repeats none of the first ten, and a trial with a few seeds is a part of the full set. The
+    tuning alone keeps its own list, because its 324 finished runs have it (:func:`_seeds_in_id`).
 
     The grid of Experiment 2 and the rule that chooses from it (:data:`_CHOICE_IN_IDS`) count with
     fixed values for the same reason. ``exp2.mechanisms`` and ``exp2.max_extensions`` came after the
@@ -1022,8 +1040,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
         payload["exp"] |= _PLAN_IN_IDS
-        if payload["exp"]["seeds"] != payload["exp"]["tuning_seeds"]:
-            payload["exp"]["seeds"] = _SEEDS_IN_IDS
+        payload["exp"]["seeds"] = _seeds_in_id(
+            payload["exp"], payload["timing"]["median_bandwidth"]
+        )
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
