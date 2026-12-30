@@ -12,10 +12,8 @@ import json
 import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from operator import attrgetter
 from pathlib import Path
 
-from ambagai.config.loader import load_config
 from ambagai.config.schema import N_CLIENTS, AdaptedConfig, ResolvedConfig
 from ambagai.experiments.planner import PlanError
 from ambagai.logging.events import log_event
@@ -26,8 +24,7 @@ _LOG = logging.getLogger(__name__)
 CHOICE_FILE = Path("results") / "exp2_choice.json"
 _SECTION = "exp3.adapted"
 _PARTS = ("mechanism", "K", "rho")
-# Where each part stands in the settings of a single run. Every run of Experiment 3 gets these three
-# from ``exp3.adapted``, so a change in one of them would be lost.
+# Where each part stands in the settings of a single run.
 RUN_KEYS = {"mechanism": "selection.mechanism", "K": "fl.K", "rho": "selection.floor.rho"}
 # For the message that says how to go on without Experiment 2.
 _EXAMPLES = {"mechanism": "rbcs_f", "K": "10", "rho": "0.10"}
@@ -126,23 +123,40 @@ def read_choice(path: Path, needed: Sequence[str]) -> dict[str, object]:
         ) from error
 
 
-def _refuse_lost_changes(config: ResolvedConfig) -> None:
-    """Stop when a setting was changed that every run of Experiment 3 replaces.
+def given_as_run_setting(given: Mapping[str, object]) -> dict[str, object]:
+    """Find a mechanism, K or floor that the user gave under its usual name.
+
+    Every run of Experiment 3 gets these three from ``exp3.adapted``, so ``--set fl.K=10`` would be
+    lost. It means the same as ``--set exp3.adapted.K=10``, also when 10 is the default anyway.
 
     Args:
-        config: the user's config.
+        given: what the user gave, nested as in a config, without the defaults.
+
+    Returns:
+        ``exp3.adapted.<part>`` to value for every part that was given that way only.
 
     Raises:
-        PlanError: naming the key to use instead.
+        PlanError: when a part was given both ways with two values.
     """
-    own = load_config("exp3")
+    meant = {}
     for part, key in RUN_KEYS.items():
-        read = attrgetter(key)
-        if read(config) != read(own):
+        value, own = _look_up(given, key), _look_up(given, f"{_SECTION}.{part}")
+        if value is None or value == own:
+            continue
+        if own is not None:
             raise PlanError(
-                f"{key} is replaced in every run of Experiment 3; use "
-                f"--set {_SECTION}.{part}={read(config)} instead"
+                f"{key} = {value} and {_SECTION}.{part} = {own} are two values for the same thing "
+                "in Experiment 3; give one of them"
             )
+        meant[f"{_SECTION}.{part}"] = value
+    return meant
+
+
+def _look_up(settings: object, key: str) -> object:
+    """Return the value of a dotted key in nested settings, or None when it is not there."""
+    for name in key.split("."):
+        settings = settings.get(name) if isinstance(settings, Mapping) else None
+    return settings
 
 
 def _log_setup(setup: AdaptedSetup) -> None:
@@ -173,10 +187,8 @@ def choice_for(config: ResolvedConfig, root: Path) -> Mapping[str, object]:
         Dotted key to value for every part of ``exp3.adapted`` that is null.
 
     Raises:
-        PlanError: when Experiment 2 has not chosen a part that is needed, or a setting was changed
-            that has no effect here.
+        PlanError: when Experiment 2 has not chosen a part that is needed.
     """
-    _refuse_lost_changes(config)
     given = config.exp3.adapted
     needed = [part for part in _PARTS if getattr(given, part) is None]
     chosen = read_choice(root / CHOICE_FILE, needed) if needed else {}
