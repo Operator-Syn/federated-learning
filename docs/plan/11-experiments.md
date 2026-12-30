@@ -301,7 +301,9 @@ The yellow boxes are not in Ch3 3.5 or the original plan.
 
 The progress lines count the runs of the current stage. `--dry-run` lists all 39 configurations. The rule itself is in
 `experiments/exp2/choice.py`, and `results/exp2_choice.json` holds the winner with the numbers of every configuration. Reading the
-file applies the rule once more, so a file that was changed by hand is refused. With fewer seeds or another grid the choice is a
+file applies the rule once more, so a file that was changed by hand is refused. So is one that does not come from the full experiment,
+whatever it says of itself: it needs all 39 configurations and what follows past the edge, the ten seeds, the settings of the
+experiment in every run, the two targets, and no broken floor (`experiments/exp2/full_set.py`). With fewer seeds or another grid the choice is a
 trial: it goes to `results/exp2/trial/`, and Experiment 3 does not use it.
 
 **The tables and the figure.** `uv run ambagai results report --experiment exp2` writes them from the finished runs and trains
