@@ -20,6 +20,7 @@ def _paired_row(result: PairedResult) -> Row:
         "Scenario": result.scenario,
         "Measure": MEASURES[result.metric].label,
         "Pairs": result.n_pairs,
+        "Equal pairs": result.n_equal,
         "Difference": result.difference,
         "p": None if result.p is None else PValue(result.p),
         "Corrected p": None if result.p_corrected is None else PValue(result.p_corrected),
@@ -50,6 +51,17 @@ def _about_dropped(results: Sequence[PairedResult]) -> list[str]:
     return [f"Pairs left out because a run has no value: {'; '.join(texts)}."] if texts else []
 
 
+def _about_equal(results: Sequence[PairedResult]) -> list[str]:
+    """Explain the equal pairs of the tests, when there are any."""
+    if not any(one.n_equal for one in results if one.outcome != NOT_TESTED):
+        return []
+    return [
+        "An equal pair has the same value on both sides. It favours neither, so the test leaves it "
+        "out. With many of them the result is not significant: under most seeds the two are the "
+        "same."
+    ]
+
+
 def _about_reach(results: Sequence[PairedResult], alpha: float) -> list[str]:
     """Explain "cannot decide" where it stands in the table."""
     hopeless = sum(one.outcome == CANNOT_DECIDE for one in results)
@@ -57,7 +69,7 @@ def _about_reach(results: Sequence[PairedResult], alpha: float) -> list[str]:
         return []
     return [
         f"**Warning:** {hopeless} of the tests cannot decide: they could not have reached "
-        f"{alpha:g} even if every seed agreed. There are too few pairs that differ for so many "
+        f"{alpha:g} even if every seed agreed. There are too few pairs with a value for so many "
         "tests. This is not the same as finding no difference."
     ]
 
@@ -80,4 +92,9 @@ def about_paired(results: Sequence[PairedResult], settings: StatsConfig) -> list
     ]
     if any(one.outcome == NOT_TESTED for one in results):
         notes.append("A measure that is not tested has its difference and interval only.")
-    return [*notes, *_about_dropped(results), *_about_reach(results, settings.alpha)]
+    return [
+        *notes,
+        *_about_equal(results),
+        *_about_dropped(results),
+        *_about_reach(results, settings.alpha),
+    ]

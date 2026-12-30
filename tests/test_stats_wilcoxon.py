@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from ambagai.stats.wilcoxon import ALL_ZERO, NO_PAIRS, signed_rank, smallest_p
+from ambagai.stats.wilcoxon import NO_PAIRS, signed_rank, smallest_p
 
 # Every sign pattern of up to 13 pairs, so SciPy's permutation test is exact as well.
 EVERY_PATTERN = stats.PermutationMethod(n_resamples=2**14)
@@ -78,11 +78,13 @@ def test_ties_counted_out_pattern_by_pattern() -> None:
 def test_nothing_to_test_is_p_1_with_a_note() -> None:
     """The baseline against itself must not stop a report."""
     zero, empty = signed_rank([0.0] * 10), signed_rank([])
-    assert (zero.p, zero.smallest_p, zero.n_zero, zero.note) == (1.0, 1.0, 10, ALL_ZERO)
-    assert (empty.p, empty.note) == (1.0, NO_PAIRS)
+    assert (zero.p, zero.n_zero, zero.note) == (1.0, 10, "10 of 10 pairs are equal")
+    assert (empty.p, empty.smallest_p, empty.note) == (1.0, 1.0, NO_PAIRS)
 
 
-def test_a_zero_makes_the_smallest_p_larger() -> None:
-    """Nine differences are left: 2 / 512."""
+def test_an_equal_pair_makes_p_larger_and_not_what_the_seeds_could_show() -> None:
+    """Nine differences are left: 2 / 512. Ten seeds could have given 2 / 1024."""
     found = signed_rank([0.0, *range(1, 10)])
-    assert found.p == found.smallest_p == 2 / 512
+    assert (found.p, found.smallest_p) == (2 / 512, 2 / 1024)
+    assert found.note == "1 of 10 pairs are equal"
+    assert signed_rank([0.0] * 10).smallest_p == 2 / 1024
