@@ -646,7 +646,7 @@ Entries for later milestones are added in the same format when decisions are mad
 
 ## 2026-12-30: Experiment 3 is planned from Experiment 2's choice or from values given by hand (M6, issue #99)
 
-- **Decision:** `ambagai exp exp3` runs the adapted mechanism and the baseline in every scenario with every seed, both with the same K. The mechanism, K and floor are in `exp3.adapted`: null takes them from `results/exp2_choice.json`, and a value given by hand wins over the file. The baseline runs of Experiment 1 are used again when K = 10 and every other setting is the same.
+- **Decision:** `ambagai exp exp3` runs the adapted mechanism and the baseline in every scenario with every seed, both with the same K. The mechanism, K and floor are in `exp3.adapted`: null takes them from `results/exp2_choice.json`, and a value given by hand wins over the file, whether it is written as `exp3.adapted.K` or as `fl.K`, and also when it equals the default. The baseline runs of Experiment 1 are used again when K = 10 and every other setting is the same.
 - **Why:** the full runs wait, and the experiment has to work with any of the three methods until then (Yash, Dec 29: "make sure it is still configurable").
 - **Not mixed with the thesis's result:** a comparison with a value given by hand is a trial, also when the value equals Experiment 2's choice. The runs themselves are the same runs, so the full set uses them again.
 - **Run ids:** the section `exp3` counts with fixed values in the config hash, as the seeds already do. No finished run gets another id.
