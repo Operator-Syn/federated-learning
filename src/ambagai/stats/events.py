@@ -92,7 +92,7 @@ def log_family(
     outcome = f"{sum(p <= alpha for p in corrected)} of {len(corrected)} tests are significant"
     warning = (
         f"; none of them could be: with these seeds the smallest corrected p is {min(best):.4g}, "
-        f"above {alpha:g}. Fewer tests or more seeds are needed"
+        f"above {alpha:g}. Test fewer measures, or finish every planned seed"
     )
     log_event(
         _LOG,
