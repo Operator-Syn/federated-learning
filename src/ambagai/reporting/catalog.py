@@ -14,7 +14,7 @@ from pathlib import Path
 from ambagai.config.loader import load_config
 from ambagai.config.registry import Registry
 from ambagai.config.schema import ResolvedConfig
-from ambagai.experiments.catalog import find_experiment
+from ambagai.experiments.catalog import find_experiment, overrides_as_meant
 from ambagai.experiments.planner import as_overrides
 from ambagai.logging.finished_run import FinishedRun, find_runs, open_run
 from ambagai.logging.run_folder import run_folder_path
@@ -114,10 +114,12 @@ def read_input(
     Raises:
         UnknownOptionError: when the experiment has no report.
         ConfigError: when the settings are not valid.
-        PlanError: when an earlier experiment has not decided a setting yet.
+        PlanError: when an earlier experiment has not decided a setting yet, or the user gave two
+            values for one.
         FinishedRunError: when a finished run is damaged.
     """
     report: Report = REPORTS.get_entry(experiment).resolve()
+    overrides = overrides_as_meant(experiment, overrides, config)
     used = load_config(experiment, config, overrides)
     from_before = find_experiment(experiment).settings_from_before(used, root)
     overrides = [*overrides, *as_overrides(from_before)]
