@@ -43,18 +43,21 @@ def _name(run: FinishedRun) -> str:
     return f"{run.condition_id}/seed_{run.seed}"
 
 
-def _pick(label: str, wanted: str, seeds: Sequence[int], runs: Sequence[FinishedRun]) -> RunGroup:
+def pick_runs(
+    label: str, config: ResolvedConfig, seeds: Sequence[int], runs: Sequence[FinishedRun]
+) -> RunGroup:
     """Take the runs with the wanted settings, one per seed.
 
     Args:
         label: the group's name.
-        wanted: the config hash of its settings.
+        config: its settings.
         seeds: the seeds it should have.
         runs: every finished run.
 
     Returns:
         The group; its list of runs can still be empty.
     """
+    wanted = config.config_hash()
     by_seed = {run.seed: run for run in runs if run.config_hash == wanted}
     return RunGroup(
         label=label,
@@ -101,7 +104,7 @@ def group_runs(
     Raises:
         GroupError: when no run fits, or two runs read different data.
     """
-    groups = [_pick(label, config.config_hash(), seeds, runs) for label, config in expected.items()]
+    groups = [pick_runs(label, config, seeds, runs) for label, config in expected.items()]
     used = [run for group in groups for run in group.runs]
     if not used:
         raise GroupError(_nothing_fits(expected, runs))
