@@ -177,6 +177,71 @@ from their records whether an online station behind the floor was ever left out.
 Check 4 compares the three selection mechanisms with their papers on made-up stations, needs no data and takes about 40
 seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
 
-## The other experiments
+## Experiment 3
 
-`exp1` is the first that is ready. The later ones will use the same commands with their own names.
+It puts an adapted mechanism against the baseline in all 8 scenarios with all 10 seeds. Everything above about starting,
+stopping, messages and the one computer holds here too. Use the computer of Experiments 1 and 2, because their runs count
+again.
+
+**First:** Experiment 1, for tau and the baseline runs, and Experiment 2, for the choice in `results/exp2_choice.json`.
+
+```bash
+uv run ambagai exp exp3 --dry-run
+systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp3
+```
+
+The first line runs nothing. It says which mechanism, K and floor are compared with the baseline, and how many of the 160
+runs are done already. When Experiment 2 chose K = 10, the 80 baseline runs of Experiment 1 are among them.
+
+**How long.** On the cloud computer, 16 runs took between 5 and 9 minutes, three at a time and with other work beside them. So
+80 new runs are about 25 to 45 minutes there, and 160 about 50 to 90. A larger K takes longer. Your laptop can be faster
+or slower.
+
+The second line does the rest and ends with all tables and figures in `results/exp3/`. To make them again from the finished runs:
+
+```bash
+uv run ambagai results report --experiment exp3
+```
+
+### Another method, K or floor
+
+Without Experiment 2, or to try something else, give the three values by hand. One example for each method:
+
+```bash
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=f3ast --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=e3cs --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+```
+
+A value given by hand wins over Experiment 2's choice. `--set fl.K=10`, `--set selection.mechanism=f3ast` and
+`--set selection.floor.rho=0.10` mean the same as the three above. What you leave out is taken from the choice. For fewer runs, name the
+scenarios and the seeds too:
+
+```bash
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=5 --set exp3.adapted.rho=0.05 \
+  --set "exp3.scenarios=[S0, S2, 'S4@0.1']" --set "exp.seeds=[0, 1]"
+```
+
+Such a comparison is a trial, and every table and figure of it says so. It gets a folder of its own, for example
+`results/exp3/trial/rbcs_f_K5_rho0.05/`, so it never replaces the result. Give the same `--set` values to `results report`
+to make its tables again. The runs are kept, and a later full set does not do them twice.
+
+### Reading the tables
+
+| File | Answers |
+|---|---|
+| `T-exp3-verdict` | Does the mechanism outperform the baseline in each scenario? The last column says yes, no, or cannot be decided |
+| `T-exp3` | How large is each difference, with its interval, p and corrected p |
+| `T-exp3-measures`, `T-exp3-tiers` | All numbers of both approaches, as in the two tables of Experiment 1 |
+| `F-1`, `F-2`, `F-3` | Accuracy per round, participation per station and accuracy per station, both approaches in each panel |
+| `F-5` | What happens when the low tier is online less and less often |
+| `F-6` | Time to tau and round duration |
+
+"Cannot be decided" means too few seeds, not equal approaches. "Not compared yet" names the runs that are missing. Without
+`results/tau.json` the time to tau is left open and everything else is written.
+
+| Message | Meaning | What to do |
+|---|---|---|
+| `there is no results/exp2_choice.json` | Nothing says what to compare | Finish Experiment 2, or give the three values by hand |
+| `the time to tau stays open` | Experiment 1 is not complete, or had other settings | Finish it, then make the report again |
+| `cannot be compared` | The two runs of a pair did not meet the same conditions. The message names what differs | Send the message and the log |
