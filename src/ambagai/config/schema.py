@@ -656,9 +656,27 @@ class Exp2Config(_Section):
 _SCENARIO_LABEL = re.compile(r"^(?P<name>[A-Za-z0-9_]+)(?:@(?P<value>[0-9.]+))?$")
 
 
+def _not_the_baseline(value: str) -> str:
+    """Refuse the baseline as the adapted mechanism, because it would be compared with itself."""
+    if value == "baseline_fedavg":
+        raise ValueError("exp3.adapted.mechanism is what the baseline is compared with")
+    return value
+
+
+class AdaptedConfig(_Section):
+    """What Experiment 3 puts against the baseline. Null means what Experiment 2 chose."""
+
+    mechanism: (
+        Annotated[str, _registry_name(reg.MECHANISMS), AfterValidator(_not_the_baseline)] | None
+    ) = None
+    K: int | None = Field(default=None, ge=1, le=N_CLIENTS)
+    rho: float | None = Field(default=None, ge=0, lt=1)
+
+
 class Exp3Config(_Section):
     """Experiment 3: adapted mechanism versus baseline (Ch3 3.5)."""
 
+    adapted: AdaptedConfig = Field(default_factory=AdaptedConfig)
     scenarios: list[str] = Field(
         default_factory=lambda: ["S0", "S1", "S2", "S3", "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"],
         min_length=1,
@@ -946,6 +964,10 @@ _UNUSED_MECHANISMS_IN_IDS = {
 # The same for ``exp.seeds``.
 _SEEDS_IN_IDS = list(range(10))
 
+# And for ``exp3``: which scenarios are compared, and what with. A run has its own scenario,
+# mechanism, K and rho in its other settings.
+_EXP3_IN_IDS = {"scenarios": ["S0", "S1", "S2", "S3", "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"]}
+
 
 def canonical_settings(settings: Mapping[str, Any]) -> str:
     """Write a config as canonical JSON: sorted keys, no whitespace, baseline rho set to 0.
@@ -967,6 +989,8 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     The same holds for ``exp.seeds``: the seed of a run is in the name of its folder, so an eleventh
     seed repeats none of the first ten. The tuning names its own three seeds there, which are also
     ``exp.tuning_seeds``. That list stays in the id, because the 324 finished runs have it.
+    ``exp3`` says which runs there are too (:data:`_EXP3_IN_IDS`), so runs of Experiment 3 with two
+    scenarios count in the full set.
 
     The settings of RBCS-F and E3CS count only in runs that use them
     (:data:`_UNUSED_MECHANISMS_IN_IDS`).
@@ -994,6 +1018,9 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
         payload["exp"] |= _PLAN_IN_IDS
         if payload["exp"]["seeds"] != payload["exp"]["tuning_seeds"]:
             payload["exp"]["seeds"] = _SEEDS_IN_IDS
+    # The same for a run from before ``exp3.adapted`` with a list of scenarios of its own.
+    if "adapted" in payload.get("exp3", {}):
+        payload["exp3"] = _EXP3_IN_IDS
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
