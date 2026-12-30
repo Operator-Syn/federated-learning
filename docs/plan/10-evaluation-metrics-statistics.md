@@ -214,8 +214,10 @@ Sort the p values from smallest to largest; multiply the smallest by m, the next
 letting an adjusted value fall below the one before it or rise above 1. A test is significant when its
 adjusted p is at most 0.05.
 
-Families (`ASSUMPTION`, `stats.holm_family`): one family per experiment, covering every scenario and every metric tested in
-that experiment (the literal reading of Ch3). Option `per_metric` splits by metric.
+Families (`stats.holm_family`): one family per experiment, covering every scenario and every metric tested in that experiment.
+This is Ch3 3.5.5: "The Holm correction will be applied to account for multiple statistical comparisons within each
+experiment." The option `per_metric` splits by metric and **departs from 3.5.5**. It is there to look at only, and a report
+made with it is marked as a trial.
 
 ### How many tests ten seeds can carry
 
@@ -235,7 +237,7 @@ One of the 1,024 patterns is that clear in each direction. Holm multiplies the s
 | 3: 8 scenarios x 5 metrics, the first plan | 40 | 40 x 0.00195 = 0.078 | **never** |
 | 3: 8 scenarios x 3 metrics | 24 | 24 x 0.00195 = 0.047 | yes |
 | 3: 8 scenarios x 2 metrics, the default | 16 | 16 x 0.00195 = 0.031 | yes |
-| 3: 5 metrics, one family for each (`per_metric`) | 8 | 8 x 0.00195 = 0.016 | yes |
+| 3: 5 metrics, one family for each (`per_metric`) | 8 | 8 x 0.00195 = 0.016 | yes, but it departs from Ch3 3.5.5 |
 
 In the families of 16 to 24 the first test to pass needs all ten seeds on the same side: with one small difference the other
 way p is already 4 / 1024 = 0.0039, and 16 x 0.0039 = 0.063. After it, the factor falls test by test, and from the factor 12 on 0.0039 is enough. A
