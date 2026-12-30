@@ -34,7 +34,7 @@ _LOG = logging.getLogger(__name__)
 
 TRIAL_FOLDER = "trial"
 
-_ABOUT_MEANS = (
+ABOUT_MEANS = (
     "Each number is the mean over the seeds, with its 95% interval (Student's t). BA is balanced "
     "accuracy, on the test months; u is the share of rounds in which a station's update was part "
     "of the average; D is the deadline of a round. Round durations are in the time unit of the "
@@ -46,7 +46,7 @@ _ABOUT_PAIRS = (
     "with its 95% interval. BA is balanced accuracy on the test months, and u is the share of "
     "rounds in which a station's update was part of the average."
 )
-_ABOUT_TIERS = (
+ABOUT_TIERS = (
     "A station is scored on the demand levels that occur in its own test months. One that lacks a "
     "level, mostly below usual, is spared the recall of that level, so a tier with many such "
     "stations can have a higher mean although its months are not predicted better. The recalls "
@@ -130,7 +130,7 @@ def _write_tables(
             "T-exp1",
             scenario_rows(groups, target, method),
             "T-exp1: the baseline in each scenario",
-            _ABOUT_MEANS,
+            ABOUT_MEANS,
             "Read the station scores of the tiers together with T-exp1-tiers.",
             *about_runs,
         ),
@@ -138,8 +138,8 @@ def _write_tables(
             "T-exp1-tiers",
             tier_rows(groups, method),
             "T-exp1-tiers: how well each tier is predicted",
-            _ABOUT_MEANS,
-            _ABOUT_TIERS,
+            ABOUT_MEANS,
+            ABOUT_TIERS,
             *about_runs,
         ),
         table("T-exp1-paired", paired, f"T-exp1-paired: {about}", *notes, *about_runs),
