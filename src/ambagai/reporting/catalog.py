@@ -17,6 +17,9 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.planner import as_overrides
 from ambagai.logging.finished_run import FinishedRun, find_runs
 
+# The settings that make one condition, dotted key to value.
+Settings = Mapping[str, object]
+
 
 @dataclass(frozen=True)
 class ReportInput:
@@ -42,14 +45,25 @@ class Report:
     Attributes:
         conditions: gives for each condition's short name the settings that make it.
         write: writes the tables and figures into a folder and returns the files to look at.
+        further: for an experiment that goes on after its first runs: from the config, the
+            conditions known so far and all runs, it gives the conditions that follow from them.
+            It is asked again until nothing new comes.
     """
 
-    conditions: Callable[[ResolvedConfig], Mapping[str, Mapping[str, object]]]
+    conditions: Callable[[ResolvedConfig], Mapping[str, Settings]]
     write: Callable[[Path, ReportInput], list[Path]]
+    further: (
+        Callable[
+            [ResolvedConfig, Mapping[str, ResolvedConfig], Sequence[FinishedRun]],
+            Mapping[str, Settings],
+        ]
+        | None
+    ) = None
 
 
 REPORTS = Registry("report", "`ambagai results report --experiment`")
 REPORTS.register("exp1", "ambagai.reporting.exp1:REPORT")
+REPORTS.register("exp2", "ambagai.reporting.exp2:REPORT")
 
 
 def read_input(
@@ -76,11 +90,22 @@ def read_input(
     """
     report: Report = REPORTS.get_entry(experiment).resolve()
     used = load_config(experiment, config, overrides)
-    conditions = {
-        label: load_config(experiment, config, [*overrides, *as_overrides(settings)])
-        for label, settings in report.conditions(used).items()
-    }
+
+    def complete(conditions: Mapping[str, Settings]) -> dict[str, ResolvedConfig]:
+        """Turn the settings of some conditions into complete configs."""
+        return {
+            label: load_config(experiment, config, [*overrides, *as_overrides(settings)])
+            for label, settings in conditions.items()
+        }
+
+    conditions = complete(report.conditions(used))
     runs = find_runs(root / used.log.dir / experiment)
+    while report.further:
+        found = report.further(used, conditions, runs)
+        new = {label: settings for label, settings in found.items() if label not in conditions}
+        if not new:
+            break
+        conditions |= complete(new)
     return ReportInput(load_config(experiment), used, conditions, runs)
 
 
