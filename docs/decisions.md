@@ -643,3 +643,41 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the two entries of 2026-12-29 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; `tests/test_check3_run.py`, `tests/test_metrics_floor_audit.py`
+
+## 2026-12-29: Experiment 2 runs all three mechanisms, and its best one goes into Experiment 3 (M5, issue #114)
+
+- **Date:** 2026-12-29
+- **Decision:** F3AST, RBCS-F and E3CS stay modules that one setting switches (`selection.mechanism`). Experiment 2 runs all three with the participation floor: 13 configurations each, 39 in all, 390 runs with 10 seeds. The best configuration goes into Experiment 3 against the baseline.
+- **Written down before any run:** at this date no run of Experiment 2 or 3 exists. The rule below is not changed after the first numbers are in.
+- **The rule:**
+  1. A configuration is feasible when every station's successful participation rate is at least 0.10 in every one of the 10 seeds.
+  2. Among the feasible configurations of all three mechanisms together, the highest mean overall balanced accuracy on the validation months wins.
+  3. Equal means are settled in a fixed order: the higher lowest participation rate, the smaller K, the smaller floor, and then F3AST before RBCS-F before E3CS.
+  4. The target drops to 0.05 only when no configuration of any mechanism is feasible. When none is feasible then either, nothing is chosen and Yash decides.
+  5. When the winner lies on the edge of the grid, the grid grows by one step, K + 5 or floor + 0.05, for the winning mechanism only, and the choice is made again.
+- **What never decides:** a test record, a single seed, or a trial. The report shows the best configuration of every mechanism beside the winner.
+- **Each mechanism's own parameters** stay at the values settled in M5. None is tuned for this experiment.
+- **From the thesis (3.5):** the target of 0.10, the lower one of 0.05, the highest validation score, no test records, and a grid that may be extended by 5 or 0.05. **Assumed beyond it:** "in every seed" (Yash, Dec 20), one choice over three mechanisms, the order in a tie, one step at the edge and only for the winner, and that one feasible mechanism is enough to keep the target at 0.10 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Not as the thesis has it:** 3.2 lets the review choose the mechanism, and 3.4.10 and 3.5 speak of one mechanism with 13 configurations. The text of the thesis stays as it is (Yash, Dec 29: "We cannot change the writing now"). What differs is described in `docs/thesis-additions/experiment-2-three-mechanisms.md`.
+- **Why all three:** the review found no clear winner without training. All three can be measured under the same conditions for about three times the runs, and a rule that is fixed beforehand is fairer than a choice by judgement.
+- **Known beforehand, and no reason to change the rule:** a floor of 0.10 leaves no room above the target of 0.10, so at K = 10 all ten seeds reached it in about 90% of simulations; E3CS leaves about 14 of 47 stations below 0.10 even with the floor, because it also draws stations that are offline; and E3CS learns slowly because of the averaging in its paper.
+- **Decided by:** Yash (Dec 29, asked why one mechanism has to be picked and offered this plan with its 390 runs: "Yes I can accept that", and later the same day "I already said this why are we repeating"). The details of the rule are recorded for Yash
+- **Supporting runs:** none yet, on purpose. The rule in full is in `docs/plan/11-experiments.md`, "How the configuration is chosen"
+
+## 2026-12-29: Evidence for checkpoint CP5 (M5, issue #114)
+
+- **Date:** 2026-12-29
+- **Result:** all five points are met, so M5 passes.
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| A floor of 0 gives each published mechanism's selection exactly | **Met.** All three choose exactly as published. A second writing of the mechanisms agrees with the simulator in 28,800 rounds of F3AST and 6,240 of RBCS-F and E3CS, 35,040 in all, with and without a floor: 0 rounds differ | `tests/test_selection_floor.py`, `tests/test_selection_huang_floor.py` |
+| The three guarantees of the floor hold on made-up availability | **Met.** Each has a test of its own. A recount of real runs agrees: S2 with ten seeds, and S4 with a low tier that is online in 10% of the rounds, where the floor goes unmet and the rounds go on | `tests/test_selection_floor.py`; chapter 07 of the plan, "Participation floor" |
+| Check 3: nobody behind the floor is left out while at most K are behind | **Met.** 0 broken rounds in 1,500, and all 12 mistakes put in on purpose are rejected | `ambagai validate check3` |
+| Check 4: each mechanism behaves as its paper says | **Met.** All rules hold, and all 19 wrong versions are rejected | `ambagai validate check4` |
+| Yash records the mechanism for Experiments 2 and 3, or runs Experiment 2 for all three | **Met.** Experiment 2 runs all three | The entry above, and the end of `docs/mechanism_review.md` |
+
+- **Checked by:** a separate check from a new clone of main at 31453445dd24894d3839f4a9b6f3739863e50f9f, with a new data build
+- **Check 3 ran with F3AST.** RBCS-F and E3CS passed it with one seed each. The floor is the same code around all three, and every run of Experiment 2 is counted again in the same way: a single broken round stops the experiment.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; the reports in `results/validation/`, made again with the two commands
