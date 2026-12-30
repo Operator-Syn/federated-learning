@@ -147,7 +147,8 @@ def test_another_plan_gives_no_run_another_id() -> None:
 def test_how_runs_are_compared_gives_no_run_another_id() -> None:
     """The paired tests read finished runs. A run from before these settings has the same id too."""
     base = load_config("exp1")
-    other = load_config("exp1", overrides=["stats.holm_family=per_metric", "stats.tested.exp1=[]"])
+    other = load_config("exp1", overrides=["stats.holm_family=per_metric", "stats.tested.exp1=[]",
+                                           "stats.ci=bootstrap_95"])  # fmt: skip
     assert other.stats != base.stats and other.config_hash() == base.config_hash()
     old = base.to_dict()
     del old["stats"]["holm_family"], old["stats"]["tested"]
