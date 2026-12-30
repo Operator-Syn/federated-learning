@@ -67,7 +67,8 @@ Chapter 3 deciding every method detail; the plan is written from them (thesis do
 6. **M5 Adapted mechanism:** F3AST (Eq 3.7 to 3.14), participation floor wrapper (Eq 3.12), validation
    checks 3 and 4; then RBCS-F and E3CS from their papers.
 7. **M6 More results:** experiment runner with resume, statistics, reporting; the Experiment 2 pilot
-   (adapted, S2, K = 10, rho = 0.10); **Experiment 2** (13 (K, rho) configurations under S2, feasible only
+   (each adapted mechanism, S2, K = 10, rho = 0.10); **Experiment 2** (13 (K, rho) configurations for each of the three
+   mechanisms under S2, one winner; feasible only
    if every station reaches 0.10 in every seed, an assumption not yet in Ch3 3.5) and **Experiment 3** (chosen configuration vs baseline,
    S0 to S4, Wilcoxon with Holm, outperform verdict). Reuse the Experiment 1 baseline runs in Experiment 3
    only if Experiment 2 picks K = 10; otherwise rerun the baseline at the chosen K (see `11-experiments.md`).

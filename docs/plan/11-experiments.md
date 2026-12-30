@@ -8,8 +8,8 @@ prepared data, splits, model, local training settings and software stay the same
 ```
 data build -> tuning (baseline, S0) -> median bandwidth -> T pilot (baseline, S0) -> validation checks 1, 2
            -> Exp 1 -> tau
-           -> mechanism implemented -> validation checks 3, 4
-           -> Exp 2 pilot (adapted, S2, K = 10, rho = 0.10) -> Exp 2 -> Exp 3 -> sensitivity -> reporting
+           -> mechanisms implemented -> validation checks 3, 4
+           -> Exp 2 pilot (each of the 3 mechanisms, S2, K = 10, rho = 0.10) -> Exp 2 -> the best one -> Exp 3 -> sensitivity -> reporting
 ```
 
 ## Running an experiment
@@ -73,12 +73,12 @@ Ch3 names two pilots, and they are run at different points.
 
 ### Experiment 2 pilot (Ch3 3.5, Experiment 2), milestone M6
 
-- Adapted mechanism with the floor, S2, starting at K = 10 and rho = 0.10 (Ch3 3.5: "Pilot runs will begin
-  with K = 10 and rho = 0.10"), 10 seeds, T from the T pilot.
+- Each of the three adapted mechanisms with the floor, S2, starting at K = 10 and rho = 0.10 (Ch3 3.5: "Pilot runs will
+  begin with K = 10 and rho = 0.10"), 10 seeds, T from the T pilot: 30 runs.
 - Runs only after M5 (mechanism, floor, validation checks 3 and 4).
 - Purpose: confirm the Exp 2 pipeline end to end (feasibility check against the participation target,
-  floor slot share, floor violations) before the full 13-configuration grid. Its runs are the
-  (K = 10, rho = 0.10) cell of the grid, so the planner reuses them rather than running that cell twice.
+  floor slot share, floor violations) before the rest of the 39 configurations. Its runs are the
+  (K = 10, rho = 0.10) cell of each mechanism's grid, so the planner reuses them rather than running those cells twice.
 
 ## Validation checks (Ch3 3.5.5), all before any comparison
 
@@ -153,8 +153,9 @@ engines, with the tuned settings and all 47 stations, so the scores are the same
 it was when the same command is given again. The small version is a trial: it writes
 `check1_trial.*` and leaves the real report alone.
 
-Check 3 uses the mechanism of `configs/experiments/validation_check3.yaml`, F3AST until Yash has chosen one at CP5. Another one
-can be tried with `--set selection.mechanism=rbcs_f` or `e3cs`; that is a trial too.
+Check 3 uses the mechanism of `configs/experiments/validation_check3.yaml`, F3AST. Another one can be tried with
+`--set selection.mechanism=rbcs_f` or `e3cs`; that is a trial too. The floor is the same code around all three, and every run of
+Experiment 2 counts its floor again in the same way (`floor_violations`), so RBCS-F and E3CS are checked there in every run.
 
 **Check 4 in detail.** It needs no data and takes about 40 seconds:
 
@@ -224,23 +225,86 @@ stations with the chances of S2 and the study's settings, always without the flo
 
 ## Experiment 2: configuration of the adapted mechanism (RQ4, SO4(b))
 
-- Approach: adapted mechanism with floor. Scenario: S2. Grid K {5, 10, 15} x rho {0, 0.05, 0.10, 0.15, 0.20}.
-- Exclude configurations with rho > K / 47 (K = 5 allows rho up to 0.106, so 0.15 and 0.20 drop): 13 configurations.
-- Feasible: every station's successful participation rate u(s) is at or above the participation target of
-  0.10 in every one of the 10 seeds. Any station below 0.10 in any seed makes it infeasible. `ASSUMPTION`:
-  Ch3 3.5 states the target but not "in every seed"; this follows Yash's Dec 20 answer until Ch3 says so.
-- Choose the feasible configuration with the highest mean overall validation BA. Test records are not used.
-- No feasible configuration: lower the participation target to 0.05 and choose again.
-- Chosen configuration on the grid edge (K = 5 or 15, rho = 0 or 0.20): extend the grid by 5 for K or 0.05
-  for rho in that direction and rerun those cells.
+- Approach: all three adapted mechanisms with the floor, F3AST, RBCS-F and E3CS (Yash, Dec 29,
+  [decisions.md](../decisions.md)). Ch3 3.5 describes one mechanism; every rule it gives is used for each of the three.
+- Scenario: S2. Grid K {5, 10, 15} x rho {0, 0.05, 0.10, 0.15, 0.20}.
+- Exclude configurations with rho > K / 47 (K = 5 allows rho up to 0.106, so 0.15 and 0.20 drop): 13 configurations for each
+  mechanism, 39 in all, 390 runs with 10 seeds. Everything else is the same in all of them. Each mechanism's own
+  parameters stay at the values settled in M5 (chapter 07) and are not tuned here.
 - Also report: rounds where an available behind station was not selected (especially when more than K were
-  behind), and the share of slots filled through the floor.
-- Outputs: 13-row table (K, rho, mean val BA with CI, min u, feasible yes or no, floor slot share), heat
-  maps of val BA and min u over (K, rho), the chosen configuration in `results/exp2_choice.json`.
+  behind), and the share of slots filled through the floor. A round in which the floor broke its own rule stops the
+  experiment before anything is chosen.
+- Outputs: T-exp2 with 39 rows by mechanism (K, rho, mean val BA with CI, min u, feasible yes or no, floor slot share), F-4
+  with heat maps of val BA and min u over (K, rho) for each mechanism, the chosen configuration with its mechanism in
+  `results/exp2_choice.json`. The best configuration of every mechanism stands beside the winner.
+
+### How the configuration is chosen
+
+Yash decided on December 29, 2026 that all three mechanisms run and the best one goes on. The rule in full was written down on
+December 30, before Experiment 2 started. Seven of the 39 configurations had been run before, for validation check 3 and as trials
+and checks of M5, so some numbers were known; [decisions.md](../decisions.md) lists them. Experiment 3 gets the winner.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    RUNS(["39 configurations x 10 seeds under S2<br/>13 each for F3AST, RBCS-F and E3CS"])
+    AUDIT{"Did every floor<br/>keep its rule?"}
+    STOP(["Stop: a mistake in the code"])
+    TARGET{"Is any configuration feasible?<br/>Every station's updates arrive in at<br/>least 0.10 of the rounds, in every seed"}
+    LOWER["Lower the target to 0.05<br/>for all 39"]
+    BEST["Among the feasible ones of all three:<br/>highest mean validation<br/>balanced accuracy"]
+    TIE["Equal means: a fixed order,<br/>see step 4"]
+    EDGE{"Is it on the edge<br/>of the grid?"}
+    MORE["One step further, for this<br/>mechanism only: K + 5 or rho + 0.05.<br/>Run those cells and choose again<br/>with the same target"]
+    WINNER(["results/exp2_choice.json<br/>for Experiment 3"])
+
+    RUNS --> AUDIT
+    AUDIT -->|"no"| STOP
+    AUDIT -->|"yes"| TARGET
+    TARGET -->|"no"| LOWER
+    LOWER --> BEST
+    TARGET -->|"yes"| BEST
+    BEST --> TIE
+    TIE --> EDGE
+    EDGE -->|"yes"| MORE
+    EDGE -->|"no"| WINNER
+    MORE --> WINNER
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class AUDIT,STOP,TIE later
+```
+
+The yellow boxes are not in Ch3 3.5 or the original plan.
+
+1. **Feasible.** Every station's successful participation rate u(s) is at or above the participation target of 0.10 in
+   every one of the 10 seeds. Any station below 0.10 in any seed makes the configuration infeasible. `ASSUMPTION`: Ch3 3.5
+   states the target but not "in every seed"; this follows Yash's Dec 20 answer until Ch3 says so.
+2. **Lower target.** Only when no configuration of any mechanism is feasible, the target drops to 0.05, for all of them.
+   One mechanism without a feasible configuration is no reason to lower it (`ASSUMPTION`). When none reaches 0.05 either,
+   nothing is chosen and Yash decides.
+3. **Best.** Among the feasible configurations of all three mechanisms together, the highest mean overall validation BA over
+   the seeds wins. Test records are not used, and neither is a single seed.
+4. **Equal means** (`ASSUMPTION`). Means that are the same in 12 decimals are settled in this order: the higher lowest
+   participation rate, the smaller K, the smaller rho, and then F3AST before RBCS-F before E3CS, the order of Ch3 3.2.
+5. **Edge of the grid.** Ch3 3.5 says that the grid may be extended. It is, one step, for the winning mechanism only, and
+   the choice is made again. From K = 15 the step goes to K = 20 with every floor of the grid. From rho = 0.20 it
+   goes to rho = 0.25 with every K that allows it (0.25 is above 10 / 47 = 0.213, so not K = 5 or 10). Below K = 5 and
+   rho = 0 there is nothing to add. The target of step 2 stays: once it has dropped to 0.05, the added configurations are
+   held to 0.05 as well and 0.10 is not tried again (`ASSUMPTION`). A choice that is still on the edge after the one step stands, and the report says so
+   (`ASSUMPTION`: one step, because at K = 25 and more half of the stations are selected and selection matters less and less).
+
+What to know when reading the outcome, none of it a reason to change the rule:
+
+- **A floor of 0.10 leaves no room above a target of 0.10.** At K = 10 all ten seeds reached it in about 90% of simulations of S2,
+  and at K = 5 in about 18%. So a configuration can miss the target by one round of one station.
+- **E3CS** draws stations without knowing who is online. With a floor of 0.10 about 14 of the 47 stations stay below 0.10 at
+  K = 10. It also learns more slowly because of the averaging in its paper (chapter 07).
+- **The winner's validation score is a little too high,** because the best of 39 is partly the luckiest. Experiment 3 compares
+  on the test months, which played no part in the choice.
 
 ## Experiment 3: adapted mechanism vs baseline (RQ5, SO4(c))
 
-- Both approaches, chosen (K, rho) for the adapted mechanism (the baseline uses the same K, Ch3 3.4.2).
+- Both approaches. The adapted one is the winner of Experiment 2: its mechanism, K and rho (the baseline uses the same K, Ch3 3.4.2).
 - Baseline runs: if Experiment 2 picks K = 10, reuse the Experiment 1 baseline runs (same seeds, scenarios,
   T and settings). If it picks any other K (5, 15, or a grid extension), rerun the baseline at that K for
   all 8 scenario conditions and 10 seeds (80 runs) and use those; the planner checks that the baseline's
@@ -288,12 +352,12 @@ sign and significance.
 | T-exp1 | Baseline participation, BA and round duration per scenario |
 | T-exp1-tiers | Baseline per scenario and tier: mean station BA beside the stations that lack a level and the recall of each level |
 | T-exp1-paired | Every other scenario against S0, baseline only: difference with interval, Wilcoxon p, Holm corrected p and result |
-| T-exp2 | 13 configurations with feasibility (participation target 0.10, every seed as an `ASSUMPTION`) and choice |
+| T-exp2 | 39 configurations, 13 for each mechanism, with feasibility (participation target 0.10, every seed as an `ASSUMPTION`) and choice |
 | T-exp3 | Paired comparison per scenario with Wilcoxon and Holm |
 | T-sens | Robustness table |
 | F-1 | Validation BA curves per round, both approaches, per scenario (mean with CI band) |
 | F-2 | Participation per station (sorted bars, coloured by tier), both approaches |
 | F-3 | Station-level BA distributions per tier (box or strip plots) |
-| F-4 | Exp 2 heat maps over (K, rho) |
+| F-4 | Exp 2 heat maps over (K, rho), for each mechanism |
 | F-5 | S4 sweep: metric against low-tier availability, both approaches |
 | F-6 | Time to threshold and round duration per scenario |
