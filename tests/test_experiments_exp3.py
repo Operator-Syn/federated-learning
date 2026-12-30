@@ -181,6 +181,15 @@ def test_only_the_choice_of_experiment_2_is_no_trial() -> None:
     assert why_trial("exp1", ["exp3.adapted.K=10"]) == []
 
 
+def test_the_rule_on_the_seeds_and_the_mark_for_a_hand_given_value_both_hold() -> None:
+    """More seeds than planned make a trial, and so does each value given by hand."""
+    planned, more = list(range(10)), list(range(11))
+    assert why_trial("exp3", [f"exp.seeds={planned[::-1]}"]) == []
+    seeds, by_choice = why_trial("exp3", [f"exp.seeds={more}", "exp3.adapted.rho=0.1"])
+    assert seeds.startswith("exp.seeds is ")
+    assert by_choice == "exp3.adapted.rho = 0.1 was given by hand"
+
+
 # ------------------------------------------------------------------------------------ the runs
 def split(jobs: list[Job]) -> tuple[list[Job], list[Job]]:
     """The baseline's runs and the adapted mechanism's, in the same order."""
@@ -287,6 +296,18 @@ def test_every_method_runs(small: tuple[Path, list[str]], mechanism: str) -> Non
     run_experiment("exp3", root, quick, workers=2)
     names = {path.parent.name.rsplit("_", 1)[0] for path in (root / "runs/exp3").glob("*/seed_0")}
     assert names == {"baseline_fedavg_S2_K5", f"{mechanism}_S2_K5_rho0.05"}
+
+
+def test_a_real_run_takes_the_usual_names_too(small: tuple[Path, list[str]]) -> None:
+    """Not only the dry run: all three equal the defaults, and Experiment 2 chose otherwise."""
+    root, quick = small
+    choose(root, "e3cs", 15, 0.05)
+    usual = ["selection.mechanism=f3ast", "fl.K=10", "selection.floor.rho=0.1"]
+    _, log = run_experiment("exp3", root, [*quick, *usual], workers=2)
+    names = {path.parent.name.rsplit("_", 1)[0] for path in (root / "runs/exp3").glob("*/seed_0")}
+    assert names == {"baseline_fedavg_S2_K10", "f3ast_S2_K10_rho0.1"}
+    [setup] = [e for e in read_events(log / "events.jsonl") if e["event"] == "adapted_setup"]
+    assert setup["data"]["by_hand"] == ["mechanism", "K", "rho"]
 
 
 def test_a_floor_that_k_cannot_keep_is_a_warning(small: tuple[Path, list[str]]) -> None:
