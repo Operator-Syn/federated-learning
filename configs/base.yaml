@@ -176,6 +176,7 @@ exp2:
   rho_grid: [0.0, 0.05, 0.10, 0.15, 0.20]
 
 exp3:
+  adapted: {mechanism: null, K: null, rho: null}   # null = what Experiment 2 chose; a value wins over it
   scenarios: [S0, S1, S2, S3, "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"]
 
 metrics:
