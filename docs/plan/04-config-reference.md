@@ -197,9 +197,11 @@ baseline and of F3AST keep their ids.
 | `metrics.station_ba_missing_classes` | `present_only`, and flag the station | fixed | Ch3 3.5.2 |
 | `metrics.lowest_station_share` | `0.10` | float | Ch3 3.5.2 |
 | `stats.alpha` | `0.05` | float | Ch3 3.5.5 |
-| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`) |
+| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`); another value gives no run another id |
 | `stats.test` | `wilcoxon_signed_rank`, two-sided, exact for n = 10 | fixed | Ch3 3.5.5 |
 | `stats.correction` | `holm` within each experiment | fixed | Ch3 3.5.5 |
+| `stats.holm_family` | `per_experiment`: every test of an experiment is corrected together | `per_experiment`, `per_metric` (departs from Ch3 3.5.5, for a look only) | Ch3 3.5.5; not part of the config hash |
+| `stats.tested` | `exp1`: overall test BA, min u, low-tier mean BA; `exp2`: none; `exp3`: overall test BA, min u | lists of `overall_test_ba`, `overall_val_ba`, `min_u`, `low_tier_mean_ba`, `time_to_tau`, `mean_round_duration` | `ASSUMPTION` (chapter 10); not part of the config hash |
 | `stats.outperform_rule` | adapted outperforms the baseline in a scenario when its minimum participation rate is significantly higher AND its overall balanced accuracy is not significantly lower (Wilcoxon, Holm) | fixed | Ch3 3.5 Exp 3 (Dec 25) |
 | `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5`, `per_round_jitter 0.2` and `0.5` (each with `timeout_reachable true`) | list | Ch3 3.5.5; the two noise variants from Yash Dec 26 |
 

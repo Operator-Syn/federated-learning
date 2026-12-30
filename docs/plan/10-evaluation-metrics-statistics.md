@@ -130,12 +130,80 @@ CI = mean +- t(0.975, n - 1) * sd / sqrt(n)
 Take the mean over the n = 10 seeds, the standard deviation sd, and add or subtract the t value for 9
 degrees of freedom (about 2.262) times sd divided by the square root of 10.
 
-Paired test: Wilcoxon signed-rank on the per-seed differences (adapted minus baseline) within each
-scenario, two-sided, alpha = 0.05, exact distribution for n = 10 (`scipy.stats.wilcoxon(..., method="exact")`).
-Note: with 10 pairs the smallest possible two-sided p value is 2 / 1024, about 0.002, which still clears
-Holm-adjusted thresholds for a handful of tests; report this in the methods notes.
+The option `stats.ci: bootstrap_95` draws the seeds 10,000 times with replacement and takes the middle 95% of the
+means. It is too narrow for few seeds, so it is not the default.
 
-Holm correction within each experiment:
+### From two sets of runs to a verdict
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    FIRST(["Adapted mechanism<br/>one value per seed"])
+    SECOND(["Baseline<br/>one value per seed"])
+    PAIR["Pair by seed and subtract<br/>stats/pairs.py"]
+    STOP(["Stop: a seed is missing<br/>or too many"])
+    INTERVAL["Mean difference with<br/>its 95% interval<br/>stats/ci.py"]
+    ASKED{"Is the measure in<br/>stats.tested?"}
+    TEST["Exact Wilcoxon signed-rank<br/>test: p<br/>stats/wilcoxon.py"]
+    FAMILY["Put all tests of the<br/>experiment together<br/>stats/families.py"]
+    HOLM["Holm correction:<br/>corrected p<br/>stats/holm.py"]
+    REACH["Could this test ever<br/>get to 0.05?"]
+    OUTCOME["Higher, lower, no significant<br/>difference or cannot decide<br/>stats/compare.py"]
+    RULE["Lowest participation higher and<br/>accuracy not lower?<br/>stats/outperform.py"]
+    TABLE(["Table and log<br/>reporting/paired_table.py<br/>stats/events.py"])
+
+    FIRST --> PAIR
+    SECOND --> PAIR
+    PAIR -->|"other seeds"| STOP
+    PAIR --> INTERVAL
+    PAIR --> ASKED
+    ASKED -->|"yes"| TEST
+    ASKED -->|"no: interval only"| TABLE
+    TEST --> FAMILY
+    FAMILY --> HOLM
+    FAMILY --> REACH
+    HOLM --> OUTCOME
+    OUTCOME --> RULE
+    OUTCOME --> TABLE
+    RULE --> TABLE
+    REACH -->|"no: cannot decide"| OUTCOME
+    INTERVAL --> TABLE
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class REACH later
+```
+
+Read it from the top. The way in is `ambagai.stats.compare.compare_pairs`, with every comparison of an experiment in one
+call, then `ambagai.stats.outperform.outperform` for each scenario. In Experiment 1 the first side is a scenario and the second
+is S0. The yellow box is not in the original plan.
+
+### Paired test
+
+Wilcoxon signed-rank on the per-seed differences (adapted minus baseline) within each scenario, two-sided, alpha = 0.05,
+exact. Rank the differences by size without their signs, and add up the ranks of the positive ones (W+) and of the
+negative ones (W-).
+
+```
+p = 2 x (number of sign patterns with a rank sum of at most min(W+, W-)) / 2^n
+```
+
+If the approach made no difference, each of the n differences could as well have the other sign. So count in how many of
+the 2^n patterns the smaller rank sum is at most the one that was seen, double it for both directions, and divide by all
+patterns. With differences 1, 2, 3 and -4, W- = 4. Of the 16 patterns, 7 have a sum of 4 or less, so
+p = 2 x 7 / 16 = 0.875.
+
+- **Zero differences** are left out before ranking (`ASSUMPTION`: Wilcoxon's own rule and SciPy's default). When all are
+  zero, p = 1 with a note.
+- **Ties** share the mean of their ranks, and the patterns are counted with those ranks. SciPy's `method="exact"` ignores
+  ties and is then not exact, so the count is our own. It equals SciPy's exact test without ties, and SciPy's
+  permutation test over all patterns with them.
+- **Equal differences are really equal.** 0.12 - 0.04 and 0.10 - 0.02 are both 0.08, and a computer gets two numbers that
+  differ in the 17th digit. Differences are compared to 12 digits.
+- **The same seeds on both sides**, all of `exp.seeds`, or the comparison stops with the scenario, the measure and
+  the seeds. Only the time to tau may be missing, and that pair is left out and counted.
+- **Which side is higher** comes from the rank sums, because those are what was tested.
+
+### Holm correction within each experiment
 
 ```
 sort the m p-values p(1) <= p(2) <= ... <= p(m)
@@ -146,24 +214,55 @@ Sort the p values from smallest to largest; multiply the smallest by m, the next
 letting an adjusted value fall below the one before it or rise above 1. A test is significant when its
 adjusted p is at most 0.05.
 
-Families (`ASSUMPTION`, configurable `stats.holm_family`): one family per experiment, covering every
-scenario and every metric tested in that experiment (the literal reading of Ch3). Option `per_metric`
-splits by metric.
+Families (`stats.holm_family`): one family per experiment, covering every scenario and every metric tested in that experiment.
+This is Ch3 3.5.5: "The Holm correction will be applied to account for multiple statistical comparisons within each
+experiment." The option `per_metric` splits by metric and **departs from 3.5.5**. It is there to look at only, and a report
+made with it is marked as a trial.
 
-Tests per experiment (`ASSUMPTION` on the exact list, to confirm):
+### How many tests ten seeds can carry
 
-| Experiment | Paired comparison | Metrics tested |
-|---|---|---|
-| Exp 1 | each of S1, S2, S3, S4@x against S0, baseline only | overall test BA, min u, low-tier mean BA |
-| Exp 2 | descriptive (feasibility and choice); optional: each feasible config against rho = 0 at the same K | overall val BA, min u |
-| Exp 3 | adapted against baseline within each of the 8 scenarios | overall test BA, min u, low-tier mean BA, time to tau, mean round duration |
-| Sensitivity | same as Exp 3 per variant | same; robustness = same sign of the mean difference as the main run |
+The smallest p of ten pairs is reached when all ten differences point the same way.
+
+```
+smallest p = 2 / 2^10 = 2 / 1024 = 0.00195
+largest family = 0.05 / 0.00195 = 25.6, so 25 tests
+```
+
+One of the 1,024 patterns is that clear in each direction. Holm multiplies the smallest p by the number of tests, so with
+26 tests even a perfect result ends at 26 x 0.00195 = 0.051, and nothing in the family can be significant.
+
+| Experiment | Tests | Smallest corrected p | Can it be significant? |
+|---|---|---|---|
+| 1: 7 scenarios x 3 metrics | 21 | 21 x 0.00195 = 0.041 | yes |
+| 3: 8 scenarios x 5 metrics, the first plan | 40 | 40 x 0.00195 = 0.078 | **never** |
+| 3: 8 scenarios x 3 metrics | 24 | 24 x 0.00195 = 0.047 | yes |
+| 3: 8 scenarios x 2 metrics, the default | 16 | 16 x 0.00195 = 0.031 | yes |
+| 3: 5 metrics, one family for each (`per_metric`) | 8 | 8 x 0.00195 = 0.016 | yes, but it departs from Ch3 3.5.5 |
+
+In the families of 16 to 24 the first test to pass needs all ten seeds on the same side: with one small difference the other
+way p is already 4 / 1024 = 0.0039, and 16 x 0.0039 = 0.063. After it, the factor falls test by test, and from the factor 12 on 0.0039 is enough. A
+difference of exactly 0 leaves nine pairs, whose smallest p is also 0.0039. A
+test that could not have succeeded says "cannot decide" in the table, the CSV and the log, and not "no significant
+difference". The same holds for a comparison without a pair, or with too few pairs that differ.
+
+Tests per experiment (`stats.tested`, `ASSUMPTION`; Yash chooses for Experiment 3 before it is run):
+
+| Experiment | Paired comparison | Metrics tested | Shown with difference and interval only |
+|---|---|---|---|
+| Exp 1 | each of S1, S2, S3, S4@x against S0, baseline only | overall test BA, min u, low-tier mean BA | |
+| Exp 2 | none: it chooses the feasible configuration with the highest mean | | |
+| Exp 3 | adapted against baseline within each of the 8 scenarios | overall test BA, min u (the two of the outperform rule) | low-tier mean BA, time to tau, mean round duration |
+| Sensitivity | same as Exp 3 per variant | same; robustness = same sign of the mean difference as the main run | same |
+
+### Outperform and robustness
 
 Outperform rule for RQ5 (Ch3 3.5, Experiment 3, Dec 25): in a given scenario, the adapted mechanism
 outperforms the baseline when its minimum participation rate is significantly higher and its overall
 balanced accuracy is not significantly lower, both judged by the Wilcoxon signed-rank test with Holm
-correction. Implement as `stats.outperform(scenario) -> {min_u_higher: bool, ba_not_lower: bool, outperforms: bool}`
-and report it as its own column in T-exp3 and T-sens.
+correction. It is `stats.outperform.outperform(scenario, results)`, with `min_u_higher`, `ba_not_lower`, `outperforms`
+and `decidable`, and a column of its own in T-exp3 and T-sens. `decidable` is false when the seeds could not have given a
+significant result, so that "does not outperform" says nothing about the mechanism. "Not significantly lower" is no proof of equal accuracy:
+the interval of the difference stands beside the verdict.
 
 Robustness rule (Ch3 3.5.5): a comparative finding is robust when the direction of the difference between
 the two approaches stays the same across all sensitivity configurations.
@@ -174,5 +273,6 @@ the two approaches stays the same across all sensitivity configurations.
   missing a class.
 - u(s) on a hand-made round log; Jain's index edge cases.
 - Time to threshold on a hand curve (first crossing, never crossing).
+- Wilcoxon against `scipy.stats.wilcoxon`: exact without ties, and all sign patterns with ties.
 - Holm against `statsmodels.stats.multitest.multipletests(method="holm")`.
 - Wilcoxon wrapper handles all-zero differences (returns p = 1 and a note).
