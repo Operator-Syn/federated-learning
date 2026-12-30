@@ -50,8 +50,9 @@ K = 15 and no floor has 0.73 and 0.12. E3CS with K = 15 and a floor of 0.10 has 
 - **A close second is not proved worse.** The rule needs a winner, and the intervals in T-exp2 show how close the others are.
 - **Each mechanism has the settings of its own paper.** None was tuned for this study, so the comparison is between the
   mechanisms as published, with the same floor added.
-- **Some numbers were known beforehand.** Six of the 39 configurations, all with K = 10, had been run for validation check 3 and
-  as trials, one of them with all ten seeds. The rule follows section 3.5 and was not shaped by them, and Experiment 2 runs
+- **Some numbers were known beforehand.** Seven of the 39 configurations, six of them with K = 10, had been run for
+  validation check 3 and in trials and checks, one of them with all ten seeds. The review had also simulated who takes
+  part with K = 5 and K = 10. The rule follows section 3.5 and was not shaped by them, and Experiment 2 runs
   all 39 again. `docs/decisions.md` lists what was known.
 - **The target and the floor are the same number.** A floor of 0.10 has no room above the target of 0.10. In simulations of S2
   with K = 10 all ten seeds reached the target about nine times in ten.
@@ -63,7 +64,7 @@ K = 15 and no floor has 0.73 and 0.12. E3CS with K = 15 and a floor of 0.10 has 
 > The review in section 3.2 showed that F3AST, RBCS-F and E3CS all meet the five criteria once a participation floor is
 > added. The choice between them was left to Experiment 2. Each mechanism was run with the 13 configurations of section
 > 3.4.10, which gives 39 configurations, and the rule of section 3.5 was applied to all of them together. The rule was fixed
-> before the experiment started. Six of the 39 configurations had been run earlier to validate the simulation and to try out
+> before the experiment started. Seven of the 39 configurations had been run earlier to validate the simulation and to try out
 > the mechanisms. They were run again and did not change the rule. The configuration it selected was used in Experiment 3.
 
 ## Sources
