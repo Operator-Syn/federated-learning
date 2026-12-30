@@ -391,7 +391,7 @@ Everything that a table says about significance can be worked out again from the
 
 | Event | Says |
 |---|---|
-| `pairs_compared` | one comparison: the value of every seed on both sides, the differences, the seeds left out, the rank sums, the mean difference with its interval, p, corrected p, the family and the outcome. A warning when a pair was left out |
+| `pairs_compared` | one comparison: the value of every seed on both sides, the differences, the seeds left out, the rank sums, the mean difference with its interval, p, corrected p, the family and the outcome, which is `cannot decide` when the test could not have succeeded. A warning when a pair was left out |
 | `family_corrected` | how many tests were corrected together, how many are significant, and the smallest corrected p that was possible. A warning when that is above `stats.alpha`, because then no test could succeed |
 | `outperform_judged` | both halves of the rule for RQ5 in one scenario, and whether the seeds could decide it |
 | `scenarios_not_compared` | a warning that Experiment 1 was not compared with S0, and which runs are missing |

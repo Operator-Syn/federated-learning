@@ -132,15 +132,17 @@ CP5 acceptance:
 - [ ] Check 4 report shows the expected behaviour of each implemented mechanism.
 - [ ] Yash records which mechanism is used for Experiments 2 and 3 (or chooses to run Exp 2 for all three).
 
+Passed on December 29, 2026: Yash chose all three for Experiment 2. The evidence is in `docs/decisions.md`.
+
 ## M6 Runner, statistics, reporting; first Exp 2 and Exp 3 (initial results 2)
 
-Deliverables: experiment planner with resume; statistics module; reporting; Exp 2 pilot (adapted, S2,
-K = 10, rho = 0.10, needs M5); Exp 2 (13 configurations, 10 seeds) and Exp 3 (8 scenarios, both
-approaches, 10 seeds) on the chosen settings, with the baseline rerun at the chosen K if it is not 10.
+Deliverables: experiment planner with resume; statistics module; reporting; Exp 2 pilot (each adapted mechanism, S2,
+K = 10, rho = 0.10, needs M5); Exp 2 (13 configurations for each of the three mechanisms, 39 in all, 10 seeds) and
+Exp 3 (8 scenarios, both approaches, 10 seeds) on the chosen settings, with the baseline rerun at the chosen K if it is not 10.
 
 CP6 acceptance:
 - [ ] `ambagai results check` passes for Exp 1 to 3.
-- [ ] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of T-exp2.
+- [ ] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of each mechanism in T-exp2.
 - [ ] T-exp2 with feasibility against the participation target and the chosen configuration; grid-edge rule applied if needed.
 - [ ] Exp 3 baseline runs use the chosen K (Exp 1 runs reused only when K = 10).
 - [ ] T-exp3 with CI, Wilcoxon p, Holm adjusted p and the outperform verdict per scenario; F-4, F-5, F-6 produced.

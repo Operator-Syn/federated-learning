@@ -1,8 +1,11 @@
-"""Decide which tests are corrected together (``stats.holm_family``, ``ASSUMPTION``).
+"""Decide which tests are corrected together (``stats.holm_family``).
 
-Ch3 3.5.5 corrects for "multiple statistical comparisons within each experiment". Read as it stands,
-all tests of an experiment are one family. The other option makes one family of every measure, which
-protects each measure by itself and is less strict.
+Ch3 3.5.5 settles it: "The Holm correction will be applied to account for multiple statistical
+comparisons within each experiment." So all tests of an experiment are one family, the default.
+
+The other option, ``per_metric``, makes one family of every measure and is less strict. It departs
+from Ch3 3.5.5 and is there to look at only: a report made with it is marked as a trial
+(:mod:`ambagai.reporting.trial`), also when it stands in ``configs/base.yaml``.
 """
 
 from __future__ import annotations

@@ -20,7 +20,7 @@ from ambagai.reporting.run_groups import RunGroup
 from ambagai.reporting.run_pairs import PairedGroup
 from ambagai.reporting.tau_times import TIME, TauTimes
 from ambagai.stats.ci import MeanInterval, mean_interval
-from ambagai.stats.compare import PairedResult, compare_pairs
+from ambagai.stats.compare import CANNOT_DECIDE, PairedResult, compare_pairs
 from ambagai.stats.measures import MEASURES
 from ambagai.stats.outperform import ACCURACY, PARTICIPATION, Verdict, outperform
 from ambagai.stats.pairs import Comparison
@@ -30,8 +30,6 @@ EXPERIMENT = "exp3"
 # What Ch3 3.5 compares, the two measures of the outperform rule first. Which of them get a p value
 # is in the settings, stats.tested.
 COMPARED = (PARTICIPATION, ACCURACY, "low_tier_mean_ba", TIME, "mean_round_duration")
-
-UNDECIDED = "cannot be decided"
 
 
 # --------------------------------------------------------------------------- one approach at a time
@@ -215,7 +213,7 @@ def verdicts(results: Sequence[PairedResult], config: ResolvedConfig) -> dict[st
     if not {PARTICIPATION, ACCURACY} <= set(config.stats.tested[EXPERIMENT]):
         return {}
     scenarios = dict.fromkeys(one.scenario for one in results)
-    return {scenario: outperform(scenario, results, config.stats) for scenario in scenarios}
+    return {scenario: outperform(scenario, results) for scenario in scenarios}
 
 
 def verdict_word(verdict: Verdict | None) -> str:
@@ -223,7 +221,7 @@ def verdict_word(verdict: Verdict | None) -> str:
     if verdict is None:
         return "not tested"
     if not verdict.decidable:
-        return UNDECIDED
+        return CANNOT_DECIDE
     return "yes" if verdict.outperforms else "no"
 
 
@@ -306,7 +304,7 @@ def sweep_sentence(judged: dict[str, Verdict]) -> str:
     if not levels:
         return ""
     if not all(one.decidable for one in levels.values()):
-        return "Where the approaches come apart in S4 cannot be decided with so few seeds."
+        return "Where the approaches come apart in S4 cannot be told from these runs."
     apart = [level for level, one in levels.items() if one.outperforms]
     where = f"at {', '.join(apart)}" if apart else "at none of them"
     return (

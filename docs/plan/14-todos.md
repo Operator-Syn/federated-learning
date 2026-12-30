@@ -130,17 +130,17 @@ test where it applies. The milestone in brackets is where it belongs.
 
 ## Experiments [M4 to M8]
 
-- [ ] T-EXP-01 Planner: expand YAML grids into (condition, seed) jobs; Exp 2 exclusion rho > K/47 (13 configs).
+- [ ] T-EXP-01 Planner: expand YAML grids into (condition, seed) jobs; Exp 2 exclusion rho > K/47 (13 configs per mechanism, 39 in all).
 - [ ] T-EXP-02 Tuning experiment and freeze step (writes chosen values to `configs/base.yaml` and `decisions.md`).
 - [ ] T-EXP-02b Set `timing.median_bandwidth` in `configs/base.yaml` from the chosen model and E, so that training and upload take equal time at a typical station (formula under Q7 in 15); record it in `decisions.md`. Before the T pilot and Exp 1 [M4].
 - [ ] T-EXP-03 T pilot (baseline, S0, K = 10) and the T-rising rule; raise T if needed [M4].
-- [ ] T-EXP-03b Exp 2 pilot (adapted, S2, K = 10, rho = 0.10) after M5; reuse its runs as that Exp 2 cell [M6].
+- [ ] T-EXP-03b Exp 2 pilot (each adapted mechanism, S2, K = 10, rho = 0.10) after M5; reuse its runs as those Exp 2 cells [M6].
 - [ ] T-EXP-04 Validation check 1 (K = 47, S0 vs centralized).
 - [ ] T-EXP-05 Validation check 2 (observed vs assigned availability, all scenarios).
 - [ ] T-EXP-06 Validation check 3 (floor rule audit from `rounds.parquet`).
 - [ ] T-EXP-07 Validation check 4 (reference behaviour per mechanism).
 - [ ] T-EXP-08 Experiment 1 config and run; write `tau.json`.
-- [ ] T-EXP-09 Experiment 2: run grid, feasibility (participation target 0.10 in every seed, an `ASSUMPTION`; fallback 0.05), choice by val BA, grid-edge extension, floor slot share, violations.
+- [ ] T-EXP-09 Experiment 2: run the grid for F3AST, RBCS-F and E3CS, feasibility (participation target 0.10 in every seed, an `ASSUMPTION`; fallback 0.05), one choice among all three by val BA, grid-edge extension for the winner, floor slot share, violations.
 - [ ] T-EXP-10 Experiment 3: both approaches over 8 scenario conditions with the chosen (K, rho); reuse Exp 1 baseline runs only if K = 10, else rerun the baseline at the chosen K; assert equal K before pairing.
 - [ ] T-EXP-11 Sensitivity variants (surge 1.3, surge 2.0, random tiers, deadline x0.5, x1.5); labels rebuilt for the surge variants.
 - [ ] T-EXP-12 Noise sensitivity variants (`round_noise_low`, `round_noise_high`): Exp 3 with speeds that change every round and late updates dropped; adds two columns to T-sens [M8].

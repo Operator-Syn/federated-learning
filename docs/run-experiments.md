@@ -132,7 +132,7 @@ uv run ambagai results report --experiment exp1
 ```
 
 It writes three tables and three figures. `T-exp1-paired` compares every scenario with S0: read its last column, which says
-higher, lower or no significant difference. If it says "waits for runs" instead, the runs it names are missing.
+higher, lower or no significant difference. "Cannot decide" means that there are too few seeds, as in a trial. If it says "waits for runs" instead, the runs it names are missing.
 
 Then keep two things:
 
@@ -230,14 +230,14 @@ to make its tables again. The runs are kept, and a later full set does not do th
 
 | File | Answers |
 |---|---|
-| `T-exp3-verdict` | Does the mechanism outperform the baseline in each scenario? The last column says yes, no, or cannot be decided |
+| `T-exp3-verdict` | Does the mechanism outperform the baseline in each scenario? The last column says yes, no, or cannot decide |
 | `T-exp3` | How large is each difference, with its interval, p and corrected p |
 | `T-exp3-measures`, `T-exp3-tiers` | All numbers of both approaches, as in the two tables of Experiment 1 |
 | `F-1`, `F-2`, `F-3` | Accuracy per round, participation per station and accuracy per station, both approaches in each panel |
 | `F-5` | What happens when the low tier is online less and less often |
 | `F-6` | Time to tau and round duration |
 
-"Cannot be decided" means too few seeds, not equal approaches. "Not compared yet" names the runs that are missing. Without
+"Cannot decide" means that these seeds could not have shown a difference, not that the approaches are equal. "Not compared yet" names the runs that are missing. Without
 `results/tau.json` the time to tau is left open and everything else is written.
 
 | Message | Meaning | What to do |

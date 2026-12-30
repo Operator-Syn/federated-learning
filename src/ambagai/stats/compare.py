@@ -24,6 +24,8 @@ from ambagai.stats.wilcoxon import SignedRank, signed_rank
 
 HIGHER, LOWER = "higher", "lower"
 NO_DIFFERENCE = "no significant difference"
+# No result of this test could have been significant, so it found nothing, not even "no difference".
+CANNOT_DECIDE = "cannot decide"
 NOT_TESTED = "not tested"
 
 
@@ -38,14 +40,15 @@ class PairedResult:
         dropped_seeds: seeds that were left out because a run has no value, such as one that never
             reached tau.
         difference: the mean difference with its 95% interval; None without any pair.
-        outcome: whether the first side is significantly ``higher`` or ``lower``, or neither, or
-            the measure is ``not tested``.
+        outcome: whether the first side is significantly ``higher`` or ``lower``, or shows ``no
+            significant difference``; ``cannot decide`` when even the clearest result could not
+            have been significant; ``not tested`` for a measure outside ``stats.tested``.
         p: the p value of the test alone; None when not tested.
         p_corrected: the same after Holm's correction. This one is held against ``stats.alpha``.
         family: the family of tests it was corrected with.
         family_size: how many tests are in it.
         smallest_corrected: the smallest corrected p that this test could have had, if all seeds
-            of the whole family had agreed. Above ``stats.alpha``, the test could not succeed.
+            of the whole family had agreed. Above ``stats.alpha``, the test cannot decide.
         note: anything odd about the test.
     """
 
@@ -74,12 +77,14 @@ def _describe(comparison: Comparison, pairs: Pairs, method: str) -> PairedResult
     )
 
 
-def _outcome(test: SignedRank, p_corrected: float, alpha: float) -> str:
-    """Name the side that is higher, when the difference is significant.
+def _outcome(test: SignedRank, p_corrected: float, smallest: float, alpha: float) -> str:
+    """Say what a test found: which side is higher, no difference, or that it cannot decide.
 
     The side comes from the ranks, which is what was tested. The mean can point the other way when
     one seed is far off.
     """
+    if smallest > alpha:
+        return CANNOT_DECIDE
     if p_corrected > alpha:
         return NO_DIFFERENCE
     return HIGHER if test.w_plus > test.w_minus else LOWER
@@ -109,7 +114,7 @@ def _judge_family(
     return [
         replace(
             one,
-            outcome=_outcome(test, p_corrected, alpha),
+            outcome=_outcome(test, p_corrected, smallest, alpha),
             p=test.p,
             p_corrected=p_corrected,
             family=family,

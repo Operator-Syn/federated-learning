@@ -36,9 +36,10 @@ reported as a mean difference with its 95% interval.
 ## What fits Chapter 3 as it stands
 
 - The test, the level of 0.05, the 10 seeds and one correction for all tests of an experiment are those of 3.5.5.
-- 3.5.5 names no list of tested measures, so the default contradicts nothing.
-- Correcting each measure by itself would also work, with 8 tests each. It protects less, because five groups of tests
-  each get their own 5% risk.
+- 3.5.5 names no list of tested measures, and 3.5 names the two of the outperform rule. So the default contradicts nothing.
+- Correcting each measure by itself does **not** fit. It would leave 8 tests for each correction, but 3.5.5 says: "The Holm
+  correction will be applied to account for multiple statistical comparisons within each experiment." It also protects less,
+  because five groups of tests each get their own 5% risk.
 
 ## Limits
 
@@ -60,7 +61,7 @@ reported as a mean difference with its 95% interval.
 |---|---|
 | The picture and every rule | `docs/plan/10-evaluation-metrics-statistics.md`, "Statistics" |
 | Code | `src/ambagai/stats/` |
-| Settings | `stats.tested`, `stats.holm_family` in `configs/base.yaml` |
+| Setting | `stats.tested` in `configs/base.yaml` |
 | Tests | `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py`, `tests/test_stats_compare.py` |
 
 ## Sources

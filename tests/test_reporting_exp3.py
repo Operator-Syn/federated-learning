@@ -131,8 +131,8 @@ def test_two_seeds_decide_nothing(tmp_path: Path) -> None:
     write(tmp_path / "exp3", data)
     folder = tmp_path / "exp3/trial/rbcs_f_K10_rho0.1"
     words = table(folder, "T-exp3-verdict")["Outperforms the baseline"]
-    assert words.tolist() == ["cannot be decided"] * 2
-    assert "cannot be decided with so few seeds" in text(folder, "T-exp3-verdict")
+    assert words.tolist() == ["cannot decide"] * 2
+    assert "cannot be told from these runs" in text(folder, "T-exp3-verdict")
 
 
 def test_a_missing_run_leaves_the_comparison_open(tmp_path: Path) -> None:
