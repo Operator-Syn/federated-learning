@@ -11,7 +11,14 @@ from statsmodels.stats.multitest import multipletests
 
 from ambagai.config.loader import load_config
 from ambagai.config.schema import StatsConfig, TestedMetric
-from ambagai.stats.compare import HIGHER, LOWER, NO_DIFFERENCE, NOT_TESTED, compare_pairs
+from ambagai.stats.compare import (
+    CANNOT_DECIDE,
+    HIGHER,
+    LOWER,
+    NO_DIFFERENCE,
+    NOT_TESTED,
+    compare_pairs,
+)
 from ambagai.stats.measures import MEASURES, NoReaderError
 from ambagai.stats.outperform import outperform
 from ambagai.stats.pairs import Comparison, PairError, pair_by_seed
@@ -108,11 +115,12 @@ def test_five_measures_in_eight_scenarios_can_show_nothing(
     settings = StatsConfig.model_validate({"tested": {"exp3": FIVE}})
     with caplog.at_level(logging.INFO):
         results = compare_pairs("exp3", exp3(FIVE, UP, UP), SEEDS, settings)
-    assert {one.outcome for one in results} == {NO_DIFFERENCE}
+    assert {one.outcome for one in results} == {CANNOT_DECIDE}
     assert {one.smallest_corrected for one in results} == {40 * 2 / 1024}
     [warning] = [r for r in caplog.records if r.levelno == logging.WARNING]
     assert "none of them could be" in warning.message
-    verdict = outperform("S2", results, settings)
+    assert all("cannot decide" in r.message for r in caplog.records if ", p " in r.message)
+    verdict = outperform("S2", results)
     assert not verdict.outperforms and not verdict.decidable
 
 
@@ -160,6 +168,7 @@ def test_a_run_that_never_reached_tau_drops_its_pair() -> None:
     assert (some.n_pairs, some.dropped_seeds, some.p) == (8, [0, 1], 2 / 2**8)
     assert (some.p_corrected, some.family_size) == (2 * 2 / 2**8, 2)
     assert (nothing.n_pairs, nothing.difference, nothing.p) == (0, None, 1.0)
+    assert (some.outcome, nothing.outcome) == (HIGHER, CANNOT_DECIDE)
 
 
 def test_a_forgotten_or_repeated_comparison_stops() -> None:
@@ -197,17 +206,56 @@ def test_the_rule_of_research_question_5(
         "exp3", exp3(["overall_test_ba", "min_u"], min_u, accuracy), SEEDS, settings
     )
     with caplog.at_level(logging.INFO):
-        found = outperform("S3", results, settings)
+        found = outperform("S3", results)
     assert (found.min_u_higher, found.ba_not_lower, found.outperforms) == wanted
     assert found.decidable and found.scenario == "S3"
     assert ("does not outperform" in caplog.messages[-1]) == (not wanted[2])
+
+
+def test_cannot_decide_is_not_no_difference() -> None:
+    """Ten mixed seeds could have shown a difference and did not. Two seeds never can."""
+    metrics = ["overall_test_ba", "min_u"]
+    ten = compare_pairs("exp3", exp3(metrics, MIXED, MIXED), SEEDS, StatsConfig())
+    assert {one.outcome for one in ten} == {NO_DIFFERENCE}
+    two = [
+        Comparison(one.scenario, one.metric, {s: one.first[s] for s in (0, 1)},
+                   {s: one.second[s] for s in (0, 1)})
+        for one in exp3(metrics, UP, UP)
+    ]  # fmt: skip
+    assert {one.outcome for one in compare_pairs("exp3", two, [0, 1], StatsConfig())} == {
+        CANNOT_DECIDE
+    }
+
+
+@pytest.mark.parametrize("undecided", ["min_u", "overall_test_ba"])
+def test_one_undecided_test_leaves_the_verdict_undecided(undecided: str) -> None:
+    """Seven seeds without a difference leave three pairs, and 2 / 8 is far above 0.05."""
+    few = [0.0] * 7 + UP[7:]
+    gaps = {"min_u": UP, "overall_test_ba": UP} | {undecided: few}
+    every = exp3(["overall_test_ba", "min_u"], gaps["min_u"], gaps["overall_test_ba"])
+    results = compare_pairs("exp3", every, SEEDS, StatsConfig())
+    assert {one.outcome for one in results if one.metric == undecided} == {CANNOT_DECIDE}
+    assert not outperform("S2", results).decidable
+
+
+def test_every_measure_reads_its_own_field() -> None:
+    """Six different numbers, so a mix-up such as another tier shows."""
+    run = {
+        "overall_test_ba": 0.1, "overall_val_ba_final": 0.2, "min_u": 0.3,
+        "tier_mean_ba": {"high": 0.4, "medium": 0.5, "low": 0.6}, "mean_round_duration": 7.0,
+    }  # fmt: skip
+    found = {name: one.read(run) for name, one in MEASURES.items() if name != "time_to_tau"}
+    assert found == {
+        "overall_test_ba": 0.1, "overall_val_ba": 0.2, "min_u": 0.3,
+        "low_tier_mean_ba": 0.6, "mean_round_duration": 7.0,
+    }  # fmt: skip
 
 
 def test_the_rule_needs_both_measures_tested() -> None:
     settings = StatsConfig.model_validate({"tested": {"exp3": ["min_u"]}})
     results = compare_pairs("exp3", exp3(["overall_test_ba", "min_u"], UP, UP), SEEDS, settings)
     with pytest.raises(PairError, match="S2: the outperform rule needs a test of overall_test_ba"):
-        outperform("S2", results, settings)
+        outperform("S2", results)
 
 
 def test_the_log_has_what_a_p_value_was_made_from(caplog: pytest.LogCaptureFixture) -> None:
