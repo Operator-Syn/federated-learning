@@ -644,6 +644,50 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; `tests/test_check3_run.py`, `tests/test_metrics_floor_audit.py`
 
+## 2026-12-29: Experiment 2 runs all three mechanisms, and its best one goes into Experiment 3 (M5, issue #114)
+
+- **Date:** decided on 2026-12-29. The rule in full, with the order in a tie and the step at the edge, was written down on 2026-12-30
+- **Decision:** F3AST, RBCS-F and E3CS stay modules that one setting switches (`selection.mechanism`). Experiment 2 runs all three with the participation floor: 13 configurations each, 39 in all, 390 runs with 10 seeds. The best configuration goes into Experiment 3 against the baseline.
+- **Known when the rule was written:** Experiment 2 itself had not started, but seven of its 39 configurations had been run before for other reasons, six of them with K = 10:
+  - Validation check 3 ran F3AST with a floor of 0.10 and all ten seeds. That is one of the 39, setting for setting. Every station reached 0.10 in every seed, and the mean validation score was 0.723. So at least one configuration is feasible at 0.10.
+  - The trials of M5 ran all three mechanisms without a floor and with a floor of 0.10, seeds 0 and 1. Their mean validation scores were 0.74 and 0.72 for F3AST, 0.72 and 0.72 for RBCS-F, and 0.59 and 0.59 for E3CS. F3AST without a floor and E3CS both times left stations below 0.10. E3CS without a floor also ran with seed 2 and scored 0.59.
+  - One run of E3CS with K = 5 and a floor of 0.10, seed 0, was made in a check. 25 stations stayed below 0.10, and its score was not looked at.
+  - Who takes part was known for K = 5 and K = 10, without a floor and with 0.10, from the simulation in the mechanism review (`scripts/compare_participation.py`, the same ten seeds, no training). With K = 5 and a floor of 0.10, F3AST keeps every station at 0.10 in every seed, and RBCS-F and E3CS do not: their lowest rates are 0.093 and 0.053.
+  - No validation score was known for K = 5 or K = 15 under S2, or for any other floor.
+- **What that means for the rule:** its steps come from the thesis, and none was chosen or changed because of these numbers. Experiment 2 makes all 390 runs in its own folder and does not count the earlier ones. The rule is not changed after its first run.
+- **The rule:**
+  1. A configuration is feasible when every station's successful participation rate is at least 0.10 in every one of the 10 seeds.
+  2. Among the feasible configurations of all three mechanisms together, the highest mean overall balanced accuracy on the validation months wins.
+  3. Equal means are settled in a fixed order: the higher lowest participation rate, the smaller K, the smaller floor, and then F3AST before RBCS-F before E3CS.
+  4. The target drops to 0.05 only when no configuration of any mechanism is feasible. When none is feasible then either, nothing is chosen and Yash decides.
+  5. When the winner lies on the edge of the grid, the grid grows by one step, K + 5 or floor + 0.05, for the winning mechanism only, and the choice is made again. The target stays what it was: once it has dropped to 0.05 it is 0.05 for the added configurations too, and 0.10 is not tried again.
+- **What never decides:** a test record, a single seed, or a trial. The report shows the best configuration of every mechanism beside the winner.
+- **Each mechanism's own parameters** stay at the values settled in M5. None is tuned for this experiment.
+- **From the thesis (3.5):** the target of 0.10, the lower one of 0.05, the highest validation score, no test records, and a grid that may be extended by 5 or 0.05. **Assumed beyond it:** "in every seed" (Yash, Dec 20), one choice over three mechanisms, the order in a tie, one step at the edge and only for the winner, the target that stays at 0.05 once it has dropped, and that one feasible mechanism is enough to keep the target at 0.10 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Not as the thesis has it:** 3.2 lets the review choose the mechanism, and 3.4.10 and 3.5 speak of one mechanism with 13 configurations. The text of the thesis stays as it is (Yash, Dec 29: "We cannot change the writing now"). What differs is described in `docs/thesis-additions/experiment-2-three-mechanisms.md`.
+- **Why all three:** the review found no clear winner without training. All three can be measured under the same conditions for about three times the runs, and a rule that is fixed beforehand is fairer than a choice by judgement.
+- **Known beforehand, and no reason to change the rule:** a floor of 0.10 leaves no room above the target of 0.10, so at K = 10 all ten seeds reached it in about 90% of simulations; E3CS leaves about 14 of 47 stations below 0.10 even with the floor, because it also draws stations that are offline; and E3CS learns slowly because of the averaging in its paper.
+- **Decided by:** Yash (Dec 29, asked why one mechanism has to be picked and offered this plan with its 390 runs: "Yes I can accept that", and later the same day "I already said this why are we repeating"). The details of the rule are recorded for Yash
+- **Supporting runs:** none of Experiment 2 yet. The earlier ones above are `runs/validation_check3/` and the trials of M5, which are kept outside the repository. The rule in full is in `docs/plan/11-experiments.md`, "How the configuration is chosen"
+
+## 2026-12-29: Evidence for checkpoint CP5 (M5, issue #114)
+
+- **Date:** 2026-12-29
+- **Result:** all five points are met, so M5 passes.
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| A floor of 0 gives each published mechanism's selection exactly | **Met.** All three choose exactly as published. A second writing of the mechanisms agrees with the simulator in 28,800 rounds of F3AST and 6,240 of RBCS-F and E3CS, 35,040 in all, with and without a floor: 0 rounds differ | `tests/test_selection_floor.py`, `tests/test_selection_huang_floor.py` |
+| The three guarantees of the floor hold on made-up availability | **Met.** Each has a test of its own. A recount of real runs agrees: S2 with ten seeds, and S4 with a low tier that is online in 10% of the rounds, where the floor goes unmet and the rounds go on | `tests/test_selection_floor.py`; chapter 07 of the plan, "Participation floor" |
+| Check 3: nobody behind the floor is left out while at most K are behind | **Met.** 0 broken rounds in 1,500, and all 12 mistakes put in on purpose are rejected | `ambagai validate check3` |
+| Check 4: each mechanism behaves as its paper says | **Met.** All rules hold, and all 19 wrong versions are rejected | `ambagai validate check4` |
+| Yash records the mechanism for Experiments 2 and 3, or runs Experiment 2 for all three | **Met.** Experiment 2 runs all three | The entry above, and the end of `docs/mechanism_review.md` |
+
+- **Checked by:** a separate check from a new clone of main at 31453445dd24894d3839f4a9b6f3739863e50f9f, with a new data build
+- **Check 3 ran with F3AST.** RBCS-F and E3CS passed it with one seed each. The floor is the same code around all three, and every run of Experiment 2 is counted again in the same way: a single broken round stops the experiment.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; the reports in `results/validation/`, made again with the two commands
+
 ## 2026-12-30: Experiment 3 is planned from Experiment 2's choice or from values given by hand (M6, issue #99)
 
 - **Decision:** `ambagai exp exp3` runs the adapted mechanism and the baseline in every scenario with every seed, both with the same K. The mechanism, K and floor are in `exp3.adapted`: null takes them from `results/exp2_choice.json`, and a value given by hand wins over the file, whether it is written as `exp3.adapted.K` or as `fl.K`, and also when it equals the default. The baseline runs of Experiment 1 are used again when K = 10 and every other setting is the same.
@@ -654,3 +698,16 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the two entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** Yash for the three methods and for keeping it configurable (Dec 29); how it works is recorded for Yash
 - **Supporting runs:** `tests/test_experiments_exp3.py`
+
+## 2026-12-30: Paired tests, Holm correction and the outperform verdict built (M6, issues #83 to #86 and #88)
+
+- **Decision:** `ambagai.stats` pairs two sets of runs by seed, gives the mean difference with its 95% interval, the exact two-sided Wilcoxon p, the Holm corrected p and whether the first side is higher, lower or neither, and judges the outperform rule of Ch3 3.5. Experiment 1's report has a new table, T-exp1-paired, which compares every scenario with S0.
+- **Not in the plan:** the plan tested five metrics in Experiment 3, all in one family. That is 8 x 5 = 40 tests. Ten seeds give no p below 2 / 1024 = 0.00195, and 40 x 0.00195 = 0.078, so no result could ever have been significant. A family can hold at most 25 tests.
+- **Default until Yash chooses:** one family per experiment stays, because Ch3 3.5.5 asks for it: "The Holm correction will be applied to account for multiple statistical comparisons within each experiment." Only the list of tested metrics is open. In Experiment 3 only the two metrics of the outperform rule are tested (16 tests, smallest corrected p 0.031). Low-tier accuracy, time to tau and round duration have their difference and interval. The list is a setting, `stats.tested`. The other setting, `stats.holm_family: per_metric`, departs from 3.5.5 and marks a report as a trial.
+- **When to choose:** before Experiment 3 is run. A list of tests that is picked after seeing the results is no fair test.
+- **Our own count of the sign patterns:** SciPy's exact mode is not exact when differences are equal. The count gives SciPy's value without ties, and that of its permutation test over all patterns with them.
+- **Also new:** a test that could not have been significant, whatever the runs show, says "cannot decide" and not "no significant difference", in the table, the CSV and the log. The verdict has `decidable` beside it.
+- **Run ids:** the new settings compare finished runs and change none, so they are not in the config hash. `stats.ci` always counts there with its default, so another interval can be used on finished runs. Every run keeps its id.
+- **Assumed:** three entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`; the report of the 16 trial runs of Experiment 1, whose older two tables come out the same to the byte

@@ -13,6 +13,15 @@ from ambagai.stats.ci import MeanInterval
 Row = dict[str, object]
 # From this size on a number is a count or a time, and its decimals say nothing.
 _WHOLE_FROM = 1000
+_SMALLEST_P = 0.001
+
+
+class PValue(float):
+    """A p value. In the CSV it is the number; a reader sees ``< 0.001`` where it would be 0.000."""
+
+    def text(self) -> str:
+        """Write it for a reader."""
+        return f"< {_SMALLEST_P}" if self < _SMALLEST_P else format_value(float(self))
 
 
 def _number_text(value: float) -> str:
@@ -20,19 +29,30 @@ def _number_text(value: float) -> str:
     return f"{value:,.0f}" if abs(value) >= _WHOLE_FROM else format_value(float(value))
 
 
+def _is_even(cell: MeanInterval, low: float, high: float) -> bool:
+    """Whether the mean is in the middle of its interval, as with Student's t."""
+    return abs((high - cell.mean) - (cell.mean - low)) <= 1e-9 * max(1.0, abs(cell.mean))
+
+
 def cell_text(cell: object) -> str:
     """Write one cell for a reader.
 
     Args:
-        cell: a mean with its interval, or anything else.
+        cell: a mean with its interval, a p value, or anything else.
 
     Returns:
-        ``0.731 ± 0.010`` for a mean, without the second part for a single seed.
+        ``0.731 ± 0.010`` for a mean, without the second part for a single seed. A bootstrap
+        interval reaches further on one side, so both of its ends are written.
     """
+    if isinstance(cell, PValue):
+        return cell.text()
     if not isinstance(cell, MeanInterval):
         return format_value(cell)
-    if cell.high is None:
+    if cell.low is None or cell.high is None:
         return _number_text(cell.mean)
+    if not _is_even(cell, cell.low, cell.high):
+        ends = f"{_number_text(cell.low)} to {_number_text(cell.high)}"
+        return f"{_number_text(cell.mean)} ({ends})"
     half = cell.high - cell.mean
     # The interval is written like the mean, so both have the same unit in the last digit.
     text = f"{half:,.0f}" if abs(cell.mean) >= _WHOLE_FROM else format_value(half)

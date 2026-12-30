@@ -172,7 +172,7 @@ belong to it.
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
-| `exp.seeds` | `[0..9]` (a longer list adds runs and repeats none, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
+| `exp.seeds` | `[0..9]` (another list adds runs and repeats none, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
 | `exp.tuning_seeds` | `[0, 1, 2]` | ints | `ASSUMPTION` |
 | `exp.tuning_scenario` | `S0` with the baseline | fixed | Ch3 3.4.10 |
 | `exp.tuning_grid.*` | the lists named "tuning" above: `local_epochs`, `lr`, `mlp_hidden`, `lstm_hidden`, `input_window` | lists | Table 3.3; the sizes of the hidden layers are an `ASSUMPTION` |
@@ -187,6 +187,9 @@ belong to it.
 | `exp2.participation_target_fallback` | `0.05` | float | Ch3 3.5 ("the participation target will be reduced to 0.05") |
 | `exp2.grid_extension` | `K +- 5`, `rho +- 0.05` when the choice is on the grid edge | fixed | Ch3 3.5 |
 | `exp2.select_by` | highest mean overall validation BA among feasible configs | fixed | Ch3 3.5 |
+| `exp2.K_grid`, `exp2.rho_grid` | `[5, 10, 15]`, `[0, 0.05, 0.10, 0.15, 0.20]` | lists without a repeat | Ch3 3.4.10 |
+| `exp2.mechanisms` | `[f3ast, rbcs_f, e3cs]` (each one gets the whole grid) | any of the three | Yash, Dec 29 |
+| `exp2.max_extensions` | `1` (steps past the edge of the grid, for the winner's mechanism) | int, 0 for none | `ASSUMPTION`; Ch3 3.5 says "may be extended" |
 | `exp3.scenarios` | `[S0, S1, S2, S3, S4@0.1, S4@0.3, S4@0.5, S4@0.7]` | list | Ch3 3.5 |
 | `exp3.adapted.mechanism` | null = what Experiment 2 chose (`results/exp2_choice.json`) | `f3ast`, `rbcs_f`, `e3cs` | Ch3 3.5; a value given by hand wins and makes a trial (Yash, Dec 29) |
 | `exp3.adapted.K` | null = as above; the baseline selects as many | 1 to 47 | as above |
@@ -199,9 +202,11 @@ belong to it.
 | `metrics.station_ba_missing_classes` | `present_only`, and flag the station | fixed | Ch3 3.5.2 |
 | `metrics.lowest_station_share` | `0.10` | float | Ch3 3.5.2 |
 | `stats.alpha` | `0.05` | float | Ch3 3.5.5 |
-| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`) |
+| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`); another value gives no run another id |
 | `stats.test` | `wilcoxon_signed_rank`, two-sided, exact for n = 10 | fixed | Ch3 3.5.5 |
 | `stats.correction` | `holm` within each experiment | fixed | Ch3 3.5.5 |
+| `stats.holm_family` | `per_experiment`: every test of an experiment is corrected together | `per_experiment`, `per_metric` (departs from Ch3 3.5.5, for a look only) | Ch3 3.5.5; not part of the config hash |
+| `stats.tested` | `exp1`: overall test BA, min u, low-tier mean BA; `exp2`: none; `exp3`: overall test BA, min u | lists of `overall_test_ba`, `overall_val_ba`, `min_u`, `low_tier_mean_ba`, `time_to_tau`, `mean_round_duration` | `ASSUMPTION` (chapter 10); not part of the config hash |
 | `stats.outperform_rule` | adapted outperforms the baseline in a scenario when its minimum participation rate is significantly higher AND its overall balanced accuracy is not significantly lower (Wilcoxon, Holm) | fixed | Ch3 3.5 Exp 3 (Dec 25) |
 | `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5`, `per_round_jitter 0.2` and `0.5` (each with `timeout_reachable true`) | list | Ch3 3.5.5; the two noise variants from Yash Dec 26 |
 

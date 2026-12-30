@@ -132,6 +132,18 @@ class Experiment(ABC):
             The conditions.
         """
 
+    def all_conditions(self, config: ResolvedConfig) -> list[Condition]:
+        """List everything that is planned, for a look at the plan before it starts.
+
+        Args:
+            config: the experiment's own config.
+
+        Returns:
+            What :meth:`conditions` gives, unless the experiment runs in stages that are known
+            beforehand.
+        """
+        return self.conditions(config)
+
     def check_data(self, data_roots: Sequence[Path]) -> None:
         """Look at the prepared data before anything runs.
 
@@ -171,6 +183,7 @@ EXPERIMENTS = Registry("experiment", "`ambagai exp`")
 EXPERIMENTS.register("tuning", "ambagai.experiments.tuning:Tuning")
 EXPERIMENTS.register("pilot", "ambagai.experiments.pilot:RoundsPilot")
 EXPERIMENTS.register("exp1", "ambagai.experiments.exp1:Experiment1")
+EXPERIMENTS.register("exp2", "ambagai.experiments.exp2.run:Experiment2")
 EXPERIMENTS.register("exp3", "ambagai.experiments.exp3:Experiment3")
 
 

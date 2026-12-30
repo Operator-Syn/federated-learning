@@ -295,7 +295,7 @@ def _with_earlier_choices(
 
 
 def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
-    """List the runs an experiment starts with, without running anything.
+    """List every run that an experiment has planned, without running anything.
 
     Args:
         name: the experiment.
@@ -309,7 +309,7 @@ def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
     experiment, asked = find_experiment(name), load_config(name, overrides=overrides)
     _, overrides = _with_earlier_choices(name, asked, root, overrides)
     config = load_config(name, overrides=overrides)
-    conditions = experiment.conditions(config)
+    conditions = experiment.all_conditions(config)
     return list_jobs(name, conditions, experiment.seeds(config), root, overrides)
 
 

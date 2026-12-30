@@ -642,6 +642,18 @@ class Exp2Config(_Section):
     rho_grid: list[Annotated[float, Field(ge=0, lt=1)]] = Field(
         default_factory=lambda: [0.0, 0.05, 0.10, 0.15, 0.20], min_length=1
     )
+    mechanisms: list[Literal["f3ast", "rbcs_f", "e3cs"]] = Field(
+        default_factory=lambda: ["f3ast", "rbcs_f", "e3cs"], min_length=1
+    )
+    max_extensions: int = Field(default=1, ge=0)
+
+    @field_validator("K_grid", "rho_grid", "mechanisms")
+    @classmethod
+    def _unique(cls, value: list[Any]) -> list[Any]:
+        """Refuse a value that is listed twice, because its runs would share a folder."""
+        if len(set(value)) != len(value):
+            raise ValueError(f"the values of a grid must be unique, got {value}")
+        return value
 
     @model_validator(mode="after")
     def _fallback_lower(self) -> Exp2Config:
@@ -708,13 +720,49 @@ class MetricsConfig(_Section):
     lowest_station_share: float = Field(default=0.10, gt=0, le=1)
 
 
+# The measures that a paired test can be about. ambagai.stats.measures says what each one is.
+TestedMetric = Literal[
+    "overall_test_ba",
+    "overall_val_ba",
+    "min_u",
+    "low_tier_mean_ba",
+    "time_to_tau",
+    "mean_round_duration",
+]
+
+
+def _default_tests() -> dict[str, list[TestedMetric]]:
+    """Return the measures that get a p value in each experiment (``ASSUMPTION``, plan 10).
+
+    With 10 seeds a family can have at most 25 tests, or none of them can be significant after
+    Holm's correction. Experiment 3 has 8 scenarios, so it tests the two measures of the outperform
+    rule, 8 x 2 = 16 tests, and shows its other measures with intervals only. Experiment 2 chooses a
+    configuration by its mean and tests nothing.
+
+    Returns:
+        Experiment name to measures; a new dict on every call.
+    """
+    return {
+        "exp1": ["overall_test_ba", "min_u", "low_tier_mean_ba"],
+        "exp2": [],
+        "exp3": ["overall_test_ba", "min_u"],
+    }
+
+
 class StatsConfig(_Section):
-    """Statistics (Ch3 3.5.5)."""
+    """Statistics (Ch3 3.5.5).
+
+    ``ci``, ``holm_family`` and ``tested`` say how finished runs are compared and change no run, so
+    changing them gives no run another id. One family per experiment is Ch3 3.5.5; ``per_metric``
+    departs from it.
+    """
 
     alpha: float = Field(default=0.05, gt=0, lt=1)
     ci: Literal["t_interval_95", "bootstrap_95"] = "t_interval_95"
     test: Literal["wilcoxon_signed_rank"] = "wilcoxon_signed_rank"
     correction: Literal["holm"] = "holm"
+    holm_family: Literal["per_experiment", "per_metric"] = "per_experiment"
+    tested: dict[str, list[TestedMetric]] = Field(default_factory=_default_tests)
     outperform_rule: Literal["higher_min_participation_and_not_lower_ba"] = (
         "higher_min_participation_and_not_lower_ba"
     )
@@ -961,8 +1009,36 @@ _UNUSED_MECHANISMS_IN_IDS = {
 }
 
 
+# The same for the parts of ``exp2`` that say which runs there are and how one of them is chosen.
+_CHOICE_IN_IDS = {
+    "K_grid": [5, 10, 15],
+    "rho_grid": [0.0, 0.05, 0.10, 0.15, 0.20],
+    "feasible_if": "all_seeds",
+    "participation_target_fallback": 0.05,
+}
+
+
 # The same for ``exp.seeds``.
 _SEEDS_IN_IDS = list(range(10))
+# ``timing.median_bandwidth`` in every run of the tuning (configs/experiments/tuning.yaml). It is
+# the placeholder that every experiment refuses, so it tells the two apart in a run's settings.
+_BANDWIDTH_OF_THE_TUNING = 1.0
+
+
+def _seeds_in_id(exp: Mapping[str, Any], median_bandwidth: float) -> list[int]:
+    """Return the list of seeds that counts in a run's id.
+
+    Args:
+        exp: the ``exp`` section.
+        median_bandwidth: ``timing.median_bandwidth``.
+
+    Returns:
+        The tuning's own three seeds for a run of the tuning, whose 324 finished runs have them in
+        their ids; 0 to 9 for every other run, whatever its list is.
+    """
+    is_tuning = median_bandwidth == _BANDWIDTH_OF_THE_TUNING and exp["seeds"] == exp["tuning_seeds"]
+    return exp["seeds"] if is_tuning else _SEEDS_IN_IDS
+
 
 # And for ``exp3``: which scenarios are compared, and what with. A run has its own scenario,
 # mechanism, K and rho in its other settings.
@@ -975,20 +1051,30 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     It works on the plain values and not on a :class:`ResolvedConfig`, so the settings of an older
     run can still be checked after the schema got new keys.
 
-    Four keys and one section do not count, because they say nothing new about the condition.
+    Six keys and one section do not count, because they say nothing new about the condition.
     ``timing.model_size`` follows from the model and the features, which are in the config, so
     a run has one hash before and after its model is built. ``engine.workers`` changes how
     long a run takes and none of its results, so a condition has one hash on every computer.
     ``log.level`` changes how much a run tells about itself, ``log.save_every`` how many rounds of a
-    stopped run are done again, and ``validation`` how a check judges finished runs. Those three are
+    stopped run are done again, ``validation`` how a check judges finished runs, and
+    ``stats.holm_family`` and ``stats.tested`` how finished runs are compared. Those five are
     left out instead of emptied, so that ids from before they existed stay the same.
+
+    ``stats.ci`` is also about finished runs. It was in the ids before that was noticed, so it
+    always counts with its default value.
 
     ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
     is in its other settings. They always count with the values they had when the tuning ran
     (:data:`_PLAN_IN_IDS`), so one more model size or a longer list of T repeats no finished run.
     The same holds for ``exp.seeds``: the seed of a run is in the name of its folder, so an eleventh
-    seed repeats none of the first ten. The tuning names its own three seeds there, which are also
-    ``exp.tuning_seeds``. That list stays in the id, because the 324 finished runs have it.
+    seed repeats none of the first ten, and a trial with a few seeds is a part of the full set. The
+    tuning alone keeps its own list, because its 324 finished runs have it (:func:`_seeds_in_id`).
+
+    The grid of Experiment 2 and the rule that chooses from it (:data:`_CHOICE_IN_IDS`) count with
+    fixed values for the same reason. ``exp2.mechanisms`` and ``exp2.max_extensions`` came after the
+    first runs, so they are left out. ``exp2.participation_target`` does count, because every run
+    reports how many of its stations are below it.
+
     ``exp3`` says which runs there are too (:data:`_EXP3_IN_IDS`), so runs of Experiment 3 with two
     scenarios count in the full set.
 
@@ -1013,11 +1099,20 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload["log"].pop("level", None)
     payload["log"].pop("save_every", None)
     payload.pop("validation", None)
+    if "exp2" in payload:
+        payload["exp2"] |= _CHOICE_IN_IDS
+        payload["exp2"].pop("mechanisms", None)
+        payload["exp2"].pop("max_extensions", None)
+    for key in ("holm_family", "tested"):
+        payload.get("stats", {}).pop(key, None)
+    if "ci" in payload.get("stats", {}):
+        payload["stats"]["ci"] = "t_interval_95"
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
         payload["exp"] |= _PLAN_IN_IDS
-        if payload["exp"]["seeds"] != payload["exp"]["tuning_seeds"]:
-            payload["exp"]["seeds"] = _SEEDS_IN_IDS
+        payload["exp"]["seeds"] = _seeds_in_id(
+            payload["exp"], payload["timing"]["median_bandwidth"]
+        )
     # The same for a run from before ``exp3.adapted`` with a list of scenarios of its own.
     if "adapted" in payload.get("exp3", {}):
         payload["exp3"] = _EXP3_IN_IDS

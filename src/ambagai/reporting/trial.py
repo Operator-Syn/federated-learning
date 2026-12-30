@@ -57,6 +57,17 @@ def changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
     ]
 
 
+def _corrected_apart(own: ResolvedConfig) -> list[str]:
+    """Return a reason when the project's own settings correct the tests of each measure apart.
+
+    Ch3 3.5.5 corrects them together. Given with ``--set`` it is named by :func:`changed_by_hand`;
+    this finds the setting where it was edited into ``configs/base.yaml``.
+    """
+    if own.stats.holm_family == "per_experiment":
+        return []
+    return [f"stats.holm_family is {own.stats.holm_family}, which departs from Ch3 3.5.5"]
+
+
 def _incomplete(labels: Sequence[str], n_seeds: int, groups: Mapping[str, RunGroup]) -> list[str]:
     """Return a reason for every condition without all of its seeds."""
     counts = {label: len(groups[label].runs) if label in groups else 0 for label in labels}
@@ -97,6 +108,7 @@ def reasons_for_trial(
     return [
         *_not_fixed_yet(used),
         *changed_by_hand(own, used),
+        *_corrected_apart(own),
         *_incomplete(labels, len(used.exp.seeds), by_label),
         *_went_on_without_a_station(groups),
     ]

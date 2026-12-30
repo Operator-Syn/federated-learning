@@ -32,7 +32,9 @@ the features, which are hashed, so a run has the same id before and after its mo
 itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`. `engine.workers` changes
 the speed of a run and none of its results, so a condition has one id on every computer. `log.level` decides how
 much the log holds and nothing else, and `log.save_every` how many rounds a stopped run does again. The keys that only say which runs there are (`exp.seeds`, `exp.tuning_grid`,
-`exp.pilot_rule`) count with fixed values, so a longer list adds runs and repeats none (chapter 15).
+`exp.pilot_rule`) count with fixed values, so a longer list adds runs and repeats none (chapter 15). The same holds for the grid of
+Experiment 2 and the rule that chooses from it (`exp2.K_grid`, `exp2.rho_grid`, `exp2.feasible_if`,
+`exp2.participation_target_fallback`); `exp2.mechanisms` and `exp2.max_extensions` are left out.
 
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
@@ -385,6 +387,17 @@ availability and timing hashes. Analysis refuses to run until this passes.
   `results/<experiment>/trial/`, so it never replaces a result. A list of seeds that holds every planned one and more is
   no trial. `ambagai exp` and `ambagai results report` decide with the same function.
 
+### What the log of a report says about significance
+
+Everything that a table says about significance can be worked out again from the report's log.
+
+| Event | Says |
+|---|---|
+| `pairs_compared` | one comparison: the value of every seed on both sides, the differences, the seeds left out, the rank sums, the mean difference with its interval, p, corrected p, the family and the outcome, which is `cannot decide` when the test could not have succeeded. A warning when a pair was left out |
+| `family_corrected` | how many tests were corrected together, how many are significant, and the smallest corrected p that was possible. A warning when that is above `stats.alpha`, because then no test could succeed |
+| `outperform_judged` | both halves of the rule for RQ5 in one scenario, and whether the seeds could decide it |
+| `scenarios_not_compared` | a warning that Experiment 1 was not compared with S0, and which runs are missing |
+
 ### What the log of an experiment holds
 
 | Event | Says |
@@ -404,6 +417,12 @@ availability and timing hashes. Analysis refuses to run until this passes.
 | `rise_measured` | both means of the pilot's rule for each T, the rise, and that of every seed |
 | `tau_written` | tau with the ten scores it comes from |
 | `tau_skipped` | that a trial gives no tau, and what made it a trial |
+| `pilot_measured` | Experiment 2: the numbers of each mechanism's pilot, and how many configurations follow |
+| `floor_broken` | Experiment 2, `ERROR`: a configuration whose floor broke its own rule, which stops everything |
+| `grid_extended` | Experiment 2: the best configuration so far lies on the edge, and the settings that are added |
+| `configuration_ranked` | Experiment 2: every configuration with its rank, whether it is feasible, and its score and lowest participation in every seed |
+| `configuration_chosen`, `nothing_chosen` | Experiment 2: the rule, the target, the winner, how far it is ahead, what only the order of a tie decided, and the best of each mechanism |
+| `choice_written` | that `exp2_choice.json` was written, and whether it is only a trial |
 | `settings_frozen` | what was written to `configs/base.yaml` |
 | `experiment_concluded` | the result in a few lines and the files written |
 

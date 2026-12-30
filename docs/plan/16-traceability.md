@@ -10,8 +10,8 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 |---|---|---|---|---|---|---|---|---|
 | RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 ([its diagram](11-experiments.md#validation-checks-ch3-355-all-before-any-comparison)) | `docs/mechanism_review.md`, `check4.md`, `check4.csv`, `check4.png` | M5 |
 | RQ2 how counts, levels and gaps differ; scenarios supported | SO2 | 3.3, 3.3.2, 3.3.3, 3.3.4, 3.3.5, Table 3.2 | `data.*`, `availability.tiers`, `availability.scenarios` | `labels.*`, `features.*`, `splits.*`, `tiers.*`, `availability.*` | class shares per split; per-station registered counts, level frequencies, zero-allocation share; tier ranges | Data checks; validation check 2 | T-data-1, T-data-2, T-data-3, T-tier, `check2.csv` | M1, M2 |
-| RQ3 baseline under intermittency | SO3 build, SO4(a) | 3.4.1, 3.5 Exp 1 | `selection.baseline`, `engine`, `metrics`, `experiments.exp1` | `availability.scenario`, `fl.K`, `fl.T` | u(s), min u, stations below 0.10, overall BA, station BA (tier means, lowest 10%) | Experiment 1 (S0 to S4), validation check 1 | T-exp1, F-1, F-2, F-3, `tau.json` | M4, M7 |
-| RQ4 configuration meeting the participation target | SO3 floor, SO4(b) | 3.4.5, 3.4.10, 3.5 Exp 2 | `selection.floor`, mechanism plugin, `experiments.exp2` | `selection.floor.rho`, `fl.K`, `exp2.participation_target`, `exp2.feasible_if` | feasibility (u(s) >= 0.10; every seed is an `ASSUMPTION`), overall val BA, floor slot share, floor violations | Experiment 2 (13 configs, S2), validation check 3 | T-exp2, F-4, `exp2_choice.json`, `check3.md` | M5, M6, M7 |
+| RQ3 baseline under intermittency | SO3 build, SO4(a) | 3.4.1, 3.5 Exp 1 | `selection.baseline`, `engine`, `metrics`, `experiments.exp1` | `availability.scenario`, `fl.K`, `fl.T` | u(s), min u, stations below 0.10, overall BA, station BA (tier means, lowest 10%) | Experiment 1 (S0 to S4), validation check 1 | T-exp1, T-exp1-paired, F-1, F-2, F-3, `tau.json` | M4, M7 |
+| RQ4 configuration meeting the participation target | SO3 floor, SO4(b) | 3.4.5, 3.4.10, 3.5 Exp 2 | `selection.floor`, the three mechanism plugins, `experiments.exp2` (the rule in `exp2/choice.py`) | `selection.floor.rho`, `fl.K`, `exp2.participation_target`, `exp2.feasible_if` | feasibility (u(s) >= 0.10; every seed is an `ASSUMPTION`), overall val BA, floor slot share, floor violations | Experiment 2 (13 configs for each of 3 mechanisms, S2; [how it chooses](11-experiments.md#how-the-configuration-is-chosen)), validation check 3 | T-exp2, F-4, `exp2_choice.json`, `check3.md` | M5, M6, M7 |
 | RQ5 when it outperforms, at what time cost | SO4(c) | 3.5 Exp 3, 3.5.3, 3.5.4, 3.5.5 | `experiments.exp3`, `experiments.sensitivity`, `stats`, `timing` | `exp3.scenarios`, `stats.outperform_rule`, `sensitivity.variants`, `timing.*` | u(s), min u, overall and station BA, time to tau (Eq 3.19), round duration (Eq 3.20); outperform verdict | Experiment 3 (S0 to S4), sensitivity (5 variants) | T-exp3, T-sens, F-1, F-5, F-6 | M6, M7, M8 |
 
 ## Equation to code
@@ -30,6 +30,19 @@ research question, so nothing it produces is reported as a thesis result (Yash, 
 | 3.18 | balanced accuracy | `metrics/balanced_accuracy.py`; per station and tier `metrics/station_scores.py`, `metrics/tier_means.py` |
 | 3.19 | threshold tau | `metrics/threshold.py`, stored by `metrics/tau_file.py` |
 | 3.20 | round duration | `timing/round_time.py`, `metrics/duration.py` |
+
+## Statistics to code
+
+Ch3 3.5.5 and the rule of 3.5 have no equation numbers. [Chapter 10](10-evaluation-metrics-statistics.md#from-two-sets-of-runs-to-a-verdict)
+has the picture.
+
+| Ch3 | What | Module | Where it shows |
+|---|---|---|---|
+| 3.5.5 | mean ± 95% confidence interval | `stats/ci.py` | every table of means |
+| 3.5.5 | same seeds for both sides | `stats/pairs.py` | "Pairs" in T-exp1-paired |
+| 3.5.5 | Wilcoxon signed-rank test at 0.05 | `stats/wilcoxon.py` | "p" |
+| 3.5.5 | Holm correction within each experiment | `stats/families.py`, `stats/holm.py` | "Corrected p" |
+| 3.5, Experiment 3 | outperforms the baseline | `stats/outperform.py` | T-exp3 |
 
 ## Tables in Ch3 to config or output
 
