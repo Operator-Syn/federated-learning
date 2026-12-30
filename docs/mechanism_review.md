@@ -1,12 +1,12 @@
 # Mechanism Review
 
-This file is the Objective 1 record for the mechanism review in Ch3 3.2. It checks three selection mechanisms against the five criteria, says why six others are left out, and collects what the checks during implementation add (Ch3 3.4). It answers the first research question together with the choice at the end, which is Yash's.
+This file is the Objective 1 record for the mechanism review in Ch3 3.2. It checks three selection mechanisms against the five criteria, says why six others are left out, and collects what the checks during implementation add (Ch3 3.4). It answers the first research question together with the choice at the end: Yash runs all three in Experiment 2, and its result picks the one for Experiment 3.
 
 **In short:** all three mechanisms can meet all five criteria, so the criteria alone do not decide. With the participation floor, which this study adds to any of them, RBCS-F and F3AST bring every station to a rate of 0.10 at K = 10. At K = 5 a station still misses it in some seeds. RBCS-F has a small lead at K = 10: the stations that are rarely online take part more often, and rounds are about 40% shorter. Against it, it prefers fast stations, so over all stations F3AST spreads the turns more evenly. F3AST also leaves less to choose. This is a judgement for Yash and not a clear result. E3CS fits least, because it draws stations without knowing who is online.
 
 Page numbers are those printed on the pages of the PDFs in `docs/federated-learning/`. All nine papers have highlights and a review note from the group in the Zotero library "Thesis_BJY".
 
-## From nine mechanisms to one
+## From nine mechanisms to three
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
@@ -18,7 +18,8 @@ flowchart TB
     OUT2(["Left out: Power-of-Choice,<br/>FairFedCS"])
     THREE["F3AST, RBCS-F, E3CS<br/>against five criteria"]
     CHECK["Check 4: does the code<br/>do what the paper says?"]
-    CHOICE(["Choice for Experiments<br/>2 and 3, by Yash (CP5)"])
+    CHOICE(["Experiment 2 runs all three<br/>(Yash, CP5)"])
+    BEST(["The best one goes<br/>into Experiment 3"])
 
     NINE --> WHO
     WHO -->|"no"| OUT1
@@ -26,13 +27,14 @@ flowchart TB
     KEEP -->|"no"| OUT2
     KEEP -->|"yes"| THREE
     THREE --> CHECK
-    CHECK --> CHOICE
+    CHECK -->|"yes, all three"| CHOICE
+    CHOICE --> BEST
 
     classDef planned stroke-dasharray:5 4
-    class CHECK,CHOICE planned
+    class BEST planned
 ```
 
-Dashed boxes are still to come. The first question is criterion 1. The second is criteria 2 and 3.
+The dashed box is still to come. The first question is criterion 1. The second is criteria 2 and 3.
 
 ## Five criteria (Ch3 3.2)
 
@@ -447,7 +449,7 @@ RBCS-F has a small lead at K = 10. It is a judgement for Yash and not a clear re
 What this does not show:
 
 - **Which one predicts better.** No run was compared for it.
-- **An unbiased choice of a winner.** The tables use the study's own scenario, so choosing by them leans toward what Experiment 3 will measure. They use no test months and no scores. The choice and its reason should be written down before Experiments 2 and 3 are run.
+- **An unbiased choice of a winner.** The tables use the study's own scenario, so choosing by them leans toward what Experiment 3 will measure. They use no test months and no scores. That is why the rule at the end of this file was written down before Experiments 2 and 3 are run.
 - **How the guarantees hold in 150 rounds.** Both are for the long run. F3AST's rates are then still partly the starting value, and RBCS-F's lowest rate without a floor was 0.053 for a target of 0.16.
 
 ## Excluded mechanisms
@@ -483,6 +485,11 @@ Ch3 3.4 asks to add every check made while building. Validation check 4 tests th
 
 ## Choice for Experiments 2 and 3
 
-Placeholder for Yash's decision at M5 (CP5): which mechanism is adapted for Experiments 2 and 3, or whether Experiment 2 runs for all three. The choice is recorded here and in [decisions.md](decisions.md) when made. No choice has been made yet.
+**Experiment 2 runs all three mechanisms, each with the participation floor, and the best one goes into Experiment 3.** Yash decided this on December 29, 2026, before any run of either experiment. The entry is in [decisions.md](decisions.md).
+
+- **No mechanism was picked from the tables above.** The review shows that all three meet the criteria, and its small lead for RBCS-F is a judgement on made-up rounds without training. Experiment 2 measures all three under the same conditions.
+- **The rule is written down beforehand:** among the configurations that keep every station at 0.10 or more in every seed, the highest mean balanced accuracy on the validation months wins, whatever mechanism it belongs to. The full rule is in [chapter 11](plan/11-experiments.md#how-the-configuration-is-chosen) of the plan.
+- **What the review expects:** E3CS has the hardest time reaching 0.10 for every station, because it also draws stations that are offline. It runs anyway, so that this is measured and not assumed.
+- **Where the outcome goes:** `results/exp2_choice.json` and T-exp2, with the best configuration of each mechanism beside the winner.
 
 What the thesis says about these papers and should be corrected is listed in [thesis-additions/mechanism-review.md](thesis-additions/mechanism-review.md).
