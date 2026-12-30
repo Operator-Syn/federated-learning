@@ -80,6 +80,7 @@ def write_full_choice(
     lowest: float = 0.12,
     overrides: Sequence[str] = (),
     without_effect: Mapping[str, object] | None = None,
+    why_trial: Sequence[str] = (),
 ) -> Path:
     """Write the choice of a made-up full Experiment 2, with whatever follows past the edge.
 
@@ -89,6 +90,7 @@ def write_full_choice(
         lowest: the lowest participation rate of every configuration.
         overrides: settings of the runs that are not the experiment's own.
         without_effect: which of them the file names as changing no number.
+        why_trial: why it is only a trial; empty for a result.
 
     Returns:
         The file.
@@ -102,5 +104,5 @@ def write_full_choice(
     outcomes = measured(planned)
     while (state := follow_edge(outcomes, planned, rule)).missing:
         outcomes += measured(state.missing)
-    write_choice(path, make_choice(state, rule, (), without_effect))
+    write_choice(path, make_choice(state, rule, why_trial, without_effect))
     return path
