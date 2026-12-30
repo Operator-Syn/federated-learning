@@ -194,7 +194,7 @@ baseline and of F3AST keep their ids.
 | `metrics.station_ba_missing_classes` | `present_only`, and flag the station | fixed | Ch3 3.5.2 |
 | `metrics.lowest_station_share` | `0.10` | float | Ch3 3.5.2 |
 | `stats.alpha` | `0.05` | float | Ch3 3.5.5 |
-| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`) |
+| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`); another value gives no run another id |
 | `stats.test` | `wilcoxon_signed_rank`, two-sided, exact for n = 10 | fixed | Ch3 3.5.5 |
 | `stats.correction` | `holm` within each experiment | fixed | Ch3 3.5.5 |
 | `stats.holm_family` | `per_experiment`: every test of an experiment is corrected together | `per_experiment`, `per_metric` (departs from Ch3 3.5.5, for a look only) | Ch3 3.5.5; not part of the config hash |
