@@ -103,8 +103,8 @@ def read_choice(path: Path, needed: Sequence[str]) -> dict[str, object]:
         A value for each needed part.
 
     Raises:
-        PlanError: when there is no file, or it lacks a part or has an impossible value. The message
-            names both ways to go on.
+        PlanError: when there is no file, it is from a trial, or it lacks a part or has an
+            impossible value. The message names both ways to go on.
     """
     if not path.is_file():
         raise PlanError(
@@ -113,8 +113,11 @@ def read_choice(path: Path, needed: Sequence[str]) -> dict[str, object]:
         )
     try:
         choice = json.loads(path.read_text(encoding="utf-8"))
+        if choice["trial"]:
+            raise ValueError("it is the choice of a trial")
         # Read through the config section, so that a value has to be one a setting could have.
-        section = AdaptedConfig.model_validate({part: choice[part] for part in needed})
+        found = {part: choice["settings"][RUN_KEYS[part]] for part in needed}
+        section = AdaptedConfig.model_validate(found)
         return {part: getattr(section, part) for part in needed}
     except (ValueError, KeyError, TypeError) as error:
         raise PlanError(
