@@ -164,7 +164,9 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `selection.e3cs.sees_availability` | `false` | fixed | Ch3 3.4.5: E3CS draws from all 47 stations |
 
 The settings of RBCS-F and E3CS count in the config hash only of runs that use that mechanism, so runs of the
-baseline and of F3AST keep their ids.
+baseline and of F3AST keep their ids. The section `exp3` says which runs there are and counts in no run's hash, like
+`exp.seeds`: runs of Experiment 3 with two scenarios or a hand-given mechanism are used again by the full set where they
+belong to it.
 
 ## experiments, metrics and statistics (Ch3 3.5)
 
@@ -186,6 +188,9 @@ baseline and of F3AST keep their ids.
 | `exp2.grid_extension` | `K +- 5`, `rho +- 0.05` when the choice is on the grid edge | fixed | Ch3 3.5 |
 | `exp2.select_by` | highest mean overall validation BA among feasible configs | fixed | Ch3 3.5 |
 | `exp3.scenarios` | `[S0, S1, S2, S3, S4@0.1, S4@0.3, S4@0.5, S4@0.7]` | list | Ch3 3.5 |
+| `exp3.adapted.mechanism` | null = what Experiment 2 chose (`results/exp2_choice.json`) | `f3ast`, `rbcs_f`, `e3cs` | Ch3 3.5; a value given by hand wins and makes a trial (Yash, Dec 29) |
+| `exp3.adapted.K` | null = as above; the baseline selects as many | 1 to 47 | as above |
+| `exp3.adapted.rho` | null = as above | 0 to 1 | as above |
 | `metrics.threshold_fraction` | `0.9` | float | Eq 3.19 |
 | `metrics.round_duration` | `RD(t) = min(D, max over selected of d(s, t))`, run value = mean over T | fixed | Ch3 3.5.4, Eq 3.20 |
 | `metrics.min_participation_reference` | `participation_target` (stations below 0.10 are counted, Table 3.4); stations below rho are logged for the floor audit only | fixed | Ch3 Table 3.4, 3.5.1 |
