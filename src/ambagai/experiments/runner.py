@@ -265,7 +265,7 @@ def finish_jobs(jobs: Sequence[Job], roots: Sequence[Path], workers: int) -> Non
 
 # -------------------------------------------------------------------------------- the whole command
 def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
-    """List the runs an experiment starts with, without running anything.
+    """List every run that an experiment has planned, without running anything.
 
     Args:
         name: the experiment.
@@ -276,7 +276,7 @@ def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
         The runs.
     """
     config, experiment = load_config(name, overrides=overrides), find_experiment(name)
-    conditions = experiment.conditions(config)
+    conditions = experiment.all_conditions(config)
     return list_jobs(name, conditions, experiment.seeds(config), root, overrides)
 
 
