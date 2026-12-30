@@ -120,7 +120,7 @@ def log_choice(state: GridState, targets: Sequence[float], lines: Sequence[str])
     log_event(
         _LOG,
         "configuration_chosen" if chosen else "nothing_chosen",
-        " ".join(lines),
+        "; ".join(lines),
         level=logging.INFO if chosen else logging.WARNING,
         rule="highest mean validation balanced accuracy among the feasible configurations",
         chosen=_numbers(chosen) if chosen else None,
