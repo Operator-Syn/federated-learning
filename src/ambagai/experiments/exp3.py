@@ -98,6 +98,8 @@ def compared_conditions(scenarios: Sequence[str], setup: AdaptedSetup) -> list[C
 class Experiment3(Experiment):
     """The adapted mechanism and the baseline in all eight scenario conditions."""
 
+    other_names = tuple(RUN_KEYS.values())
+
     def as_meant(self, given: Mapping[str, object]) -> Mapping[str, object]:
         """Take a mechanism, K or floor under its usual name as one of ``exp3.adapted``."""
         return given_as_run_setting(given)
