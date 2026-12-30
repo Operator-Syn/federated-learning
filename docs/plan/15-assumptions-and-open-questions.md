@@ -86,8 +86,9 @@ Done on Dec 27, 2026: the tuning chose 8,323 parameters and E = 2, so b = 33,292
 participation, overall BA). Do station-level BA (low-tier mean), time to threshold and round duration also go
 through Wilcoxon in the same Holm family? Default: yes, one family per experiment.
 Changed on Dec 30, 2026: with ten seeds, five metrics in eight scenarios are 40 tests in one family, and then no result can
-be significant (chapter 10, "How many tests ten seeds can carry"). Default now: one family, and only the two metrics of the
-outperform rule are tested in Experiment 3; the other three have their difference and interval. Yash chooses before
+be significant (chapter 10, "How many tests ten seeds can carry"). The one family is not open: Ch3 3.5.5 corrects "within
+each experiment". What 3.5.5 leaves open is which metrics are tested. Default now: only the two metrics of the
+outperform rule (Ch3 3.5) are tested in Experiment 3; the other three have their difference and interval. Yash chooses before
 Experiment 3 is run.
 
 **Q10. Experiment 1 comparisons.** Default: each intermittent scenario against S0 for the baseline, paired by seed.
@@ -162,7 +163,7 @@ not a code question.
 | Timing | medians 1.0, B = parameters x 4; empty round lasts D; no server time (no per-round jitter in the main runs is Yash's decision) | `timing.*` |
 | Floor | ties broken at random; counts are selections | `selection.floor.*` |
 | Tiers | random tier assignment redrawn per seed in the sensitivity run | `tiers.assignment` |
-| Statistics | t-based 95% CI; exact two-sided Wilcoxon, zero differences left out; pairs dropped when one side never reaches tau; one Holm family per experiment; which metrics are tested | `stats.*` |
+| Statistics | t-based 95% CI; exact two-sided Wilcoxon, zero differences left out; pairs dropped when one side never reaches tau; which metrics are tested | `stats.*` |
 | Tuning | LSTM sizes 16, 32 and 64 beside the thesis's MLP sizes; a tie goes to the smaller model, then to fewer local epochs, then to the shorter window | `exp.tuning_grid`, `experiments/tuning.py` |
 | Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005; T goes from 150 to 200 to 300 | `exp.pilot_rule` |
 | Validation | check 1 tolerance 0.05 BA after equally many training steps (both are Yash's decision, Dec 27); check 2 limits of 3.9 standard errors per station, 0.01 per tier, 10% of L and 5% for the spread of the number online, over 10,000 independent rounds | `validation.*` |
@@ -376,5 +377,5 @@ How Yash accepted the rule of check 2 on Dec 27: the longer draw under S3 and th
 - 2026-12-29 Validation check 3 (T-EXP-06). `ASSUMPTION`. Ch3 3.5.5 has the selection records examined, and the plan asks for zero rounds in which a checked-in station behind the floor was left out while at most K were behind. The check counts everything again from who was online and who was selected, and does not use the floor's own log. Added to the plan: with more than K behind, the K furthest behind have to be selected (3.4.5 says "furthest behind first"); the round table has to list the stations that the simulator drew as online; every round has K stations; the floor's log has to agree with the recount; and 12 records with a mistake put in on purpose have to be rejected. No limit had to be chosen, because every rule accepts 0 rounds.
 - 2026-12-29 The order of the floor can hardly be seen in a real run. When more than K stations are behind under S2, all of them are nearly always equally far behind, so every order is right (1 round in 1,500 over ten seeds was different). The mistakes put in on purpose therefore include a made-up power cut: 15 stations are offline for 40 rounds and 8 of them come back for one round in between. After it, a wrong order shows in every scenario.
 - 2026-12-30 Zero differences in the paired test: Ch3 3.5.5 names the Wilcoxon signed-rank test and not what happens to a seed under which both approaches score the same. Default used: it is left out before ranking, Wilcoxon's own rule and SciPy's default. It costs a pair, so the smallest possible p goes from 0.00195 to 0.0039.
-- 2026-12-30 Which measures get a p value (`stats.tested`): Ch3 asks for a correction within each experiment and names two measures for the outperform rule. With ten seeds a family can hold at most 25 tests. Default used: three measures in Experiment 1 (21 tests), the two of the rule in Experiment 3 (16 tests), none in Experiment 2, whose rule compares means. Question for Yash, before Experiment 3 is run: is that the list?
+- 2026-12-30 Which measures get a p value (`stats.tested`): Ch3 3.5.5 asks for one correction within each experiment, and 3.5 names two measures for the outperform rule. With ten seeds a family can hold at most 25 tests. Default used: three measures in Experiment 1 (21 tests), the two of the rule in Experiment 3 (16 tests), none in Experiment 2, whose rule compares means. Question for Yash, before Experiment 3 is run: is that the list?
 - 2026-12-30 Experiment 1 against S0 (Q10): no comparison is made before all runs of all scenarios are there, because a part of the tests would be corrected less than all of them.
