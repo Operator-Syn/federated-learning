@@ -642,6 +642,18 @@ class Exp2Config(_Section):
     rho_grid: list[Annotated[float, Field(ge=0, lt=1)]] = Field(
         default_factory=lambda: [0.0, 0.05, 0.10, 0.15, 0.20], min_length=1
     )
+    mechanisms: list[Literal["f3ast", "rbcs_f", "e3cs"]] = Field(
+        default_factory=lambda: ["f3ast", "rbcs_f", "e3cs"], min_length=1
+    )
+    max_extensions: int = Field(default=1, ge=0)
+
+    @field_validator("K_grid", "rho_grid", "mechanisms")
+    @classmethod
+    def _unique(cls, value: list[Any]) -> list[Any]:
+        """Refuse a value that is listed twice, because its runs would share a folder."""
+        if len(set(value)) != len(value):
+            raise ValueError(f"the values of a grid must be unique, got {value}")
+        return value
 
     @model_validator(mode="after")
     def _fallback_lower(self) -> Exp2Config:
@@ -943,6 +955,15 @@ _UNUSED_MECHANISMS_IN_IDS = {
 }
 
 
+# The same for the parts of ``exp2`` that say which runs there are and how one of them is chosen.
+_CHOICE_IN_IDS = {
+    "K_grid": [5, 10, 15],
+    "rho_grid": [0.0, 0.05, 0.10, 0.15, 0.20],
+    "feasible_if": "all_seeds",
+    "participation_target_fallback": 0.05,
+}
+
+
 # The same for ``exp.seeds``.
 _SEEDS_IN_IDS = list(range(10))
 
@@ -968,6 +989,11 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     seed repeats none of the first ten. The tuning names its own three seeds there, which are also
     ``exp.tuning_seeds``. That list stays in the id, because the 324 finished runs have it.
 
+    The grid of Experiment 2 and the rule that chooses from it (:data:`_CHOICE_IN_IDS`) count with
+    fixed values for the same reason. ``exp2.mechanisms`` and ``exp2.max_extensions`` came after the
+    first runs, so they are left out. ``exp2.participation_target`` does count, because every run
+    reports how many of its stations are below it.
+
     The settings of RBCS-F and E3CS count only in runs that use them
     (:data:`_UNUSED_MECHANISMS_IN_IDS`).
 
@@ -989,6 +1015,10 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload["log"].pop("level", None)
     payload["log"].pop("save_every", None)
     payload.pop("validation", None)
+    if "exp2" in payload:
+        payload["exp2"] |= _CHOICE_IN_IDS
+        payload["exp2"].pop("mechanisms", None)
+        payload["exp2"].pop("max_extensions", None)
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
         payload["exp"] |= _PLAN_IN_IDS
