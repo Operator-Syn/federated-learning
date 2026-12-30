@@ -281,14 +281,14 @@ experiment: see "Running an experiment" in chapter 11.
 |---|---|---|---|
 | Tuning (baseline, S0) | 3 E x 3 lr x 3 hidden x 2 windows = 54 for each of 2 models | 3 | 324 |
 | T pilot (baseline, S0, K = 10) | 1 | 10 | 10 |
-| Exp 2 pilot (adapted, S2, K = 10, rho = 0.10; reused as that Exp 2 cell) | 1 | 10 | 10 (counted again in Exp 2) |
+| Exp 2 pilot (3 mechanisms, S2, K = 10, rho = 0.10; reused as those Exp 2 cells) | 3 | 10 | 30 (counted again in Exp 2) |
 | Validation checks 1 to 4 | about 6 | 10 | about 60 |
 | Experiment 1 (baseline, S0, S1, S2, S3, S4 x 4) | 8 | 10 | 80 |
-| Experiment 2 (13 configs under S2) | 13 | 10 | 130 |
+| Experiment 2 (13 configs for each of 3 mechanisms under S2) | 39 | 10 | 390, and up to 70 more when the choice is on the edge of the grid |
 | Experiment 3 (adapted, 8 scenarios; baseline reused from Exp 1 only if K = 10) | 8 | 10 | 80 |
 | Experiment 3 baseline rerun (only if Exp 2 picks K other than 10) | 8 | 10 | 0 or 80 |
 | Sensitivity (7 variants x Exp 3 with both approaches) | 7 x 16 | 10 | 1,120 |
-| Total | | | about 1,800, or about 1,880 with the baseline rerun |
+| Total | | | about 2,060, or about 2,140 with the baseline rerun |
 
 One MLP run is 150 rounds with up to 15 local trainings of about 200 rows for 2 epochs, plus a pooled
 validation pass per round, which is seconds to a minute on a laptop CPU. The whole plan fits in hours with
