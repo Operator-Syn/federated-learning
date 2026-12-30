@@ -61,6 +61,12 @@ class Results:
         """The folder for its tables (plan chapter 12)."""
         return self.folder / "tables"
 
+    @property
+    def shared_folder(self) -> Path:
+        """The folder of all experiments' results, with the files that several of them read."""
+        # A trial has a folder of its own inside the experiment's.
+        return self.folder.parents[1] if self.why_trial else self.folder.parent
+
 
 class Experiment(ABC):
     """What the runner asks of every experiment."""
