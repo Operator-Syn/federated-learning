@@ -238,8 +238,8 @@ stations with the chances of S2 and the study's settings, always without the flo
 ### How the configuration is chosen
 
 Yash decided on December 29, 2026 that all three mechanisms run and the best one goes on. The rule in full was written down on
-December 30, before Experiment 2 started. Six of the 39 configurations had been run before for validation check 3 and as trials
-of M5, so some numbers were known; [decisions.md](../decisions.md) lists them. Experiment 3 gets the winner.
+December 30, before Experiment 2 started. Seven of the 39 configurations had been run before, for validation check 3 and as trials
+and checks of M5, so some numbers were known; [decisions.md](../decisions.md) lists them. Experiment 3 gets the winner.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
