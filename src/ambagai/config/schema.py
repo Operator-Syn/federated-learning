@@ -690,13 +690,49 @@ class MetricsConfig(_Section):
     lowest_station_share: float = Field(default=0.10, gt=0, le=1)
 
 
+# The measures that a paired test can be about. ambagai.stats.measures says what each one is.
+TestedMetric = Literal[
+    "overall_test_ba",
+    "overall_val_ba",
+    "min_u",
+    "low_tier_mean_ba",
+    "time_to_tau",
+    "mean_round_duration",
+]
+
+
+def _default_tests() -> dict[str, list[TestedMetric]]:
+    """Return the measures that get a p value in each experiment (``ASSUMPTION``, plan 10).
+
+    With 10 seeds a family can have at most 25 tests, or none of them can be significant after
+    Holm's correction. Experiment 3 has 8 scenarios, so it tests the two measures of the outperform
+    rule, 8 x 2 = 16 tests, and shows its other measures with intervals only. Experiment 2 chooses a
+    configuration by its mean and tests nothing.
+
+    Returns:
+        Experiment name to measures; a new dict on every call.
+    """
+    return {
+        "exp1": ["overall_test_ba", "min_u", "low_tier_mean_ba"],
+        "exp2": [],
+        "exp3": ["overall_test_ba", "min_u"],
+    }
+
+
 class StatsConfig(_Section):
-    """Statistics (Ch3 3.5.5)."""
+    """Statistics (Ch3 3.5.5).
+
+    ``ci``, ``holm_family`` and ``tested`` say how finished runs are compared and change no run, so
+    changing them gives no run another id. One family per experiment is Ch3 3.5.5; ``per_metric``
+    departs from it.
+    """
 
     alpha: float = Field(default=0.05, gt=0, lt=1)
     ci: Literal["t_interval_95", "bootstrap_95"] = "t_interval_95"
     test: Literal["wilcoxon_signed_rank"] = "wilcoxon_signed_rank"
     correction: Literal["holm"] = "holm"
+    holm_family: Literal["per_experiment", "per_metric"] = "per_experiment"
+    tested: dict[str, list[TestedMetric]] = Field(default_factory=_default_tests)
     outperform_rule: Literal["higher_min_participation_and_not_lower_ba"] = (
         "higher_min_participation_and_not_lower_ba"
     )
@@ -953,13 +989,17 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     It works on the plain values and not on a :class:`ResolvedConfig`, so the settings of an older
     run can still be checked after the schema got new keys.
 
-    Four keys and one section do not count, because they say nothing new about the condition.
+    Six keys and one section do not count, because they say nothing new about the condition.
     ``timing.model_size`` follows from the model and the features, which are in the config, so
     a run has one hash before and after its model is built. ``engine.workers`` changes how
     long a run takes and none of its results, so a condition has one hash on every computer.
     ``log.level`` changes how much a run tells about itself, ``log.save_every`` how many rounds of a
-    stopped run are done again, and ``validation`` how a check judges finished runs. Those three are
+    stopped run are done again, ``validation`` how a check judges finished runs, and
+    ``stats.holm_family`` and ``stats.tested`` how finished runs are compared. Those five are
     left out instead of emptied, so that ids from before they existed stay the same.
+
+    ``stats.ci`` is also about finished runs. It was in the ids before that was noticed, so it
+    always counts with its default value.
 
     ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
     is in its other settings. They always count with the values they had when the tuning ran
@@ -989,6 +1029,10 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload["log"].pop("level", None)
     payload["log"].pop("save_every", None)
     payload.pop("validation", None)
+    for key in ("holm_family", "tested"):
+        payload.get("stats", {}).pop(key, None)
+    if "ci" in payload.get("stats", {}):
+        payload["stats"]["ci"] = "t_interval_95"
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
         payload["exp"] |= _PLAN_IN_IDS

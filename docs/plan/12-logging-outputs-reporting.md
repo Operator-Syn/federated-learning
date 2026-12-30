@@ -385,6 +385,17 @@ availability and timing hashes. Analysis refuses to run until this passes.
   `results/<experiment>/trial/`, so it never replaces a result. A list of seeds that holds every planned one and more is
   no trial. `ambagai exp` and `ambagai results report` decide with the same function.
 
+### What the log of a report says about significance
+
+Everything that a table says about significance can be worked out again from the report's log.
+
+| Event | Says |
+|---|---|
+| `pairs_compared` | one comparison: the value of every seed on both sides, the differences, the seeds left out, the rank sums, the mean difference with its interval, p, corrected p, the family and the outcome, which is `cannot decide` when the test could not have succeeded. A warning when a pair was left out |
+| `family_corrected` | how many tests were corrected together, how many are significant, and the smallest corrected p that was possible. A warning when that is above `stats.alpha`, because then no test could succeed |
+| `outperform_judged` | both halves of the rule for RQ5 in one scenario, and whether the seeds could decide it |
+| `scenarios_not_compared` | a warning that Experiment 1 was not compared with S0, and which runs are missing |
+
 ### What the log of an experiment holds
 
 | Event | Says |

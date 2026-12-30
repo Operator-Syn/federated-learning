@@ -144,6 +144,19 @@ def test_another_plan_gives_no_run_another_id() -> None:
     assert len(ids | {base}) == 4
 
 
+def test_how_runs_are_compared_gives_no_run_another_id() -> None:
+    """The paired tests read finished runs. A run from before these settings has the same id too."""
+    base = load_config("exp1")
+    other = load_config("exp1", overrides=["stats.holm_family=per_metric", "stats.tested.exp1=[]",
+                                           "stats.ci=bootstrap_95"])  # fmt: skip
+    assert other.stats != base.stats and other.config_hash() == base.config_hash()
+    old = base.to_dict()
+    del old["stats"]["holm_family"], old["stats"]["tested"]
+    assert settings_hash(old) == base.config_hash()
+    # The id of the S0 runs of Experiment 1, made on Dec 27, 2026.
+    assert base.condition_id() == "baseline_fedavg_S0_K10_b950f4b6"
+
+
 def test_a_run_from_before_the_pilot_rule_keeps_its_id() -> None:
     """Its grid and its seeds count as they stand, because its id was made from them."""
     old = load_config().to_dict()
