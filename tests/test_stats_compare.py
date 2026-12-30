@@ -227,15 +227,46 @@ def test_cannot_decide_is_not_no_difference() -> None:
     }
 
 
-@pytest.mark.parametrize("undecided", ["min_u", "overall_test_ba"])
-def test_one_undecided_test_leaves_the_verdict_undecided(undecided: str) -> None:
-    """Seven seeds without a difference leave three pairs, and 2 / 8 is far above 0.05."""
-    few = [0.0] * 7 + UP[7:]
-    gaps = {"min_u": UP, "overall_test_ba": UP} | {undecided: few}
+@pytest.mark.parametrize("n_equal", [7, 10])
+@pytest.mark.parametrize("alike", ["min_u", "overall_test_ba"])
+def test_mostly_equal_seeds_are_a_finding(
+    alike: str, n_equal: int, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Seven equal seeds leave three pairs. Ten seeds could have shown a difference, and did not."""
+    gaps = {"min_u": UP, "overall_test_ba": UP} | {alike: [0.0] * n_equal + UP[n_equal:]}
     every = exp3(["overall_test_ba", "min_u"], gaps["min_u"], gaps["overall_test_ba"])
-    results = compare_pairs("exp3", every, SEEDS, StatsConfig())
-    assert {one.outcome for one in results if one.metric == undecided} == {CANNOT_DECIDE}
+    with caplog.at_level(logging.INFO):
+        results = compare_pairs("exp3", every, SEEDS, StatsConfig())
+    found = [one for one in results if one.metric == alike]
+    assert {(one.outcome, one.n_equal) for one in found} == {(NO_DIFFERENCE, n_equal)}
+    assert {one.smallest_corrected for one in results} == {16 * 2 / 1024}
+    assert f"{NO_DIFFERENCE} ({n_equal} of 10 pairs are equal)" in caplog.text
+    verdict = outperform("S2", results)
+    assert verdict.decidable
+    # Accuracy that is the same is not lower. Participation that is the same is not higher.
+    assert verdict.outperforms == (alike == "overall_test_ba")
+
+
+def test_equal_pairs_do_not_rescue_too_few_seeds() -> None:
+    """Two seeds could show nothing, equal or not, and the verdict stays open."""
+    every = [
+        Comparison(scenario, metric, {0: 0.5, 1: 0.5}, {0: 0.5, 1: 0.5})
+        for scenario in SCENARIOS
+        for metric in ("overall_test_ba", "min_u")
+    ]
+    results = compare_pairs("exp3", every, [0, 1], StatsConfig())
+    assert {(one.outcome, one.n_equal) for one in results} == {(CANNOT_DECIDE, 2)}
     assert not outperform("S2", results).decidable
+
+
+def test_missing_values_can_still_leave_a_test_undecided() -> None:
+    """Three of ten seeds reached tau. A value that is not there says nothing, 2 / 8 at best."""
+    settings = StatsConfig.model_validate({"tested": {"exp3": ["time_to_tau"]}})
+    [found] = compare_pairs(
+        "exp3", [comparison("S2", "time_to_tau", [None] * 7 + UP[7:])], SEEDS, settings
+    )
+    assert (found.outcome, found.n_pairs, found.n_equal) == (CANNOT_DECIDE, 3, 0)
+    assert found.smallest_corrected == 2 / 8
 
 
 def test_every_measure_reads_its_own_field() -> None:

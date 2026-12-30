@@ -283,7 +283,10 @@ def test_each_scenario_is_compared_with_s0(tmp_path: Path) -> None:
     assert {(row["Tests corrected together"], row["Pairs"]) for row in found.values()} == {(6, 10)}
     assert "the scenario minus S0" in text
     # The tier scores are the same everywhere, so nothing is found there and nothing stops.
-    assert found["S2", "Station BA, low"]["p"] == 1.0
+    same = found["S2", "Station BA, low"]
+    assert (same["p"], same["Equal pairs"], s2["Equal pairs"]) == (1.0, 10, 0)
+    assert same["Result"] == "no significant difference"
+    assert "An equal pair has the same value on both sides" in text
 
 
 def test_a_correction_for_each_measure_makes_a_trial(tmp_path: Path) -> None:
