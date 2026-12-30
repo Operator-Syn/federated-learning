@@ -24,12 +24,22 @@ TIER_LOOKS = {
     "medium": Look("#f47230", "s"),
     "low": Look("#00b894", "^"),
 }
-# The baseline is grey, because the adapted mechanism will stand in front of it (Experiment 3).
+# The baseline is grey, because the adapted mechanism stands in front of it (Experiment 3).
 BASELINE = "#4d4d4d"
+# Whichever mechanism was chosen. Purple keeps apart from the grey and from the three tiers, also
+# for the common kinds of colour blindness.
+ADAPTED = "#862e9c"
 # A curve to compare the baseline with. Red stands out from its grey where the two are close, and
 # the other colours of the project mean a tier.
 REFERENCE = "#d6336c"
 INK = "#191919"
+# How the approaches are called in tables and figures.
+_NAMES = {"baseline_fedavg": "Baseline", "f3ast": "F3AST", "rbcs_f": "RBCS-F", "e3cs": "E3CS"}
+
+
+def approach_name(mechanism: str) -> str:
+    """Return the name of a mechanism for a reader: ``RBCS-F`` for ``rbcs_f``."""
+    return _NAMES.get(mechanism, mechanism)
 
 
 def tier_handles() -> list[Line2D]:
