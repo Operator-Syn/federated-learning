@@ -24,7 +24,9 @@ from ambagai.stats.wilcoxon import SignedRank, signed_rank
 
 HIGHER, LOWER = "higher", "lower"
 NO_DIFFERENCE = "no significant difference"
-# No result of this test could have been significant, so it found nothing, not even "no difference".
+# With so few pairs or so many tests, no runs at all could have given a significant result. The test
+# found nothing then, not even "no difference". Pairs that turn out equal are not a reason: that is
+# something the runs did show.
 CANNOT_DECIDE = "cannot decide"
 NOT_TESTED = "not tested"
 
@@ -41,15 +43,18 @@ class PairedResult:
             reached tau.
         difference: the mean difference with its 95% interval; None without any pair.
         outcome: whether the first side is significantly ``higher`` or ``lower``, or shows ``no
-            significant difference``; ``cannot decide`` when even the clearest result could not
-            have been significant; ``not tested`` for a measure outside ``stats.tested``.
+            significant difference``; ``cannot decide`` when even the clearest result of so many
+            pairs could not have been significant; ``not tested`` for a measure outside
+            ``stats.tested``.
         p: the p value of the test alone; None when not tested.
         p_corrected: the same after Holm's correction. This one is held against ``stats.alpha``.
         family: the family of tests it was corrected with.
         family_size: how many tests are in it.
-        smallest_corrected: the smallest corrected p that this test could have had, if all seeds
-            of the whole family had agreed. Above ``stats.alpha``, the test cannot decide.
-        note: anything odd about the test.
+        smallest_corrected: the smallest corrected p that this test could have had, if all pairs
+            of the whole family had differed the same way. It follows from the number of pairs and
+            tests alone. Above ``stats.alpha``, the test cannot decide.
+        note: anything odd about the test, such as how many pairs are equal.
+        n_equal: how many pairs have the same value on both sides. They favour neither side.
     """
 
     scenario: str
@@ -64,6 +69,7 @@ class PairedResult:
     family_size: int = 0
     smallest_corrected: float | None = None
     note: str = ""
+    n_equal: int = 0
 
 
 def _describe(comparison: Comparison, pairs: Pairs, method: str) -> PairedResult:
@@ -74,6 +80,7 @@ def _describe(comparison: Comparison, pairs: Pairs, method: str) -> PairedResult
         n_pairs=len(pairs.seeds),
         dropped_seeds=pairs.dropped,
         difference=mean_interval(pairs.differences, method) if pairs.seeds else None,
+        n_equal=pairs.differences.count(0.0),
     )
 
 
