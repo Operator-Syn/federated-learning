@@ -1,5 +1,7 @@
-# Experiment 2: adapted mechanism configuration, S2; the grid is exp2.K_grid x exp2.rho_grid.
-# K and rho below are the pilot starting point (K=10, rho=0.10).
+# Experiment 2: which mechanism, K and floor, under S2. It runs exp2.mechanisms x exp2.K_grid x
+# exp2.rho_grid; those lists are in base.yaml. The mechanism, K and rho below only complete the file:
+# every run gets its own. K and rho are also where the pilot starts (K=10, rho=0.10), in all three.
 extends: [mechanisms/f3ast, scenarios/S2]
+engine: {name: flower}   # Yash, Dec 27, 2026
 fl: {K: 10}
 selection: {floor: {rho: 0.10}}
