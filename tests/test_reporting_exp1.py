@@ -31,6 +31,7 @@ from ambagai.reporting.participation_figure import draw_participation
 from ambagai.reporting.run_groups import GroupError, RunGroup
 from ambagai.reporting.station_means import common_tiers
 from ambagai.reporting.station_score_figure import draw_station_scores
+from ambagai.reporting.trial import reasons_for_trial
 from ambagai.stats.ci import MeanInterval, mean_interval
 from tests.made_up_results import PROVENANCE, config_of, made_up_run
 from tests.small_dataset import data_overrides
@@ -291,6 +292,15 @@ def test_a_correction_for_each_measure_makes_a_trial(tmp_path: Path) -> None:
     assert "TRIAL, NOT A RESULT" in text and "stats.holm_family is per_metric" in text
 
 
+def test_the_same_setting_in_the_base_file_makes_a_trial_too() -> None:
+    """Then it is the experiment's own setting, and still not the one of Ch3."""
+    edited = config_of("S0", "stats.holm_family=per_metric", "timing.median_bandwidth=87.2")
+    [reason] = reasons_for_trial(edited, edited, [], [])
+    assert "departs from Ch3 3.5.5" in reason
+    ours = config_of("S0", "timing.median_bandwidth=87.2")
+    assert reasons_for_trial(ours, ours, [], []) == []
+
+
 def test_an_unfinished_experiment_is_not_compared(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -317,8 +327,9 @@ def test_a_report_without_a_comparison_says_why(
 
 def test_two_seeds_cannot_show_anything(tmp_path: Path) -> None:
     """A trial: the smallest p of two pairs is 0.5."""
-    text = report_of(tmp_path, {"S0": HIGH[:2], "S2": HIGH[2:4]})[1]
-    assert "3 of the tests could not have reached 0.05" in text
+    table, text = report_of(tmp_path, {"S0": HIGH[:2], "S2": HIGH[2:4]})
+    assert set(pd.read_csv(table)["Result"]) == {"cannot decide"}
+    assert "3 of the tests cannot decide" in text and "| no significant difference" not in text
 
 
 def test_every_table_warns_when_the_runs_have_other_sources(tmp_path: Path) -> None:
