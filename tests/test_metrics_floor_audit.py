@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from ambagai.config.schema import FloorConfig, ResolvedConfig
-from ambagai.metrics.floor_audit import FloorRound, audit_floor, count_violations
+from ambagai.metrics.floor_audit import FloorRound, audit_floor, count_violations, count_waits
 from ambagai.selection.f3ast import F3AST
 from ambagai.selection.floor import ParticipationFloor
 from tests.selection_only import play_selections
@@ -45,6 +45,8 @@ def test_with_too_few_places_only_the_order_can_be_wrong() -> None:
     assert right.waiting == (1, 2, 3) and right.left_out == right.passed_over == ()
     assert wrong.passed_over == (0,) and wrong.left_out == ()
     assert [count_violations([one]) for one in (right, wrong)] == [0, 1]
+    # Someone waited in both, which is no mistake by itself.
+    assert count_waits([right, wrong]) == 2
 
 
 def test_a_place_that_goes_to_a_station_with_enough_selections_passes_all_waiting_ones_over() -> (
