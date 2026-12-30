@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ambagai.config.loader import load_config
@@ -35,10 +35,13 @@ class Condition:
     Attributes:
         label: its name for a reader, for example ``mlp 64/32, window 3, E 2, lr 0.01``.
         settings: dotted config key to value, on top of the experiment's YAML.
+        used_again: another experiment whose finished runs count for this condition when all their
+            settings are the same; empty when there is none.
     """
 
     label: str
     settings: Mapping[str, object] = field(default_factory=dict)
+    used_again: str = ""
 
 
 @dataclass(frozen=True)
@@ -46,7 +49,8 @@ class Job:
     """One run: one condition with one seed.
 
     Attributes:
-        experiment: the experiment's name.
+        experiment: the experiment whose folder it is in. That is another one than the plan's
+            for a finished run that is used again.
         condition: what is tried.
         config: the complete config of the run.
         seed: its seed.
@@ -108,6 +112,33 @@ def _check_all_differ(configs: Iterable[tuple[Condition, ResolvedConfig]]) -> No
         raise PlanError(f"these conditions have the same settings: {'; '.join(twice)}")
 
 
+def _place_run(
+    experiment: str, condition: Condition, config: ResolvedConfig, seed: int, runs: Path
+) -> Job:
+    """Decide in which experiment's folder a run is.
+
+    The folder's name ends in the hash of every setting. A folder with the same name in another
+    experiment is therefore the same run. Whether its files are whole and its data is the data of
+    today is looked at later, as for every run.
+
+    Args:
+        experiment: the experiment of the plan.
+        condition: what is tried.
+        config: its complete config.
+        seed: the seed.
+        runs: the folder for all runs.
+
+    Returns:
+        The job, in the folder of ``condition.used_again`` when that experiment has finished it.
+    """
+    own = Job(experiment, condition, config, seed, run_folder_path(runs, experiment, config, seed))
+    if not condition.used_again:
+        return own
+    folder = run_folder_path(runs, condition.used_again, config, seed)
+    used = replace(own, experiment=condition.used_again, folder=folder)
+    return used if folder.is_dir() else own
+
+
 def list_jobs(
     experiment: str,
     conditions: Sequence[Condition],
@@ -144,13 +175,7 @@ def list_jobs(
     ]
     _check_all_differ(configs)
     return [
-        Job(
-            experiment=experiment,
-            condition=condition,
-            config=config,
-            seed=seed,
-            folder=run_folder_path(root / config.log.dir, experiment, config, seed),
-        )
+        _place_run(experiment, condition, config, seed, root / config.log.dir)
         for seed in seeds
         for condition, config in configs
     ]
