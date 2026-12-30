@@ -651,8 +651,8 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Default until Yash chooses:** one family per experiment stays, because Ch3 3.5.5 asks for it: "The Holm correction will be applied to account for multiple statistical comparisons within each experiment." Only the list of tested metrics is open. In Experiment 3 only the two metrics of the outperform rule are tested (16 tests, smallest corrected p 0.031). Low-tier accuracy, time to tau and round duration have their difference and interval. The list is a setting, `stats.tested`. The other setting, `stats.holm_family: per_metric`, departs from 3.5.5 and marks a report as a trial.
 - **When to choose:** before Experiment 3 is run. A list of tests that is picked after seeing the results is no fair test.
 - **Our own count of the sign patterns:** SciPy's exact mode is not exact when differences are equal. The count gives SciPy's value without ties, and that of its permutation test over all patterns with them.
-- **Also new:** a warning in the log and under the table when a family could not have shown anything, and `decidable` beside the verdict.
-- **Run ids:** the new settings compare finished runs and change none, so they are not in the config hash. Every run keeps its id.
+- **Also new:** a test that could not have been significant, whatever the runs show, says "cannot decide" and not "no significant difference", in the table, the CSV and the log. The verdict has `decidable` beside it.
+- **Run ids:** the new settings compare finished runs and change none, so they are not in the config hash. `stats.ci` always counts there with its default, so another interval can be used on finished runs. Every run keeps its id.
 - **Assumed:** three entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`; the report of the 16 trial runs of Experiment 1, whose older two tables come out the same to the byte
