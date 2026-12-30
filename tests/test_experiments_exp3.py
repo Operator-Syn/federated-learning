@@ -100,17 +100,55 @@ def test_a_damaged_choice_file_stops_it(tmp_path: Path) -> None:
         found(tmp_path)
 
 
-@pytest.mark.parametrize(
-    ("change", "instead"),
-    [
-        ("selection.mechanism=e3cs", "exp3.adapted.mechanism=e3cs"),
-        ("fl.K=5", "exp3.adapted.K=5"),
-        ("selection.floor.rho=0.2", "exp3.adapted.rho=0.2"),
-    ],
-)
-def test_a_setting_that_would_be_lost_is_refused(tmp_path: Path, change: str, instead: str) -> None:
-    with pytest.raises(PlanError, match=instead):
-        found(tmp_path, *by_hand(), change)
+# The usual name of each part, with the value that the config has anyway and with another one.
+USUAL = [
+    ("mechanism", "selection.mechanism", "f3ast"),
+    ("mechanism", "selection.mechanism", "rbcs_f"),
+    ("K", "fl.K", 10),
+    ("K", "fl.K", 5),
+    ("rho", "selection.floor.rho", 0.1),
+    ("rho", "selection.floor.rho", 0.0),
+]
+
+
+@pytest.mark.parametrize(("part", "key", "value"), USUAL)
+def test_a_part_given_under_its_usual_name_wins(
+    tmp_path: Path, part: str, key: str, value: object
+) -> None:
+    """Also when it equals the default: Experiment 2 chose something else here."""
+    chosen = {"mechanism": "e3cs", "K": 15, "rho": 0.05}
+    choose(tmp_path, **chosen)
+    jobs = plan_jobs("exp3", tmp_path, [f"{key}={value}"])
+    wanted = chosen | {part: value}
+    _, adapted = split(jobs)
+    assert len(adapted) == 80
+    for job in adapted:
+        found = job.config
+        assert found.selection.mechanism == wanted["mechanism"]
+        assert (found.fl.K, found.selection.floor.rho) == (wanted["K"], wanted["rho"])
+    assert {job.config.fl.K for job in jobs} == {wanted["K"]}
+    assert f"exp3.adapted.{part} = {value} was given by hand" in why_trial(
+        "exp3", [f"{key}={value}"]
+    )
+
+
+def test_all_three_under_their_usual_names_need_no_experiment_2(tmp_path: Path) -> None:
+    usual = ["selection.mechanism=f3ast", "fl.K=10", "selection.floor.rho=0.10"]
+    _, adapted = split(plan_jobs("exp3", tmp_path, usual))
+    assert {job.condition.settings["fl.K"] for job in adapted} == {10}
+    assert {job.config.selection.mechanism for job in adapted} == {"f3ast"}
+
+
+def test_two_values_for_one_part_stop_it(tmp_path: Path) -> None:
+    with pytest.raises(PlanError, match=r"fl\.K = 5 and exp3\.adapted\.K = 10 are two values"):
+        plan_jobs("exp3", tmp_path, [*by_hand(), "fl.K=5"])
+    # The same value twice is no question.
+    assert plan_jobs("exp3", tmp_path, [*by_hand(), "fl.K=10"])
+
+
+def test_the_usual_names_mean_nothing_else_in_experiment_1(tmp_path: Path) -> None:
+    jobs = plan_jobs("exp1", tmp_path, ["fl.K=5"])
+    assert {job.config.exp3.adapted.K for job in jobs} == {None}
 
 
 def test_the_baseline_is_not_compared_with_itself() -> None:
