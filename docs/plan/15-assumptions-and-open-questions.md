@@ -87,9 +87,10 @@ participation, overall BA). Do station-level BA (low-tier mean), time to thresho
 through Wilcoxon in the same Holm family? Default: yes, one family per experiment.
 Changed on Dec 30, 2026: with ten seeds, five metrics in eight scenarios are 40 tests in one family, and then no result can
 be significant (chapter 10, "How many tests ten seeds can carry"). The one family is not open: Ch3 3.5.5 corrects "within
-each experiment". What 3.5.5 leaves open is which metrics are tested. Default now: only the two metrics of the
-outperform rule (Ch3 3.5) are tested in Experiment 3; the other three have their difference and interval. Yash chooses before
-Experiment 3 is run.
+each experiment". What 3.5.5 leaves open is which metrics are tested.
+Answered Dec 31, 2026 (Yash: "Approved"), before the full runs of Experiment 3: only the two metrics of the outperform rule
+(Ch3 3.5) are tested, minimum participation and overall BA. Low-tier mean BA, time to threshold and round duration have their
+difference and interval. Why not all five is in chapter 10, in the same part, and in `docs/thesis-additions/paired-tests.md`.
 
 **Q10. Experiment 1 comparisons.** Default: each intermittent scenario against S0 for the baseline, paired by seed.
 
@@ -165,7 +166,7 @@ not a code question.
 | Timing | medians 1.0, B = parameters x 4; empty round lasts D; no server time (no per-round jitter in the main runs is Yash's decision) | `timing.*` |
 | Floor | ties broken at random; counts are selections | `selection.floor.*` |
 | Tiers | random tier assignment redrawn per seed in the sensitivity run | `tiers.assignment` |
-| Statistics | t-based 95% CI; exact two-sided Wilcoxon, zero differences left out; pairs dropped when one side never reaches tau; which metrics are tested | `stats.*` |
+| Statistics | t-based 95% CI; exact two-sided Wilcoxon, zero differences left out; pairs dropped when one side never reaches tau; which metrics are tested in Experiment 1 (those of Experiment 3 are Yash's choice, Q9) | `stats.*` |
 | Tuning | LSTM sizes 16, 32 and 64 beside the thesis's MLP sizes; a tie goes to the smaller model, then to fewer local epochs, then to the shorter window | `exp.tuning_grid`, `experiments/tuning.py` |
 | Pilot | "still rising" = mean val BA of rounds 141 to 150 exceeds rounds 126 to 135 by more than 0.005; T goes from 150 to 200 to 300 | `exp.pilot_rule` |
 | Experiment 2 | one choice over all three mechanisms; feasible in every seed; ties by lowest participation rate, K, floor, then the order of Ch3 3.2; one step at the edge of the grid, for the winner only; a target that has dropped to 0.05 stays there | `exp2.*`, `experiments/exp2.py` |
@@ -389,6 +390,6 @@ How Yash accepted the rule of check 2 on Dec 27: the longer draw under S3 and th
 - 2026-12-30 Experiment 2, a broken floor. Default used: when the recount of any run finds a round in which the floor broke its rule, the experiment stops with an error and chooses nothing. It is a mistake in the code and no property of a configuration.
 - 2026-12-30 Zero differences in the paired test: Ch3 3.5.5 names the Wilcoxon signed-rank test and not what happens to a seed under which both approaches score the same. Default used: it is left out before ranking, Wilcoxon's own rule and SciPy's default. It costs a pair, so the smallest p that is left goes from 0.00195 to 0.0039.
 - 2026-12-30 Many equal pairs: Ch3 3.5.5 does not say what to report when most seeds give the same value on both sides, as the lowest participation did in a trial of Experiment 3. No significant p is possible then. Default used: with enough seeds the result is "no significant difference", with the number of equal pairs beside it, because the runs could have shown a difference and did not. "Cannot decide" is kept for too few seeds, too many tests or missing values. It is no proof that the two are equal: the interval of the mean difference stands beside it.
-- 2026-12-30 Which measures get a p value (`stats.tested`): Ch3 3.5.5 asks for one correction within each experiment, and 3.5 names two measures for the outperform rule. With ten seeds a family can hold at most 25 tests. Default used: three measures in Experiment 1 (21 tests), the two of the rule in Experiment 3 (16 tests), none in Experiment 2, whose rule compares means. Question for Yash, before Experiment 3 is run: is that the list?
+- 2026-12-30 Which measures get a p value (`stats.tested`): Ch3 3.5.5 asks for one correction within each experiment, and 3.5 names two measures for the outperform rule. With ten seeds a family can hold at most 25 tests. Default used: three measures in Experiment 1 (21 tests), the two of the rule in Experiment 3 (16 tests), none in Experiment 2, whose rule compares means. Settled for Experiment 3 on 2026-12-31: Yash approved the two measures (Q9). The list of Experiment 1 stays an assumption.
 - 2026-12-30 Experiment 1 against S0 (Q10): no comparison is made before all runs of all scenarios are there, because a part of the tests would be corrected less than all of them.
 - 2026-12-30 Added seeds: Ch3 3.4.10 and 3.5.5 plan ten seeds. A report with more counted as a full result, which was harmless while the tables had no p values. Now it is not: someone who adds seeds and looks each time will meet a significant result by luck sooner or later. Default used: only exactly the experiment's own seeds give a result and a tau, in any order; every other list makes a trial. The list comes from the experiment's settings, so the tuning keeps its three.
