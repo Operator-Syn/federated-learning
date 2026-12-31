@@ -20,7 +20,7 @@ from ambagai.experiments.planner import PlanError
 from ambagai.experiments.run_state import RunState
 from ambagai.experiments.runner import plan_jobs, run_experiment
 from ambagai.logging.read_events import Event, read_events
-from ambagai.reporting.catalog import REPORTS, Report
+from ambagai.reporting.catalog import REPORTS, Report, write_report
 from ambagai.reporting.checked import UncheckedRunsError, read_checked_input
 from tests.small_plans import copy_dataset, small_overrides
 
@@ -280,6 +280,9 @@ def test_the_step_past_the_edge_of_the_grid_belongs_to_experiment_2(
     shutil.rmtree(beyond.folder)
     again = check_completeness("exp2", root, changed)
     assert [one.job.name for one in again.not_usable] == [beyond.name]
+    write_report("exp2", tmp_path / "made", read_checked_input("exp2", root, None, changed))
+    table = (tmp_path / "made/trial/tables/T-exp2.md").read_text()
+    assert "the completeness check did not pass" in table
     [summary] = root.glob("runs/exp2/f3ast_S2_K47_rho0_*/seed_0/summary.json")
     change_json(summary, floor_violations=1)
     broken = check_completeness("exp2", root, changed)
@@ -293,6 +296,23 @@ def test_a_report_on_incomplete_runs_carries_the_reason(small: Small) -> None:
     shutil.rmtree(folder_of(root, "S0", 1))
     [reason] = read_checked_input("exp1", root, None, changed).not_passed
     assert "5 of 6 runs are finished" in reason and "ambagai results check exp1" in reason
+
+
+@pytest.mark.parametrize("experiment", ["exp1", "exp3"])
+def test_every_table_of_a_report_says_that_the_check_did_not_pass(
+    small: Small, monkeypatch: pytest.MonkeyPatch, experiment: str
+) -> None:
+    """All runs are there and read the same data. Only the check knows that it is not today's."""
+    root, changed = small
+    with (root / "data/lrd-manifest.json").open("a") as file:
+        file.write("\n")
+    given = [*changed, *BY_HAND] if experiment == "exp3" else changed
+    monkeypatch.chdir(root)
+    command = ["results", "report", "-e", experiment, "--out-dir", "made", *options(given)]
+    result = CliRunner().invoke(app, command)
+    assert result.exit_code == 0, result.output
+    tables = [path.read_text() for path in (root / "made").rglob("T-*.md")]
+    assert tables and all("the completeness check did not pass" in text for text in tables)
 
 
 def last_log(root: Path, experiment: str) -> list[Event]:
