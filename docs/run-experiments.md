@@ -146,10 +146,10 @@ It trains nothing and takes less than a minute for 80 runs. The last lines are t
 | Word | Meaning | What to do |
 |---|---|---|
 | `missing` | The run was not done, or stopped half way | Give the command of step 2 again |
-| `damaged` | A file of the run is gone, cut off or changed. The line names it | The same. The run is done again and the old folder is kept |
+| `damaged` | A file of the run is gone, cut off or changed, or the run is from an older version and lacks a measure. The line names it | The same. The run is done again and the old folder is kept |
 | `incomplete` | A station failed twice and was left out | The same |
 | `outdated` | The run read another build of the prepared data | Put the same dataset folder back and build again, or move those run folders away and give the command of step 2 again |
-| `not comparable` | Runs with the same seed did not meet the same stations, speeds or first model | Draw no conclusion and send the log |
+| `not comparable` | Runs with the same seed did not meet the same stations, speeds or first model, or some runs have other station tiers | Draw no conclusion and send the log |
 | `unusable extra folder` | A run was copied or renamed inside `runs/` | Move that folder out of `runs/exp1` |
 | `left out` | Finished runs with other seeds or settings | Nothing, they can stay |
 
