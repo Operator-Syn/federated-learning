@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from itertools import count
@@ -54,6 +54,21 @@ class RunVerdict:
 
     state: RunState
     reason: str = ""
+
+
+@dataclass(frozen=True)
+class Checked:
+    """A run with where its data is and what its folder holds.
+
+    Attributes:
+        job: the run.
+        data_root: the root it reads its prepared data from.
+        verdict: the state of its folder.
+    """
+
+    job: Job
+    data_root: Path
+    verdict: RunVerdict
 
 
 def read_summary(folder: Path) -> dict[str, Any]:
@@ -109,6 +124,25 @@ def inspect_run(job: Job, data_hashes: Mapping[str, str]) -> RunVerdict:
             RunState.skipped_station, f"{skipped} trainings were skipped after two failed tries"
         )
     return RunVerdict(RunState.finished)
+
+
+def inspect_jobs(
+    jobs: Sequence[Job], roots: Sequence[Path], hashes: Mapping[Path, Mapping[str, str]]
+) -> list[Checked]:
+    """Look at the folder of every run. Nothing is changed.
+
+    Args:
+        jobs: the runs.
+        roots: the root of the prepared data of each.
+        hashes: for every such root the hashes of its data.
+
+    Returns:
+        What was found, in the same order.
+    """
+    return [
+        Checked(job, root, inspect_run(job, hashes[root]))
+        for job, root in zip(jobs, roots, strict=True)
+    ]
 
 
 def set_aside(job: Job, verdict: RunVerdict) -> Path:
