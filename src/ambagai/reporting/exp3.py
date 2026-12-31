@@ -336,6 +336,7 @@ def write(folder: Path, data: ReportInput) -> list[Path]:
     why_trial = [
         *reasons_for_trial(data.own, config, list(data.conditions), groups),
         *find_experiment(EXPERIMENT).why_trial(config),
+        *data.not_passed,
     ]
     scenarios = config.exp3.scenarios
     names = [
