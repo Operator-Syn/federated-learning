@@ -15,39 +15,25 @@ from ambagai.cli import app
 from ambagai.config.loader import load_config
 from ambagai.experiments.completeness import Completeness, check_completeness
 from ambagai.experiments.completeness_text import describe
+from ambagai.experiments.exp1 import REPORTED_MEASURES
 from ambagai.experiments.pairing import require_paired
 from ambagai.experiments.planner import PlanError
 from ambagai.experiments.run_state import RunState
 from ambagai.experiments.runner import plan_jobs, run_experiment
 from ambagai.logging.read_events import Event, read_events
-from ambagai.reporting.catalog import REPORTS, Report, write_report
+from ambagai.logging.summary import METRIC_FIELDS
+from ambagai.reporting.catalog import REPORTS, Report, read_input, write_report
 from ambagai.reporting.checked import UncheckedRunsError, read_checked_input
-from tests.small_plans import copy_dataset, small_overrides
+from ambagai.reporting.run_groups import GroupError
+from tests.small_plans import BY_HAND, QUICK, copy_dataset, play, small_overrides
 
-QUICK = (
-    "timing.median_bandwidth=79.1",
-    "exp.seeds=[0, 1]",
-    "exp3.scenarios=[S0, S2, 'S4@0.1']",
-    "model.mlp.hidden=[4, 4]",
-)
-BY_HAND = ("exp3.adapted.mechanism=f3ast", "exp3.adapted.K=10", "exp3.adapted.rho=0.1")
 Small = tuple[Path, list[str]]
 
 
-@pytest.fixture(scope="module")
-def played(small_dataset: Path, tmp_path_factory: pytest.TempPathFactory) -> Small:
-    """Small Experiments 1 and 3, run once: the project root and the ``--set`` values."""
-    root = copy_dataset(small_dataset, tmp_path_factory.mktemp("check") / "project")
-    changed = small_overrides(small_dataset, *QUICK)
-    run_experiment("exp1", root, changed, workers=2)
-    run_experiment("exp3", root, [*changed, *BY_HAND], workers=2)
-    return root, changed
-
-
 @pytest.fixture
-def small(played: Small, tmp_path: Path) -> Small:
-    """A copy of both that a test may break."""
-    return copy_dataset(played[0], tmp_path / "project"), played[1]
+def small(small_experiments: Small, tmp_path: Path) -> Small:
+    """A copy of the small experiments that a test may break."""
+    return copy_dataset(small_experiments[0], tmp_path / "project"), small_experiments[1]
 
 
 def folder_of(root: Path, scenario: str, seed: int = 0, experiment: str = "exp1") -> Path:
@@ -72,24 +58,26 @@ def options(overrides: list[str]) -> list[str]:
 
 
 # ------------------------------------------------------------------------------- a complete set
-def test_a_complete_small_set_passes_as_a_small_version_only(played: Small) -> None:
-    result = check_completeness("exp1", *played)
+def test_a_complete_small_set_passes_as_a_small_version_only(small_experiments: Small) -> None:
+    result = check_completeness("exp1", *small_experiments)
     text = "\n".join(describe(result))
     assert result.passed and len(result.finished) == 6 and result.pairing.n_compared == 6
     assert "passed as a small version only" in text and "the full set is complete" not in text
     assert any(reason.startswith("exp.seeds is [0, 1],") for reason in result.why_small)
 
 
-def test_experiment_3_counts_the_baseline_of_experiment_1(played: Small) -> None:
-    root, changed = played
+def test_experiment_3_counts_the_baseline_of_experiment_1(small_experiments: Small) -> None:
+    root, changed = small_experiments
     result = check_completeness("exp3", root, [*changed, *BY_HAND])
     assert result.passed and len(result.finished) == 12
     assert [job.experiment for job in result.finished].count("exp1") == 6
 
 
-def test_the_full_set_is_looked_for_without_the_settings_of_the_small_one(played: Small) -> None:
+def test_the_full_set_is_looked_for_without_the_settings_of_the_small_one(
+    small_experiments: Small,
+) -> None:
     """The made-up runs have other settings, so not one of the 80 is there."""
-    root, changed = played
+    root, changed = small_experiments
     data_only = [one for one in changed if one.startswith(("data.", "features."))]
     result = check_completeness("exp1", root, [*data_only, QUICK[0]])
     assert not result.passed and result.counts == {RunState.missing: 80}
@@ -97,12 +85,14 @@ def test_the_full_set_is_looked_for_without_the_settings_of_the_small_one(played
     assert "  missing: every condition: seeds 0, 1, 2, 3, 4, 5, 6, 7, 8 and 9" in describe(result)
 
 
-def test_the_settings_can_come_from_a_file(played: Small, tmp_path: Path) -> None:
-    root, changed = played
+def test_the_settings_can_come_from_a_file(small_experiments: Small, tmp_path: Path) -> None:
+    root, changed = small_experiments
     file = tmp_path / "small.yaml"
     file.write_text("exp:\n  seeds: [0, 1]\n")
     rest = [one for one in changed if not one.startswith("exp.seeds")]
-    assert check_completeness("exp1", root, rest, file).passed
+    result = check_completeness("exp1", root, rest, file)
+    assert result.passed
+    assert any(reason.startswith("exp.seeds is [0, 1],") for reason in result.why_small)
 
 
 @pytest.mark.parametrize("name", ["exp1", "exp2", "exp3"])
@@ -143,6 +133,28 @@ def test_a_damaged_run_is_named_with_its_file(small: Small) -> None:
     (folder_of(root, "S2") / "station_rounds.parquet").write_bytes(b"cut off")
     [(state, reason)] = states(check_completeness("exp1", root, changed)).values()
     assert state is RunState.damaged and reason.startswith("station_rounds.parquet")
+
+
+def test_a_run_without_a_measure_that_the_tables_need_is_damaged(small: Small) -> None:
+    """Such a run comes from an older version. No table may stop halfway at it."""
+    root, changed = small
+    summary = folder_of(root, "S2", 0) / "summary.json"
+    fields = json.loads(summary.read_text())
+    del fields["station_test_ba"]
+    summary.write_text(json.dumps(fields | {"min_u": None}))
+    result = check_completeness("exp1", root, changed)
+    reason = "summary.json: it has no value for min_u, station_test_ba"
+    assert states(result) == {"S2, seed 0": (RunState.damaged, reason)}
+
+
+def test_an_empty_run_folder_is_a_missing_run_for_the_report_too(small: Small) -> None:
+    root, changed = small
+    folder = folder_of(root, "S2", 0)
+    shutil.rmtree(folder)
+    folder.mkdir()
+    result = check_completeness("exp1", root, changed)
+    assert states(result) == {"S2, seed 0": (RunState.missing, "")}
+    assert len(read_checked_input("exp1", root, None, changed).runs) == 5
 
 
 def test_a_run_without_a_station_does_not_count(small: Small) -> None:
@@ -203,11 +215,31 @@ def test_a_run_that_met_other_conditions_is_named(
     result = check_completeness("exp1", root, changed)
     [mismatch] = result.pairing.mismatches
     assert not result.passed and not result.not_usable
-    assert mismatch.text == f"seed 1: {named} in S2 than in S0, S4@0.1"
+    assert mismatch.text == f"seed 1: {named} in S2 than in S0; S4@0.1"
     with pytest.raises(PlanError, match="did not meet the same conditions"):
         require_paired(result.finished)
     with pytest.raises(UncheckedRunsError, match=named):
         read_checked_input("exp1", root, None, changed)
+
+
+def test_other_tiers_than_under_the_other_seeds_are_named(
+    small: Small, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No seed decides the tiers, and a figure colours each station by its one tier."""
+    root, changed = small
+    path = folder_of(root, "S2", 1) / "tiers.json"
+    stations = json.loads(path.read_text())["stations"]
+    stations[0]["tier"] = "low" if stations[0]["tier"] != "low" else "high"
+    change_json(path, stations=stations)
+    [mismatch] = check_completeness("exp1", root, changed).pairing.mismatches
+    assert mismatch.text == "other station tiers in S2, seed 1 than in the other 5 runs"
+    monkeypatch.chdir(root)
+    command = ["results", "report", "-e", "exp1", "--out-dir", "made", *options(changed)]
+    assert "station tiers" in CliRunner().invoke(app, command).output
+    # Without the check the report stops too, and before its first table.
+    with pytest.raises(GroupError, match="change their tier"):
+        write_report("exp1", root / "made", read_input("exp1", root, None, changed))
+    assert not list((root / "made").rglob("T-*"))
 
 
 def test_an_experiment_concludes_nothing_from_such_runs(small: Small) -> None:
@@ -240,8 +272,8 @@ def test_other_stations_online_are_noticed_between_the_approaches(
 
 
 # -------------------------------------------------------------------------------- beside the plan
-def test_runs_of_another_seed_are_left_out_and_stop_nothing(played: Small) -> None:
-    root, changed = played
+def test_runs_of_another_seed_are_left_out_and_stop_nothing(small_experiments: Small) -> None:
+    root, changed = small_experiments
     one_seed = [*(one for one in changed if not one.startswith("exp.seeds")), "exp.seeds=[0]"]
     result = check_completeness("exp1", root, one_seed)
     assert result.passed and len(result.extra.left_out) == 3
@@ -273,7 +305,7 @@ def test_the_step_past_the_edge_of_the_grid_belongs_to_experiment_2(
     """The plan names one configuration. Its result asks for more, and so does the check."""
     root = copy_dataset(small_dataset, tmp_path / "project")
     changed = small_overrides(small_dataset, *EXP2)
-    run_experiment("exp2", root, changed, workers=2)
+    play("exp2", root, changed)
     result = check_completeness("exp2", root, changed)
     assert result.passed and len(result.checked) > 1
     beyond = result.checked[-1].job
@@ -302,8 +334,15 @@ def test_a_report_on_incomplete_runs_carries_the_reason(small: Small) -> None:
 def test_every_table_of_a_report_says_that_the_check_did_not_pass(
     small: Small, monkeypatch: pytest.MonkeyPatch, experiment: str
 ) -> None:
-    """All runs are there and read the same data. Only the check knows that it is not today's."""
+    """All runs are there and read the same data. Only the check knows that it is not today's.
+
+    The runs lack every measure that the experiment does not name as needed, so this also shows
+    that a report reads no other one.
+    """
     root, changed = small
+    kept = {"overall_val_ba_final", "floor_slot_share", "n_below_rho", *REPORTED_MEASURES}
+    for summary in root.glob("runs/*/*/seed_*/summary.json"):
+        change_json(summary, **dict.fromkeys(set(METRIC_FIELDS) - kept))
     with (root / "data/lrd-manifest.json").open("a") as file:
         file.write("\n")
     given = [*changed, *BY_HAND] if experiment == "exp3" else changed
@@ -313,6 +352,17 @@ def test_every_table_of_a_report_says_that_the_check_did_not_pass(
     assert result.exit_code == 0, result.output
     tables = [path.read_text() for path in (root / "made").rglob("T-*.md")]
     assert tables and all("the completeness check did not pass" in text for text in tables)
+
+
+def test_damaged_runs_stop_a_report(small: Small, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No table reads the final model, so only the check can notice that it is gone."""
+    root, changed = small
+    (folder_of(root, "S2", 0) / "final_model.pt").unlink()
+    monkeypatch.chdir(root)
+    command = ["results", "report", "-e", "exp1", "--out-dir", "made", *options(changed)]
+    result = CliRunner().invoke(app, command)
+    assert result.exit_code != 0 and "S2, seed 0 is damaged" in result.output
+    assert not list((root / "made").rglob("T-*"))
 
 
 def last_log(root: Path, experiment: str) -> list[Event]:
@@ -332,6 +382,8 @@ def test_the_command_says_what_the_log_says(small: Small, monkeypatch: pytest.Mo
     (folder_of(root, "S2") / "timing.json").unlink()
     failed = CliRunner().invoke(app, ["results", "check", "exp1", *options(changed)])
     assert failed.exit_code == 4 and "timing.json" in failed.output
+    [said] = [e for e in last_log(root, "exp1") if e["event"] == "completeness_checked"]
+    assert said["message"].startswith("the completeness check did not pass: exp1: 5 of 6")
     events = {event["event"]: event["data"] for event in last_log(root, "exp1")}
     assert events["completeness_checked"]["states"] == {"damaged": 1, "finished": 5}
     [run] = events["runs_not_usable"]["runs"]
