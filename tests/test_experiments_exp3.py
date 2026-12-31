@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from ambagai.config.loader import ConfigError, load_config
 from ambagai.config.schema import settings_hash
 from ambagai.experiments.adapted_setup import AdaptedSetup, choice_for, setup_of
-from ambagai.experiments.exp2.choice import follow_edge
-from ambagai.experiments.exp2.choice_file import CHOICE_FILE, make_choice, write_choice
+from ambagai.experiments.exp2.choice_file import CHOICE_FILE
+from ambagai.experiments.exp2.grid import Cell
 from ambagai.experiments.planner import Job, PlanError
 from ambagai.experiments.runner import plan_jobs, run_experiment, why_trial
 from ambagai.logging.read_events import read_events
-from tests.exp2_outcomes import outcome
+from tests.exp2_outcomes import write_full_choice
 from tests.small_plans import copy_dataset, small_overrides
 
 METHODS = ("f3ast", "rbcs_f", "e3cs")
@@ -35,17 +37,9 @@ def choose(
     lowest: float = 0.2,
     why_trial: tuple[str, ...] = (),
 ) -> Path:
-    """Let Experiment 2 choose between its winner here and a worse configuration, and write that."""
-    rule = load_config("exp2").exp2.model_copy(update={"max_extensions": 0})
-    reached = (lowest, lowest)
-    outcomes = [
-        outcome(mechanism, k, rho, val=(0.75, 0.75), lowest=reached),
-        outcome("f3ast", 5, 0.0, val=(0.60, 0.60), lowest=reached),
-    ]
-    state = follow_edge(outcomes, [one.cell for one in outcomes], rule)
-    path = root / "results" / CHOICE_FILE
-    write_choice(path, make_choice(state, rule, why_trial))
-    return path
+    """Write the choice of a full Experiment 2 that this configuration won."""
+    path, winner = root / "results" / CHOICE_FILE, Cell(mechanism, k, rho)
+    return write_full_choice(path, {winner: 0.75}, lowest, why_trial=why_trial)
 
 
 def found(root: Path, *overrides: str) -> AdaptedSetup:
@@ -91,6 +85,20 @@ def test_a_choice_without_a_winner_is_not_taken(tmp_path: Path) -> None:
 def test_the_choice_of_a_trial_is_not_taken(tmp_path: Path) -> None:
     choose(tmp_path, "e3cs", 15, 0.05, why_trial=("two seeds",))
     with pytest.raises(PlanError, match=r"only a trial \(two seeds\)"):
+        found(tmp_path)
+
+
+def test_a_trial_that_lost_its_mark_is_not_taken(tmp_path: Path) -> None:
+    """Two seeds of the full grid, with the mark removed by hand: the seeds still tell."""
+    path = choose(tmp_path, "e3cs", 15, 0.05, why_trial=("two seeds",))
+    data = json.loads(path.read_text())
+    records = [data["chosen"], *data["configurations"], *data["best_of_each_mechanism"].values()]
+    for record in records:
+        for name in ("seeds", "val_ba", "lowest_u", "floor_slot_share"):
+            record[name] = record[name][:2]
+        record["mean_val_ba"] = float(np.mean(record["val_ba"]))
+    path.write_text(json.dumps(data | {"trial": False, "why_trial": []}))
+    with pytest.raises(PlanError, match="do not have the 10 planned seeds.*give what is missing"):
         found(tmp_path)
 
 

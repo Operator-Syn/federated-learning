@@ -409,8 +409,8 @@ def test_the_command_from_runs_to_files(
 
 def test_an_experiment_without_a_report_is_named() -> None:
     """Exit status 2, as for every wrong option."""
-    result = CliRunner().invoke(app, ["results", "report", "-e", "exp2"])
-    assert result.exit_code == 2 and "valid options: exp1" in result.output
+    result = CliRunner().invoke(app, ["results", "report", "-e", "exp3"])
+    assert result.exit_code == 2 and "valid options: exp1, exp2" in result.output
 
 
 def test_the_scenarios_are_the_eight_of_the_experiment() -> None:

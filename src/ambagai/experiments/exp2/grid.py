@@ -55,6 +55,18 @@ class Cell:
         return Condition(self.label, self.settings)
 
 
+def cell_of(config: ResolvedConfig) -> Cell:
+    """Say which configuration a run belongs to.
+
+    Args:
+        config: the settings of the run itself.
+
+    Returns:
+        Its cell.
+    """
+    return Cell(config.selection.mechanism, config.fl.K, config.selection.floor.rho)
+
+
 def is_possible(k: int, rho: float) -> bool:
     """Whether all stations can be kept at a floor: 47 x rho may not be more than K.
 

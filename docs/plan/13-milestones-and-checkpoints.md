@@ -49,8 +49,10 @@ Added on December 27, 2026 (Yash). The cloud computer runs small versions only; 
 | Full set | Runs | Issue | Small version | What waits for it |
 |---|---|---|---|---|
 | Experiment 1: baseline, 8 scenarios, 10 seeds | 80 | #97 | 16 runs (seeds 0 and 1), Dec 27, 2026 | `results/tau.json`, so every time to threshold in Experiment 3 and in the sensitivity runs that repeat it (`surge13` and `surge20` make a tau of their own); the Experiment 1 numbers of the thesis; the baseline of Experiment 3, when Experiment 2 picks K = 10 |
+| Experiment 2: 39 configurations, 10 seeds, and perhaps some more past the edge of the grid | 390 | #98, #92 | 78 runs (seeds 0 and 1) and 10 past the edge, Dec 30, 2026 | `results/exp2_choice.json`, so the mechanism, K and floor of Experiment 3; the Experiment 2 numbers of the thesis |
 
-Experiment 2 can start without tau: it chooses by participation and validation balanced accuracy. Each milestone that passes
+On the cloud computer, with 4 cores and three runs at a time, a run took 69 seconds on average, so the 390 are about two and a half
+hours there. Experiment 2 can start without tau: it chooses by participation and validation balanced accuracy. Each milestone that passes
 on a small version adds its line here, and the line goes when the full set is checked and in `results/`.
 
 ## M0 Scaffold

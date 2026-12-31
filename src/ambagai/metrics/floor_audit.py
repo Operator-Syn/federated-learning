@@ -180,6 +180,21 @@ def audit_floor(
     return rounds
 
 
+def count_waits(rounds: Sequence[FloorRound]) -> int:
+    """Count the rounds in which an online station behind the floor was not selected.
+
+    With a floor that works, this happens only when more than K stations are behind, and it is no
+    mistake then (Ch3 3.5 asks for the number in Experiment 2).
+
+    Args:
+        rounds: the audited rounds.
+
+    Returns:
+        The number of rounds.
+    """
+    return sum(bool(one.waiting) for one in rounds)
+
+
 def count_violations(rounds: Sequence[FloorRound]) -> int:
     """Count the rounds in which the floor broke its rule, in either way.
 

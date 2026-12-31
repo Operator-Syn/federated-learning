@@ -1,6 +1,6 @@
 # Running an experiment on your own computer
 
-From `git pull` to the finished tables, with Experiment 1 as the example. Written for Linux; the package line in step 1
+From `git pull` to the finished tables, with Experiment 1 as the example and [Experiment 2](#experiment-2) after it. Written for Linux; the package line in step 1
 is for Garuda and other Arch systems. The experiments use the Flower engine, which has no Windows version for
 Python 3.13, so on Windows run them inside WSL.
 
@@ -178,6 +178,41 @@ from their records whether an online station behind the floor was ever left out.
 Check 4 compares the three selection mechanisms with their papers on made-up stations, needs no data and takes about 40
 seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
 
+## Experiment 2
+
+It works like Experiment 1, with 390 runs: 13 combinations of K and the participation floor for each of the three mechanisms,
+ten seeds each. It needs nothing from Experiment 1. Read steps 1 to 7 above first; only the differences are here.
+
+```bash
+git switch main && git pull && uv sync --locked --extra dev
+uv run ambagai data build
+uv run ambagai exp exp2 --dry-run
+systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp2
+uv run ambagai results report --experiment exp2
+```
+
+- **The plan.** The dry run ends with `39 conditions, 390 runs, 0 of them done`.
+- **The time.** On the cloud computer with 4 cores, three runs at a time took a little over a minute together. All 390 are then
+  about two and a half hours there, and up to 20 minutes more if some are added at the end. Your laptop can be faster or slower.
+- **It comes in stages,** and the count on the screen starts again with each: first 30 runs, then 360, then perhaps some more.
+  More are added when the best combination lies on the edge of the ones that were tried. You need to do nothing for that.
+- **It chooses by itself.** The last lines name the combination for Experiment 3 and the best of each mechanism, and
+  `results/exp2_choice.json` holds it. The rule was fixed before the runs ([chapter 11](plan/11-experiments.md#how-the-configuration-is-chosen)
+  of the plan). Don't change that file: Experiment 3 checks it and refuses one that was changed.
+- **You can look earlier.** The last command also works while runs are missing. The files are then in `results/exp2/trial/`,
+  marked as a trial, and name no winner. Don't change the seeds or the settings because of what they show.
+- **When no combination is good enough,** the last lines say so and nothing is chosen. Send the log then.
+
+What to send back is as in step 7, with the other name. The runs take about 300 MB on the disk and the packed file about 120 MB.
+That is too much for the chat, so put it in the Drive folder with the dataset.
+
+```bash
+git switch -c exp2-results
+git ls-files --others --modified --exclude-standard results/exp2_choice.json results/exp2 | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of Experiment 2" -- "$0"' FILE
+git push -u origin exp2-results
+uv run python -m zipfile -c ~/exp2-runs.zip runs/exp2
+```
+
 ## The other experiments
 
-`exp1` is the first that is ready. The later ones will use the same commands with their own names.
+`exp1` and `exp2` are ready. The later ones will use the same commands with their own names.

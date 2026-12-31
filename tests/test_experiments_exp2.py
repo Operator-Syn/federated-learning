@@ -10,6 +10,7 @@ from typer.testing import CliRunner
 
 from ambagai.cli import app
 from ambagai.experiments.exp2.choice_file import ChoiceFileError, read_choice
+from ambagai.experiments.planner import PlanError
 from ambagai.experiments.runner import run_experiment
 from ambagai.logging.read_events import Event, read_events
 from tests.small_plans import copy_dataset, small_overrides
@@ -97,6 +98,32 @@ def test_a_trial_leaves_nothing_for_experiment_3(
     assert json.loads(path.read_text())["trial"] is True
     with pytest.raises(ChoiceFileError, match="only a trial"):
         read_choice(path)
+
+
+def test_the_choice_names_an_engine_that_is_not_the_usual_one(
+    played: tuple[Path, list[str], list[Event]],
+) -> None:
+    """The engine is part of a run's hash, so without its name a full set could not be read."""
+    root, _, _ = played
+    stored = json.loads((root / "results/exp2/trial/exp2_choice.json").read_text())
+    assert stored["without_effect"] == {"engine.name": "native"}
+
+
+def test_a_broken_floor_stops_the_experiment(
+    played: tuple[Path, list[str], list[Event]], tmp_path: Path
+) -> None:
+    """One bad round in one finished run is enough: nothing is chosen, and the log says where."""
+    root = copy_dataset(played[0], tmp_path / "project")
+    choice = root / "results/exp2/trial/exp2_choice.json"
+    choice.unlink()
+    [summary] = root.glob("runs/exp2/rbcs_f_S2_K47_rho0.05_*/seed_0/summary.json")
+    summary.write_text(json.dumps(json.loads(summary.read_text()) | {"floor_violations": 1}))
+    with pytest.raises(PlanError, match=r"in RBCS-F, K 47, floor 0.05. That is a mistake"):
+        run_experiment("exp2", root, played[1], workers=3)
+    assert not choice.exists()
+    log = max((root / "runs/exp2/logs").iterdir()) / "events.jsonl"
+    events = read_events(log)
+    assert len(data_of(events, "floor_broken")) == 1 and not data_of(events, "configuration_chosen")
 
 
 def test_the_same_command_again_runs_nothing(played: tuple[Path, list[str], list[Event]]) -> None:
