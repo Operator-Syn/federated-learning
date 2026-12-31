@@ -15,7 +15,6 @@ from typer.testing import CliRunner
 
 from ambagai.cli import app
 from ambagai.experiments.adapted_setup import AdaptedSetup
-from ambagai.experiments.runner import run_experiment
 from ambagai.metrics.tau_file import make_tau, write_tau
 from ambagai.reporting.catalog import ReportInput
 from ambagai.reporting.exp3 import write
@@ -25,7 +24,7 @@ from ambagai.reporting.run_pairs import PairedGroup, pair_groups
 from ambagai.reporting.sweep_figures import draw_sweep, draw_times
 from ambagai.reporting.tau_times import find_tau_times, reference_config
 from tests.made_up_pairs import SETUP, Fate, report_input
-from tests.small_plans import copy_dataset, small_overrides
+from tests.small_plans import copy_dataset, play, small_overrides
 
 TABLES = ("T-exp3", "T-exp3-measures", "T-exp3-tiers", "T-exp3-verdict")
 FIGURES = ("F-1", "F-2", "F-3", "F-5", "F-6")
@@ -343,8 +342,8 @@ def test_one_command_from_the_plan_to_the_report(
         for part, value in zip(BY_HAND, ("e3cs", 10, 0.1), strict=True)
     ]
     settings = small_overrides(small_dataset, *quick)
-    run_experiment("exp1", root, settings, workers=2)
-    conclusion, _ = run_experiment("exp3", root, [*settings, *given], workers=2)
+    play("exp1", root, settings)
+    conclusion, _ = play("exp3", root, [*settings, *given])
     folder = root / "results/exp3/trial/e3cs_K10_rho0.1"
     assert {path.parent for path in conclusion.files} == {folder / "tables", folder / "figures"}
     assert conclusion.lines == ["8 runs are finished, 4 of them from Experiment 1"]
