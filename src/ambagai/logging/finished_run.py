@@ -223,9 +223,9 @@ def _check_place(run: FinishedRun) -> None:
 
 
 def _seed_of(folder: Path) -> int | None:
-    """Return k for a folder named ``seed_<k>``, otherwise None."""
+    """Return k for a folder named ``seed_<k>`` with something in it, otherwise None."""
     match = _SEED_FOLDER.fullmatch(folder.name)
-    return int(match[1]) if match and folder.is_dir() else None
+    return int(match[1]) if match and folder.is_dir() and any(folder.iterdir()) else None
 
 
 def run_folders(experiment_dir: Path) -> list[Path]:
