@@ -105,11 +105,12 @@ def _chosen_parts(root: Path, needed: Sequence[str]) -> dict[str, object]:
     Raises:
         PlanError: when there is no usable choice. The message names both ways to go on.
     """
+    path = root / _RESULTS / CHOICE_FILE
     try:
-        chosen = read_choice(root / _RESULTS / CHOICE_FILE)
+        chosen = read_choice(path)
     except ChoiceFileError as error:
-        # The path from the repository root says enough on every computer.
-        why = str(error).replace(f"{root}/", "")
+        # The path from the repository root says enough, and reads the same on every system.
+        why = str(error).replace(str(path), f"{_RESULTS}/{CHOICE_FILE}")
         raise PlanError(
             f"Experiment 3 takes the {', '.join(needed)} from Experiment 2. {why}. "
             f"Without it, {_way_out(needed)}"
