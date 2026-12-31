@@ -37,6 +37,8 @@ class ReportInput:
         from_before: the settings that an earlier experiment decided, dotted key to value. They are
             in ``conditions`` and not in ``config``.
         results: the folder for all results, where files that several experiments read lie.
+        not_passed: why the completeness check did not pass, which keeps the numbers from being
+            results; empty when it did (:mod:`ambagai.reporting.checked`).
     """
 
     own: ResolvedConfig
@@ -45,6 +47,7 @@ class ReportInput:
     runs: Sequence[FinishedRun]
     from_before: Mapping[str, object] = field(default_factory=dict)
     results: Path = Path("results")
+    not_passed: Sequence[str] = ()
 
 
 @dataclass(frozen=True)
