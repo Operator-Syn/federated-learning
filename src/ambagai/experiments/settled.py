@@ -7,7 +7,7 @@ always speak of the same runs.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ambagai.config.loader import load_config
@@ -72,9 +72,11 @@ def list_settled_jobs(settled: Settled, conditions: Sequence[Condition]) -> list
         conditions: what is tried.
 
     Returns:
-        The jobs, seed by seed.
+        The jobs, seed by seed, each with the measures that this experiment needs from it.
     """
-    seeds = find_experiment(settled.name).seeds(settled.config)
-    return list_jobs(
+    experiment = find_experiment(settled.name)
+    seeds = experiment.seeds(settled.config)
+    jobs = list_jobs(
         settled.name, conditions, seeds, settled.root, settled.overrides, settled.config_file
     )
+    return [replace(job, measures=experiment.needed_measures(job.config)) for job in jobs]
