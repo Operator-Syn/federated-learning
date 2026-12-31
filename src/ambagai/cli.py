@@ -2,16 +2,17 @@
 
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
-``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5) and ``exp`` for
-exp2 and exp3 (M6) do real work. Every other command exists so that the interface is fixed and
-discoverable: it validates its config options (when it takes any), then exits with status 1 and a
-message naming the milestone that implements it. A stub never exits 0.
+``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5), and ``exp`` and
+``results report`` for exp2 and exp3, ``results check`` and ``results collect`` (M6) do real work.
+Every other command exists so that the interface is fixed and discoverable: it validates its config
+options (when it takes any), then exits with status 1 and a message naming the milestone that
+implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
-3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
-cannot use), 4 a validation check that ran to its end and did not pass, 5 an experiment that is not
-finished (the same command goes on where it stopped), 130 stopped with Ctrl+C, 143 stopped by the
-computer (:mod:`ambagai.stop_signal`).
+3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data or runs
+that cannot be used), 4 a check that ran to its end and did not pass (``validate`` and
+``results check``), 5 an experiment that is not finished (the same command goes on where it
+stopped), 130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -42,6 +43,7 @@ from ambagai.stop_signal import stops_in_good_order
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
+    from ambagai.experiments.completeness import Completeness
     from ambagai.experiments.planner import Job
     from ambagai.experiments.validation import CheckResult
     from ambagai.logging.summary import RunSummary
@@ -662,49 +664,136 @@ def _echo_plan(jobs: Sequence[Job]) -> None:
     typer.echo(f"{len(by_condition)} conditions, {len(jobs)} runs, {done} of them done")
 
 
-@results_app.command("check", help="Check that the expected runs are complete and consistent (M4).")
-def results_check(
-    experiment: ExperimentOption = None,
-    runs_dir: Annotated[Path | None, typer.Option(help="Folder with run outputs.")] = None,
-) -> None:
-    """Check that the expected runs are complete and consistent (M4).
+ExperimentArgument = Annotated[str, typer.Argument(help="Experiment name, e.g. exp1.")]
 
-    A stub until M4: it exits with status 1.
+
+def _check_runs(experiment: str, config: Path | None, overrides: Sequence[str]) -> Completeness:
+    """Run the completeness check inside a command's log, and print what it found.
 
     Args:
-        experiment: experiment name (``--experiment``).
-        runs_dir: folder with run outputs (``--runs-dir``).
+        experiment: experiment name.
+        config: extra YAML overlay.
+        overrides: ``key=value`` overrides.
+
+    Returns:
+        What it found.
+    """
+    from ambagai.experiments.completeness import check_completeness
+    from ambagai.experiments.completeness_events import log_completeness
+    from ambagai.experiments.completeness_text import describe
+
+    result = check_completeness(experiment, Path.cwd(), overrides, config)
+    log_completeness(result)
+    for line in describe(result):
+        typer.echo(line)
+    return result
+
+
+def _known_experiment(experiment: str) -> None:
+    """End the command when there is no experiment with this name.
+
+    Args:
+        experiment: experiment name.
 
     Raises:
-        typer.Exit: always, with ``EXIT_NOT_IMPLEMENTED``.
+        typer.Exit: with ``EXIT_USAGE``.
     """
-    _not_implemented("results check", "M4")
+    from ambagai.config.registry import UnknownOptionError
+    from ambagai.experiments.catalog import EXPERIMENTS
+
+    try:
+        EXPERIMENTS.validate(experiment)
+    except UnknownOptionError as error:
+        _fail(str(error), EXIT_USAGE)
 
 
 @results_app.command(
-    "collect", help="Aggregate run outputs into result tables with the named collectors (M4 to M6)."
+    "check", help="Check that every run of an experiment is there, whole and comparable (M6)."
 )
-def results_collect(
-    collectors: Annotated[
-        list[str] | None,
-        typer.Argument(help="Collector names, e.g. participation balanced_accuracy duration."),
-    ] = None,
-    experiment: ExperimentOption = None,
-    runs_dir: Annotated[Path | None, typer.Option(help="Folder with run outputs.")] = None,
+def results_check(
+    experiment: ExperimentArgument,
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    verbose: VerboseOption = False,
 ) -> None:
-    """Aggregate run outputs into result tables with the named collectors (M4 to M6).
+    """Check that every run of an experiment is there, whole and comparable (M6).
 
-    A stub until M4: it exits with status 1.
+    Trains nothing and changes no run. Settings that were changed for the runs have to be given here
+    too. A set with other settings than the experiment's own can pass only as a small version.
 
     Args:
-        collectors: collector names, for example ``participation``.
-        experiment: experiment name (``--experiment``).
-        runs_dir: folder with run outputs (``--runs-dir``).
+        experiment: experiment name.
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        verbose: also show the log on the screen (``--verbose``).
 
     Raises:
-        typer.Exit: always, with ``EXIT_NOT_IMPLEMENTED``.
+        typer.Exit: with ``EXIT_USAGE`` on a config error or an unknown experiment, ``EXIT_DATA``
+            when the plan itself cannot be made, or ``EXIT_CHECK_FAILED`` when the check does not
+            pass.
     """
-    _not_implemented("results collect", "M4")
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.experiments.planner import PlanError
+    from ambagai.training.prepared import PreparedDataError
+
+    _known_experiment(experiment)
+    resolved = _resolve(experiment, config, set_)
+    output = Path.cwd() / "results" / experiment
+    options = {"experiment": experiment, "config": config, "set": set_}
+    errors = (PlanError, PreparedDataError)
+    with _logged(output, "results-check", resolved, options, errors, verbose):
+        result = _check_runs(experiment, config, set_ or [])
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
+@results_app.command(
+    "collect", help="Gather the runs of an experiment into one table, one row per run (M6)."
+)
+def results_collect(
+    experiment: ExperimentArgument,
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    out_dir: Annotated[
+        Path | None,
+        typer.Option(help="Where the table goes. Default: results/<experiment>."),
+    ] = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Gather the runs of an experiment into one table, one row per run (M6).
+
+    Writes ``runs.parquet`` from the runs that are there. The ones that are missing or damaged are
+    named, and the table then goes into the folder ``trial``.
+
+    Args:
+        experiment: experiment name.
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        out_dir: where the table goes (``--out-dir``).
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error or an unknown experiment, or ``EXIT_DATA``
+            when the plan itself cannot be made or no run can be read.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.experiments.planner import PlanError
+    from ambagai.logging.finished_run import FinishedRunError
+    from ambagai.reporting.run_table import write_run_table
+    from ambagai.training.prepared import PreparedDataError
+
+    _known_experiment(experiment)
+    resolved = _resolve(experiment, config, set_)
+    output = out_dir or Path.cwd() / "results" / experiment
+    options = {"experiment": experiment, "config": config, "set": set_, "out_dir": out_dir}
+    errors = (PlanError, PreparedDataError, FinishedRunError)
+    with _logged(output, "results-collect", resolved, options, errors, verbose):
+        result = _check_runs(experiment, config, set_ or [])
+        table = write_run_table(output, result)
+        if table:
+            typer.echo(f"wrote {table.path}: {table.rows} of {len(result.checked)} planned runs")
+    if table is None:
+        _fail("no run can be read, so no table was written", EXIT_DATA)
 
 
 @results_app.command(
@@ -724,9 +813,11 @@ def results_report(
 ) -> None:
     """Write the tables and figures of an experiment from its finished runs (M4).
 
-    Trains nothing. Settings that were changed for the runs with ``--set`` have to be given here
-    too, because only runs with exactly these settings are used. Numbers that are not results yet
-    go into a folder ``trial`` and are marked.
+    Trains nothing. The completeness check looks at the runs first: damaged runs and runs that
+    cannot be compared stop the report, and with missing ones it is a trial. Settings that were
+    changed for the runs with ``--set`` have to be given here too, because only runs with exactly
+    these settings are used. Numbers that are not results yet go into a folder ``trial`` and are
+    marked.
 
     Args:
         experiment: experiment name (``--experiment``).
@@ -743,9 +834,11 @@ def results_report(
     from ambagai.config.registry import UnknownOptionError
     from ambagai.experiments.planner import PlanError
     from ambagai.logging.finished_run import FinishedRunError
-    from ambagai.reporting.catalog import REPORTS, read_input, write_report
+    from ambagai.reporting.catalog import REPORTS, write_report
+    from ambagai.reporting.checked import UncheckedRunsError, read_checked_input
     from ambagai.reporting.run_groups import GroupError
     from ambagai.stats.pairs import PairError
+    from ambagai.training.prepared import PreparedDataError
 
     try:
         REPORTS.validate(experiment)
@@ -755,9 +848,16 @@ def results_report(
     output = out_dir or Path.cwd() / "results" / experiment
     options = {"experiment": experiment, "config": config, "set": set_, "out_dir": out_dir}
     # A plan error here means that an earlier experiment has not decided a setting yet.
-    errors = (FinishedRunError, GroupError, PairError, PlanError)
+    errors = (
+        UncheckedRunsError,
+        FinishedRunError,
+        GroupError,
+        PairError,
+        PlanError,
+        PreparedDataError,
+    )
     with _logged(output, "results-report", resolved, options, errors, verbose):
-        data = read_input(experiment, Path.cwd(), config, set_ or [])
+        data = read_checked_input(experiment, Path.cwd(), config, set_ or [])
         for path in write_report(experiment, output, data):
             typer.echo(f"wrote {path}")
 
