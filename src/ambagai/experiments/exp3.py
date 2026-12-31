@@ -25,7 +25,7 @@ from ambagai.experiments.adapted_setup import (
 )
 from ambagai.experiments.bandwidth import require_bandwidth
 from ambagai.experiments.catalog import Conclusion, Experiment, Results
-from ambagai.experiments.exp1 import scenario_condition
+from ambagai.experiments.exp1 import REPORTED_MEASURES, scenario_condition
 from ambagai.experiments.planner import Condition
 from ambagai.logging.finished_run import open_run
 
@@ -116,6 +116,11 @@ class Experiment3(Experiment):
     def trial_name(self, config: ResolvedConfig) -> str:
         """Name the mechanism with its K and floor, so trials of several stay apart."""
         return setup_of(config.exp3.adapted, config.exp3.adapted).name
+
+    def needed_measures(self, config: ResolvedConfig) -> tuple[str, ...]:
+        """Name what the tables and figures read, with what the floor did where there is one."""
+        with_a_floor = ("floor_slot_share", "n_below_rho") if config.effective_rho else ()
+        return (*REPORTED_MEASURES, *with_a_floor)
 
     def conditions(self, config: ResolvedConfig) -> list[Condition]:
         """List both approaches in every scenario."""
