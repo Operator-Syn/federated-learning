@@ -123,13 +123,18 @@ def log_verdict(
         decidable: whether both tests could have been significant.
     """
     answer = "outperforms" if outperforms else "does not outperform"
-    doubt = "" if decidable else " (the seeds are too few to decide both tests)"
+    message = (
+        f"the adapted mechanism {answer} the baseline: lowest participation rate "
+        f"{'' if min_u_higher else 'not '}significantly higher, balanced accuracy "
+        f"{'not ' if ba_not_lower else ''}significantly lower"
+        if decidable
+        else "cannot decide whether the adapted mechanism outperforms the baseline: too few seeds "
+        "for so many tests"
+    )
     log_event(
         _LOG,
         "outperform_judged",
-        f"{scenario}: the adapted mechanism {answer} the baseline{doubt}: lowest participation "
-        f"rate {'' if min_u_higher else 'not '}significantly higher, balanced accuracy "
-        f"{'not ' if ba_not_lower else ''}significantly lower",
+        f"{scenario}: {message}",
         level=logging.INFO if decidable else logging.WARNING,
         scenario=scenario,
         min_u_higher=min_u_higher,
