@@ -237,7 +237,7 @@ stations with the chances of S2 and the study's settings, always without the flo
   experiment before anything is chosen.
 - Outputs: T-exp2 with 39 rows by mechanism (K, rho, mean val BA with CI, min u, feasible yes or no, floor slot share), F-4
   with heat maps of val BA and min u over (K, rho) for each mechanism, the chosen configuration with its mechanism in
-  `results/exp2_choice.json`. The best configuration of every mechanism stands beside the winner.
+  `results/exp2_choice.json`. The best configuration of every mechanism stands beside the winner, in T-exp2-best.
 
 ### How the configuration is chosen
 
@@ -302,8 +302,45 @@ The yellow boxes are not in Ch3 3.5 or the original plan.
 
 The progress lines count the runs of the current stage. `--dry-run` lists all 39 configurations. The rule itself is in
 `experiments/exp2/choice.py`, and `results/exp2_choice.json` holds the winner with the numbers of every configuration. Reading the
-file applies the rule once more, so a file that was changed by hand is refused. With fewer seeds or another grid the choice is a
+file applies the rule once more, so a file that was changed by hand is refused. So is one that does not come from the full experiment,
+whatever it says of itself: it needs all 39 configurations and what follows past the edge, the ten seeds, the settings of the
+experiment in every run, the two targets, and no broken floor (`experiments/exp2/full_set.py`). With fewer seeds or another grid the choice is a
 trial: it goes to `results/exp2/trial/`, and Experiment 3 does not use it.
+
+**The tables and the figure.** `uv run ambagai results report --experiment exp2` writes them from the finished runs and trains
+nothing. It works at any time. As long as runs are missing, the files hold what is there, carry the trial mark and name no winner.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    RUNS(["Finished runs in runs/exp2/"])
+    GRID{"Are all 390 runs<br/>of the grid there?"}
+    PART["Read what is there.<br/>Name no winner"]
+    RULE["Apply the rule again<br/>(experiments/exp2/choice.py)"]
+    EDGE{"Did it go past<br/>the edge?"}
+    MORE["Read those runs too<br/>and choose again"]
+    WAITS["Count again, from who was online and<br/>who was selected, the rounds in which<br/>a station behind the floor waited"]
+    OUT(["T-exp2: every configuration<br/>T-exp2-best: the best of each mechanism<br/>F-4: heat maps over K and floor"])
+
+    RUNS --> GRID
+    GRID -->|"no"| PART
+    GRID -->|"yes"| RULE
+    RULE --> EDGE
+    EDGE -->|"yes"| MORE
+    EDGE -->|"no"| WAITS
+    MORE --> WAITS
+    PART --> WAITS
+    WAITS --> OUT
+```
+
+| File | One row or panel | What it shows |
+|---|---|---|
+| T-exp2 | configuration, by mechanism | mean validation BA with its interval, lowest u of any station in any seed, feasible or not, the floor's share of the places, the rounds in which an online station behind the floor was not selected, and the winner |
+| T-exp2-best | mechanism, the winner first | the best configuration of each, and how far the winner is ahead, seed by seed, with an interval and no p value |
+| F-4 | mechanism, in two rows | validation BA and lowest u over K and floor. A frame marks the winner, a cross what is not feasible |
+
+No table has a test score. The rounds with a station that waited are no mistake: with a floor that works, it happens only when
+more stations are behind than there are places.
 
 What to know when reading the outcome, none of it a reason to change the rule:
 
@@ -440,6 +477,7 @@ sign and significance.
 | T-exp1-tiers | Baseline per scenario and tier: mean station BA beside the stations that lack a level and the recall of each level |
 | T-exp1-paired | Every other scenario against S0, baseline only: difference with interval, Wilcoxon p, Holm corrected p and result |
 | T-exp2 | 39 configurations, 13 for each mechanism, with feasibility (participation target 0.10, every seed as an `ASSUMPTION`) and choice |
+| T-exp2-best | The best configuration of each mechanism, the chosen one first, with how far it is ahead |
 | T-exp3-verdict | Per scenario: both halves of the outperform rule and the verdict |
 | T-exp3 | Per scenario and measure: both means, the difference with interval, Wilcoxon p, Holm corrected p, result and verdict |
 | T-exp3-measures | The columns of T-exp1 for both approaches, with the time to tau and what the floor did |

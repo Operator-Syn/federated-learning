@@ -712,6 +712,23 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`; the report of the 16 trial runs of Experiment 1, whose older two tables come out the same to the byte
 
+## 2026-12-30: The small version of Experiment 2 passes (M6, issues #89, #92 and #98)
+
+- **Date:** 2026-12-30
+- **Result:** the points of checkpoint CP6 on Experiment 2 are **passed on the small version**: seeds 0 and 1 of all 39 configurations, on Flower. The 390 runs of the full set are owed (`docs/plan/13-milestones-and-checkpoints.md`), and #92 and #98 stay open until they are in. #89, the plan of runs, is met in full.
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| The pilot runs are the cells with K = 10 and a floor of 0.10 | **Passed on the small version.** The 6 pilot runs came first, and the grid took them over without repeating one | The log of the experiment: 6 runs, then 72, then 10 |
+| T-exp2 with feasibility and the chosen configuration; the rule for the edge applied if needed | **Passed on the small version.** The best configuration lay on the edge, so its mechanism got 5 more and the choice was made again. The same winner comes out when the choice is worked out from the run summaries without the program's code | `ambagai results report --experiment exp2` writes T-exp2, T-exp2-best and F-4 |
+| F-4 | **Passed on the small version** | The same command |
+
+- **What it showed about the program:** all 88 runs finished at the first try. No training failed, no station was skipped, and no floor broke its rule in any of the 10,200 rounds that had one. The same command given again repeats nothing and writes the same choice file to the byte. With all ten seeds it counts these runs as done. A choice from a trial goes into the trial folder, and Experiment 3 refuses it.
+- **Time:** 33 minutes for the 78 runs, three at a time on 4 cores, and 12 for the 10 added ones while the tests ran beside them.
+- **What it does not show:** which mechanism is best. With two seeds many intervals are wider than the differences between the configurations. The numbers are not used for anything and are not in the repository.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `ambagai exp exp2 --set "exp.seeds=[0,1]"` at a14a064 and `ambagai results report --experiment exp2 --set "exp.seeds=[0,1]"`
+
 ## 2026-12-30: Only an experiment's own seeds give a result
 
 - **Decision:** a report, a choice and tau count as results only with exactly the seeds of the experiment's own settings: ten for the experiments, three for the tuning. Every other list makes a trial, also one that has all planned seeds and more. The order does not matter.

@@ -25,6 +25,8 @@ _WITHOUT_EFFECT = ("engine.", "log.")
 # and no other experiment reads it.
 _SAID_BY_EXPERIMENT_3 = "exp3.adapted."
 _SEEDS = "exp.seeds"
+# Inside the result folder of the experiment.
+TRIAL_FOLDER = "trial"
 
 
 def _not_fixed_yet(config: ResolvedConfig) -> list[str]:
@@ -55,7 +57,8 @@ def changed_by_hand(own: ResolvedConfig, used: ResolvedConfig) -> list[str]:
     return [
         f"{key} is {found}, and the experiment's own setting is {wanted}"
         for key, (wanted, found) in setting_differences(own, used).items()
-        if not key.startswith((*_WITHOUT_EFFECT, _SAID_BY_EXPERIMENT_3))
+        if not is_without_effect(key)
+        and not key.startswith(_SAID_BY_EXPERIMENT_3)
         and not _same_seeds(key, wanted, found)
     ]
 
@@ -69,6 +72,37 @@ def _corrected_apart(own: ResolvedConfig) -> list[str]:
     if own.stats.holm_family == "per_experiment":
         return []
     return [f"stats.holm_family is {own.stats.holm_family}, which departs from Ch3 3.5.5"]
+
+
+def is_without_effect(key: str) -> bool:
+    """Whether a setting changes only how a run is done and recorded, and none of its numbers.
+
+    Args:
+        key: its dotted name, for example ``engine.name``.
+
+    Returns:
+        True for the engine and the log.
+    """
+    return key.startswith(_WITHOUT_EFFECT)
+
+
+def changed_without_effect(own: ResolvedConfig, used: ResolvedConfig) -> dict[str, Any]:
+    """List the settings that differ and change no number.
+
+    They make no trial, but some of them are part of a run's hash.
+
+    Args:
+        own: the experiment's own config, without anything given on the command line.
+        used: the config of the runs.
+
+    Returns:
+        Dotted key to the value of the runs.
+    """
+    return {
+        key: found
+        for key, (_, found) in setting_differences(own, used).items()
+        if is_without_effect(key)
+    }
 
 
 def _incomplete(labels: Sequence[str], n_seeds: int, groups: Mapping[str, RunGroup]) -> list[str]:

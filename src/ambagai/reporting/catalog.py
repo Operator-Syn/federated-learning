@@ -21,6 +21,9 @@ from ambagai.logging.run_folder import run_folder_path
 
 RESULTS_FOLDER = "results"
 
+# The settings that make one condition, dotted key to value.
+Settings = Mapping[str, object]
+
 
 @dataclass(frozen=True)
 class ReportInput:
@@ -53,15 +56,26 @@ class Report:
         write: writes the tables and figures into a folder and returns the files to look at.
         used_again: gives for a condition's short name the other experiment whose finished runs
             count for it, or nothing.
+        further: for an experiment that goes on after its first runs: from the config, the
+            conditions known so far and all runs, it gives the conditions that follow from them.
+            It is asked again until nothing new comes.
     """
 
-    conditions: Callable[[ResolvedConfig], Mapping[str, Mapping[str, object]]]
+    conditions: Callable[[ResolvedConfig], Mapping[str, Settings]]
     write: Callable[[Path, ReportInput], list[Path]]
     used_again: Callable[[ResolvedConfig, str], str] = lambda config, label: ""
+    further: (
+        Callable[
+            [ResolvedConfig, Mapping[str, ResolvedConfig], Sequence[FinishedRun]],
+            Mapping[str, Settings],
+        ]
+        | None
+    ) = None
 
 
 REPORTS = Registry("report", "`ambagai results report --experiment`")
 REPORTS.register("exp1", "ambagai.reporting.exp1:REPORT")
+REPORTS.register("exp2", "ambagai.reporting.exp2:REPORT")
 REPORTS.register("exp3", "ambagai.reporting.exp3:REPORT")
 
 
@@ -124,10 +138,15 @@ def read_input(
     from_before = find_experiment(experiment).settings_from_before(used, root)
     overrides = [*overrides, *as_overrides(from_before)]
     settled = load_config(experiment, config, overrides)
-    conditions = {
-        label: load_config(experiment, config, [*overrides, *as_overrides(settings)])
-        for label, settings in report.conditions(settled).items()
-    }
+
+    def complete(conditions: Mapping[str, Settings]) -> dict[str, ResolvedConfig]:
+        """Turn the settings of some conditions into complete configs."""
+        return {
+            label: load_config(experiment, config, [*overrides, *as_overrides(settings)])
+            for label, settings in conditions.items()
+        }
+
+    conditions = complete(report.conditions(settled))
     runs_dir = root / used.log.dir
     sources = {label: report.used_again(settled, label) for label in conditions}
     again = _runs_used_again(runs_dir, sources, conditions, used.exp.seeds)
@@ -138,11 +157,18 @@ def read_input(
         for run in find_runs(runs_dir / experiment)
         if (run.config_hash, run.seed) not in counted
     ]
+    runs = [*own, *again]
+    while report.further:
+        found = report.further(settled, conditions, runs)
+        new = {label: settings for label, settings in found.items() if label not in conditions}
+        if not new:
+            break
+        conditions |= complete(new)
     return ReportInput(
         own=load_config(experiment),
         config=used,
         conditions=conditions,
-        runs=[*own, *again],
+        runs=runs,
         from_before=from_before,
         results=root / RESULTS_FOLDER,
     )

@@ -28,11 +28,9 @@ from ambagai.reporting.run_groups import RunGroup, group_runs
 from ambagai.reporting.sources import warn_of_sources
 from ambagai.reporting.station_score_figure import draw_station_scores
 from ambagai.reporting.tables import write_table
-from ambagai.reporting.trial import reasons_for_trial
+from ambagai.reporting.trial import TRIAL_FOLDER, reasons_for_trial
 
 _LOG = logging.getLogger(__name__)
-
-TRIAL_FOLDER = "trial"
 
 ABOUT_MEANS = (
     "Each number is the mean over the seeds, with its 95% interval (Student's t). BA is balanced "

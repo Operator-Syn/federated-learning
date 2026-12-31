@@ -32,7 +32,7 @@ from ambagai.reporting.compared_figures import (
     draw_both_rates,
     draw_both_station_scores,
 )
-from ambagai.reporting.exp1 import ABOUT_MEANS, ABOUT_TIERS, TRIAL_FOLDER
+from ambagai.reporting.exp1 import ABOUT_MEANS, ABOUT_TIERS
 from ambagai.reporting.exp1_tables import check_fields
 from ambagai.reporting.exp3_tables import (
     EXPERIMENT,
@@ -55,7 +55,7 @@ from ambagai.reporting.sources import warn_of_sources
 from ambagai.reporting.sweep_figures import draw_sweep, draw_times
 from ambagai.reporting.tables import write_table
 from ambagai.reporting.tau_times import TauTimes, find_tau_times
-from ambagai.reporting.trial import reasons_for_trial
+from ambagai.reporting.trial import TRIAL_FOLDER, reasons_for_trial
 
 _LOG = logging.getLogger(__name__)
 

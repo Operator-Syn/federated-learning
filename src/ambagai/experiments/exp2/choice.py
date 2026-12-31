@@ -91,14 +91,21 @@ def rank_key(outcome: Outcome) -> tuple[float, float, int, float, int]:
     return (-_score(outcome), -outcome.lowest, cell.K, cell.rho, order)
 
 
-def _reaching(outcomes: Sequence[Outcome], target: float, rule: str) -> frozenset[Cell]:
-    """Name the configurations that keep every station at a target.
+def is_feasible(outcome: Outcome, target: float, rule: str) -> bool:
+    """Whether a configuration keeps every station at a target.
 
     A rate of exactly 0.10 is enough: 15 of 150 rounds, but not 14.
+
+    Args:
+        outcome: what the configuration measured.
+        target: the participation target.
+        rule: ``exp2.feasible_if``.
+
+    Returns:
+        True when it does.
     """
-    judged = _RATE_TO_JUDGE[rule]
     # Rounded, because a mean over seeds can be 0.09999999999999999 where 0.1 is meant.
-    return frozenset(one.cell for one in outcomes if round(judged(one), _DIGITS_OF_A_TIE) >= target)
+    return round(_RATE_TO_JUDGE[rule](outcome), _DIGITS_OF_A_TIE) >= target
 
 
 def choose(
@@ -116,7 +123,10 @@ def choose(
         The choice.
     """
     targets = (settings.participation_target, settings.participation_target_fallback)
-    reached = [_reaching(outcomes, target, settings.feasible_if) for target in targets]
+    reached = [
+        frozenset(one.cell for one in outcomes if is_feasible(one, target, settings.feasible_if))
+        for target in targets
+    ]
     # The lower target is only looked at when nobody reaches the first one, now or before.
     step = 0 if reached[0] and not already_lowered else 1
     feasible = reached[step]

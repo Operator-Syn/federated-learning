@@ -47,7 +47,8 @@ K = 15 and no floor has 0.73 and 0.12. E3CS with K = 15 and a floor of 0.10 has 
 
 - **The winner is partly the luckiest.** With 39 candidates instead of 13, the highest validation score is a little further
   above what the configuration would reach again. Experiment 3 is not affected, because it compares on the test months.
-- **A close second is not proved worse.** The rule needs a winner, and the intervals in T-exp2 show how close the others are.
+- **A close second is not proved worse.** The rule needs a winner. T-exp2-best shows how far it is ahead of the best
+  configuration of each other mechanism, with an interval.
 - **Each mechanism has the settings of its own paper.** None was tuned for this study, so the comparison is between the
   mechanisms as published, with the same floor added.
 - **Some numbers were known beforehand.** Seven of the 39 configurations, six of them with K = 10, had been run for
@@ -81,4 +82,5 @@ K = 15 and no floor has 0.73 and 0.12. E3CS with K = 15 and a floor of 0.10 has 
 |---|---|
 | The decision | `docs/decisions.md`, entry of 2026-12-29 on Experiment 2 |
 | The rule in full, with a diagram | `docs/plan/11-experiments.md`, "How the configuration is chosen" |
+| The tables and the heat maps | T-exp2, T-exp2-best and F-4, from `ambagai results report --experiment exp2` |
 | Why no mechanism was picked by the review | `docs/mechanism_review.md` |
