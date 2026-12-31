@@ -210,6 +210,12 @@ def test_the_rule_of_research_question_5(
     assert (found.min_u_higher, found.ba_not_lower, found.outperforms) == wanted
     assert found.decidable and found.scenario == "S3"
     assert ("does not outperform" in caplog.messages[-1]) == (not wanted[2])
+    # Both halves in words, because a reader of the log goes by them.
+    said = caplog.messages[-1].partition(": lowest participation rate ")[2]
+    assert said == (
+        f"{'' if wanted[0] else 'not '}significantly higher, balanced accuracy "
+        f"{'not ' if wanted[1] else ''}significantly lower"
+    )
 
 
 def test_the_log_gives_the_answer_that_the_table_gives(caplog: pytest.LogCaptureFixture) -> None:
