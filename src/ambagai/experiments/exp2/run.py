@@ -24,7 +24,7 @@ from ambagai.experiments.exp2.choice import GridState, follow_edge
 from ambagai.experiments.exp2.choice_file import CHOICE_FILE, make_choice, write_choice
 from ambagai.experiments.exp2.full_set import EXPERIMENT
 from ambagai.experiments.exp2.grid import Cell, cell_of, pilot_cells, planned_cells
-from ambagai.experiments.exp2.outcome import Outcome, read_outcomes
+from ambagai.experiments.exp2.outcome import Outcome, needed_measures, read_outcomes
 from ambagai.experiments.planner import Condition, Job, PlanError
 from ambagai.logging.finished_run import FinishedRun, open_run
 from ambagai.reporting.trial import changed_without_effect
@@ -99,6 +99,10 @@ def describe(state: GridState) -> list[str]:
 
 class Experiment2(Experiment):
     """Three mechanisms x K x floor under S2, and the best of them for Experiment 3."""
+
+    def needed_measures(self, config: ResolvedConfig) -> tuple[str, ...]:
+        """Name what the choice reads."""
+        return needed_measures(config.effective_rho)
 
     def conditions(self, config: ResolvedConfig) -> list[Condition]:
         """Start with the pilot, or with the whole grid when the pilot is not part of it."""
