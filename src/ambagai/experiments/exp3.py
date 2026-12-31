@@ -113,6 +113,10 @@ class Experiment3(Experiment):
         given = config.exp3.adapted.model_dump(exclude_none=True)
         return [f"exp3.adapted.{part} = {value} was given by hand" for part, value in given.items()]
 
+    def trial_name(self, config: ResolvedConfig) -> str:
+        """Name the mechanism with its K and floor, so trials of several stay apart."""
+        return setup_of(config.exp3.adapted, config.exp3.adapted).name
+
     def conditions(self, config: ResolvedConfig) -> list[Condition]:
         """List both approaches in every scenario."""
         require_bandwidth(config)
