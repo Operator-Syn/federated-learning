@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -56,26 +57,40 @@ def conditions_of(
     }
 
 
-def paired_run(root: Path, config: ResolvedConfig, seed: int, **changed: object) -> FinishedRun:
-    """A finished run under one config.
+@dataclass(frozen=True)
+class Fate:
+    """How the mechanism does in a scenario.
 
-    The mechanism reaches every station and is as accurate as the baseline, but for luck.
+    Attributes:
+        min_u: its lowest participation rate; the baseline has 0.05 everywhere.
+        ba: how much its test balanced accuracy is above the baseline's under every seed.
+        changed: summary fields with another value.
+    """
+
+    min_u: float = 0.1
+    ba: float = 0.0
+    changed: Mapping[str, object] = field(default_factory=dict)
+
+
+def paired_run(root: Path, config: ResolvedConfig, seed: int, fate: Fate = Fate()) -> FinishedRun:
+    """A finished run under one config. The baseline has no floor and no fate.
 
     Args:
         root: the folder for the run's folder.
         config: its config.
         seed: its seed.
-        **changed: summary fields with another value.
+        fate: how the mechanism does.
     """
-    floor, luck = {"floor_slot_share": None, "n_below_rho": None}, 0.0
+    fields: dict[str, object] = {"min_u": 0.05, "floor_slot_share": None, "n_below_rho": None}
+    score = 0.6 + 0.01 * seed
     if config.selection.mechanism != BASELINE:
-        floor = {"min_u": 0.1, "floor_slot_share": 0.25, "n_below_rho": 0}
+        fields = {"min_u": fate.min_u, "floor_slot_share": 0.25, "n_below_rho": 0}
+        fields |= fate.changed
         # A little better under one seed and worse under the next, as chance would have it.
-        luck = 0.001 * (seed + 1) * (-1) ** seed
+        score += fate.ba + 0.001 * (seed + 1) * (-1) ** seed
     folder = root / config.condition_id() / f"seed_{seed}"
     write_shared(folder)
-    scores = {"overall_test_ba": 0.6 + 0.01 * seed + luck}
-    run = PairedRun(folder, summary_of(config, seed) | scores | floor | changed)
+    run = PairedRun(folder, summary_of(config, seed) | {"overall_test_ba": score} | fields)
     run.__dict__.update(config=config, tiers=TIERS, provenance=PROVENANCE)
     return run
 
@@ -86,6 +101,7 @@ def report_input(
     scenarios: Sequence[str] | None = None,
     seeds: Sequence[int] = range(10),
     *overrides: str,
+    fates: Mapping[str, Fate] | None = None,
 ) -> ReportInput:
     """What the report of Experiment 3 gets when every planned run is finished.
 
@@ -95,6 +111,8 @@ def report_input(
         scenarios: other scenarios than the eight.
         seeds: the seeds.
         *overrides: further ``--set`` values.
+        fates: how the mechanism does in some scenarios. In the others it reaches more stations and
+            is as accurate as the baseline, but for luck.
     """
     own = load_config("exp3")
     names = list(scenarios or own.exp3.scenarios)
@@ -110,7 +128,11 @@ def report_input(
         own=own,
         config=config,
         conditions=conditions,
-        runs=[paired_run(root / "runs", one, s) for one in conditions.values() for s in seeds],
+        runs=[
+            paired_run(root / "runs", one, seed, (fates or {}).get(label.split(",")[0], Fate()))
+            for label, one in conditions.items()
+            for seed in seeds
+        ],
         from_before={
             f"exp3.adapted.{part}": value
             for part, value in parts.items()
