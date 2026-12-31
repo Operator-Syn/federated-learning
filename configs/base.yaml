@@ -195,10 +195,10 @@ stats:
   test: wilcoxon_signed_rank
   correction: holm
   holm_family: per_experiment        # per_experiment (Ch3 3.5.5) | per_metric (departs from it); not part of the config hash
-  tested:                            # who gets a p value; ASSUMPTION, plan 10; not part of the config hash
-    exp1: [overall_test_ba, min_u, low_tier_mean_ba]   # each scenario against S0
+  tested:                            # who gets a p value (plan 10); not part of the config hash
+    exp1: [overall_test_ba, min_u, low_tier_mean_ba]   # each scenario against S0; ASSUMPTION
     exp2: []                         # it chooses by the mean; nothing is tested
-    exp3: [overall_test_ba, min_u]   # with 10 seeds, more than 25 tests in a family can show nothing
+    exp3: [overall_test_ba, min_u]   # those of the outperform rule (Yash, Dec 31); 10 seeds carry at most 25 tests
   outperform_rule: higher_min_participation_and_not_lower_ba
 
 sensitivity:
