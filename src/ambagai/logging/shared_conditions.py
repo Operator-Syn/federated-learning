@@ -1,0 +1,64 @@
+"""Give a code to each thing that two runs of one seed can share (Ch3 3.4.2 and 3.5.5).
+
+Three things are drawn before round 1: who is online in every round, how long every station takes,
+and the first model. Two runs can be paired only when these are the same. Each function here reads
+one of them back from a finished run folder and returns a short code, so equal codes mean equal
+conditions.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from ambagai.availability.files import AVAILABILITY_FILE
+from ambagai.logging.fingerprint import fingerprint
+from ambagai.logging.log_files import EVENTS_FILE
+from ambagai.logging.read_events import read_events
+from ambagai.timing.timing_file import TIMING_FILENAME
+
+# As long as the codes of ``fingerprint``.
+_LENGTH = 12
+
+
+def availability_code(folder: Path) -> str:
+    """Return the code of who was online in every round.
+
+    Args:
+        folder: a finished run folder.
+
+    Returns:
+        Twelve hexadecimal characters.
+    """
+    return fingerprint(np.load(folder / AVAILABILITY_FILE, allow_pickle=False))
+
+
+def timing_code(folder: Path) -> str:
+    """Return the code of every station's speed, bandwidth and time, and of the deadline.
+
+    Args:
+        folder: a finished run folder.
+
+    Returns:
+        Twelve hexadecimal characters. The order of the fields in the file does not matter.
+    """
+    record = json.loads((folder / TIMING_FILENAME).read_text(encoding="utf-8"))
+    return hashlib.sha256(json.dumps(record, sort_keys=True).encode("utf-8")).hexdigest()[:_LENGTH]
+
+
+def first_model_hash(folder: Path) -> str | None:
+    """Read from a run's log which weights it started with.
+
+    Args:
+        folder: a finished run folder.
+
+    Returns:
+        The hash of the first weights; None when the log is too quiet to say (``log.level``).
+    """
+    built = [
+        event for event in read_events(folder / EVENTS_FILE) if event["event"] == "model_built"
+    ]
+    return built[-1]["data"]["first_weights_sha256"] if built else None
