@@ -55,6 +55,7 @@ class Job:
         config: the complete config of the run.
         seed: its seed.
         folder: where the finished run goes.
+        measures: the fields of its ``summary.json`` that the plan's experiment needs a value for.
     """
 
     experiment: str
@@ -62,6 +63,7 @@ class Job:
     config: ResolvedConfig
     seed: int
     folder: Path
+    measures: tuple[str, ...] = ()
 
     @property
     def name(self) -> str:
