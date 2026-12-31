@@ -6,7 +6,7 @@ significant result.
 
 **State:** built, with tests against SciPy and statsmodels. No results yet.
 
-**Decided:** Experiment 3 tests two measures, the lowest participation rate and the overall accuracy (Yash, Dec 31, 2026, before its
+**Decided:** Experiment 3 tests two measures, the lowest participation rate and the overall balanced accuracy (Yash, Dec 31, 2026, before its
 full runs). Chapter 3 needs no change for it.
 
 ## Why this matters
@@ -28,8 +28,8 @@ smallest corrected p = number of tests x 0.00195
 | Measures tested in the 8 scenarios of Experiment 3 | Tests | Smallest corrected p | Below 0.05? |
 |---|---|---|---|
 | all five of Table 3.4 | 40 | 0.078 | no |
-| lowest participation, overall accuracy, low-tier accuracy | 24 | 0.047 | yes |
-| **lowest participation, overall accuracy (chosen)** | **16** | **0.031** | **yes** |
+| lowest participation, overall balanced accuracy, low-tier balanced accuracy | 24 | 0.047 | yes |
+| **lowest participation, overall balanced accuracy (chosen)** | **16** | **0.031** | **yes** |
 
 ## Why not all five
 
@@ -37,8 +37,8 @@ smallest corrected p = number of tests x 0.00195
 flowchart TB
     FIVE(["Five measures<br/>in eight scenarios"])
     RULE{"Does the measure decide<br/>'outperforms' in section 3.5?"}
-    TWO["Lowest participation rate<br/>Overall accuracy"]
-    THREE["Low-tier accuracy<br/>Time to threshold<br/>Mean round duration"]
+    TWO["Lowest participation rate<br/>Overall balanced accuracy"]
+    THREE["Low-tier balanced accuracy<br/>Time to threshold<br/>Mean round duration"]
     TEST(["Difference, 95% interval<br/>and corrected p<br/>16 tests"])
     SHOW(["Difference and 95% interval<br/>no p value"])
 
@@ -56,21 +56,22 @@ flowchart TB
    The limit is 0.05. So even if all ten seeds agreed in all 40 tests, no result would count.
 2. **The correction cannot be split.** One correction for each measure would leave 8 tests in each, but 3.5.5 corrects "within each
    experiment".
-3. **The question needs only two.** Section 3.5 says when the adapted mechanism outperforms the baseline: the lowest participation
-   rate is significantly higher, and the overall accuracy is not significantly lower. The other three measures describe the
-   result and do not decide it.
+3. **Two measures decide "outperforms".** Section 3.5 says when the adapted mechanism outperforms the baseline: the lowest participation
+   rate is significantly higher, and the overall balanced accuracy is not significantly lower. Research question 5 also
+   asks about station-level balanced accuracy, and about the cost in time to the threshold and in round duration. The other three
+   measures answer that part, with their differences and intervals.
 4. **Three measures would hardly work.** 24 tests end at 0.047, just under the limit. Then 12 tests need all ten seeds on
    the same side before one with a single small exception can count. With 16 tests, 4 are enough.
 
 More seeds would also make room: with 11, the smallest p is 2 / 2,048 = 0.00098, and 40 times that is 0.039. But the chapter
 plans 10 seeds, and its text stays as it is.
 
-**What is not lost:** low-tier accuracy, time to threshold and round duration are in the report with their mean difference and its
+**What is not lost:** low-tier balanced accuracy, time to threshold and round duration are in the report with their mean difference and its
 95% interval. The text may describe them, but may not call them significant.
 
 **What the choice does not touch:** it says what is worked out after the runs. No model is trained differently, no setting is
-picked with it, and no finished run has to be repeated. It was made before the full runs of Experiment 3, so the results could not
-influence it.
+picked with it, and no finished run has to be repeated. It was made before the full runs of Experiment 3. Trial runs with two seeds were there
+already, but the reason does not rest on them: it is the number of tests and the rule in section 3.5.
 
 ## What fits Chapter 3 as it stands
 
@@ -83,7 +84,7 @@ influence it.
 ## Limits
 
 - Even with 16 tests, at least one of them needs all ten seeds on the same side before anything counts as significant.
-- "Not significantly lower" does not prove equal accuracy. The interval shows how large a fall is still possible.
+- "Not significantly lower" does not prove equal balanced accuracy. The interval shows how large a fall is still possible.
 - A seed with the same value on both sides is left out of the test (`ASSUMPTION`). When most seeds are like that, the table says "no
   significant difference" and gives their number.
 
