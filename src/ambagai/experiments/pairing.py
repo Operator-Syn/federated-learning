@@ -8,7 +8,10 @@ the finished runs left behind.
 Which runs share something follows from their settings, for every experiment alike:
 
 - runs that differ only in the selection and in K were online at the same times;
-- runs that may also differ in the scenario have the same station times and the same first model.
+- runs that may also differ in the scenario have the same station times, the same first model and
+  the same tiers;
+- the tiers come from the stations' records, so they are the same under every seed too, unless
+  ``tiers.assignment`` draws them.
 """
 
 from __future__ import annotations
@@ -23,14 +26,19 @@ from ambagai.config.changes import flat_settings
 from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.planner import Job, PlanError
 from ambagai.logging.events import log_event
-from ambagai.logging.shared_conditions import availability_code, first_model_hash, timing_code
+from ambagai.logging.shared_conditions import (
+    availability_code,
+    first_model_hash,
+    tiers_code,
+    timing_code,
+)
 
 _LOG = logging.getLogger(__name__)
 
 # The settings in which two compared runs may differ: which mechanism selects and how many stations.
 _SELECTION = ("selection.", "fl.K")
 _SCENARIO = "availability."
-# So many cases are written out in an error; the log has all of them.
+# So many cases or runs are written out in a message; the log has all of them.
 _NAMED = 3
 
 
@@ -42,40 +50,52 @@ class SharedPart:
         name: what it is, in the plural.
         read: gives its code from a run folder; None when the run does not say.
         may_differ: how the keys start of the settings that have no influence on it.
+        drawn: whether the seed decides it, for a run with these settings. What no seed decides is
+            the same under all of them.
     """
 
     name: str
     read: Callable[[Path], str | None]
     may_differ: tuple[str, ...]
+    drawn: Callable[[ResolvedConfig], bool] = lambda config: True
 
 
 SHARED_PARTS = (
     SharedPart("times at which stations were online", availability_code, _SELECTION),
     SharedPart("station times", timing_code, (*_SELECTION, _SCENARIO)),
     SharedPart("first models", first_model_hash, (*_SELECTION, _SCENARIO)),
+    SharedPart(
+        "station tiers",
+        tiers_code,
+        (*_SELECTION, _SCENARIO),
+        drawn=lambda config: config.tiers.assignment == "random",
+    ),
 )
 
 
 @dataclass(frozen=True)
 class Mismatch:
-    """Runs of one seed that should share something and do not.
+    """Runs that should share something and do not.
 
     Attributes:
         part: what differs.
-        seed: the seed.
+        seed: their seed; None when it should be the same under every seed.
         names: the runs with each value, by its code; the value of most runs first.
     """
 
     part: str
-    seed: int
+    seed: int | None
     names: dict[str, list[str]]
 
     @property
     def text(self) -> str:
         """Say what differs, and in which runs."""
         most, *others = self.names.values()
-        odd = ", ".join(name for names in others for name in names)
-        return f"seed {self.seed}: other {self.part} in {odd} than in {', '.join(most)}"
+        # A label can hold a comma itself, as in "S2, baseline".
+        odd = "; ".join(name for names in others for name in names)
+        usual = "; ".join(most) if len(most) <= _NAMED else f"the other {len(most)} runs"
+        where = "" if self.seed is None else f"seed {self.seed}: "
+        return f"{where}other {self.part} in {odd} than in {usual}"
 
 
 @dataclass(frozen=True)
@@ -112,9 +132,10 @@ def _group(jobs: Sequence[Job], part: SharedPart) -> list[list[Job]]:
     """
     # The seeds of a condition share one config object, so each is written out once.
     texts = {id(job.config): _what_is_fixed(job.config, part.may_differ) for job in jobs}
-    groups: dict[tuple[int, str], list[Job]] = {}
+    groups: dict[tuple[int | None, str], list[Job]] = {}
     for job in jobs:
-        groups.setdefault((job.seed, texts[id(job.config)]), []).append(job)
+        seed = job.seed if part.drawn(job.config) else None
+        groups.setdefault((seed, texts[id(job.config)]), []).append(job)
     return [group for group in groups.values() if len(group) > 1]
 
 
@@ -123,21 +144,22 @@ def _compare(group: Sequence[Job], part: SharedPart) -> Mismatch | None:
     """Compare one thing in runs that must share it.
 
     Args:
-        group: the runs, all with one seed.
+        group: the runs, all with one seed when the seed decides this thing.
         part: the thing.
 
     Returns:
         What differs, or None.
     """
+    drawn = part.drawn(group[0].config)
     names: dict[str, list[str]] = {}
     for job in group:
         code = part.read(job.folder)
         if code is not None:
-            names.setdefault(code, []).append(job.condition.label)
+            names.setdefault(code, []).append(job.condition.label if drawn else job.name)
     if len(names) < 2:
         return None
     by_size = sorted(names.items(), key=lambda entry: -len(entry[1]))
-    return Mismatch(part.name, group[0].seed, dict(by_size))
+    return Mismatch(part.name, group[0].seed if drawn else None, dict(by_size))
 
 
 def compare_paired_runs(jobs: Sequence[Job]) -> PairingResult:
