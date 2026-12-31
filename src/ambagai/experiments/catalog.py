@@ -129,6 +129,17 @@ class Experiment(ABC):
         """
         return []
 
+    def trial_name(self, config: ResolvedConfig) -> str:
+        """Name the folder of a trial, for an experiment whose trials stand beside each other.
+
+        Args:
+            config: the experiment's config with every setting decided.
+
+        Returns:
+            A folder name inside ``trial``, or nothing when one folder is enough.
+        """
+        return ""
+
     @abstractmethod
     def conditions(self, config: ResolvedConfig) -> list[Condition]:
         """List what to run first.
