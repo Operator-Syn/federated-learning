@@ -6,9 +6,11 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from matplotlib.axes import Axes
+from matplotlib.container import ErrorbarContainer
 from typer.testing import CliRunner
 
 from ambagai.cli import app
@@ -17,11 +19,12 @@ from ambagai.experiments.runner import run_experiment
 from ambagai.metrics.tau_file import make_tau, write_tau
 from ambagai.reporting.catalog import ReportInput
 from ambagai.reporting.exp3 import write
+from ambagai.reporting.looks import ADAPTED, BASELINE
 from ambagai.reporting.run_groups import group_runs
-from ambagai.reporting.run_pairs import pair_groups
-from ambagai.reporting.sweep_figures import draw_times
+from ambagai.reporting.run_pairs import PairedGroup, pair_groups
+from ambagai.reporting.sweep_figures import draw_sweep, draw_times
 from ambagai.reporting.tau_times import find_tau_times, reference_config
-from tests.made_up_pairs import SETUP, report_input
+from tests.made_up_pairs import SETUP, Fate, report_input
 from tests.small_plans import copy_dataset, small_overrides
 
 TABLES = ("T-exp3", "T-exp3-measures", "T-exp3-tiers", "T-exp3-verdict")
@@ -53,11 +56,21 @@ def leave_tau(data: ReportInput, *, ba_base: float = 0.65, seeds: int = 10) -> N
 
 
 # ------------------------------------------------------------------------------ the complete set
+# In S2, S4@0.1 and S4@0.5 the mechanism reaches more stations and loses no accuracy.
+MIXED = {
+    "S0": Fate(min_u=0.01),
+    "S1": Fate(ba=-0.05),
+    "S3": Fate(min_u=0.05),
+    "S4@0.3": Fate(ba=-0.05),
+    "S4@0.7": Fate(min_u=0.05),
+}
+
+
 @pytest.fixture(scope="module")
 def complete(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The report on all 160 runs of the setup that Experiment 2 chose, without tau."""
     root = tmp_path_factory.mktemp("complete")
-    write(root / "results/exp3", report_input(root))
+    write(root / "results/exp3", report_input(root, fates=MIXED))
     return root / "results/exp3"
 
 
@@ -75,14 +88,43 @@ def test_every_table_says_what_was_compared(complete: Path) -> None:
 
 
 def test_the_verdict_of_every_scenario(complete: Path) -> None:
-    """Every seed has a lowest rate of 0.1 against 0 and no lower accuracy, so it outperforms."""
+    """Ch3 3.5: yes only where the lowest rate is higher and the accuracy is not lower."""
+    none = "no significant difference"
     verdict = table(complete, "T-exp3-verdict")
-    assert verdict["Scenario"].tolist() == [
-        "S0", "S1", "S2", "S3", "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7",
-    ]  # fmt: skip
-    assert (verdict["Outperforms the baseline"] == "yes").all()
-    assert verdict["Lowest u, difference"].tolist() == pytest.approx([0.1] * 8)
-    assert "outperforms the baseline at 0.1, 0.3, 0.5, 0.7" in text(complete, "T-exp3-verdict")
+    found = verdict[["Scenario", "Lowest u", "Test BA", "Outperforms the baseline"]]
+    assert found.to_numpy().tolist() == [
+        ["S0", "lower", none, "no"],
+        ["S1", "higher", "lower", "no"],
+        ["S2", "higher", none, "yes"],
+        ["S3", none, none, "no"],
+        ["S4@0.1", "higher", none, "yes"],
+        ["S4@0.3", "higher", "lower", "no"],
+        ["S4@0.5", "higher", none, "yes"],
+        ["S4@0.7", none, none, "no"],
+    ]
+    rates = [-0.04, 0.05, 0.05, 0.0, 0.05, 0.05, 0.05, 0.0]
+    assert verdict["Lowest u, difference"].tolist() == pytest.approx(rates)
+    # The luck of the ten seeds adds up to -0.005, and the loss in S1 and S4@0.3 is 0.05.
+    scores = [-0.0005 - loss for loss in (0, 0.05, 0, 0, 0, 0.05, 0, 0)]
+    assert verdict["Test BA, difference"].tolist() == pytest.approx(scores)
+
+
+def test_every_row_repeats_the_verdict_of_its_scenario(complete: Path) -> None:
+    verdict = table(complete, "T-exp3-verdict").set_index("Scenario")["Outperforms the baseline"]
+    rows = table(complete, "T-exp3")
+    assert rows["Outperforms the baseline here"].tolist() == [verdict[s] for s in rows["Scenario"]]
+
+
+def test_the_sentence_on_s4_names_only_the_levels_where_it_outperforms(complete: Path) -> None:
+    assert "outperforms the baseline at 0.1, 0.5." in text(complete, "T-exp3-verdict")
+
+
+def test_it_can_outperform_nowhere_in_s4(tmp_path: Path) -> None:
+    levels = ["S4@0.1", "S4@0.7"]
+    data = report_input(tmp_path, SETUP, levels, fates={one: Fate(min_u=0.01) for one in levels})
+    write(tmp_path / "exp3", data)
+    folder = tmp_path / "exp3/trial/rbcs_f_K10_rho0.1"
+    assert "outperforms the baseline at none of them." in text(folder, "T-exp3-verdict")
 
 
 def test_a_row_of_the_comparison(complete: Path) -> None:
@@ -93,7 +135,7 @@ def test_a_row_of_the_comparison(complete: Path) -> None:
     tested = s2[s2["p"].notna()]
     assert len(tested) == 2 and (tested["Tests corrected together"] == 16).all()
     [lowest] = [row for _, row in tested.iterrows() if row["Difference"] > 0]
-    assert (lowest["Baseline"], lowest["RBCS-F"]) == (0.0, 0.1)
+    assert (lowest["Baseline"], lowest["RBCS-F"]) == (0.05, 0.1)
     assert set(s2[s2["p"].isna()]["Result"]) == {"not tested"}
 
 
@@ -147,6 +189,25 @@ def test_a_missing_run_leaves_the_comparison_open(tmp_path: Path) -> None:
     assert len(table(folder, "T-exp3-measures")) == 4
 
 
+def test_every_file_of_a_trial_is_marked(tmp_path: Path) -> None:
+    """The figures too: a picture is the first thing that is copied into a document."""
+    write(tmp_path / "exp3", report_input(tmp_path, SETUP, ["S2", "S4@0.1"], [0, 1]))
+    folder = tmp_path / "exp3/trial/rbcs_f_K10_rho0.1"
+    metas = [json.loads(path.read_text()) for path in folder.rglob("*.meta.json")]
+    assert len(metas) == len(TABLES) + len(FIGURES)
+    assert all(meta["trial"] and meta["why_trial"] for meta in metas)
+    assert all("TRIAL, NOT A RESULT" in text(folder, name) for name in TABLES)
+
+
+def test_without_a_measure_of_the_rule_nothing_is_judged(tmp_path: Path) -> None:
+    only = "stats.tested={exp3: [min_u]}"
+    write(tmp_path / "exp3", report_input(tmp_path, SETUP, ["S2"], [0, 1], only))
+    folder = tmp_path / "exp3/trial/rbcs_f_K10_rho0.1"
+    [reason] = table(folder, "T-exp3-verdict")["Not judged"]
+    assert reason == "stats.tested leaves out a measure of the outperform rule"
+    assert set(table(folder, "T-exp3")["Outperforms the baseline here"]) == {"not tested"}
+
+
 def test_without_s4_there_is_no_sweep(tmp_path: Path) -> None:
     """A figure from an earlier report is removed, so it is not taken for one of these runs."""
     old = tmp_path / "exp3/trial/rbcs_f_K10_rho0.1/figures/F-5.png"
@@ -196,27 +257,78 @@ def test_tau_of_other_settings_is_not_used(tmp_path: Path) -> None:
     assert times.tau is None and "settings are not those of these runs" in times.why_open
 
 
-def times_figure(data: ReportInput) -> tuple[Axes, Axes]:
-    """The two panels of F-6 for runs under S2."""
+def pairs_of(data: ReportInput) -> list[PairedGroup]:
+    """Both approaches in every scenario of some made-up runs."""
+    scenarios = data.config.exp3.scenarios
     groups = group_runs(data.conditions, data.config.exp.seeds, data.runs)
-    pairs = pair_groups(["S2"], [("S2, baseline", "S2, rbcs_f")], groups)
+    labels = [(f"{one}, baseline", f"{one}, rbcs_f") for one in scenarios]
+    return pair_groups(scenarios, labels, groups)
+
+
+def means_of(axes: Axes) -> dict[str, list[float]]:
+    """The points of a panel for each approach, which its colour tells."""
+    names = {BASELINE: "baseline", ADAPTED: "adapted"}
+    lines = [bars.lines[0] for bars in axes.containers if isinstance(bars, ErrorbarContainer)]
+    return {
+        names[str(line.get_color())]: [float(value) for value in np.asarray(line.get_ydata())]
+        for line in lines
+    }
+
+
+def times_figure(data: ReportInput) -> tuple[Axes, Axes]:
+    """The two panels of F-6 for some runs."""
     times = find_tau_times(data.results, data.runs[0].config, data.runs)
-    to_tau, duration = draw_times(pairs, times, "t_interval_95").axes
+    to_tau, duration = draw_times(pairs_of(data), times, "t_interval_95").axes
     return to_tau, duration
 
 
 def test_the_empty_panel_says_what_it_waits_for(tmp_path: Path) -> None:
-    to_tau, duration = times_figure(report_input(tmp_path, SETUP, ["S2"], [0, 1]))
-    assert "Left open" in to_tau.texts[0].get_text() and duration.has_data()
+    fast = {"S2": Fate(changed={"mean_round_duration": 5.0})}
+    data = report_input(tmp_path, SETUP, ["S1", "S2"], [0, 1], fates=fast)
+    to_tau, duration = times_figure(data)
+    assert "Left open" in to_tau.texts[0].get_text()
+    assert means_of(duration) == {"baseline": [9.0, 9.0], "adapted": [9.0, 5.0]}
 
 
-@pytest.mark.parametrize(("base", "below"), [(0.605, "S2\n1 | 1 of 2"), (0.5, "S2")])
-def test_the_figure_says_how_many_runs_reached_tau(tmp_path: Path, base: float, below: str) -> None:
+@pytest.mark.parametrize(
+    ("base", "better", "below"),
+    [(0.605, 0.0, "S2\n1 | 1 of 2"), (0.605, 0.05, "S2\n1 | 2 of 2"), (0.5, 0.0, "S2")],
+)
+def test_the_figure_says_how_many_runs_reached_tau(
+    tmp_path: Path, base: float, better: float, below: str
+) -> None:
     """Only when some did not: a mean of the fast ones alone would look too good."""
-    data = report_input(tmp_path, SETUP, ["S2"], [0, 1])
+    data = report_input(tmp_path, SETUP, ["S2"], [0, 1], fates={"S2": Fate(ba=better)})
     leave_tau(data, ba_base=base)
     to_tau, _ = times_figure(data)
     assert [label.get_text() for label in to_tau.get_xticklabels()] == [below]
+
+
+def test_the_sweep_shows_each_measure_of_each_approach(tmp_path: Path) -> None:
+    """Every panel has other numbers, and the levels go from rarely to often online."""
+    changed = {
+        level: {
+            "tier_mean_u": {"high": 0.3, "medium": 0.2, "low": low_u},
+            "tier_mean_ba": {"high": 0.5, "medium": 0.6, "low": low_ba},
+        }
+        for level, low_u, low_ba in (("S4@0.7", 0.4, 0.7), ("S4@0.1", 0.2, 0.8))
+    }
+    fates = {level: Fate(0.1, 0.05, more) for level, more in changed.items()}
+    fates["S4@0.7"] = Fate(0.12, 0.1, changed["S4@0.7"])
+    data = report_input(tmp_path, SETUP, ["S4@0.7", "S0", "S4@0.1"], [0, 1], fates=fates)
+    figure = draw_sweep(pairs_of(data), 0.10, "t_interval_95")
+    assert figure is not None
+    [legend] = figure.legends
+    colours = [str(line.get_color()) for line in legend.get_lines()[:2]]
+    named = [entry.get_text().split(",")[0] for entry in legend.get_texts()[:2]]
+    assert dict(zip(named, colours, strict=True)) == {"Baseline": BASELINE, "RBCS-F": ADAPTED}
+    rate, low_rate, score, low_score = [means_of(axes) for axes in figure.axes]
+    assert rate == {"baseline": [0.05, 0.05], "adapted": [0.1, 0.12]}
+    assert low_rate == {"baseline": [0.05, 0.05], "adapted": [0.2, 0.4]}
+    # The baseline's two seeds score 0.60 and 0.61, and luck takes 0.0005 from the mechanism.
+    assert score["baseline"] == pytest.approx([0.605, 0.605])
+    assert score["adapted"] == pytest.approx([0.6545, 0.7045])
+    assert low_score == {"baseline": [1.0, 1.0], "adapted": [0.8, 0.7]}
 
 
 # ------------------------------------------------------------------------------- the whole command
