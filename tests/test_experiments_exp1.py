@@ -11,11 +11,11 @@ from ambagai.config.loader import load_config
 from ambagai.experiments.catalog import Results
 from ambagai.experiments.exp1 import Experiment1, scenario_condition
 from ambagai.experiments.planner import PlanError
-from ambagai.experiments.runner import plan_jobs, run_experiment
+from ambagai.experiments.runner import plan_jobs
 from ambagai.experiments.scores import final_score
 from ambagai.logging.read_events import read_events
 from ambagai.metrics.tau_file import TauFileError, read_tau
-from tests.small_plans import copy_dataset, small_overrides
+from tests.small_plans import copy_dataset, play, small_overrides
 
 BANDWIDTH = "timing.median_bandwidth=79.1"
 
@@ -54,7 +54,7 @@ def played(small_dataset: Path, tmp_path_factory: pytest.TempPathFactory) -> tup
     changed = small_overrides(
         small_dataset, BANDWIDTH, "exp.seeds=[0, 1]", "exp3.scenarios=[S0, S2, 'S4@0.3']"
     )
-    run_experiment("exp1", root, changed, workers=2)
+    play("exp1", root, changed)
     return root, changed
 
 
