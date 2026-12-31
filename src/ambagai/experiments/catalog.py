@@ -140,6 +140,20 @@ class Experiment(ABC):
         """
         return ""
 
+    def needed_measures(self, config: ResolvedConfig) -> tuple[str, ...]:
+        """Name the measures that a run must have before its numbers can be used.
+
+        A run from an older version can lack one that was added later. It then counts as damaged,
+        so it is done again and no table stops halfway at it.
+
+        Args:
+            config: the config of one run.
+
+        Returns:
+            Fields of ``summary.json``.
+        """
+        return ()
+
     @abstractmethod
     def conditions(self, config: ResolvedConfig) -> list[Condition]:
         """List what to run first.
