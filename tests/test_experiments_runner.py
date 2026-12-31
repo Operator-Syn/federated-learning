@@ -34,6 +34,7 @@ from tests.small_plans import (
     always_fail,
     copy_dataset,
     fail_first_time,
+    play,
     small_grid,
     small_job,
     small_overrides,
@@ -105,7 +106,7 @@ def test_the_log_says_what_was_planned_and_why_the_choice_was_made(
 def test_only_the_missing_and_the_damaged_run_are_done_again(
     root: Path, overrides: list[str]
 ) -> None:
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     gone, damaged, *kept = finished_folders(root)
     before = [(folder / "summary.json").stat().st_mtime_ns for folder in kept]
     hashes = json.loads((damaged / "summary.json").read_text())["final_model_hash"]
@@ -121,11 +122,11 @@ def test_only_the_missing_and_the_damaged_run_are_done_again(
 def test_a_damaged_run_is_logged_with_its_file_and_done_again(
     root: Path, overrides: list[str]
 ) -> None:
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     settings, model, *_ = finished_folders(root)
     (settings / "config.resolved.yaml").write_text("fl: {K: 10,")
     (model / "final_model.pt").write_bytes(b"cut off")
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     events = last_log(root)
     reasons = [event["data"]["reason"] for event in events if event["event"] == "run_set_aside"]
     assert len(reasons) == 2 and names(events)["run_finished"] == 2
@@ -135,7 +136,7 @@ def test_a_damaged_run_is_logged_with_its_file_and_done_again(
 def test_a_run_from_before_the_saved_points_still_counts(root: Path, overrides: list[str]) -> None:
     """Such a run has no ``log.save_every``, no ``continued`` and no ``epochs_kept``. Someone who
     updates the code in the middle of an experiment keeps all finished runs."""
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     for folder in finished_folders(root):
         settings = yaml.safe_load((folder / "config.resolved.yaml").read_text())
         del settings["log"]["save_every"]
@@ -154,7 +155,7 @@ def test_a_run_stopped_in_the_middle_goes_on_and_counts_like_any_other(
     root: Path, overrides: list[str]
 ) -> None:
     """The plan goes on from its saved point, and later finds nothing wrong with its folder."""
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     chosen, *others = finished_folders(root)
     summary = (chosen / "summary.json").read_bytes()
     config, seed = load_resolved_config(chosen / "config.resolved.yaml"), int(chosen.name[-1])
@@ -164,7 +165,7 @@ def test_a_run_stopped_in_the_middle_goes_on_and_counts_like_any_other(
         with pytest.raises(KeyboardInterrupt):
             NativeEngine(root).run(config, seed, chosen)
     for _ in range(2):
-        run_experiment("tuning", root, overrides, workers=2)
+        play("tuning", root, overrides)
     assert names(last_log(root))["run_finished"] == 0, "the second time every run counts as done"
     assert finished_folders(root) == [chosen, *others]
     assert (chosen / "summary.json").read_bytes() == summary
@@ -225,7 +226,7 @@ def test_a_second_plan_for_the_same_experiment_is_refused(root: Path, overrides:
 
 
 def test_runs_on_other_data_stop_the_plan_and_stay(root: Path, overrides: list[str]) -> None:
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     path = finished_folders(root)[0] / "provenance.json"
     record = json.loads(path.read_text())
     record["data_manifests"]["raw"] = "of other workbooks"
