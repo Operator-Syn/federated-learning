@@ -19,8 +19,7 @@ from ambagai.availability.files import AVAILABILITY_FILE
 from ambagai.config.changes import hash_differences
 from ambagai.logging.events import log_event
 from ambagai.logging.finished_run import FinishedRun
-from ambagai.logging.log_files import EVENTS_FILE
-from ambagai.logging.read_events import read_events
+from ambagai.logging.shared_conditions import first_model_hash
 from ambagai.reporting.run_groups import GroupError, RunGroup
 from ambagai.timing.timing_file import TIMING_FILENAME
 
@@ -77,24 +76,9 @@ def _timing_that_differs(one: FinishedRun, other: FinishedRun) -> str:
     return f"the station times differ ({', '.join(differing)})" if differing else ""
 
 
-def _first_model(run: FinishedRun) -> str | None:
-    """Read from a run's log which weights it started with.
-
-    Args:
-        run: the run.
-
-    Returns:
-        The hash of the first weights; None when the log is too quiet to say (``log.level``).
-    """
-    built = [
-        event for event in read_events(run.folder / EVENTS_FILE) if event["event"] == "model_built"
-    ]
-    return built[-1]["data"]["first_weights_sha256"] if built else None
-
-
 def _first_model_that_differs(one: FinishedRun, other: FinishedRun) -> str:
     """Say so when the two runs started from other weights, or nothing."""
-    left, right = _first_model(one), _first_model(other)
+    left, right = first_model_hash(one.folder), first_model_hash(other.folder)
     # Without a log the seed and the settings, which were compared, still fix the first weights.
     return "they started from different models" if left and right and left != right else ""
 
