@@ -10,13 +10,28 @@ import os
 import shutil
 import signal
 import time
+from collections.abc import Sequence
 from pathlib import Path
 
+import pytest
+
+from ambagai.experiments import runner
+from ambagai.experiments.catalog import Conclusion
 from ambagai.experiments.planner import Condition, Job, list_jobs
 from ambagai.experiments.runner import Checked, run_one
 from tests.small_dataset import data_overrides
 
 ROUNDS = 2
+
+# Experiments 1 and 3 with three scenarios, two seeds and one approach set by hand. The runs of the
+# `small_experiments` fixture have these settings.
+QUICK = (
+    "timing.median_bandwidth=79.1",
+    "exp.seeds=[0, 1]",
+    "exp3.scenarios=[S0, S2, 'S4@0.1']",
+    "model.mlp.hidden=[4, 4]",
+)
+BY_HAND = ("exp3.adapted.mechanism=f3ast", "exp3.adapted.K=10", "exp3.adapted.rho=0.1")
 
 
 def copy_dataset(small_dataset: Path, place: Path) -> Path:
@@ -78,6 +93,39 @@ def small_job(small_dataset: Path, root: Path, seed: int = 0) -> Job:
     """
     overrides = small_overrides(small_dataset, "model.mlp.hidden=[4, 4]")
     return list_jobs("tuning", [Condition("small")], [seed], root, overrides)[0]
+
+
+# -------------------------------------------------------------------------- without other processes
+def run_here(todo: Sequence[Checked], workers: int, done: int, total: int) -> None:
+    """Do some runs one after the other in this process, in the place of the runner's `run_all`.
+
+    Args:
+        todo: the runs.
+        workers: not used, like the two after it.
+        done: how many of the plan are finished already.
+        total: how many the plan has.
+    """
+    for checked in todo:
+        run_one(checked, engine_workers=1)
+
+
+def play(name: str, root: Path, overrides: Sequence[str]) -> tuple[Conclusion, Path]:
+    """Run a small experiment for a test that is about what comes after the runs.
+
+    Starting a process takes far longer than such a run, most of all on Windows. How runs go in
+    processes of their own has its own tests, in `test_experiments_runner.py`.
+
+    Args:
+        name: the experiment.
+        root: the project root.
+        overrides: its ``--set`` values.
+
+    Returns:
+        What `run_experiment` returns: the conclusion and the folder of its log.
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(runner, "run_all", run_here)
+        return runner.run_experiment(name, root, overrides, workers=1)
 
 
 # ------------------------------------------------------------------------- work for other processes
