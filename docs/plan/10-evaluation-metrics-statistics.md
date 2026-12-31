@@ -248,8 +248,9 @@ difference of exactly 0 leaves nine pairs, whose smallest p is also 0.0039.
 - **Five measures can show nothing.** They are 40 tests in one family. Even when all ten seeds agree in every test, the
   corrected p is 0.078, above 0.05.
 - **The family cannot be split.** Five families of 8 tests would pass, but Ch3 3.5.5 corrects "within each experiment".
-- **Ch3 3.5 names two measures** for the outperform rule: minimum participation rate and overall balanced accuracy. RQ5 is
-  answered with them alone.
+- **Ch3 3.5 names two measures** for the outperform rule: minimum participation rate and overall balanced accuracy. They
+  decide "outperforms". RQ5 also asks about station-level balanced accuracy, time to the threshold and round duration. The other three measures
+  answer that part, with their differences and intervals.
 - **A third measure leaves almost no room.** A test with one small difference the other way passes only at the factor 12 or below.
   With 24 tests, 12 others have to be perfect first. With 16 tests, 4 have to be.
 
