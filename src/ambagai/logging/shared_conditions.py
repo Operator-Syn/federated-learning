@@ -1,9 +1,9 @@
 """Give a code to each thing that two runs of one seed can share (Ch3 3.4.2 and 3.5.5).
 
-Three things are drawn before round 1: who is online in every round, how long every station takes,
-and the first model. Two runs can be paired only when these are the same. Each function here reads
-one of them back from a finished run folder and returns a short code, so equal codes mean equal
-conditions.
+Four things are fixed before round 1: every station's tier, who is online in every round, how long
+every station takes, and the first model. Two runs can be paired only when these are the same. Each
+function here reads one of them back from a finished run folder and returns a short code, so equal
+codes mean equal conditions.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ambagai.availability.files import AVAILABILITY_FILE
+from ambagai.availability.files import AVAILABILITY_FILE, TIERS_FILE
 from ambagai.logging.fingerprint import fingerprint
 from ambagai.logging.log_files import EVENTS_FILE
 from ambagai.logging.read_events import read_events
@@ -36,6 +36,25 @@ def availability_code(folder: Path) -> str:
     return fingerprint(np.load(folder / AVAILABILITY_FILE, allow_pickle=False))
 
 
+def _short_code(value: object) -> str:
+    """Return the code of a value read from JSON. The order of an object's fields has no effect."""
+    text = json.dumps(value, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:_LENGTH]
+
+
+def tiers_code(folder: Path) -> str:
+    """Return the code of every station's tier.
+
+    Args:
+        folder: a finished run folder.
+
+    Returns:
+        Twelve hexadecimal characters.
+    """
+    record = json.loads((folder / TIERS_FILE).read_text(encoding="utf-8"))
+    return _short_code([station["tier"] for station in record["stations"]])
+
+
 def timing_code(folder: Path) -> str:
     """Return the code of every station's speed, bandwidth and time, and of the deadline.
 
@@ -45,8 +64,7 @@ def timing_code(folder: Path) -> str:
     Returns:
         Twelve hexadecimal characters. The order of the fields in the file does not matter.
     """
-    record = json.loads((folder / TIMING_FILENAME).read_text(encoding="utf-8"))
-    return hashlib.sha256(json.dumps(record, sort_keys=True).encode("utf-8")).hexdigest()[:_LENGTH]
+    return _short_code(json.loads((folder / TIMING_FILENAME).read_text(encoding="utf-8")))
 
 
 def first_model_hash(folder: Path) -> str | None:
