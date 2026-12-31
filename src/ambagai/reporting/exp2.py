@@ -258,7 +258,10 @@ def write(folder: Path, data: ReportInput) -> list[Path]:
     """
     groups = group_runs(data.conditions, data.config.exp.seeds, data.runs)
     results = read_grid(data, groups)
-    why_trial = reasons_for_trial(data.own, data.config, list(data.conditions), groups)
+    why_trial = [
+        *reasons_for_trial(data.own, data.config, list(data.conditions), groups),
+        *data.not_passed,
+    ]
     place = folder / TRIAL_FOLDER if why_trial else folder
     return [
         *_write_tables(place / "tables", results, data.config, why_trial),
