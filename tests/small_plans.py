@@ -10,14 +10,17 @@ import os
 import shutil
 import signal
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Generator, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 
 from ambagai.experiments import runner
 from ambagai.experiments.catalog import Conclusion
+from ambagai.experiments.check1 import run as check1_run
 from ambagai.experiments.planner import Condition, Job, list_jobs
+from ambagai.experiments.processes import Ended
 from ambagai.experiments.runner import Checked, run_one
 from tests.small_dataset import data_overrides
 
@@ -96,24 +99,41 @@ def small_job(small_dataset: Path, root: Path, seed: int = 0) -> Job:
 
 
 # -------------------------------------------------------------------------- without other processes
-def run_here(todo: Sequence[Checked], workers: int, done: int, total: int) -> None:
-    """Do some runs one after the other in this process, in the place of the runner's `run_all`.
+def work_here[Task](
+    work: Callable[[Task], None], tasks: Sequence[Task], *_: object, **__: object
+) -> Generator[Ended[Task]]:
+    """Stand in for `work_side_by_side`: do the tasks one after the other in this process.
 
     Args:
-        todo: the runs.
-        workers: not used, like the two after it.
-        done: how many of the plan are finished already.
-        total: how many the plan has.
+        work: what is done with each task.
+        tasks: the tasks.
+        *_: how many at once and the longest time, which have no meaning here.
+        **__: the same by name.
+
+    Yields:
+        How each task ended.
     """
-    for checked in todo:
-        run_one(checked, engine_workers=1)
+    for task in tasks:
+        work(task)
+        yield Ended(task, None, 0.0)
+
+
+@contextmanager
+def in_this_process() -> Iterator[None]:
+    """Do all runs and trainings that are started inside the block in this process.
+
+    Starting a process takes far longer than a small run, most of all on Windows. So tests about
+    what comes after the runs go this way. A run that fails here fails the test. How runs go in
+    processes of their own has its own tests, in `test_experiments_runner.py`.
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        for module in (runner, check1_run):
+            patch.setattr(module, "work_side_by_side", work_here)
+        yield
 
 
 def play(name: str, root: Path, overrides: Sequence[str]) -> tuple[Conclusion, Path]:
-    """Run a small experiment for a test that is about what comes after the runs.
-
-    Starting a process takes far longer than such a run, most of all on Windows. How runs go in
-    processes of their own has its own tests, in `test_experiments_runner.py`.
+    """Run a small experiment without other processes.
 
     Args:
         name: the experiment.
@@ -123,8 +143,7 @@ def play(name: str, root: Path, overrides: Sequence[str]) -> tuple[Conclusion, P
     Returns:
         What `run_experiment` returns: the conclusion and the folder of its log.
     """
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(runner, "run_all", run_here)
+    with in_this_process():
         return runner.run_experiment(name, root, overrides, workers=1)
 
 
