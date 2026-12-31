@@ -317,6 +317,11 @@ What to know when reading the outcome, none of it a reason to change the rule:
 ## Experiment 3: adapted mechanism vs baseline (RQ5, SO4(c))
 
 - Both approaches. The adapted one is the winner of Experiment 2: its mechanism, K and rho (the baseline uses the same K, Ch3 3.4.2).
+- **What is compared is a setting.** `exp3.adapted` has the mechanism, K and rho. Each is null, which takes it from
+  `results/exp2_choice.json` through Experiment 2's own reader, so a trial's choice or a file changed by hand is refused; a
+  value given by hand wins, one by one. Without the file and without a value the experiment
+  stops and names both ways. The usual names `selection.mechanism`, `fl.K` and `selection.floor.rho` mean the same here,
+  also with a value that is the default anyway. The log (`adapted_setup`) and the tables say which of the two was used. Anything given by hand is a trial.
 - Baseline runs: if Experiment 2 picks K = 10, reuse the Experiment 1 baseline runs (same seeds, scenarios,
   T and settings). If it picks any other K (5, 15, or a grid extension), rerun the baseline at that K for
   all 8 scenario conditions and 10 seeds (80 runs) and use those; the planner checks that the baseline's
@@ -329,6 +334,38 @@ What to know when reading the outcome, none of it a reason to change the rule:
   BA, time to tau, round duration from Eq 3.20), the paired difference, Wilcoxon p, Holm adjusted p, and the
   outperform verdict (min participation significantly higher and overall BA not significantly lower); the
   connectivity level in S4 where the approaches separate.
+
+### How the runs are planned
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    HAND["Given by hand?<br/>exp3.adapted"]
+    CHOICE["Chosen by Experiment 2<br/>results/exp2_choice.json"]
+    SETUP["Mechanism, K and floor<br/>experiments/adapted_setup.py"]
+    PLAN["Every scenario and seed, twice:<br/>adapted and baseline, same K<br/>experiments/exp3.py"]
+    SAME{"Baseline: has Experiment 1<br/>done this very run?"}
+    AGAIN["Use it again<br/>runs/exp1/"]
+    NEW["Run it<br/>runs/exp3/"]
+    STOP(["Stop: finish Experiment 2,<br/>or give the values by hand"])
+
+    HAND -->|"yes"| SETUP
+    HAND -->|"no"| CHOICE
+    CHOICE --> SETUP
+    CHOICE -->|"no file"| STOP
+    SETUP --> PLAN
+    PLAN -->|"baseline"| SAME
+    PLAN -->|"adapted"| NEW
+    SAME -->|"yes, K = 10 and<br/>the same settings"| AGAIN
+    SAME -->|"no"| NEW
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class HAND later
+```
+
+Read it from the top; the command is `ambagai exp exp3`. "This very run" means the same config hash and seed, so every
+setting has to be the same, and the run is looked at like any other: whole files, and the prepared data that is there now.
+The yellow box is not in the original plan ([15](15-assumptions-and-open-questions.md), entry of 2026-12-30).
 
 ## Sensitivity (Ch3 3.5.5)
 

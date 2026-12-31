@@ -109,7 +109,6 @@ def test_invalid_config_is_a_clear_usage_error(args: list[str], needle: str) -> 
 
 
 STUBS = [
-    (["exp", "exp3"], "M6"),
     (["exp", "sensitivity_surge13", "--dry-run"], "M8"),
     (["results", "check"], "M4"),
     (["results", "collect", "participation", "balanced_accuracy"], "M4"),

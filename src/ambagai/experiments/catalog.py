@@ -11,11 +11,13 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from os import PathLike
 from pathlib import Path
 
+from ambagai.config.loader import given_settings
 from ambagai.config.registry import Registry
 from ambagai.config.schema import ResolvedConfig
-from ambagai.experiments.planner import Condition, Job
+from ambagai.experiments.planner import Condition, Job, as_overrides
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,8 @@ class Results:
         data_roots: the root of the prepared data each of them read, in the same order.
         folder: the experiment's results folder.
         why_trial: why its numbers are not results of the study; empty when they are.
+        from_before: the settings that an earlier experiment decided, dotted key to value. They are
+            in the config of every job and not in ``config``, which is what the user asked for.
     """
 
     config: ResolvedConfig
@@ -52,6 +56,7 @@ class Results:
     data_roots: Sequence[Path]
     folder: Path
     why_trial: Sequence[str] = ()
+    from_before: Mapping[str, object] = field(default_factory=dict)
 
     @property
     def tables(self) -> Path:
@@ -75,6 +80,46 @@ class Experiment(ABC):
             ``exp.seeds``, unless the experiment has seeds of its own.
         """
         return config.exp.seeds
+
+    def as_meant(self, given: Mapping[str, object]) -> Mapping[str, object]:
+        """Say where else a setting that the user gave has to be written to have its effect.
+
+        Args:
+            given: what the user gave, nested as in a config, without the defaults.
+
+        Returns:
+            Dotted key to value, added to the user's settings.
+
+        Raises:
+            PlanError: when the user gave two values for one thing.
+        """
+        return {}
+
+    def settings_from_before(self, config: ResolvedConfig, root: Path) -> Mapping[str, object]:
+        """Give the settings that an earlier experiment decided and the user left open.
+
+        Args:
+            config: the user's config.
+            root: the repository root.
+
+        Returns:
+            Dotted key to value, laid over the user's settings before anything is planned.
+
+        Raises:
+            PlanError: when the earlier experiment is not finished.
+        """
+        return {}
+
+    def why_trial(self, config: ResolvedConfig) -> list[str]:
+        """Say why the numbers are no results of the study although no planned run is missing.
+
+        Args:
+            config: the user's config.
+
+        Returns:
+            One reason each, beside the settings that differ from the experiment's own.
+        """
+        return []
 
     @abstractmethod
     def conditions(self, config: ResolvedConfig) -> list[Condition]:
@@ -139,6 +184,7 @@ EXPERIMENTS.register("tuning", "ambagai.experiments.tuning:Tuning")
 EXPERIMENTS.register("pilot", "ambagai.experiments.pilot:RoundsPilot")
 EXPERIMENTS.register("exp1", "ambagai.experiments.exp1:Experiment1")
 EXPERIMENTS.register("exp2", "ambagai.experiments.exp2.run:Experiment2")
+EXPERIMENTS.register("exp3", "ambagai.experiments.exp3:Experiment3")
 
 
 def find_experiment(name: str) -> Experiment:
@@ -154,3 +200,24 @@ def find_experiment(name: str) -> Experiment:
         UnknownOptionError: when no such experiment is registered.
     """
     return EXPERIMENTS.get_entry(name).resolve()()
+
+
+def overrides_as_meant(
+    name: str, overrides: Sequence[str], config: str | PathLike[str] | None = None
+) -> list[str]:
+    """Add to the user's settings what they mean in an experiment.
+
+    Args:
+        name: the experiment.
+        overrides: ``--set`` values of the user.
+        config: the user's config file.
+
+    Returns:
+        The ``--set`` values with the added ones behind them. Asking twice adds nothing more.
+
+    Raises:
+        PlanError: when the user gave two values for one thing.
+        ConfigError: when a setting does not exist.
+    """
+    meant = find_experiment(name).as_meant(given_settings(config, overrides))
+    return [*overrides, *as_overrides(meant)]

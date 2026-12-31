@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import shutil
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from functools import partial
@@ -25,7 +25,12 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.launch import build_engine
 from ambagai.experiments import plan_events as events
 from ambagai.experiments.capacity import runs_at_once, workers_per_run
-from ambagai.experiments.catalog import Conclusion, Results, find_experiment
+from ambagai.experiments.catalog import (
+    Conclusion,
+    Results,
+    find_experiment,
+    overrides_as_meant,
+)
 from ambagai.experiments.data_variants import (
     build_variant,
     data_roots,
@@ -33,7 +38,14 @@ from ambagai.experiments.data_variants import (
     one_job_per_variant,
 )
 from ambagai.experiments.freeze import freeze
-from ambagai.experiments.planner import Condition, Job, PlanError, experiment_folder, list_jobs
+from ambagai.experiments.planner import (
+    Condition,
+    Job,
+    PlanError,
+    as_overrides,
+    experiment_folder,
+    list_jobs,
+)
 from ambagai.experiments.processes import work_side_by_side
 from ambagai.experiments.run_state import TO_REPEAT, RunState, RunVerdict, inspect_run, set_aside
 from ambagai.logging.command_log import command_log
@@ -264,6 +276,24 @@ def finish_jobs(jobs: Sequence[Job], roots: Sequence[Path], workers: int) -> Non
 
 
 # -------------------------------------------------------------------------------- the whole command
+def _with_earlier_choices(
+    name: str, config: ResolvedConfig, root: Path, overrides: Sequence[str]
+) -> tuple[Mapping[str, object], list[str]]:
+    """Fill the settings that an earlier experiment decides.
+
+    Args:
+        name: the experiment.
+        config: its config with the user's settings.
+        root: the repository root.
+        overrides: ``--set`` values of the user.
+
+    Returns:
+        What was filled, and the ``--set`` values with it.
+    """
+    found = find_experiment(name).settings_from_before(config, root)
+    return found, [*overrides, *as_overrides(found)]
+
+
 def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
     """List every run that an experiment has planned, without running anything.
 
@@ -275,27 +305,29 @@ def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
     Returns:
         The runs.
     """
-    config, experiment = load_config(name, overrides=overrides), find_experiment(name)
+    overrides = overrides_as_meant(name, overrides)
+    experiment, asked = find_experiment(name), load_config(name, overrides=overrides)
+    _, overrides = _with_earlier_choices(name, asked, root, overrides)
+    config = load_config(name, overrides=overrides)
     conditions = experiment.all_conditions(config)
     return list_jobs(name, conditions, experiment.seeds(config), root, overrides)
 
 
 def _run_stages(
-    name: str, config: ResolvedConfig, root: Path, overrides: Sequence[str], workers: int
+    name: str, root: Path, overrides: Sequence[str], workers: int
 ) -> tuple[list[Job], list[Path]]:
     """Run an experiment's first conditions, then whatever it asks for after seeing them.
 
     Args:
         name: the experiment.
-        config: its own config.
         root: the repository root.
-        overrides: ``--set`` values of the user.
+        overrides: ``--set`` values, with those that an earlier experiment decided.
         workers: how many runs at once.
 
     Returns:
         Every run, all finished, and the root of the prepared data of each.
     """
-    experiment = find_experiment(name)
+    config, experiment = load_config(name, overrides=overrides), find_experiment(name)
     seeds, jobs, roots = experiment.seeds(config), [], []
     conditions: list[Condition] = experiment.conditions(config)
     while conditions:
@@ -320,7 +352,8 @@ def why_trial(name: str, overrides: Sequence[str]) -> list[str]:
         One reason per setting that differs from the experiment's own; empty when none does. Other
         seeds than the experiment's own are a reason, also when they only add to them.
     """
-    return changed_by_hand(load_config(name), load_config(name, overrides=overrides))
+    used = load_config(name, overrides=overrides_as_meant(name, overrides))
+    return [*changed_by_hand(load_config(name), used), *find_experiment(name).why_trial(used)]
 
 
 def _results_folder(name: str, root: Path, reasons: Sequence[str]) -> Path:
@@ -370,17 +403,20 @@ def run_experiment(
         PlanError: when the plan cannot start or has to stop.
         PlanIncompleteError: when some runs failed twice; no conclusion is drawn then.
     """
+    options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
+    overrides = overrides_as_meant(name, overrides)
     config = load_config(name, overrides=overrides)
     folder = experiment_folder(config, name, root)
-    options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
     reasons = why_trial(name, overrides)
     if freeze_choice and reasons:
         raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
     with only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
         side_by_side = runs_at_once(workers, config.engine.name)
-        jobs, roots = _run_stages(name, config, root, overrides, side_by_side)
+        from_before, settled = _with_earlier_choices(name, config, root, overrides)
+        jobs, roots = _run_stages(name, root, settled, side_by_side)
         events.log_origins([job.folder for job in jobs])
-        results = Results(config, jobs, roots, _results_folder(name, root, reasons), reasons)
+        place = _results_folder(name, root, reasons)
+        results = Results(config, jobs, roots, place, reasons, from_before)
         conclusion = find_experiment(name).conclude(results)
         events.log_conclusion(name, conclusion)
         if freeze_choice:

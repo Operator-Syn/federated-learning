@@ -688,6 +688,17 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; the reports in `results/validation/`, made again with the two commands
 
+## 2026-12-30: Experiment 3 is planned from Experiment 2's choice or from values given by hand (M6, issue #99)
+
+- **Decision:** `ambagai exp exp3` runs the adapted mechanism and the baseline in every scenario with every seed, both with the same K. The mechanism, K and floor are in `exp3.adapted`: null takes them from `results/exp2_choice.json`, and a value given by hand wins over the file, whether it is written as `exp3.adapted.K` or as `fl.K`, and also when it equals the default. The baseline runs of Experiment 1 are used again when K = 10 and every other setting is the same.
+- **Why:** the full runs wait, and the experiment has to work with any of the three methods until then (Yash, Dec 29: "make sure it is still configurable").
+- **Not mixed with the thesis's result:** a comparison with a value given by hand is a trial, also when the value equals Experiment 2's choice. The runs themselves are the same runs, so the full set uses them again.
+- **Run ids:** the section `exp3` counts with fixed values in the config hash, as the seeds already do. No finished run gets another id.
+- **Not in the plan:** the values by hand, and using a part of Experiment 1's runs when not all of them are finished.
+- **Assumed:** the two entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash for the three methods and for keeping it configurable (Dec 29); how it works is recorded for Yash
+- **Supporting runs:** `tests/test_experiments_exp3.py`
+
 ## 2026-12-30: Paired tests, Holm correction and the outperform verdict built (M6, issues #83 to #86 and #88)
 
 - **Decision:** `ambagai.stats` pairs two sets of runs by seed, gives the mean difference with its 95% interval, the exact two-sided Wilcoxon p, the Holm corrected p and whether the first side is higher, lower or neither, and judges the outperform rule of Ch3 3.5. Experiment 1's report has a new table, T-exp1-paired, which compares every scenario with S0.

@@ -178,6 +178,7 @@ exp2:
   max_extensions: 1                  # ASSUMPTION: steps past the edge of the grid, winner only
 
 exp3:
+  adapted: {mechanism: null, K: null, rho: null}   # null = what Experiment 2 chose; a value wins over it
   scenarios: [S0, S1, S2, S3, "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"]
 
 metrics:
