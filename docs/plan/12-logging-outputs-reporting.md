@@ -356,7 +356,7 @@ flowchart TD
     plan["The plan: every condition with every seed,<br/>with the same --config and --set as the runs"] --> look{"Is each run folder there,<br/>whole, on today's data,<br/>with every station?"}
     look -- "all finished" --> more{"Do more runs follow?<br/>(Experiment 2, past the edge)"}
     more -- "yes" --> look
-    more -- "no" --> pairs{"Same online times, station times<br/>and first model where runs<br/>are compared?"}
+    more -- "no" --> pairs{"Same online times, station times,<br/>first model and station tiers<br/>where runs are compared?"}
     look -- "some are not" --> named["Each one is named<br/>with what to do"]
     named --> pairs
     pairs --> extra["What else is in the folder"]
@@ -372,12 +372,14 @@ How it works (`experiments/completeness.py`, with the pairs in `experiments/pair
 - **One list of runs.** The runs come from the plan that `ambagai exp` follows, and each folder is judged by the function that
   decides there whether a run is done again. The check, the plan and the reports can therefore not disagree about what is
   finished. All files of a run are read and compared with each other, not only the two named above.
-- **States.** *missing* (also when it was stopped half way), *damaged*, *incomplete* (it went on without a station that failed
+- **States.** *missing* (also when it was stopped half way), *damaged* (also when its summary has no value for a measure that the
+  experiment's tables or choice need, as in a run from an older version), *incomplete* (it went on without a station that failed
   twice) and *outdated* (it read another build of the prepared data).
 - **Pairs.** Under one seed, runs that differ only in the selection and in K must have had the same stations online in every
   round. Runs that may also differ in the availability scenario must have the same station times, deadline and first model. That
   covers every comparison: the scenarios of Experiment 1 with S0, the configurations of Experiment 2, and both approaches in
-  Experiment 3. `ambagai exp` makes the same comparison before it concludes anything, tau and the choice of Experiment 2 among it.
+  Experiment 3. The tiers come from the stations' records, so they must be the same under every seed too, unless `tiers.assignment`
+  is `random`. `ambagai exp` makes the same comparison before it concludes anything, tau and the choice of Experiment 2 among it.
 - **Runs of another experiment.** Experiment 3 counts the baseline runs of Experiment 1 as its plan does, and they are checked in the same way.
 - **Extra runs.** Finished runs with other settings or seeds are named and change nothing. A folder that would stop every report, such as
   a run that was copied into the place of another seed, keeps the check from passing.
@@ -389,7 +391,9 @@ How it works (`experiments/completeness.py`, with the pairs in `experiments/pair
 
 **What "refuses" means.** `ambagai results report` makes the check first. Damaged runs and pairs that met different conditions stop it. With
 anything else that is open it writes a trial, as before, with the reason in every file, and no comparison is tested while a run is
-missing. So no result exists without a check that passed, and a look at the runs so far stays possible.
+missing. So no result exists without a check that passed, and a look at the runs so far stays possible. Two more cases stop a report
+before it writes its first file: some of its runs read another build of the prepared data than the others, or the stations' tiers were
+drawn anew for each seed, so that a figure has no one colour for a station.
 
 ## Aggregation and reporting
 
