@@ -191,11 +191,8 @@ def describe(result: Completeness) -> list[str]:
         The lines for the screen.
     """
     pairing = result.pairing
-    same = (
-        [f"{pairing.n_compared} runs were compared: online times, station times and first models"]
-        if pairing.n_compared
-        else []
-    )
+    parts = "online times, station times, first models and station tiers"
+    same = [f"{pairing.n_compared} runs were compared: {parts}"] if pairing.n_compared else []
     steps = next_steps(result)
     return [
         summary_line(result),
