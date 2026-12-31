@@ -100,6 +100,15 @@ def test_a_trial_leaves_nothing_for_experiment_3(
         read_choice(path)
 
 
+def test_the_choice_names_an_engine_that_is_not_the_usual_one(
+    played: tuple[Path, list[str], list[Event]],
+) -> None:
+    """The engine is part of a run's hash, so without its name a full set could not be read."""
+    root, _, _ = played
+    stored = json.loads((root / "results/exp2/trial/exp2_choice.json").read_text())
+    assert stored["without_effect"] == {"engine.name": "native"}
+
+
 def test_a_broken_floor_stops_the_experiment(
     played: tuple[Path, list[str], list[Event]], tmp_path: Path
 ) -> None:
