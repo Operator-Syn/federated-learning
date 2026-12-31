@@ -97,7 +97,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 | `validate check1`, `validate check2`, `validate check3`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of checks 1 and 3 has its own log beside its result in `runs/validation_check1/` and `runs/validation_check3/` too |
-| `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
+| `results check`, `results collect`, `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -351,9 +351,62 @@ A column the mechanism does not have is null. The baseline fills only `weight_su
 `summary.json`, T rows in `rounds.parquet`, and matching config hashes, and that paired runs share
 availability and timing hashes. Analysis refuses to run until this passes.
 
+```mermaid
+flowchart TD
+    plan["The plan: every condition with every seed,<br/>with the same --config and --set as the runs"] --> look{"Is each run folder there,<br/>whole, on today's data,<br/>with every station?"}
+    look -- "all finished" --> more{"Do more runs follow?<br/>(Experiment 2, past the edge)"}
+    more -- "yes" --> look
+    more -- "no" --> pairs{"Same online times, station times<br/>and first model where runs<br/>are compared?"}
+    look -- "some are not" --> named["Each one is named<br/>with what to do"]
+    named --> pairs
+    pairs --> extra["What else is in the folder"]
+    extra --> verdict{"Anything wrong?"}
+    verdict -- "no, own settings" --> full["Passed: the full set.<br/>The report writes results"]
+    verdict -- "no, other settings" --> small["Passed as a small version only.<br/>The report is a trial"]
+    verdict -- "runs missing, incomplete<br/>or outdated" --> trial["Not passed.<br/>The report is a trial and says why"]
+    verdict -- "runs damaged<br/>or not comparable" --> stop["Not passed.<br/>The report stops"]
+```
+
+How it works (`experiments/completeness.py`, with the pairs in `experiments/pairing.py`):
+
+- **One list of runs.** The runs come from the plan that `ambagai exp` follows, and each folder is judged by the function that
+  decides there whether a run is done again. The check, the plan and the reports can therefore not disagree about what is
+  finished. All files of a run are read and compared with each other, not only the two named above.
+- **States.** *missing* (also when it was stopped half way), *damaged*, *incomplete* (it went on without a station that failed
+  twice) and *outdated* (it read another build of the prepared data).
+- **Pairs.** Under one seed, runs that differ only in the selection and in K must have had the same stations online in every
+  round. Runs that may also differ in the availability scenario must have the same station times, deadline and first model. That
+  covers every comparison: the scenarios of Experiment 1 with S0, the configurations of Experiment 2, and both approaches in
+  Experiment 3. `ambagai exp` makes the same comparison before it concludes anything, tau and the choice of Experiment 2 among it.
+- **Runs of another experiment.** Experiment 3 counts the baseline runs of Experiment 1 as its plan does, and they are checked in the same way.
+- **Extra runs.** Finished runs with other settings or seeds are named and change nothing. A folder that would stop every report, such as
+  a run that was copied into the place of another seed, keeps the check from passing.
+- **A small version** is a set with other settings than the experiment's own. It can pass, and the screen, the log
+  (`full_set: false`) and the table of `results collect` say that it is not the full set.
+- **Without the prepared data** on the computer, for example where only the run folders were sent, the runs are compared with each other:
+  all have to have read the same build. The screen says so.
+- The exit status is 0 when it passed, also as a small version, and 4 when it did not.
+
+**What "refuses" means.** `ambagai results report` makes the check first. Damaged runs and pairs that met different conditions stop it. With
+anything else that is open it writes a trial, as before, with the reason in every file, and no comparison is tested while a run is
+missing. So no result exists without a check that passed, and a look at the runs so far stays possible.
+
 ## Aggregation and reporting
 
-- `ambagai results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run).
+- `ambagai results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run). It takes the runs from the
+  completeness check and names those it lacks, on the screen, in the log and in `runs.meta.json` beside it. While runs are
+  missing, or with other settings than the experiment's own, the table goes to `results/<experiment>/trial/` (Experiment 3: into the folder of
+  the setup). Git ignores it, because the same command makes it again from the run folders. The reports don't read it. Its columns:
+
+  | Columns | Meaning |
+  |---|---|
+  | `is_trial` | whether these numbers are no results |
+  | `experiment`, `condition`, `state` | in whose folder the run is, its short name, and the state from the check; a damaged run has no row |
+  | `selection.mechanism`, `fl.K`, `selection.floor.rho`, `availability.scenario`, `engine.name` and every setting that the experiment varies | the run's settings under their config keys; the floor is 0 for the baseline, which has none |
+  | every field of `summary.json` | a value per tier has a column for each, such as `tier_mean_ba.low`; `u` and the other values per station are lists by position; `station_ba_flags` is JSON text; the validation curve stays in the run folder |
+  | `tau`, `time_to_tau`, `reached_tau` | worked out with `results/tau.json` where the experiment has the baseline; empty until Experiment 1 is complete |
+  | `availability_code`, `timing_code`, `first_model_hash`, `data_hash` | equal in two rows when the runs met the same conditions |
+  | `git_commit`, `git_dirty` | the code of the run |
 - `ambagai results report --experiment <experiment>` writes tables as CSV and Markdown
   (`results/<experiment>/tables/`) and figures as PNG and PDF (`results/<experiment>/figures/`), using
   `reporting/style.mplstyle` (serif font, 300 dpi, colour-blind safe palette). The colour and the marker of each tier
@@ -405,6 +458,8 @@ Everything that a table says about significance can be worked out again from the
 | `approaches_not_compared` | a warning that Experiment 3 has no paired comparison yet, and what it waits for |
 | `tau_times` | tau, the first round in which each run reached it, and the runs that never did |
 | `tau_not_used` | a warning that the time to tau stays open, and why |
+| `runs_expected`, `runs_not_usable`, `paired_runs_compared`, `extra_runs`, `completeness_checked` | the completeness check, which `results check` and `results collect` log in the same way: the planned runs; those that do not count, by state and with the reason; what paired runs should share and do not; what else is in the folder; the verdict with what to do |
+| `run_table_written`, `run_table_left_out` | `results collect`: how many of the planned runs are in the table |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
 ### What the log of an experiment holds
@@ -419,6 +474,7 @@ Everything that a table says about significance can be worked out again from the
 | `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
 | `run_finished`, `run_failed` | each run with its validation score, or its error in one line; the traceback is in the run's own log |
 | `runs_left` | the runs that failed twice, when the experiment cannot be concluded |
+| `paired_runs_compared` | that runs which are compared met the same conditions; a difference is a warning and stops the experiment before it concludes |
 | `runs_come_from` | the code versions and computers behind the runs, with a warning when there is more than one |
 | `setting_scored` | every combination of the tuning grid: rank, mean, spread, the score of each seed, size |
 | `setting_chosen` | the rule, the first combination, how far it is ahead, and the best of each model |
