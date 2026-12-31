@@ -732,12 +732,13 @@ TestedMetric = Literal[
 
 
 def _default_tests() -> dict[str, list[TestedMetric]]:
-    """Return the measures that get a p value in each experiment (``ASSUMPTION``, plan 10).
+    """Return the measures that get a p value in each experiment (plan 10).
 
     With 10 seeds a family can have at most 25 tests, or none of them can be significant after
     Holm's correction. Experiment 3 has 8 scenarios, so it tests the two measures of the outperform
-    rule, 8 x 2 = 16 tests, and shows its other measures with intervals only. Experiment 2 chooses a
-    configuration by its mean and tests nothing.
+    rule, 8 x 2 = 16 tests, and shows its other measures with intervals only (Yash, Dec 31).
+    Experiment 2 chooses a configuration by its mean and tests nothing. The list of Experiment 1 is
+    an ``ASSUMPTION``.
 
     Returns:
         Experiment name to measures; a new dict on every call.

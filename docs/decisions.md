@@ -779,3 +779,26 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the four entries of 2026-12-31 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_completeness.py`, `tests/test_run_table.py`
+
+## 2026-12-31: Experiment 3 tests two measures, not all five (M6)
+
+- **Date:** 2026-12-31, before any full run of Experiment 3
+- **Decision:** in Experiment 3, only the minimum participation rate and the overall balanced accuracy get a p value. Low-tier balanced accuracy, time to tau and mean round duration are reported with their mean difference and its 95% interval. This was the default since 2026-12-30 and is now settled.
+- **Why not all five:** eight scenarios with five measures are 40 tests, and Holm multiplies the smallest p by the number of tests.
+
+  ```
+  smallest p of ten seeds = 2 / 2^10 = 2 / 1024 = 0.00195
+  40 x 0.00195 = 0.078
+  24 x 0.00195 = 0.047
+  16 x 0.00195 = 0.031
+  ```
+
+  Ten seeds that all point the same way are 1 of 1,024 patterns, in either of two directions. That is the clearest result there can be. With 40 tests even that one ends at 0.078, above 0.05, so nothing could be significant. With the two measures it ends at 0.031.
+- **Why these two:** Ch3 3.5 names them for the outperform rule, so they decide whether the mechanism outperforms the baseline. RQ5 also asks about station-level balanced accuracy and the cost in time to the threshold and round duration. The other three measures answer that part, with their differences and intervals.
+- **Trial runs:** two-seed trials of Experiment 3 were there before this choice. The reason does not rest on them: it is the count of tests and the rule in Ch3 3.5.
+- **Why not a separate correction for each measure:** Ch3 3.5.5 corrects "within each experiment".
+- **Why not three, with low-tier balanced accuracy:** it was the other option. 24 tests end at 0.047, so there is almost no room: 12 of them need all ten seeds on one side before a test with one small exception can count. With 16 tests it is 4.
+- **What does not change:** no training, no model, no choice of a configuration and no run id. The list is used after the runs (`stats.tested`). The text of the thesis stays as it is.
+- **Decided by:** Yash (Dec 31: "Approved", with the wish to have the reason in `docs/`)
+- **Written down in:** `docs/plan/10-evaluation-metrics-statistics.md`, "How many tests ten seeds can carry"; Q9 in `docs/plan/15-assumptions-and-open-questions.md`; `docs/thesis-additions/paired-tests.md`
+- **Supporting runs:** none needed; `tests/test_stats_compare.py` has the families of 16 and 40 tests
