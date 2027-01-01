@@ -385,9 +385,12 @@ def link_problems(root: Path, page: str, text: str) -> Iterator[str]:
         target = (root / page).parent / name if name else root / page
         if not target.exists():
             yield f"{page}: the link {link} leads to no file"
-        elif heading and target.suffix == ".md":
-            if heading not in anchors(target.read_text(encoding="utf-8")):
-                yield f"{page}: the link {link} leads to no heading"
+        elif (
+            heading
+            and target.suffix == ".md"
+            and heading not in anchors(target.read_text(encoding="utf-8"))
+        ):
+            yield f"{page}: the link {link} leads to no heading"
 
 
 def missing_from_index(diagrams: list[Diagram], index: str) -> Iterator[str]:
