@@ -244,10 +244,11 @@ flowchart TB
     class LOOK,GOON,DUE,SAVE,HALT,STOPPED later
 ```
 
-Start at the top; `ambagai exp` starts its runs in the same way. The loop is a normal run. When it is stopped (Ctrl+C, the system's stop signal or a
-closed terminal) or loses its power, the same command begins at the top again and takes the yellow way. The same run means the same settings, seed, data, code, package versions and
-processor; a point of anything else, or a damaged one, is not used, and the log says why. Then the point before it
-is tried. All of the yellow part was added after the original plan.
+Start at the top; `ambagai exp` starts its runs in the same way. The loop is a normal run. When it is stopped (Ctrl+C,
+the system's stop signal or a closed terminal) or loses its power, the same command begins at the top again and takes
+the yellow way. The same run means the same settings, seed, data, code, package versions and processor; a point of
+anything else, or a damaged one, is not used, and the log says why. Then the point before it is tried. All of the
+yellow part was added after the original plan.
 
 To trace a step, from the picture to the code, the log and the test:
 
