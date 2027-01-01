@@ -39,7 +39,8 @@ flowchart TB
 ```
 
 Read it from the top. A box uses the results of the boxes that point to it. The dashed box is not built yet (M8).
-That Experiment 2 runs all three mechanisms is newer than the original plan (Yash, Dec 29). Tuning, freezing and the median bandwidth are described in [08](08-models-and-training.md), "Tuning".
+That Experiment 2 runs all three mechanisms is newer than the original plan (Yash, Dec 29). Tuning, freezing and the
+median bandwidth are described in [08](08-models-and-training.md), "Tuning".
 
 ## Running an experiment
 
