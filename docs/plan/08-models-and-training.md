@@ -2,6 +2,33 @@
 
 Source: Ch3 3.4.7, Table 3.3.
 
+## What one station does with the global model
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    GLOBAL["Global model<br/>of this round"]
+    ROWS["Its own records<br/>training/stations.py"]
+    WEIGHTS["Rare levels count more<br/>training/class_weights.py"]
+    EPOCHS["E passes over its records<br/>training/sgd.py"]
+    LOSS["Loss divided by the rows<br/>training/loss_divisors.py"]
+    BACK(["Sent back: the model, its<br/>number of rows, its losses"])
+
+    GLOBAL --> EPOCHS
+    ROWS --> EPOCHS
+    ROWS --> WEIGHTS
+    WEIGHTS --> LOSS
+    LOSS --> EPOCHS
+    EPOCHS --> BACK
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class LOSS later
+```
+
+Read it from the top. The records and the class weights never leave the station. The chosen model is the MLP with
+layers of 64 and 32 (`models/mlp.py`); the LSTM is `models/lstm.py`. What the loss is divided by is yellow because Ch3
+3.4.7 leaves it open: Yash chose the number of rows.
+
 ## Criteria the model must meet (Ch3 3.4.7)
 
 1. Combinable by averaging parameters (Eq 3.6, 3.11).
@@ -94,10 +121,12 @@ rows, and the score of the last round alone differs less clearly (0.014 +- 0.033
 ## Centralized reference trainer (`training/centralized.py`)
 
 Same model, same loss family (class weights from the pooled training labels), same optimizer, trained on
-the pooled training rows of all 47 stations. Used for validation check 1. `ASSUMPTION`: epochs for the
-centralized run are chosen so the number of gradient passes over the data is comparable to T x E of the
-federated run with K = 47: T x E epochs, so 150 rounds of 2 local epochs are 300, with validation BA logged
-per epoch. The batches are shuffled with `streams.local(47, 0)`, the position after the last station, which
+the pooled training rows of all 47 stations. Used for validation check 1. It trains for T x E epochs, so that every
+record is used as often as in the federated run with K = 47: 150 rounds of 2 local epochs are 300. The loss and the
+balanced accuracy on the training and on the validation records are kept after every epoch. After that many epochs the
+model overfits, so check 1 judges an earlier point of the same training: the epoch after which it has taken as many
+steps as the federated run (`validation.check1_judged`, decided by Yash on Dec 27; chapter 15, "How long the pooled model
+of check 1 trains"). The batches are shuffled with `streams.local(47, 0)`, the position after the last station, which
 no station uses.
 
 ## Tuning (Ch3 3.4.10)

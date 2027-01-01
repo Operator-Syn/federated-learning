@@ -6,6 +6,7 @@ only what needs them. The rest is in ``test_engine_flower.py``.
 
 from __future__ import annotations
 
+import json
 import os
 import signal
 import subprocess
@@ -34,11 +35,13 @@ from tests.engine_faults import (
     TRAINING_VARIABLE,
     dies_at_bhs05_and_hangs_at_bhs06,
     fails_at_bhs05_and_bhs06,
+    is_killed_after_epoch_1_at_bhs05,
     is_killed_once,
 )
 from tests.needs_ray import WITHOUT_RAY
 from tests.run_folders import differing_files
 from tests.small_dataset import small_config
+from tests.stopped_runs import points, signals_as_in_a_terminal
 
 if TYPE_CHECKING:
     # Imported for real only after ambagai.engine.flower, which switches off Flower's usage reports.
@@ -115,6 +118,26 @@ def test_flower_equals_native_with_any_number_of_workers_and_after_a_kill(
     failures = pd.read_parquet(three / FAILURES_FILE)
     assert failures[["attempt", "kind", "outcome"]].to_numpy().tolist() == [
         [1, "worker_died", "recovered"]
+    ]
+
+
+def test_a_killed_worker_s_station_goes_on_after_its_last_epoch(
+    small_dataset: Path, tmp_path: Path, leaves_nothing_behind: None
+) -> None:
+    """The process is killed after station 4 saved epoch 1 of 3, in both rounds. A new process goes
+    on from the file, and the results are those of a run without a failure, byte for byte."""
+    settings = ("fl.K=47", "fl.T=2", "availability.scenario=S0", "engine.workers=2")
+    settings = (*settings, "train.local_epochs=3", "train.momentum=0.9", "model.dropout=0.2")
+    native, killed = tmp_path / "native", tmp_path / "killed"
+    config = ten_rounds(small_dataset, *settings, "engine.name=native")
+    NativeEngine(small_dataset).run(config, 0, native)
+    engine = FlowerEngine(small_dataset, train=is_killed_after_epoch_1_at_bhs05)
+    engine.run(ten_rounds(small_dataset, *settings), 0, killed)
+    assert differing_files(native, killed) <= {*ENGINE_FILES, FAILURES_FILE}
+    failures = pd.read_parquet(killed / FAILURES_FILE)
+    assert failures[["round", "station", "kind", "epochs_kept"]].to_numpy().tolist() == [
+        [1, 4, "worker_died", 1],
+        [2, 4, "worker_died", 1],
     ]
 
 
@@ -220,12 +243,27 @@ def wait_for(ready: Callable[[], bool], program: subprocess.Popen[bytes]) -> Non
         time.sleep(0.01)
 
 
-def stop_again_and_again(program: subprocess.Popen[bytes]) -> int:
-    """Send the system's stop signal until the program has ended, and return its status."""
+def names_in_the_group_of(program: subprocess.Popen[bytes]) -> set[str]:
+    """Name the processes that get a signal sent to the program's group, as in a terminal."""
+    names = set()
+    for process in psutil.Process(program.pid).children(recursive=True):
+        with suppress(psutil.Error, ProcessLookupError):
+            if os.getpgid(process.pid) == program.pid:
+                names.add(" ".join(process.cmdline()))
+    return names
+
+
+def stop_again_and_again(program: subprocess.Popen[bytes], sent: signal.Signals) -> int:
+    """Send a signal to a program and its group twice, the stop signal again and again until the
+    program has ended, and return its status."""
+    for _ in range(2):
+        os.killpg(program.pid, sent)
+        time.sleep(0.2)
     give_up = time.monotonic() + 60
     while program.poll() is None:
         assert time.monotonic() < give_up, "the program did not end"
-        program.send_signal(signal.SIGTERM)
+        if sent == signal.SIGTERM:
+            program.send_signal(sent)
         time.sleep(0.05)
     return program.returncode
 
@@ -244,8 +282,14 @@ def is_starting_ray(program: subprocess.Popen[bytes]) -> bool:
         (signal.SIGINT, "training", "takes_three_seconds", "30"),
         (signal.SIGTERM, "training", "never_ends", "2"),
         (signal.SIGTERM, "start", "never_ends", "2"),
+        (signal.SIGHUP, "training", "takes_three_seconds", "30"),
     ],
-    ids=["ctrl_c", "stop_signal_and_a_stuck_station", "stop_signal_while_ray_starts"],
+    ids=[
+        "ctrl_c",
+        "stop_signal_and_a_stuck_station",
+        "stop_signal_while_ray_starts",
+        "closed_terminal",
+    ],
 )
 def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     small_dataset: Path,
@@ -257,27 +301,29 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     grace: str,
 ) -> None:
     """The stop comes while two stations are training, or while Ray starts and has not let Python
-    run for some seconds. The program ends by itself with the usual status, even when a station
-    would train forever, and when the stop signal is repeated until the end. Its log says why. None
-    of its processes is left at that moment, nor one of its temporary folders."""
+    run for some seconds. As in a terminal it goes to the program's whole group, and it is repeated.
+    The program ends by itself with the usual status, even when a station would train forever. Its
+    log says why. None of its processes is left at that moment, nor one of its temporary folders."""
     training, out = tmp_path / "training", tmp_path / "run"
-    program = subprocess.Popen(
-        [sys.executable, "-c", RUN_ALONE, str(small_dataset), str(out), train, grace, str(scratch)],
-        env={**os.environ, TRAINING_VARIABLE: str(training), "TMPDIR": str(scratch)},
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    arguments = [str(small_dataset), str(out), train, grace, str(scratch)]
+    with signals_as_in_a_terminal():
+        program = subprocess.Popen(
+            [sys.executable, "-c", RUN_ALONE, *arguments],
+            env={**os.environ, TRAINING_VARIABLE: str(training), "TMPDIR": str(scratch)},
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            # A group of its own, so that the signal does not reach the tests as well.
+            start_new_session=True,
+        )
     try:
         if moment == "training":
             wait_for(training.exists, program)
         else:
             wait_for(lambda: is_starting_ray(program), program)
         started = psutil.Process(program.pid).children(recursive=True)
-        if sent == signal.SIGTERM:
-            assert stop_again_and_again(program) == 128 + signal.SIGTERM
-        else:
-            program.send_signal(sent)
-            assert program.wait(timeout=60) == -sent
+        assert not {name for name in names_in_the_group_of(program) if "ray" in name}
+        status = stop_again_and_again(program, sent)
+        assert status == (-sent if sent == signal.SIGINT else 128 + sent)
     finally:
         program.kill()
     assert started and not any(ending._is_running(process) for process in started)
@@ -286,3 +332,91 @@ def test_a_stopped_run_ends_in_good_order_and_leaves_nothing_behind(
     [log] = tmp_path.rglob("log.txt")
     reason = "KeyboardInterrupt" if sent == signal.SIGINT else "StopSignal"
     assert f"stopped: {reason}" in log.read_text()
+
+
+# One run with one worker, as a plan starts several of them at once.
+RUN_ONE_OF_FOUR = """
+import sys
+from pathlib import Path
+from ambagai.engine.flower import runtime
+from ambagai.engine.flower_adapter import FlowerEngine
+from tests.test_engine_flower_processes import one_of_four
+
+root, out, seed = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
+runtime._SCRATCH_PLACE = sys.argv[4]
+FlowerEngine(root).run(one_of_four(root), seed, out)
+"""
+# Long enough that no run is over before all four have been stopped.
+MANY_ROUNDS = 40
+
+
+def one_of_four(root: Path, *overrides: str) -> ResolvedConfig:
+    """Forty rounds with one worker and a saved point after every round."""
+    return ten_rounds(
+        root, f"fl.T={MANY_ROUNDS}", "engine.workers=1", "log.save_every=1", *overrides
+    )
+
+
+def start_four(root: Path, folders: list[Path], scratch: Path) -> list[subprocess.Popen[bytes]]:
+    """Start four runs at the same moment, with the seeds 0 to 3."""
+    with signals_as_in_a_terminal():
+        return [
+            subprocess.Popen(
+                [sys.executable, "-c", RUN_ONE_OF_FOUR, *map(str, (root, out, seed, scratch))],
+                env={**os.environ, "TMPDIR": str(scratch)},
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            for seed, out in enumerate(folders)
+        ]
+
+
+def finished_points(out: Path) -> list[Path]:
+    """List the saved points of a run that is going, without one that is being written."""
+    return [point for point in points(out) if point.suffix == ".point"]
+
+
+def cut_the_power(program: subprocess.Popen[bytes]) -> None:
+    """Kill a program and every process it started, all without a warning."""
+    processes = [*psutil.Process(program.pid).children(recursive=True), program]
+    for process in processes:
+        with suppress(psutil.Error):
+            process.kill()
+    program.wait(timeout=60)
+
+
+def test_four_runs_side_by_side_go_on_and_never_mix_their_points(
+    small_dataset: Path, tmp_path: Path, scratch: Path
+) -> None:
+    """All four are stopped in the middle, two by Ctrl+C and two like a power cut, and are started
+    again together. Each ends like a run of its seed that was never stopped, on the native
+    engine."""
+    # As in a plan: one folder of runs of one condition, one folder per seed.
+    folders = [tmp_path / "runs" / f"seed_{seed}" for seed in range(4)]
+    programs = start_four(small_dataset, folders, scratch)
+    try:
+        for program, out in zip(programs, folders, strict=True):
+            wait_for(lambda out=out: len(finished_points(out)) >= 2, program)
+        for program in programs[:2]:
+            program.send_signal(signal.SIGINT)
+        for program in programs[2:]:
+            cut_the_power(program)
+        assert [program.wait(timeout=60) for program in programs[:2]] == [-signal.SIGINT] * 2
+        assert not any(out.exists() for out in folders)
+        programs = start_four(small_dataset, folders, scratch)
+        assert [program.wait(timeout=240) for program in programs] == [0] * 4
+    finally:
+        for program in programs:
+            program.kill()
+    for seed, out in enumerate(folders):
+        native = tmp_path / "native" / str(seed)
+        config = one_of_four(small_dataset, "engine.name=native")
+        NativeEngine(small_dataset).run(config, seed, native)
+        assert differing_files(native, out) <= {*ENGINE_FILES, "earlier_tries"}
+        hashes = [
+            json.loads((folder / "summary.json").read_text())["final_model_hash"]
+            for folder in (native, out)
+        ]
+        assert hashes[0] == hashes[1]
+        [went_on] = json.loads((out / "provenance.json").read_text())["continued"]
+        assert 2 <= went_on["after_round"] < MANY_ROUNDS and went_on["saved_by_try"] == 1

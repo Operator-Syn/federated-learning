@@ -36,6 +36,8 @@ runs/
 results/tables/
 # tables and figures of runs with a changed setting or of an unfinished experiment, which are no results
 results/*/trial/
+# `ambagai results collect`: made again from the run folders by one command, like *.parquet below
+results/*/runs.meta.json
 # Reports of `ambagai validate`: they hold one row per station and are rebuilt by one command
 results/validation/
 # Logs of the reports

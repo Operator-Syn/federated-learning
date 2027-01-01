@@ -44,7 +44,7 @@ make spec                # build the technical specification PDF
 | `docs/thesis-additions/` | explanations and draft text for work that may be added to the thesis |
 | `docs/mechanism_review.md` | Objective 1 record: the five criteria against F3AST, RBCS-F and E3CS; filled in M5 |
 | `src/ambagai_eda/` | reusable logic behind the notebooks, organised by concern: `workspace` (paths), `runtime` (environment), `data` (generators), `viz` (figures), `eda` (the exploratory analysis). The simulation package lives in `src/ambagai/` |
-| `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, `data/` (`ambagai data build`, `ambagai data report`) at M1, and `availability/` (tiers and scenarios S0 to S4) and `timing/` (station speeds, round time, deadline, round duration) at M2, and `models/` (MLP, LSTM), `training/` (one station, and the pooled reference), `selection/` (the interface, the baseline and FedAvg), `logging/` (run folders) and `engine/` (the training rounds and `ambagai run`) at M3, and `metrics/` (every measure of a run) with `reporting/` (tables, figures and the report of Experiment 1) at M4; the adapted mechanisms and the remaining stats and experiments modules are documented stubs until their milestones. Default engine: `flower`, with `native` selectable through `engine.name` |
+| `src/ambagai/` | the simulation package: `config/` (Pydantic schema, layered YAML loader, option registries) and `cli.py` are implemented at M0, `data/` (`ambagai data build`, `ambagai data report`) at M1, and `availability/` (tiers and scenarios S0 to S4) and `timing/` (station speeds, round time, deadline, round duration) at M2, and `models/` (MLP, LSTM), `training/` (one station, and the pooled reference), `selection/` (the interface, the baseline and FedAvg), `logging/` (run folders) and `engine/` (the training rounds and `ambagai run`) at M3, and `metrics/` (every measure of a run) with `reporting/` (tables, figures and the report of Experiment 1) at M4, and the selection mechanisms F3AST, RBCS-F and E3CS with the participation floor at M5; the remaining stats and experiments modules are documented stubs until their milestones. Default engine: `flower`, with `native` selectable through `engine.name` |
 | `configs/` | simulation configuration: `base.yaml` holds every default, with scenario, mechanism, model and experiment overlays alongside it |
 | `tests/` | pytest suite: config schema, loader, derived values, registry, CLI and `.gitignore` coverage |
 | `notebooks/` | workspace; cells hold configuration and calls only, and outputs are stripped before commit |
@@ -124,7 +124,9 @@ in it to a new computer. Without the file the build says "none found" and keeps 
 typed.
 
 After the build, `uv run ambagai validate check2` compares the simulated availability with Table 3.2 and writes
-its report, table and figure to `results/validation/`.
+its report, table and figure to `results/validation/`. `uv run ambagai validate check3` does ten runs with a participation floor and
+works out from their records whether the floor was kept. `uv run ambagai validate check4` compares the three selection
+mechanisms with their papers. It needs no data.
 
 Everything the build writes (`data/interim/`, `data/processed/`, including the station id map
 and the 47 client folders, and `results/tables/`) is rebuilt from the dataset folder alone, and two
@@ -149,9 +151,9 @@ names its milestone. `make check` and `make test` are real from M0.
 | M1 Data pipeline | `ambagai data build` then `ambagai data report` |
 | M2 Availability and timing | `make test` (availability and timing tests) |
 | M3 Models, training, engine, baseline | after `ambagai data build`: `ambagai run --config configs/experiments/exp1.yaml --seed 0 --set availability.scenario=S2` |
-| M4 First results | `ambagai exp tuning --freeze`, `ambagai exp pilot --freeze`, `ambagai validate check2`, `ambagai exp exp1`, `ambagai results report --experiment exp1`; still to come: `ambagai validate check1`, `ambagai results check --experiment exp1` |
+| M4 First results | `ambagai exp tuning --freeze`, `ambagai exp pilot --freeze`, `ambagai validate check1`, `ambagai validate check2`, `ambagai exp exp1`, `ambagai results check exp1`, `ambagai results report --experiment exp1` |
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
-| M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results collect --experiment exp3`, `ambagai results report --experiment exp3` |
+| M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results check exp3`, `ambagai results report --experiment exp3`, `ambagai results collect exp3` |
 | M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout |
 | M8 Sensitivity | `ambagai exp sensitivity_surge13` (and the other six `sensitivity_*` experiment files) |
 | M9 Freeze | `ambagai results report --experiment exp3`; tag `v1.0-results` |

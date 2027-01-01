@@ -12,18 +12,14 @@ from typing import Any
 
 from ambagai.availability.tiers import TIER_NAMES
 from ambagai.data.labels import CLASS_NAMES
+from ambagai.experiments.exp1 import REPORTED_MEASURES
 from ambagai.logging.finished_run import FinishedRun, require_fields
 from ambagai.reporting.interval_cells import Row
 from ambagai.reporting.run_groups import RunGroup
+from ambagai.reporting.station_means import common_tiers
 from ambagai.stats.ci import MeanInterval, mean_interval
 
 Summary = dict[str, Any]
-
-# The fields of summary.json that the tables read. Every run must have a value for each.
-FIELDS = (
-    "min_u", "n_below_target", "tier_mean_u", "overall_test_ba", "tier_mean_ba", "tier_gap_ba",
-    "lowest10_mean_ba", "tier_n_flagged", "tier_recall", "mean_round_duration",
-)  # fmt: skip
 
 
 # ----------------------------------------------------------------------------- one row per scenario
@@ -123,12 +119,15 @@ def tier_rows(groups: Sequence[RunGroup], method: str) -> list[Row]:
 
 
 def check_fields(groups: Sequence[RunGroup]) -> None:
-    """Stop when a run lacks a value the tables need.
+    """Stop before anything is written when the runs cannot fill every table and figure.
 
     Args:
         groups: the runs of each scenario.
 
     Raises:
-        FinishedRunError: naming the fields and the runs.
+        FinishedRunError: when a run lacks a value, naming the fields and the runs.
+        GroupError: when the stations change their tier from seed to seed.
     """
-    require_fields([run for group in groups for run in group.runs], FIELDS)
+    require_fields([run for group in groups for run in group.runs], REPORTED_MEASURES)
+    for group in groups:
+        common_tiers(group.runs)

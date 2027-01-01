@@ -1,16 +1,18 @@
 """``ambagai`` command line (Typer).
 
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
-``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check2`` and ``results report`` for
-exp1 (M4) do real work. Every other command exists so that the interface is fixed and discoverable:
-it validates its config options (when it takes any), then exits with status 1 and a message naming
-the milestone that implements it. A stub never exits 0.
+``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
+``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5), and ``exp`` and
+``results report`` for exp2 and exp3, ``results check`` and ``results collect`` (M6) do real work.
+Every other command exists so that the interface is fixed and discoverable: it validates its config
+options (when it takes any), then exits with status 1 and a message naming the milestone that
+implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
-3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data that a run
-cannot use), 4 a validation check that ran to its end and did not pass, 5 an experiment that is not
-finished (the same command goes on where it stopped), 130 stopped with Ctrl+C, 143 stopped by the
-computer (:mod:`ambagai.stop_signal`).
+3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data or runs
+that cannot be used), 4 a check that ran to its end and did not pass (``validate`` and
+``results check``), 5 an experiment that is not finished (the same command goes on where it
+stopped), 130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -25,7 +27,7 @@ docstring can document the arguments for readers of the code without showing up 
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
@@ -41,6 +43,7 @@ from ambagai.stop_signal import stops_in_good_order
 
 if TYPE_CHECKING:
     from ambagai.data.pipeline import BuildResult
+    from ambagai.experiments.completeness import Completeness
     from ambagai.experiments.planner import Job
     from ambagai.experiments.validation import CheckResult
     from ambagai.logging.summary import RunSummary
@@ -572,7 +575,7 @@ def _echo_run_summary(summary: RunSummary, folder: Path) -> None:
 
 @app.command("exp", help="Run every condition and seed of a named experiment, or go on with it.")
 def exp(
-    name: Annotated[str, typer.Argument(help="Experiment name, e.g. tuning, pilot or exp1.")],
+    name: Annotated[str, typer.Argument(help="Experiment name, e.g. tuning, exp2 or exp3.")],
     set_: SetOption = None,
     dry_run: Annotated[bool, typer.Option(help="List the runs without doing them.")] = False,
     workers: Annotated[
@@ -612,9 +615,9 @@ def exp(
     if name not in EXPERIMENTS:
         _not_implemented(f"exp {name}", "M6 to M8")
     overrides, root = set_ or [], Path.cwd()
-    if freeze and why_trial(name, overrides):
-        _fail("--freeze does not go with a changed setting (--set)", EXIT_USAGE)
     try:
+        if freeze and why_trial(name, overrides):
+            _fail("--freeze does not go with a changed setting (--set)", EXIT_USAGE)
         if dry_run:
             _echo_plan(plan_jobs(name, root, overrides))
             return
@@ -661,49 +664,136 @@ def _echo_plan(jobs: Sequence[Job]) -> None:
     typer.echo(f"{len(by_condition)} conditions, {len(jobs)} runs, {done} of them done")
 
 
-@results_app.command("check", help="Check that the expected runs are complete and consistent (M4).")
-def results_check(
-    experiment: ExperimentOption = None,
-    runs_dir: Annotated[Path | None, typer.Option(help="Folder with run outputs.")] = None,
-) -> None:
-    """Check that the expected runs are complete and consistent (M4).
+ExperimentArgument = Annotated[str, typer.Argument(help="Experiment name, e.g. exp1.")]
 
-    A stub until M4: it exits with status 1.
+
+def _check_runs(experiment: str, config: Path | None, overrides: Sequence[str]) -> Completeness:
+    """Run the completeness check inside a command's log, and print what it found.
 
     Args:
-        experiment: experiment name (``--experiment``).
-        runs_dir: folder with run outputs (``--runs-dir``).
+        experiment: experiment name.
+        config: extra YAML overlay.
+        overrides: ``key=value`` overrides.
+
+    Returns:
+        What it found.
+    """
+    from ambagai.experiments.completeness import check_completeness
+    from ambagai.experiments.completeness_events import log_completeness
+    from ambagai.experiments.completeness_text import describe
+
+    result = check_completeness(experiment, Path.cwd(), overrides, config)
+    log_completeness(result)
+    for line in describe(result):
+        typer.echo(line)
+    return result
+
+
+def _known_experiment(experiment: str) -> None:
+    """End the command when there is no experiment with this name.
+
+    Args:
+        experiment: experiment name.
 
     Raises:
-        typer.Exit: always, with ``EXIT_NOT_IMPLEMENTED``.
+        typer.Exit: with ``EXIT_USAGE``.
     """
-    _not_implemented("results check", "M4")
+    from ambagai.config.registry import UnknownOptionError
+    from ambagai.experiments.catalog import EXPERIMENTS
+
+    try:
+        EXPERIMENTS.validate(experiment)
+    except UnknownOptionError as error:
+        _fail(str(error), EXIT_USAGE)
 
 
 @results_app.command(
-    "collect", help="Aggregate run outputs into result tables with the named collectors (M4 to M6)."
+    "check", help="Check that every run of an experiment is there, whole and comparable (M6)."
 )
-def results_collect(
-    collectors: Annotated[
-        list[str] | None,
-        typer.Argument(help="Collector names, e.g. participation balanced_accuracy duration."),
-    ] = None,
-    experiment: ExperimentOption = None,
-    runs_dir: Annotated[Path | None, typer.Option(help="Folder with run outputs.")] = None,
+def results_check(
+    experiment: ExperimentArgument,
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    verbose: VerboseOption = False,
 ) -> None:
-    """Aggregate run outputs into result tables with the named collectors (M4 to M6).
+    """Check that every run of an experiment is there, whole and comparable (M6).
 
-    A stub until M4: it exits with status 1.
+    Trains nothing and changes no run. Settings that were changed for the runs have to be given here
+    too. A set with other settings than the experiment's own can pass only as a small version.
 
     Args:
-        collectors: collector names, for example ``participation``.
-        experiment: experiment name (``--experiment``).
-        runs_dir: folder with run outputs (``--runs-dir``).
+        experiment: experiment name.
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        verbose: also show the log on the screen (``--verbose``).
 
     Raises:
-        typer.Exit: always, with ``EXIT_NOT_IMPLEMENTED``.
+        typer.Exit: with ``EXIT_USAGE`` on a config error or an unknown experiment, ``EXIT_DATA``
+            when the plan itself cannot be made, or ``EXIT_CHECK_FAILED`` when the check does not
+            pass.
     """
-    _not_implemented("results collect", "M4")
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.experiments.planner import PlanError
+    from ambagai.training.prepared import PreparedDataError
+
+    _known_experiment(experiment)
+    resolved = _resolve(experiment, config, set_)
+    output = Path.cwd() / "results" / experiment
+    options = {"experiment": experiment, "config": config, "set": set_}
+    errors = (PlanError, PreparedDataError)
+    with _logged(output, "results-check", resolved, options, errors, verbose):
+        result = _check_runs(experiment, config, set_ or [])
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
+@results_app.command(
+    "collect", help="Gather the runs of an experiment into one table, one row per run (M6)."
+)
+def results_collect(
+    experiment: ExperimentArgument,
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    out_dir: Annotated[
+        Path | None,
+        typer.Option(help="Where the table goes. Default: results/<experiment>."),
+    ] = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Gather the runs of an experiment into one table, one row per run (M6).
+
+    Writes ``runs.parquet`` from the runs that are there. The ones that are missing or damaged are
+    named, and the table then goes into the folder ``trial``.
+
+    Args:
+        experiment: experiment name.
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        out_dir: where the table goes (``--out-dir``).
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error or an unknown experiment, or ``EXIT_DATA``
+            when the plan itself cannot be made or no run can be read.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.experiments.planner import PlanError
+    from ambagai.logging.finished_run import FinishedRunError
+    from ambagai.reporting.run_table import write_run_table
+    from ambagai.training.prepared import PreparedDataError
+
+    _known_experiment(experiment)
+    resolved = _resolve(experiment, config, set_)
+    output = out_dir or Path.cwd() / "results" / experiment
+    options = {"experiment": experiment, "config": config, "set": set_, "out_dir": out_dir}
+    errors = (PlanError, PreparedDataError, FinishedRunError)
+    with _logged(output, "results-collect", resolved, options, errors, verbose):
+        result = _check_runs(experiment, config, set_ or [])
+        table = write_run_table(output, result)
+        if table:
+            typer.echo(f"wrote {table.path}: {table.rows} of {len(result.checked)} planned runs")
+    if table is None:
+        _fail("no run can be read, so no table was written", EXIT_DATA)
 
 
 @results_app.command(
@@ -723,9 +813,11 @@ def results_report(
 ) -> None:
     """Write the tables and figures of an experiment from its finished runs (M4).
 
-    Trains nothing. Settings that were changed for the runs with ``--set`` have to be given here
-    too, because only runs with exactly these settings are used. Numbers that are not results yet
-    go into a folder ``trial`` and are marked.
+    Trains nothing. The completeness check looks at the runs first: damaged runs and runs that
+    cannot be compared stop the report, and with missing ones it is a trial. Settings that were
+    changed for the runs with ``--set`` have to be given here too, because only runs with exactly
+    these settings are used. Numbers that are not results yet go into a folder ``trial`` and are
+    marked.
 
     Args:
         experiment: experiment name (``--experiment``).
@@ -740,9 +832,13 @@ def results_report(
     """
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.config.registry import UnknownOptionError
+    from ambagai.experiments.planner import PlanError
     from ambagai.logging.finished_run import FinishedRunError
-    from ambagai.reporting.catalog import REPORTS, read_input, write_report
+    from ambagai.reporting.catalog import REPORTS, write_report
+    from ambagai.reporting.checked import UncheckedRunsError, read_checked_input
     from ambagai.reporting.run_groups import GroupError
+    from ambagai.stats.pairs import PairError
+    from ambagai.training.prepared import PreparedDataError
 
     try:
         REPORTS.validate(experiment)
@@ -751,47 +847,78 @@ def results_report(
     resolved = _resolve(experiment, config, set_)
     output = out_dir or Path.cwd() / "results" / experiment
     options = {"experiment": experiment, "config": config, "set": set_, "out_dir": out_dir}
-    errors = (FinishedRunError, GroupError)
+    # A plan error here means that an earlier experiment has not decided a setting yet.
+    errors = (
+        UncheckedRunsError,
+        FinishedRunError,
+        GroupError,
+        PairError,
+        PlanError,
+        PreparedDataError,
+    )
     with _logged(output, "results-report", resolved, options, errors, verbose):
-        data = read_input(experiment, Path.cwd(), config, set_ or [])
+        data = read_checked_input(experiment, Path.cwd(), config, set_ or [])
         for path in write_report(experiment, output, data):
             typer.echo(f"wrote {path}")
 
 
-def _validate_command(check: str, milestone: str) -> Callable[..., None]:
-    """Make the stub command for one validation check (Ch3 3.5.5).
+WorkersOption = Annotated[
+    int | None,
+    typer.Option(
+        "--workers",
+        min=1,
+        help="Trainings side by side. Default: what cores and free memory allow.",
+    ),
+]
 
-    They share their options and behaviour, so one factory builds all of them.
+
+@validate_app.command(
+    "check1", help="Compare federated training of all stations with pooled training (M4)."
+)
+def validate_check1(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    workers: WorkersOption = None,
+) -> None:
+    """Run validation check 1 and write its report under ``results/validation/``.
+
+    Finished trainings in ``runs/validation_check1/`` are used again, so a stopped check goes on
+    where it was.
 
     Args:
-        check: the check name, ``check1`` to ``check4``; its config overlay is
-            ``validation_<check>``.
-        milestone: the milestone that implements the check.
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: a single seed for a quick try (``--seed``); all of ``exp.seeds`` by default.
+        workers: how many trainings at once (``--workers``).
 
-    Returns:
-        The command function; its help text is set where it is registered.
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, ``EXIT_DATA`` when the prepared data
+            cannot be used, ``EXIT_UNFINISHED`` when a training could not be finished, or
+            ``EXIT_CHECK_FAILED`` when the check does not pass.
     """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check1.run import run_check1
+    from ambagai.experiments.planner import PlanError
+    from ambagai.experiments.validation import validation_folder
+    from ambagai.training.prepared import PreparedDataError
 
-    def command(
-        config: ConfigOption = None,
-        set_: SetOption = None,
-        seed: SeedOption = None,
-    ) -> None:
-        """Validate the check's config, then exit with status 1.
-
-        Args:
-            config: extra YAML overlay (``--config``).
-            set_: ``key=value`` overrides (``--set``).
-            seed: run a single seed (``--seed``).
-
-        Raises:
-            typer.Exit: with ``EXIT_USAGE`` on a config error, otherwise
-                ``EXIT_NOT_IMPLEMENTED``.
-        """
-        _resolve(f"validation_{check}", config, set_)
-        _not_implemented(f"validate {check}", milestone)
-
-    return command
+    resolved, root = _resolve("validation_check1", config, set_), Path.cwd()
+    seeds = resolved.exp.seeds if seed is None else [seed]
+    options = {"config": config, "set": set_, "seeds": seeds, "workers": workers}
+    folder = validation_folder(root)
+    try:
+        # The trainings take minutes, so their progress is always shown.
+        with (
+            _progress_on_screen(),
+            _logged(folder, "validate-check1", resolved, options, (PreparedDataError,)),
+        ):
+            result = run_check1(resolved, seeds, root, workers)
+            _echo_check(result)
+    except PlanError as error:
+        _fail(str(error), EXIT_UNFINISHED)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
 
 
 @validate_app.command(
@@ -831,6 +958,94 @@ def validate_check2(
         raise typer.Exit(EXIT_CHECK_FAILED)
 
 
+@validate_app.command(
+    "check3", help="Work the participation floor out again from what the runs wrote down (M5)."
+)
+def validate_check3(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    workers: WorkersOption = None,
+) -> None:
+    """Run validation check 3 and write its report under ``results/validation/``.
+
+    Finished runs in ``runs/validation_check3/`` are used again, so a stopped check goes on where it
+    was.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: a single seed for a quick try (``--seed``); all of ``exp.seeds`` by default.
+        workers: how many runs at once (``--workers``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error or without a floor, ``EXIT_DATA`` when the
+            prepared data cannot be used, ``EXIT_UNFINISHED`` when a run could not be finished, or
+            ``EXIT_CHECK_FAILED`` when the check does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check3.run import NoFloorError, run_check3
+    from ambagai.experiments.planner import PlanError
+    from ambagai.experiments.validation import validation_folder
+    from ambagai.training.prepared import PreparedDataError
+
+    resolved, root = _resolve("validation_check3", config, set_), Path.cwd()
+    seeds = resolved.exp.seeds if seed is None else [seed]
+    options = {"config": config, "set": set_, "seeds": seeds, "workers": workers}
+    folder = validation_folder(root)
+    try:
+        # The runs take minutes, so their progress is always shown.
+        with (
+            _progress_on_screen(),
+            _logged(folder, "validate-check3", resolved, options, (PreparedDataError,)),
+        ):
+            result = run_check3(resolved, seeds, root, workers)
+            _echo_check(result)
+    except NoFloorError as error:
+        _fail(str(error), EXIT_USAGE)
+    except PlanError as error:
+        _fail(str(error), EXIT_UNFINISHED)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
+@validate_app.command(
+    "check4", help="Compare every selection mechanism with its paper on made-up stations (M5)."
+)
+def validate_check4(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    seed: SeedOption = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Run validation check 4 and write its report under ``results/validation/``.
+
+    It needs no prepared data.
+
+    Args:
+        config: extra YAML overlay (``--config``).
+        set_: ``key=value`` overrides (``--set``).
+        seed: the seed to draw with (``--seed``); the first of ``exp.seeds`` by default.
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, or ``EXIT_CHECK_FAILED`` when the check
+            does not pass.
+    """
+    # Imported here so that commands which never validate stay quick to start.
+    from ambagai.experiments.check4.run import run_check4
+    from ambagai.experiments.validation import validation_folder
+
+    resolved, root = _resolve("validation_check4", config, set_), Path.cwd()
+    chosen = resolved.exp.seeds[0] if seed is None else seed
+    options = {"config": config, "set": set_, "seed": chosen}
+    with _logged(validation_folder(root), "validate-check4", resolved, options, (), verbose):
+        result = run_check4(resolved, chosen, root)
+        _echo_check(result)
+    if not result.passed:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
 def _echo_check(result: CheckResult) -> None:
     """Print the outcome of a validation check and where its report is.
 
@@ -842,13 +1057,6 @@ def _echo_check(result: CheckResult) -> None:
     for rule in result.rules:
         typer.echo(f"{verdict_word(rule.passed)}: {rule.name}: {rule.found} (limit: {rule.limit})")
     typer.echo(f"{result.check} {verdict_word(result.passed)}; report: {result.files[0]}")
-
-
-# Register the checks that are not built yet with the milestone that implements each.
-for _check, _milestone in (("check1", "M4"), ("check3", "M5"), ("check4", "M5")):
-    validate_app.command(_check, help=f"Run validation {_check} (needs {_milestone}).")(
-        _validate_command(_check, _milestone)
-    )
 
 
 def main() -> None:

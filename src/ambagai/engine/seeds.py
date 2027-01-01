@@ -12,10 +12,12 @@ availability       random tier assignment, then the rounds x stations    yes
                    availability matrix
 timing             time per sample u(s) and bandwidth b(s)               yes
 baseline_select    the baseline's uniform draws                          baseline only
-mechanism_select   floor tie breaks, E3CS sampling and the like          adapted only
+mechanism_select   the mechanism's own draws, such as E3CS sampling      adapted only
 local(s, t)        batch shuffling of station s in round t               yes
 round_noise        round times that change per round, used only when     yes
                    timing.per_round_jitter is above 0
+floor_ties         order of stations that are equally far behind the     adapted only
+                   participation floor
 ================== ===================================================== =====================
 
 This module needs NumPy only. A torch generator is seeded from a stream by drawing one integer
@@ -25,7 +27,9 @@ from it, for example ``torch.Generator().manual_seed(int(streams.model_init.inte
 from __future__ import annotations
 
 import operator
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -39,8 +43,11 @@ STREAM_NAMES = (
     "mechanism_select",
     "local",
     "round_noise",
+    "floor_ties",
 )
 _LOCAL_KEY = STREAM_NAMES.index("local")
+# "local" has no running generator: SeedStreams.local makes one per station and round.
+_RUNNING_NAMES = tuple(name for name in STREAM_NAMES if name != "local")
 
 
 def _checked_index(name: str, value: int) -> int:
@@ -95,6 +102,8 @@ class SeedStreams:
         baseline_select: The baseline's draws.
         mechanism_select: The adapted mechanism's draws.
         round_noise: Noise on the station times of every round (sensitivity run only).
+        floor_ties: Order of stations that are equally far behind the participation floor. They are
+            not drawn from ``mechanism_select``, so that a floor never moves the mechanism's draws.
     """
 
     seed: int
@@ -104,6 +113,7 @@ class SeedStreams:
     baseline_select: np.random.Generator
     mechanism_select: np.random.Generator
     round_noise: np.random.Generator
+    floor_ties: np.random.Generator
 
     def local(self, station: int, round_number: int) -> np.random.Generator:
         """Generator for one station's local training in one round.
@@ -129,6 +139,23 @@ class SeedStreams:
         )
         return _generator(np.random.SeedSequence(self.seed, spawn_key=key))
 
+    def states(self) -> dict[str, Any]:
+        """Say where every running stream is, for a saved point.
+
+        Returns:
+            One state per stream name, as plain values.
+        """
+        return {name: getattr(self, name).bit_generator.state for name in _RUNNING_NAMES}
+
+    def go_to(self, states: Mapping[str, Any]) -> None:
+        """Move every running stream to where it was.
+
+        Args:
+            states: what :meth:`states` returned in a run with the same seed.
+        """
+        for name in _RUNNING_NAMES:
+            getattr(self, name).bit_generator.state = states[name]
+
 
 def derive_streams(seed: int) -> SeedStreams:
     """Derive a run's named streams from its seed.
@@ -147,10 +174,9 @@ def derive_streams(seed: int) -> SeedStreams:
     """
     checked = _checked_index("seed", seed)
     children = np.random.SeedSequence(checked).spawn(len(STREAM_NAMES))
-    # "local" has no running generator: SeedStreams.local makes one per station and round.
     running = {
         name: _generator(child)
         for name, child in zip(STREAM_NAMES, children, strict=True)
-        if name != "local"
+        if name in _RUNNING_NAMES
     }
     return SeedStreams(seed=checked, **running)

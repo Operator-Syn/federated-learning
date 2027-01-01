@@ -7,7 +7,9 @@ train, without telling anyone. A small file per try shows the new process what c
 * an empty file is a try that began and never ended, so the process died during it;
 * a file with content is a try that ended with the failure written in it.
 
-The files of a station are deleted before its answer goes out.
+The last saved point of the training is a file beside them, so the new process goes on after the
+last epoch that the dead one finished. The files of a station are deleted before its answer goes
+out.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from ambagai.engine.attempts import AttemptLog
+from ambagai.engine.training_points import FilePoint
 from ambagai.logging.training_failures import FailedAttempt
 from ambagai.logging.whole_files import write_whole
 
@@ -51,7 +54,7 @@ def _read(path: Path) -> FailedAttempt:
 
 
 class AttemptFiles(AttemptLog):
-    """The tries of one station in one round, one file each."""
+    """The tries of one station in one round, one file each, and a file for its saved point."""
 
     def __init__(self, folder: Path, round_number: int, station: int) -> None:
         """Find the tries of earlier worker processes.
@@ -63,7 +66,8 @@ class AttemptFiles(AttemptLog):
         """
         self._stem = f"{round_number}-{station}"
         self._folder = folder
-        super().__init__(_read(path) for path in self._files())
+        point = FilePoint(folder / f"{self._stem}.point")
+        super().__init__((_read(path) for path in self._files()), point)
 
     def _files(self) -> list[Path]:
         """List the files of this station and round, first try first."""
@@ -82,8 +86,14 @@ class AttemptFiles(AttemptLog):
         _write(self._path(failure.attempt), failure)
         super().fail(failure)
 
+    def correct_last(self, failure: FailedAttempt) -> None:
+        """Write the try's file again, in case the next try kills the process."""
+        _write(self._path(failure.attempt), failure)
+        super().correct_last(failure)
+
     def close(self) -> None:
         """Delete the files: from here on the answer carries what is in them."""
+        super().close()
         for path in self._files():
             path.unlink()
 

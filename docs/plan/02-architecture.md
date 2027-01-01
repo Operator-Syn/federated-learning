@@ -21,6 +21,7 @@ ambagai/                      # Python package (name is a suggestion)
   models/       MLP, LSTM (registry), parameter (de)serialization, model size B
   training/     local trainer (SGD, class-weighted CE), centralized trainer, class weights
   selection/    baseline, f3ast, rbcs_f, e3cs, participation floor wrapper, aggregators
+  checkpoints/  the file format of a saved point, from which stopped work goes on
   engine/       shared round steps, the Flower engine (default) and the native one (reference)
   metrics/      participation, balanced accuracy (overall, per station, per tier), time to threshold, round duration
   stats/        mean and 95% CI, Wilcoxon signed-rank, Holm correction, robustness check
@@ -51,6 +52,46 @@ config (yaml) --> experiments.runner --> engine.run(config, seed) --> logging (r
 
 ## The synchronous round (Ch3 3.4.1, 3.4.4, 3.4.5, 3.4.9)
 
+### One round, from check-in to averaging
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    PICK["The mechanism picks K stations<br/>open_round"]
+    ONLINE{"Is the station<br/>online?"}
+    AWAY(["Offline: nothing comes back,<br/>the server waits until D"])
+    TRAIN["Trains on its own records<br/>local_train"]
+    WORKED{"Did the<br/>training work?"}
+    AGAIN["Second try, from the last saved<br/>point: engine/attempts.py"]
+    SKIP(["Skipped this round,<br/>counted as no answer"])
+    USABLE{"Are all numbers<br/>of its model finite?"}
+    REJECT(["Rejected and logged"])
+    AVERAGE["Average the usable models, Eq 3.6<br/>With none, the old model stays"]
+    SCORE["Score on the validation months, log<br/>the round, next round: close_round"]
+
+    PICK --> ONLINE
+    ONLINE -->|"no"| AWAY
+    ONLINE -->|"yes"| TRAIN
+    TRAIN --> WORKED
+    WORKED -->|"failed once"| AGAIN
+    AGAIN --> WORKED
+    WORKED -->|"failed twice"| SKIP
+    WORKED -->|"yes"| USABLE
+    USABLE -->|"no"| REJECT
+    USABLE -->|"yes"| AVERAGE
+    AVERAGE --> SCORE
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class AGAIN,SKIP,USABLE,REJECT later
+```
+
+Follow one selected station from the top; in a round this happens for all K of them, and the average is taken once, at
+the end. A yellow box was added after the original plan: one failing station must not stop a run
+([09](09-fl-engine.md), "When a station fails"). The steps are in `engine/round_steps.py` and `engine/updates.py`. The
+pseudocode below is the same round in detail.
+
+### The same round as pseudocode
+
 Everything random that both approaches must share is generated before round 1.
 
 ```
@@ -65,7 +106,7 @@ setup(config, seed):
     speed, bw    = timing.draw(config.timing, streams.timing)
     d[s]         = timing.round_time(n[s], E, speed[s], bw[s], B)      # Eq 3.15
     D            = timing.deadline(d, config.timing)                   # Eq 3.16
-    selector     = selection.build(config.selection, n, K, T)          # floor wrapper around mechanism
+    selector     = selection.build(config.selection, n, K, T, median d) # floor wrapper around mechanism
     c[s] = 0                                                           # selection counts
 
 for t in 1..T:
@@ -84,7 +125,7 @@ for t in 1..T:
                (if aggregated is empty: w_{t+1} = w_t)
     duration = timing.round_duration(S, returned, d, D)
     c[s] += 1 for s in S
-    selector.observe(t, S, returned)            # e.g. F3AST rate update, Eq 3.10; a rejected station did answer
+    selector.observe(t, S, returned, d of returned)    # e.g. F3AST rate update, Eq 3.10; a rejected station did answer
     val = metrics.evaluate(w_{t+1}, val_pooled)  # every round, for curves and time to threshold
     log.round(t, V, S, returned, rejected, duration, val, selector.state_for_log())
 
@@ -114,8 +155,10 @@ class Selector(Protocol):
     def reset(self, ctx: "RunContext") -> None: ...
     def select(self, t: int, candidates: list[int], checked_in: list[int], k: int, counts: np.ndarray, rng) -> list[int]: ...
     def aggregate(self, w_global, updates: dict[int, "Params"], selected, returned) -> "Params": ...
-    def observe(self, t: int, selected: list[int], returned: list[int]) -> None: ...
+    def observe(self, t: int, selected: list[int], returned: list[int], times: dict[int, float]) -> None: ...
     def state_for_log(self) -> dict: ...                                      # rates, queues, probabilities
+    def state_to_save(self) -> dict[str, np.ndarray]: ...                     # all it has learned, for a saved point
+    def restore(self, state: dict[str, np.ndarray]) -> None: ...              # go on from there
 
 class FloorWrapper(Selector):            # composes any Selector, Eq 3.12
     def __init__(self, inner: Selector, rho: float): ...

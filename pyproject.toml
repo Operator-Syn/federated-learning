@@ -71,21 +71,29 @@ line-length = 100
 src = ["src", "notebooks", "scripts"]
 # runs/ and data/ are generated or partner-supplied; docs/literature/snapshots and docs/plan hold
 # frozen one-off analysis scripts kept as evidence, not as maintained code.
-extend-exclude = ["runs", "data", "docs/literature/snapshots", "docs/plan"]
+# The "/*" ties a pattern to the repository root: a bare "data" would also hide src/ambagai/data
+# without a word. tests/test_lint_coverage.py finds any other Python file that is left out.
+extend-exclude = ["runs/*", "data/*", "docs/literature/snapshots", "docs/plan"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+# E, F, I, UP, B: errors, unused names, import order, current syntax, likely bugs.
+# D1: every module, class and function has a docstring. ANN: every argument and return has a type.
+# C4, SIM: no detours, such as a loop or an `if` that says the same as a shorter expression.
+select = ["E", "F", "I", "UP", "B", "D1", "ANN", "C4", "SIM"]
+# `Any` is allowed: a value read from YAML or JSON can be anything until it is checked.
+ignore = ["ANN401"]
 
 [tool.ruff.lint.per-file-ignores]
-# matplotlib.use("Agg") must run before pyplot is imported, so those imports cannot sit
-# at the top of the file.
-"src/ambagai_eda/figures.py" = ["E402"]
+# The name of a test says what it checks, so a docstring there is welcome and not required.
+"tests/*" = ["D1"]
+# A notebook explains itself in its text cells.
+"*.ipynb" = ["D1"]
 
 [tool.basedpyright]
 typeCheckingMode = "standard"
 pythonVersion = "3.13"
 # Scoped deliberately: docs/ is prose and frozen snapshots, not maintained code.
-include = ["src", "scripts"]
+include = ["src", "scripts", "tests"]
 extraPaths = ["src"]
 venvPath = "."
 venv = ".venv"

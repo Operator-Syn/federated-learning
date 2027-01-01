@@ -150,7 +150,7 @@ def test_comparison_names_the_tier_that_differs() -> None:
     10 / 16,000 = 0.000625, from 0.469 to 0.468, so both low-tier rows differ.
     """
     shares = chapter3_like_shares()
-    shares.loc[46, "zero_allocation_records"] += 10
+    shares["zero_allocation_records"] += 10 * (shares.index == 46)
     shares["zero_share"] = shares["zero_allocation_records"] / shares["records"]
     rows = compare_with_chapter3(tier_summary(assign_tiers_by_records(shares, SIZES)))
     assert [row.name for row in rows if row.expected != row.found] == [

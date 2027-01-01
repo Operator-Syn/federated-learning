@@ -7,6 +7,33 @@ means the chapters disagree with each other or with the data checks (see `15-ass
 Configs are layered: `configs/base.yaml` holds the defaults below; an experiment YAML overrides a few keys;
 the CLI can override any key (`--set fl.K=5`). The resolved config is saved with every run.
 
+## How a setting finds its code
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    BASE(["configs/base.yaml<br/>every default"])
+    EXP(["configs/experiments/exp1.yaml<br/>what the experiment changes"])
+    SET(["--config and --set<br/>what you change by hand"])
+    LOAD["Put the layers on top of each other<br/>config/loader.py"]
+    CHECK["Refuse unknown keys and bad values<br/>config/schema.py"]
+    REG["Look up the module of each option<br/>config/registry.py"]
+    CODE["For example S2 in<br/>availability/scenarios.py"]
+    HASH(["Name of the condition with a hash<br/>of its settings: condition_id"])
+
+    BASE --> LOAD
+    EXP --> LOAD
+    SET --> LOAD
+    LOAD --> CHECK
+    CHECK --> REG
+    CHECK --> HASH
+    REG --> CODE
+```
+
+Read it from the top. A later layer wins over an earlier one, so `--set` beats the experiment file and the experiment
+file beats `configs/base.yaml`. The registry is why an option is switched with one word in the config. Modules are
+named from inside `src/ambagai/`, here and in every other diagram of the plan.
+
 ## data
 
 | Key | Default | Allowed | Source |
@@ -149,19 +176,30 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `selection.floor.rho` | `0.10` | grid `[0, 0.05, 0.10, 0.15, 0.20]` | Ch3 3.4.5, 3.4.10 |
 | `selection.floor.counts` | `selections` (rounds selected, not rounds aggregated) | fixed | Eq 3.12 |
 | `selection.floor.order` | `furthest_behind_first` (lowest count first) | fixed | Ch3 3.4.5 |
-| `selection.floor.tie_break` | `random` (selection stream) | `random`, `station_index` | `ASSUMPTION` |
+| `selection.floor.tie_break` | `random` (its own stream, `floor_ties`) | `random`, `station_index` | `ASSUMPTION` |
 | `selection.floor.candidates` | `checked_in` for every mechanism, E3CS included (floor stations are drawn only from V(t)) | `checked_in`; `all` kept only as an alternative for Q5 | Eq 3.12, Ch3 3.4.5 ("every available station ... is selected first"; the floor "does not depend on the mechanism") |
 | `selection.f3ast.beta` | `1/T` | float | Eq 3.14 |
 | `selection.f3ast.r0` | `K/47` | float | Eq 3.13 |
 | `selection.f3ast.data_share` | `n_train(s) / sum n_train` | fixed | Eq 3.7 |
-| `selection.rbcs_f.*` | take from T. Huang et al. (2021) | see 07 | Ch3 3.4.3 (`ASSUMPTION` values until the paper check) |
-| `selection.e3cs.*` | take from T. Huang et al. (2022) | see 07 | Ch3 3.4.3 (`ASSUMPTION` values until the paper check) |
+| `selection.rbcs_f.target_rate` | null = 0.75 x K / 47 | above 0, at most 1 | beta; T. Huang et al. (2021), Table 2, p. 9: 0.15 at 8 of 40 (`ASSUMPTION`) |
+| `selection.rbcs_f.tradeoff` | `5.0` | 0 or more | V; the paper tries 5, 10, 20 and 50 (`ASSUMPTION`) |
+| `selection.rbcs_f.bandit.ridge` | `1.0` | above 0 | lambda; Table 2, p. 9 |
+| `selection.rbcs_f.bandit.exploration` | `0.1` | 0 or more | alpha; Table 2, p. 9 |
+| `selection.rbcs_f.bandit.seconds_per_median` | `4.6` | above 0 | how many of the paper's seconds the median station time counts as; from the setup on p. 9 (`ASSUMPTION`) |
+| `selection.e3cs.min_prob` | null = 0.5 x K / 47 | 0 to K / 47 | sigma; T. Huang et al. (2022), E3CS-0.5, p. 11 (`ASSUMPTION`) |
+| `selection.e3cs.lr` | `0.5` | above 0, below 1 | eta; Table I, p. 11 |
+| `selection.e3cs.sees_availability` | `false` | fixed | Ch3 3.4.5: E3CS draws from all 47 stations |
+
+The settings of RBCS-F and E3CS count in the config hash only of runs that use that mechanism, so runs of the
+baseline and of F3AST keep their ids. The section `exp3` says which runs there are and counts in no run's hash, like
+`exp.seeds`: runs of Experiment 3 with two scenarios or a hand-given mechanism are used again by the full set where they
+belong to it.
 
 ## experiments, metrics and statistics (Ch3 3.5)
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
-| `exp.seeds` | `[0..9]` (a longer list adds runs and repeats none, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
+| `exp.seeds` | `[0..9]` (another list, longer ones too, makes a trial; it adds runs and repeats none, chapter 15) | ints | Ch3 3.4.10, 3.5.5 |
 | `exp.tuning_seeds` | `[0, 1, 2]` | ints | `ASSUMPTION` |
 | `exp.tuning_scenario` | `S0` with the baseline | fixed | Ch3 3.4.10 |
 | `exp.tuning_grid.*` | the lists named "tuning" above: `local_epochs`, `lr`, `mlp_hidden`, `lstm_hidden`, `input_window` | lists | Table 3.3; the sizes of the hidden layers are an `ASSUMPTION` |
@@ -176,7 +214,13 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `exp2.participation_target_fallback` | `0.05` | float | Ch3 3.5 ("the participation target will be reduced to 0.05") |
 | `exp2.grid_extension` | `K +- 5`, `rho +- 0.05` when the choice is on the grid edge | fixed | Ch3 3.5 |
 | `exp2.select_by` | highest mean overall validation BA among feasible configs | fixed | Ch3 3.5 |
+| `exp2.K_grid`, `exp2.rho_grid` | `[5, 10, 15]`, `[0, 0.05, 0.10, 0.15, 0.20]` | lists without a repeat | Ch3 3.4.10 |
+| `exp2.mechanisms` | `[f3ast, rbcs_f, e3cs]` (each one gets the whole grid) | any of the three | Yash, Dec 29 |
+| `exp2.max_extensions` | `1` (steps past the edge of the grid, for the winner's mechanism) | int, 0 for none | `ASSUMPTION`; Ch3 3.5 says "may be extended" |
 | `exp3.scenarios` | `[S0, S1, S2, S3, S4@0.1, S4@0.3, S4@0.5, S4@0.7]` | list | Ch3 3.5 |
+| `exp3.adapted.mechanism` | null = what Experiment 2 chose (`results/exp2_choice.json`) | `f3ast`, `rbcs_f`, `e3cs` | Ch3 3.5; a value given by hand wins and makes a trial (Yash, Dec 29) |
+| `exp3.adapted.K` | null = as above; the baseline selects as many | 1 to 47 | as above |
+| `exp3.adapted.rho` | null = as above | 0 to 1 | as above |
 | `metrics.threshold_fraction` | `0.9` | float | Eq 3.19 |
 | `metrics.round_duration` | `RD(t) = min(D, max over selected of d(s, t))`, run value = mean over T | fixed | Ch3 3.5.4, Eq 3.20 |
 | `metrics.min_participation_reference` | `participation_target` (stations below 0.10 are counted, Table 3.4); stations below rho are logged for the floor audit only | fixed | Ch3 Table 3.4, 3.5.1 |
@@ -185,13 +229,15 @@ the CLI can override any key (`--set fl.K=5`). The resolved config is saved with
 | `metrics.station_ba_missing_classes` | `present_only`, and flag the station | fixed | Ch3 3.5.2 |
 | `metrics.lowest_station_share` | `0.10` | float | Ch3 3.5.2 |
 | `stats.alpha` | `0.05` | float | Ch3 3.5.5 |
-| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`) |
+| `stats.ci` | `t_interval_95` over seeds | `t_interval_95`, `bootstrap_95` | Ch3 3.5.5 (method `ASSUMPTION`); another value gives no run another id |
 | `stats.test` | `wilcoxon_signed_rank`, two-sided, exact for n = 10 | fixed | Ch3 3.5.5 |
 | `stats.correction` | `holm` within each experiment | fixed | Ch3 3.5.5 |
+| `stats.holm_family` | `per_experiment`: every test of an experiment is corrected together | `per_experiment`, `per_metric` (departs from Ch3 3.5.5, for a look only) | Ch3 3.5.5; not part of the config hash |
+| `stats.tested` | `exp1`: overall test BA, min u, low-tier mean BA; `exp2`: none; `exp3`: overall test BA, min u | lists of `overall_test_ba`, `overall_val_ba`, `min_u`, `low_tier_mean_ba`, `time_to_tau`, `mean_round_duration` | `exp3`: the two of the outperform rule, Ch3 3.5 (Yash, Dec 31); `exp1`: `ASSUMPTION`; both in chapter 10; not part of the config hash |
 | `stats.outperform_rule` | adapted outperforms the baseline in a scenario when its minimum participation rate is significantly higher AND its overall balanced accuracy is not significantly lower (Wilcoxon, Holm) | fixed | Ch3 3.5 Exp 3 (Dec 25) |
 | `sensitivity.variants` | `upper_ratio 1.3`, `upper_ratio 2.0`, `tiers random`, `deadline_scale 0.5`, `deadline_scale 1.5`, `per_round_jitter 0.2` and `0.5` (each with `timeout_reachable true`) | list | Ch3 3.5.5; the two noise variants from Yash Dec 26 |
 
-## validation (limits of checks 1 and 2, Ch3 3.5.5)
+## validation (limits of checks 1, 2 and 4, Ch3 3.5.5)
 
 They decide how a check judges finished numbers and change no run, so they are not part of the config hash.
 The log of each check records the values it used. A check with other settings than those in `configs/` is a trial:
@@ -199,12 +245,19 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 
 | Key | Default | Allowed | Source |
 |---|---|---|---|
-| `validation.check1_ba_tolerance` | `0.05` | 0 to 1 | `ASSUMPTION` (chapter 11) |
+| `validation.check1_ba_tolerance` | `0.05` | 0 to 1 | Yash Dec 27 ("Keep 0.05"); Chapter 3 names no limit |
+| `validation.check1_judged` | `equal_steps` | `equal_steps`, `equal_passes` | Yash Dec 27 (see 15) |
 | `validation.check2_rounds` | `10000` (S3 draws 19 times as many) | int >= 1000 | `ASSUMPTION` (see 15) |
 | `validation.check2_station_limit` | `3.9` standard errors | number > 0 | `ASSUMPTION` (see 15) |
 | `validation.check2_tier_limit` | `0.01` | 0 to 1 | `ASSUMPTION` (chapter 11) |
 | `validation.check2_outage_tolerance` | `0.10` of L | 0 to 1 | `ASSUMPTION` (chapter 11) |
 | `validation.check2_spread_tolerance` | `0.05` of the spread of independent stations | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_toy_tolerance` | `0.02`, F3AST's example against its paper | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_rate_tolerance` | `0.01`, F3AST's rate against the real share | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_share_tolerance` | `0.01` below the share RBCS-F promises | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_queue_growth` | `0.05`, RBCS-F's queues in the last quarter | 0 to 1 | `ASSUMPTION` (see 15) |
+| `validation.check4_standard_errors` | `3.9` below E3CS's minimum chance, as in check 2 | number > 0 | `ASSUMPTION` (see 15) |
+| `validation.check4_success_tolerance` | `0.02`, E3CS's successes against Fig 4 of its paper | 0 to 1 | `ASSUMPTION` (see 15) |
 
 ## engine, logging, reproducibility
 
@@ -217,6 +270,7 @@ its report says so and its files are named `check2_trial.*`, so it never replace
 | `log.round_level` | `full` | `full`, `summary` | Ch3 3.4.1 |
 | `log.save_final_model` | `true` | bool | n/a |
 | `log.level` | `INFO` | `DEBUG`, `INFO`, `WARNING`: the lowest level kept in `log.txt` and `events.jsonl` (chapter 12). Changes no result, so it is not part of the config hash | Yash Dec 26 |
+| `log.save_every` | `10` | 0 or more: after how many rounds a run saves a point from which it goes on when it is stopped; 0 saves none (chapter 09, "Saved points of a run"). Changes no result, so it is not part of the config hash | `ASSUMPTION` (see 15) |
 
 ## Example `configs/base.yaml` (abridged)
 

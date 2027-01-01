@@ -163,7 +163,8 @@ def test_only_the_returning_stations_train(
     FlowerEngine(small_dataset).run(config, 0, tmp_path / "run")
     rounds = pd.read_parquet(tmp_path / "run/rounds.parquet")
     assert rounds["timeouts"].map(len).sum() > 0 and rounds["unreachable"].map(len).sum() > 0
-    returned = [(row.round, station) for row in rounds.itertuples() for station in row.returned]
+    by_round = zip(rounds["round"], rounds["returned"], strict=True)
+    returned = [(number, station) for number, stations in by_round for station in stations]
     assert in_process.grid is not None
     assert sorted(in_process.grid.trained) == sorted(returned)
 

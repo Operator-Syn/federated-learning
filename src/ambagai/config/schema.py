@@ -46,7 +46,7 @@ import hashlib
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Annotated, Any, Literal
 
 import yaml
@@ -118,7 +118,7 @@ class _Section(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-def _must_be_true(path: str, why: str):
+def _must_be_true(path: str, why: str) -> Callable[[bool], bool]:
     """Build a field validator that rejects anything but ``True``."""
 
     def check(value: bool) -> bool:
@@ -128,6 +128,25 @@ def _must_be_true(path: str, why: str):
         return value
 
     return check
+
+
+def _null_means(value: float) -> Callable[[Any], Any]:
+    """Build a field validator that reads null as a value.
+
+    Configs written before M5 hold null for the settings that were still to come from the papers.
+
+    Args:
+        value: what null stands for.
+
+    Returns:
+        The validator.
+    """
+
+    def fill(given: Any) -> Any:
+        """Return the value for null and anything else unchanged."""
+        return value if given is None else given
+
+    return fill
 
 
 # --------------------------------------------------------------------------------------- data
@@ -482,20 +501,40 @@ class F3ASTConfig(_Section):
     weight_clip: float | None = Field(default=None, gt=0)
 
 
-class RBCSFConfig(_Section):
-    """RBCS-F (T. Huang et al., 2021). Values are filled from the paper later (null = unset)."""
+class RBCSFBanditConfig(_Section):
+    """How RBCS-F learns the stations' times (T. Huang et al., 2021, Table 2, p. 9)."""
 
-    target_rate: float | None = Field(default=None, gt=0, le=1)
-    tradeoff: float | None = Field(default=None, ge=0)
-    bandit: dict[str, Any] = Field(default_factory=dict)
+    ridge: float = Field(default=1.0, gt=0, description="lambda of the ridge regression")
+    exploration: float = Field(default=0.1, ge=0, description="alpha, the same in every round")
+    seconds_per_median: float = Field(
+        default=4.6,
+        gt=0,
+        description="how many of the paper's seconds the median station time counts as",
+    )
+
+
+class RBCSFConfig(_Section):
+    """RBCS-F (T. Huang et al., 2021). Spec and pages: ``docs/mechanism_review.md``."""
+
+    target_rate: float | None = Field(
+        default=None, gt=0, le=1, description="beta; null = 0.75 of an equal share, fl.K / 47"
+    )
+    tradeoff: float = Field(default=5.0, ge=0, description="V, units of queue per second")
+    bandit: RBCSFBanditConfig = Field(default_factory=RBCSFBanditConfig)
+
+    _tradeoff_from_paper = field_validator("tradeoff", mode="before")(_null_means(5.0))
 
 
 class E3CSConfig(_Section):
-    """E3CS (T. Huang et al., 2022). Values are filled from the paper later (null = unset)."""
+    """E3CS (T. Huang et al., 2022). Spec and pages: ``docs/mechanism_review.md``."""
 
-    min_prob: float | None = Field(default=None, ge=0, le=1)
-    lr: float | None = Field(default=None, gt=0)
-    sees_availability: bool = False
+    min_prob: float | None = Field(
+        default=None, ge=0, le=1, description="sigma; null = 0.5 of an equal share, fl.K / 47"
+    )
+    lr: float = Field(default=0.5, gt=0, lt=1, description="eta, how fast the weights move")
+    sees_availability: Literal[False] = False
+
+    _lr_from_paper = field_validator("lr", mode="before")(_null_means(0.5))
 
 
 class SelectionConfig(_Section):
@@ -603,6 +642,18 @@ class Exp2Config(_Section):
     rho_grid: list[Annotated[float, Field(ge=0, lt=1)]] = Field(
         default_factory=lambda: [0.0, 0.05, 0.10, 0.15, 0.20], min_length=1
     )
+    mechanisms: list[Literal["f3ast", "rbcs_f", "e3cs"]] = Field(
+        default_factory=lambda: ["f3ast", "rbcs_f", "e3cs"], min_length=1
+    )
+    max_extensions: int = Field(default=1, ge=0)
+
+    @field_validator("K_grid", "rho_grid", "mechanisms")
+    @classmethod
+    def _unique(cls, value: list[Any]) -> list[Any]:
+        """Refuse a value that is listed twice, because its runs would share a folder."""
+        if len(set(value)) != len(value):
+            raise ValueError(f"the values of a grid must be unique, got {value}")
+        return value
 
     @model_validator(mode="after")
     def _fallback_lower(self) -> Exp2Config:
@@ -617,9 +668,27 @@ class Exp2Config(_Section):
 _SCENARIO_LABEL = re.compile(r"^(?P<name>[A-Za-z0-9_]+)(?:@(?P<value>[0-9.]+))?$")
 
 
+def _not_the_baseline(value: str) -> str:
+    """Refuse the baseline as the adapted mechanism, because it would be compared with itself."""
+    if value == "baseline_fedavg":
+        raise ValueError("exp3.adapted.mechanism is what the baseline is compared with")
+    return value
+
+
+class AdaptedConfig(_Section):
+    """What Experiment 3 puts against the baseline. Null means what Experiment 2 chose."""
+
+    mechanism: (
+        Annotated[str, _registry_name(reg.MECHANISMS), AfterValidator(_not_the_baseline)] | None
+    ) = None
+    K: int | None = Field(default=None, ge=1, le=N_CLIENTS)
+    rho: float | None = Field(default=None, ge=0, lt=1)
+
+
 class Exp3Config(_Section):
     """Experiment 3: adapted mechanism versus baseline (Ch3 3.5)."""
 
+    adapted: AdaptedConfig = Field(default_factory=AdaptedConfig)
     scenarios: list[str] = Field(
         default_factory=lambda: ["S0", "S1", "S2", "S3", "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"],
         min_length=1,
@@ -651,13 +720,50 @@ class MetricsConfig(_Section):
     lowest_station_share: float = Field(default=0.10, gt=0, le=1)
 
 
+# The measures that a paired test can be about. ambagai.stats.measures says what each one is.
+TestedMetric = Literal[
+    "overall_test_ba",
+    "overall_val_ba",
+    "min_u",
+    "low_tier_mean_ba",
+    "time_to_tau",
+    "mean_round_duration",
+]
+
+
+def _default_tests() -> dict[str, list[TestedMetric]]:
+    """Return the measures that get a p value in each experiment (plan 10).
+
+    With 10 seeds a family can have at most 25 tests, or none of them can be significant after
+    Holm's correction. Experiment 3 has 8 scenarios, so it tests the two measures of the outperform
+    rule, 8 x 2 = 16 tests, and shows its other measures with intervals only (Yash, Dec 31).
+    Experiment 2 chooses a configuration by its mean and tests nothing. The list of Experiment 1 is
+    an ``ASSUMPTION``.
+
+    Returns:
+        Experiment name to measures; a new dict on every call.
+    """
+    return {
+        "exp1": ["overall_test_ba", "min_u", "low_tier_mean_ba"],
+        "exp2": [],
+        "exp3": ["overall_test_ba", "min_u"],
+    }
+
+
 class StatsConfig(_Section):
-    """Statistics (Ch3 3.5.5)."""
+    """Statistics (Ch3 3.5.5).
+
+    ``ci``, ``holm_family`` and ``tested`` say how finished runs are compared and change no run, so
+    changing them gives no run another id. One family per experiment is Ch3 3.5.5; ``per_metric``
+    departs from it.
+    """
 
     alpha: float = Field(default=0.05, gt=0, lt=1)
     ci: Literal["t_interval_95", "bootstrap_95"] = "t_interval_95"
     test: Literal["wilcoxon_signed_rank"] = "wilcoxon_signed_rank"
     correction: Literal["holm"] = "holm"
+    holm_family: Literal["per_experiment", "per_metric"] = "per_experiment"
+    tested: dict[str, list[TestedMetric]] = Field(default_factory=_default_tests)
     outperform_rule: Literal["higher_min_participation_and_not_lower_ba"] = (
         "higher_min_participation_and_not_lower_ba"
     )
@@ -693,14 +799,18 @@ class SensitivityConfig(_Section):
 
 # ------------------------------------------------------------------------------- validation checks
 class ValidationConfig(_Section):
-    """Limits of validation checks 1 and 2 (Ch3 3.5.5). Every value is an ``ASSUMPTION`` (plan 15).
+    """Limits of validation checks 1, 2 and 4 (Ch3 3.5.5).
 
-    They decide how a check judges finished numbers and change no run, so this section is not part
-    of the config hash.
+    Every value is an ``ASSUMPTION`` (plan 15). They decide how a check judges finished numbers and
+    change no run, so this section is not part of the config hash.
     """
 
     check1_ba_tolerance: float = Field(
         default=0.05, gt=0, lt=1, description="largest accepted gap in final validation BA"
+    )
+    check1_judged: Literal["equal_passes", "equal_steps"] = Field(
+        default="equal_steps",
+        description="which of the two comparisons decides; both are always reported",
     )
     check2_rounds: int = Field(
         default=10_000, ge=1_000, description="independent rounds drawn per scenario"
@@ -719,6 +829,24 @@ class ValidationConfig(_Section):
         gt=0,
         lt=1,
         description="how far the spread of the number online may be off, of its expected spread",
+    )
+    check4_toy_tolerance: float = Field(
+        default=0.02, gt=0, lt=1, description="how far F3AST's example may end from the paper's"
+    )
+    check4_rate_tolerance: float = Field(
+        default=0.01, gt=0, lt=1, description="how far F3AST's rate may be from the real share"
+    )
+    check4_share_tolerance: float = Field(
+        default=0.01, gt=0, lt=1, description="how far RBCS-F may stay below its promised share"
+    )
+    check4_queue_growth: float = Field(
+        default=0.05, gt=0, lt=1, description="how much RBCS-F's queues may still grow at the end"
+    )
+    check4_standard_errors: float = Field(
+        default=3.9, gt=0, description="standard errors E3CS may draw a station below its minimum"
+    )
+    check4_success_tolerance: float = Field(
+        default=0.02, gt=0, lt=1, description="how far E3CS's successes may be from the paper's"
     )
 
 
@@ -739,6 +867,9 @@ class LogConfig(_Section):
     save_final_model: bool = True
     level: Literal["DEBUG", "INFO", "WARNING"] = Field(
         default="INFO", description="the lowest level kept in log.txt and events.jsonl"
+    )
+    save_every: int = Field(
+        default=10, ge=0, description="rounds between two saved points of a run; 0 saves none"
     )
 
 
@@ -771,7 +902,8 @@ class ResolvedConfig(_Section):
     def _derive_and_cross_check(self) -> ResolvedConfig:
         """Fill the derived values and check the keys that depend on another section.
 
-        Fills F3AST's beta and r0 and the number of historical levels. Then checks that each S4
+        Fills F3AST's beta and r0, the minimum shares of RBCS-F and E3CS and the number of
+        historical levels. Then checks that each S4
         label in ``exp3.scenarios`` is one of the sweep's values and that every sensitivity variant
         changes a key that exists.
 
@@ -789,6 +921,7 @@ class ResolvedConfig(_Section):
             "selection.f3ast.r0",
             f"fl.K / {N_CLIENTS}",
         )
+        _fill_from_papers(self.selection, self.fl.K / N_CLIENTS)
         if self.features.historical_levels_months is None:
             self.features.historical_levels_months = self.features.input_window
         low_values = set(self.availability.S4_low_tier_values)
@@ -869,8 +1002,48 @@ _PLAN_IN_IDS = {
 }
 
 
+# What stands for RBCS-F's and E3CS's settings in the id of a run that uses another mechanism: what
+# these sections held when the first runs were made. Never change it either.
+_UNUSED_MECHANISMS_IN_IDS = {
+    "rbcs_f": {"target_rate": None, "tradeoff": None, "bandit": {}},
+    "e3cs": {"min_prob": None, "lr": None, "sees_availability": False},
+}
+
+
+# The same for the parts of ``exp2`` that say which runs there are and how one of them is chosen.
+_CHOICE_IN_IDS = {
+    "K_grid": [5, 10, 15],
+    "rho_grid": [0.0, 0.05, 0.10, 0.15, 0.20],
+    "feasible_if": "all_seeds",
+    "participation_target_fallback": 0.05,
+}
+
+
 # The same for ``exp.seeds``.
 _SEEDS_IN_IDS = list(range(10))
+# ``timing.median_bandwidth`` in every run of the tuning (configs/experiments/tuning.yaml). It is
+# the placeholder that every experiment refuses, so it tells the two apart in a run's settings.
+_BANDWIDTH_OF_THE_TUNING = 1.0
+
+
+def _seeds_in_id(exp: Mapping[str, Any], median_bandwidth: float) -> list[int]:
+    """Return the list of seeds that counts in a run's id.
+
+    Args:
+        exp: the ``exp`` section.
+        median_bandwidth: ``timing.median_bandwidth``.
+
+    Returns:
+        The tuning's own three seeds for a run of the tuning, whose 324 finished runs have them in
+        their ids; 0 to 9 for every other run, whatever its list is.
+    """
+    is_tuning = median_bandwidth == _BANDWIDTH_OF_THE_TUNING and exp["seeds"] == exp["tuning_seeds"]
+    return exp["seeds"] if is_tuning else _SEEDS_IN_IDS
+
+
+# And for ``exp3``: which scenarios are compared, and what with. A run has its own scenario,
+# mechanism, K and rho in its other settings.
+_EXP3_IN_IDS = {"scenarios": ["S0", "S1", "S2", "S3", "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"]}
 
 
 def canonical_settings(settings: Mapping[str, Any]) -> str:
@@ -879,20 +1052,35 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     It works on the plain values and not on a :class:`ResolvedConfig`, so the settings of an older
     run can still be checked after the schema got new keys.
 
-    Three keys and one section do not count, because they say nothing new about the condition.
+    Six keys and one section do not count, because they say nothing new about the condition.
     ``timing.model_size`` follows from the model and the features, which are in the config, so
     a run has one hash before and after its model is built. ``engine.workers`` changes how
     long a run takes and none of its results, so a condition has one hash on every computer.
-    ``log.level`` changes how much a run tells about itself, and ``validation`` how a check
-    judges finished runs. Those two are left out instead of emptied, so that ids from before
-    they existed stay the same.
+    ``log.level`` changes how much a run tells about itself, ``log.save_every`` how many rounds of a
+    stopped run are done again, ``validation`` how a check judges finished runs, and
+    ``stats.holm_family`` and ``stats.tested`` how finished runs are compared. Those five are
+    left out instead of emptied, so that ids from before they existed stay the same.
+
+    ``stats.ci`` is also about finished runs. It was in the ids before that was noticed, so it
+    always counts with its default value.
 
     ``exp.tuning_grid`` and ``exp.pilot_rule`` say which runs there are, and what a single run does
     is in its other settings. They always count with the values they had when the tuning ran
     (:data:`_PLAN_IN_IDS`), so one more model size or a longer list of T repeats no finished run.
     The same holds for ``exp.seeds``: the seed of a run is in the name of its folder, so an eleventh
-    seed repeats none of the first ten. The tuning names its own three seeds there, which are also
-    ``exp.tuning_seeds``. That list stays in the id, because the 324 finished runs have it.
+    seed repeats none of the first ten, and a trial with a few seeds is a part of the full set. The
+    tuning alone keeps its own list, because its 324 finished runs have it (:func:`_seeds_in_id`).
+
+    The grid of Experiment 2 and the rule that chooses from it (:data:`_CHOICE_IN_IDS`) count with
+    fixed values for the same reason. ``exp2.mechanisms`` and ``exp2.max_extensions`` came after the
+    first runs, so they are left out. ``exp2.participation_target`` does count, because every run
+    reports how many of its stations are below it.
+
+    ``exp3`` says which runs there are too (:data:`_EXP3_IN_IDS`), so runs of Experiment 3 with two
+    scenarios count in the full set.
+
+    The settings of RBCS-F and E3CS count only in runs that use them
+    (:data:`_UNUSED_MECHANISMS_IN_IDS`).
 
     Args:
         settings: a complete config as nested dicts, from ``to_dict()`` or a run's
@@ -904,15 +1092,31 @@ def canonical_settings(settings: Mapping[str, Any]) -> str:
     payload = json.loads(json.dumps(settings))
     floor, mechanism = payload["selection"]["floor"], payload["selection"]["mechanism"]
     floor["rho"] = _rho_in_force(mechanism, floor["rho"])
+    for name, unused in _UNUSED_MECHANISMS_IN_IDS.items():
+        if mechanism != name:
+            payload["selection"][name] = unused
     payload["timing"]["model_size"] = None
     payload["engine"]["workers"] = None
     payload["log"].pop("level", None)
+    payload["log"].pop("save_every", None)
     payload.pop("validation", None)
+    if "exp2" in payload:
+        payload["exp2"] |= _CHOICE_IN_IDS
+        payload["exp2"].pop("mechanisms", None)
+        payload["exp2"].pop("max_extensions", None)
+    for key in ("holm_family", "tested"):
+        payload.get("stats", {}).pop(key, None)
+    if "ci" in payload.get("stats", {}):
+        payload["stats"]["ci"] = "t_interval_95"
     # A run from before the pilot rule existed also had another grid, and keeps its id.
     if "pilot_rule" in payload.get("exp", {}):
         payload["exp"] |= _PLAN_IN_IDS
-        if payload["exp"]["seeds"] != payload["exp"]["tuning_seeds"]:
-            payload["exp"]["seeds"] = _SEEDS_IN_IDS
+        payload["exp"]["seeds"] = _seeds_in_id(
+            payload["exp"], payload["timing"]["median_bandwidth"]
+        )
+    # The same for a run from before ``exp3.adapted`` with a list of scenarios of its own.
+    if "adapted" in payload.get("exp3", {}):
+        payload["exp3"] = _EXP3_IN_IDS
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
@@ -937,6 +1141,37 @@ def _derive(section: BaseModel, field: str, expected: float, path: str, formula:
         raise ValueError(
             f"{path} is derived ({formula} = {expected!r}) and must not be set by hand; "
             f"got {current!r}. Remove it or set it to null."
+        )
+
+
+# The papers state their minimum for clients that are selected 8 of 40 (2021) or 20 of 100 (2022) at
+# a time. As a part of an equal share: 0.15 / (8 / 40) = 0.75 and 0.10 / (20 / 100) = 0.5.
+_RBCSF_PART_OF_EQUAL_SHARE = 0.75
+_E3CS_PART_OF_EQUAL_SHARE = 0.5
+
+
+def _fill_from_papers(selection: SelectionConfig, equal_share: float) -> None:
+    """Fill the minimum shares of RBCS-F and E3CS that were left null, and check E3CS's.
+
+    With K = 10 of 47 stations an equal share is 0.213, so RBCS-F's target rate is
+    0.75 x 0.213 = 0.160 and E3CS's minimum chance is 0.5 x 0.213 = 0.106.
+
+    Args:
+        selection: the ``selection`` section; changed in place.
+        equal_share: K / 47, how often each station would be selected if all were equal.
+
+    Raises:
+        ValueError: when E3CS's minimum chance is above an equal share. The 47 minimums would then
+            add up to more than K places.
+    """
+    if selection.rbcs_f.target_rate is None:
+        selection.rbcs_f.target_rate = _RBCSF_PART_OF_EQUAL_SHARE * equal_share
+    if selection.e3cs.min_prob is None:
+        selection.e3cs.min_prob = _E3CS_PART_OF_EQUAL_SHARE * equal_share
+    if selection.e3cs.min_prob > equal_share:
+        raise ValueError(
+            f"selection.e3cs.min_prob = {selection.e3cs.min_prob:g} is above fl.K / {N_CLIENTS} = "
+            f"{equal_share:g}; {N_CLIENTS} stations cannot all have that chance"
         )
 
 

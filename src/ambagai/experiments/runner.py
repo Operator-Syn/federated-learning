@@ -16,16 +16,19 @@ import shutil
 from collections import Counter
 from collections.abc import Iterator, Sequence
 from contextlib import closing, contextmanager
-from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
 from ambagai.config.loader import load_config
-from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.launch import build_engine
 from ambagai.experiments import plan_events as events
 from ambagai.experiments.capacity import runs_at_once, workers_per_run
-from ambagai.experiments.catalog import Conclusion, Results, find_experiment
+from ambagai.experiments.catalog import (
+    Conclusion,
+    Results,
+    find_experiment,
+    overrides_as_meant,
+)
 from ambagai.experiments.data_variants import (
     build_variant,
     data_roots,
@@ -33,9 +36,16 @@ from ambagai.experiments.data_variants import (
     one_job_per_variant,
 )
 from ambagai.experiments.freeze import freeze
-from ambagai.experiments.planner import Condition, Job, PlanError, experiment_folder, list_jobs
+from ambagai.experiments.pairing import require_paired
+from ambagai.experiments.planner import (
+    Condition,
+    Job,
+    PlanError,
+    experiment_folder,
+)
 from ambagai.experiments.processes import work_side_by_side
-from ambagai.experiments.run_state import TO_REPEAT, RunState, RunVerdict, inspect_run, set_aside
+from ambagai.experiments.run_state import TO_REPEAT, Checked, RunState, inspect_jobs, set_aside
+from ambagai.experiments.settled import Settled, list_settled_jobs, settle
 from ambagai.logging.command_log import command_log
 from ambagai.logging.file_lock import FileLock, LockTakenError
 from ambagai.logging.provenance import data_manifests, manifest_hashes
@@ -55,24 +65,9 @@ class PlanIncompleteError(PlanError):
     """Some runs could not be finished. The others are kept; the message names the ones missing."""
 
 
-@dataclass(frozen=True)
-class Checked:
-    """A run with where its data is and what its folder holds.
-
-    Attributes:
-        job: the run.
-        data_root: the root it reads its prepared data from.
-        verdict: the state of its folder.
-    """
-
-    job: Job
-    data_root: Path
-    verdict: RunVerdict
-
-
 # ----------------------------------------------------------------------------- before anything runs
 @contextmanager
-def _only_plan(folder: Path) -> Iterator[None]:
+def only_plan(folder: Path) -> Iterator[None]:
     """Keep a second plan for the same experiment out.
 
     Args:
@@ -160,10 +155,7 @@ def check_jobs(jobs: Sequence[Job], roots: Sequence[Path]) -> list[Checked]:
             to a person, because it can also be the data that is wrong.
     """
     hashes = {root: manifest_hashes(data_manifests(root)) for root in dict.fromkeys(roots)}
-    checked = [
-        Checked(job, root, inspect_run(job, hashes[root]))
-        for job, root in zip(jobs, roots, strict=True)
-    ]
+    checked = inspect_jobs(jobs, roots, hashes)
     other = [one.job for one in checked if one.verdict.state is RunState.other_data]
     if other:
         raise PlanError(
@@ -265,7 +257,7 @@ def finish_jobs(jobs: Sequence[Job], roots: Sequence[Path], workers: int) -> Non
 
 # -------------------------------------------------------------------------------- the whole command
 def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
-    """List the runs an experiment starts with, without running anything.
+    """List every run that an experiment has planned, without running anything.
 
     Args:
         name: the experiment.
@@ -275,31 +267,26 @@ def plan_jobs(name: str, root: Path, overrides: Sequence[str]) -> list[Job]:
     Returns:
         The runs.
     """
-    config, experiment = load_config(name, overrides=overrides), find_experiment(name)
-    conditions = experiment.conditions(config)
-    return list_jobs(name, conditions, experiment.seeds(config), root, overrides)
+    settled = settle(name, root, overrides)
+    return list_settled_jobs(settled, find_experiment(name).all_conditions(settled.config))
 
 
-def _run_stages(
-    name: str, config: ResolvedConfig, root: Path, overrides: Sequence[str], workers: int
-) -> tuple[list[Job], list[Path]]:
+def _run_stages(settled: Settled, workers: int) -> tuple[list[Job], list[Path]]:
     """Run an experiment's first conditions, then whatever it asks for after seeing them.
 
     Args:
-        name: the experiment.
-        config: its own config.
-        root: the repository root.
-        overrides: ``--set`` values of the user.
+        settled: the experiment with its settings.
         workers: how many runs at once.
 
     Returns:
         Every run, all finished, and the root of the prepared data of each.
     """
+    name, root, config = settled.name, settled.root, settled.config
     experiment = find_experiment(name)
     seeds, jobs, roots = experiment.seeds(config), [], []
     conditions: list[Condition] = experiment.conditions(config)
     while conditions:
-        more = list_jobs(name, conditions, seeds, root, overrides)
+        more = list_settled_jobs(settled, conditions)
         events.log_plan(name, conditions, seeds, more)
         places = prepare_data(more, root)
         experiment.check_data(list(dict.fromkeys(places)))
@@ -309,18 +296,20 @@ def _run_stages(
     return jobs, roots
 
 
-def why_trial(name: str, overrides: Sequence[str]) -> list[str]:
+def why_trial(name: str, overrides: Sequence[str], config_file: Path | None = None) -> list[str]:
     """Say why the numbers of a plan are not results of the study.
 
     Args:
         name: the experiment.
         overrides: ``--set`` values of the user.
+        config_file: an extra YAML file of the user.
 
     Returns:
-        One reason per setting that differs from the experiment's own; empty when none does. Seeds
-        beyond the planned ones are no reason.
+        One reason per setting that differs from the experiment's own; empty when none does. Other
+        seeds than the experiment's own are a reason, also when they only add to them.
     """
-    return changed_by_hand(load_config(name), load_config(name, overrides=overrides))
+    used = load_config(name, config_file, overrides_as_meant(name, overrides, config_file))
+    return [*changed_by_hand(load_config(name), used), *find_experiment(name).why_trial(used)]
 
 
 def _results_folder(name: str, root: Path, reasons: Sequence[str]) -> Path:
@@ -367,20 +356,25 @@ def run_experiment(
         The conclusion, and the folder with the plan's log.
 
     Raises:
-        PlanError: when the plan cannot start or has to stop.
+        PlanError: when the plan cannot start or has to stop, or runs that are compared with each
+            other did not meet the same conditions.
         PlanIncompleteError: when some runs failed twice; no conclusion is drawn then.
     """
+    options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
+    overrides = overrides_as_meant(name, overrides)
     config = load_config(name, overrides=overrides)
     folder = experiment_folder(config, name, root)
-    options = {"set": list(overrides), "workers": workers, "freeze": freeze_choice}
     reasons = why_trial(name, overrides)
     if freeze_choice and reasons:
         raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
-    with _only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
+    with only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
         side_by_side = runs_at_once(workers, config.engine.name)
-        jobs, roots = _run_stages(name, config, root, overrides, side_by_side)
+        settled = settle(name, root, overrides)
+        jobs, roots = _run_stages(settled, side_by_side)
+        require_paired(jobs)
         events.log_origins([job.folder for job in jobs])
-        results = Results(config, jobs, roots, _results_folder(name, root, reasons), reasons)
+        place = _results_folder(name, root, reasons)
+        results = Results(config, jobs, roots, place, reasons, settled.from_before)
         conclusion = find_experiment(name).conclude(results)
         events.log_conclusion(name, conclusion)
         if freeze_choice:

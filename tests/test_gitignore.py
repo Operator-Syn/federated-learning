@@ -41,6 +41,8 @@ def in_git_repo() -> bool:
         "results/validation/check2.png",
         "results/exp1/trial/figures/F-2.png",
         "results/exp1/trial/tables/T-exp1.md",
+        "results/exp1/runs.parquet",
+        "results/exp1/runs.meta.json",
         "results/exp1/logs/results-report_2026-12-27T000000Z/log.txt",
         "data/interim/station_ids.csv",
         "some/dir/scratch.xlsx",

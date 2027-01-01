@@ -9,6 +9,8 @@
 
 UV ?= uv
 SPEC_DIR := docs/spec
+# What ruff formats: Python files. Notebooks are left out, because rewriting one disturbs an open kernel.
+FORMATTED := src scripts tests .agents
 
 .DEFAULT_GOAL := help
 .PHONY: help sync spec spec-check spec-audit selftest lint typecheck test format notebooks eda literature literature-check literature-figure literature-provenance literature-trace literature-library-search literature-match map-check check clean
@@ -37,17 +39,18 @@ spec-audit: ## Build the spec PDF and audit the artifact (notation, headings, st
 selftest: ## Fail if a gate has stopped rejecting what it exists to reject
 	$(UV) run python scripts/selftest_gates.py
 
-lint: ## Ruff errors only — the same scope the pre-commit hook blocks on
+lint: ## Ruff: rules and formatting (rules in pyproject.toml; `make format` repairs the formatting)
 	$(UV) run ruff check .
+	$(UV) run ruff format --check $(FORMATTED)
 
-typecheck: ## Type-check src and scripts with basedpyright (scope set in pyproject.toml)
+typecheck: ## Type-check src, scripts and tests with basedpyright (scope set in pyproject.toml)
 	$(UV) run basedpyright
 
 test: ## Run the pytest suite (made-up data, no partner data)
 	$(UV) run pytest -q
 
 format: ## Apply ruff formatting to Python sources
-	$(UV) run ruff format src scripts tests
+	$(UV) run ruff format $(FORMATTED)
 
 notebooks: ## Fail if a notebook would be committed with outputs (judges the stored form)
 	$(UV) run python scripts/check_notebook_outputs.py --stored-form

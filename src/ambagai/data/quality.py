@@ -295,7 +295,7 @@ def repeated_stations(cells: pd.DataFrame, quality: QualityConfig) -> list[Flag]
 
 
 def is_finite_number(text: str) -> bool:
-    """True when ``text`` reads as an ordinary number ("12", "2.5"); "inf" and "nan" do not count."""
+    """True when ``text`` reads as an ordinary number ("12", "2.5"), not "inf" or "nan"."""
     try:
         return math.isfinite(float(text))
     except ValueError:
@@ -350,7 +350,8 @@ def _correction_problem(
         if parsed is None:
             return "the new header cannot be read as '<Month> <year>'"
         if not _period_in_window(*parsed, data):
-            return f"the new header falls outside the study window {data.window[0]} to {data.window[1]}"
+            start, end = data.window
+            return f"the new header falls outside the study window {start} to {end}"
         return ""
     if field == "station_raw":
         known = known_station_names(cells, data.quality.station_min_block_share)
@@ -375,7 +376,8 @@ def unreadable_corrections(
     Args:
         corrected: The cell table with the corrections applied.
         applied: The ``correct`` entries.
-        fields: Entry key to the column it changes (:func:`~ambagai.data.corrections.corrected_fields`).
+        fields: Entry key to the column it changes, from
+            :func:`~ambagai.data.corrections.corrected_fields`.
         data: The ``data`` config.
 
     Returns:
@@ -392,7 +394,9 @@ def unreadable_corrections(
                     sheet=correction.sheet,
                     cell=correction.cell,
                     value=correction.value or "",
-                    message=f"the corrections file sets this cell to {correction.value!r}: {problem}",
+                    message=(
+                        f"the corrections file sets this cell to {correction.value!r}: {problem}"
+                    ),
                     suggestion="fix the value in the corrections file",
                 )
             )

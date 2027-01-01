@@ -2,6 +2,38 @@
 
 Source: Ch3 3.3.4, 3.3.5, Table 3.2, 3.4.9, Eq 3.5, 3.15, 3.16.
 
+## Who is online, from the records to the matrix
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    SHARE["Share of months without allocation,<br/>per station: availability/tiers.py"]
+    TIERS["High 0.878, 16 stations<br/>Medium 0.791, 15 stations<br/>Low 0.469, 16 stations"]
+    S0["S0<br/>always online"]
+    S1["S1<br/>0.7 for all"]
+    S2["S2<br/>by tier"]
+    S3["S3<br/>by tier, with<br/>long outages"]
+    S4["S4<br/>by tier, low tier<br/>0.1, 0.3, 0.5, 0.7"]
+    DRAW["Draw every round and station<br/>before round 1<br/>availability/draw.py"]
+    FILE(["availability.npy<br/>150 rounds x 47 stations"])
+
+    SHARE --> TIERS
+    TIERS --> S2
+    TIERS --> S3
+    TIERS --> S4
+    S0 --> DRAW
+    S1 --> DRAW
+    S2 --> DRAW
+    S3 --> DRAW
+    S4 --> DRAW
+    DRAW --> FILE
+```
+
+Read it from the top. The numbers are the chance that a station is online in a round (Ch3 3.3.4, Table 3.2). Only S2,
+S3 and S4 use the tiers. The scenarios are in `availability/scenarios.py`, and one run uses one of them. The matrix is
+drawn before round 1 and does not look at the mechanism, so the baseline and the adapted mechanism meet the same
+outages.
+
 ## Tiers (`availability/tiers.py`)
 
 1. For each station, compute its zero-allocation share: station-medicine-months in the window with
@@ -28,6 +60,25 @@ Generate the full boolean matrix `avail[T, 47]` before round 1 from the availabi
 baseline and the adapted mechanism see exactly the same availability within a seed. Save it in the run
 folder (`availability.npy`) for validation check 2.
 
+## The two states of S3
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Online" as ON
+    state "Offline" as OFF
+    [*] --> ON: first round, 0.469
+    [*] --> OFF: first round, 0.531
+    ON --> OFF: goes offline, 0.053
+    OFF --> ON: comes back, 0.047
+    ON --> ON: stays, 0.947
+    OFF --> OFF: stays, 0.953
+```
+
+Each arrow is the chance for the next round, here for a station of the low tier. Because coming back is rare, an
+outage lasts 1 / 0.047 = 21 rounds on average. In S2 the same station would be back in the next round with a chance of
+0.469. The code is `availability/markov.py`, and the formulas behind the numbers follow.
+
 ## Markov outages in S3 (Eq 3.5)
 
 ```
@@ -52,6 +103,36 @@ for t in 1..T-1:
 
 Tests: the long-run share of online rounds converges to pi (within tolerance over many rounds and seeds);
 the mean length of offline runs is close to L; lambda = 0 reduces to independent draws.
+
+## From station speeds to the length of a round
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    SPEED["Speed and connection per station,<br/>drawn once per run: timing/draws.py"]
+    WORK["Training rows, local epochs<br/>and size of the model"]
+    TIME["Time of each station, Eq 3.15<br/>timing/round_time.py"]
+    NOISE["Speeds that change every round<br/>timing/round_noise.py"]
+    LIMIT["Deadline D, Eq 3.16<br/>1.5 x the time 90% can keep"]
+    ROUND{"Are all selected<br/>stations online?"}
+    SLOW(["The round lasts as long as the<br/>slowest one, at most D"])
+    WAIT(["The round lasts D"])
+
+    SPEED --> TIME
+    WORK --> TIME
+    NOISE --> TIME
+    TIME --> LIMIT
+    LIMIT --> ROUND
+    ROUND -->|"yes"| SLOW
+    ROUND -->|"no"| WAIT
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class NOISE later
+```
+
+Read it from the top. The last three boxes happen in every round (Eq 3.20), everything above them once before round 1.
+The yellow box, added after the original plan, is off in the main runs and on only in two sensitivity runs ("Noise
+between rounds" below).
 
 ## Timing model (`timing/`)
 

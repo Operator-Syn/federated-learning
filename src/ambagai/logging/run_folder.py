@@ -3,8 +3,9 @@
 A run works in ``unfinished_seed_<k>``, beside the final place. Only :meth:`RunFolder.finish` gives
 the folder its final name, in one step, after checking that every expected file is there. So a
 folder named ``seed_<k>`` is always a complete run, and a run that was stopped at any point leaves
-only an ``unfinished_`` folder. Starting that run again begins from an empty folder, except for the
-logs of the stopped tries, which stay in ``earlier_tries/<number>/``.
+only an ``unfinished_`` folder. Starting that run again clears the folder except for two things: the
+logs of the stopped tries, which stay in ``earlier_tries/<number>/``, and ``saved_points/``, from
+which the run goes on (:mod:`ambagai.engine.run_points`). A finished run has no saved points left.
 
 A finished run is never overwritten: starting it again stops with a message, whatever the settings.
 Two processes cannot work in one folder either: the first one holds ``unfinished_seed_<k>.lock``,
@@ -30,8 +31,7 @@ import logging
 import os
 import re
 import shutil
-import sys
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from types import TracebackType
 
@@ -52,6 +52,7 @@ from ambagai.logging.provenance import (
 from ambagai.logging.runlog import round_files
 from ambagai.logging.stopwatch import Stopwatch
 from ambagai.logging.summary import SUMMARY_FILE, RunSummary, write_summary
+from ambagai.logging.whole_files import flush_file, flush_names
 from ambagai.timing.round_noise_files import ROUND_NOISE_FILE, ROUND_TIMES_FILE
 from ambagai.timing.timing_file import TIMING_FILENAME
 
@@ -59,6 +60,7 @@ _LOG = logging.getLogger(__name__)
 
 COMMAND = "run"
 EARLIER_TRIES = "earlier_tries"
+SAVED_POINTS = "saved_points"
 UNFINISHED_PREFIX = "unfinished_"
 LOCK_SUFFIX = ".lock"
 _EXPERIMENT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
@@ -219,9 +221,9 @@ def _keep_logs(folder: Path) -> None:
 
 
 def _remove_results(folder: Path) -> None:
-    """Delete everything a stopped try left except the logs of the tries."""
+    """Delete everything a stopped try left except the logs of the tries and the saved points."""
     for path in folder.iterdir():
-        if path.name == EARLIER_TRIES:
+        if path.name in (EARLIER_TRIES, SAVED_POINTS):
             continue
         if path.is_dir():
             shutil.rmtree(path)
@@ -250,30 +252,6 @@ def _clear_folder(folder: Path) -> None:
         ) from error
 
 
-def _flush_file(path: Path) -> None:
-    """Make the system write a file to the disk now instead of some seconds later."""
-    # Opened for writing too, because Windows only flushes a file that can be written.
-    descriptor = os.open(path, os.O_RDWR)
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
-
-
-def _flush_names(folder: Path) -> None:
-    """Make the system write a folder's list of names to the disk now.
-
-    Windows cannot open a folder for this and looks after the list itself, so nothing is done there.
-    """
-    if sys.platform == "win32":
-        return
-    descriptor = os.open(folder, os.O_RDONLY)
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
-
-
 def _flush_folder(folder: Path) -> None:
     """Flush every file of a folder, the folders in it and the folder itself.
 
@@ -283,8 +261,8 @@ def _flush_folder(folder: Path) -> None:
         if path.is_dir():
             _flush_folder(path)
         else:
-            _flush_file(path)
-    _flush_names(folder)
+            flush_file(path)
+    flush_names(folder)
 
 
 # ------------------------------------------------------------------------------------- the folder
@@ -316,6 +294,21 @@ class RunFolder:
         self._provenance: dict[str, object] = {}
 
     @property
+    def points_folder(self) -> Path:
+        """Where the saved points of the run are; it exists once the first one is written."""
+        return self.path / SAVED_POINTS
+
+    @property
+    def try_number(self) -> int:
+        """Which try of the run this is, from 1."""
+        return len(earlier_tries(self.path)) + 1
+
+    @property
+    def provenance(self) -> Mapping[str, object]:
+        """Where the run comes from; empty before :meth:`describe`."""
+        return self._provenance
+
+    @property
     def finished(self) -> bool:
         """Whether the folder has its final name."""
         return self.path == self._final
@@ -342,6 +335,15 @@ class RunFolder:
             "noted which processor and instructions this run calculates with",
             clock={"arithmetic": self._provenance["arithmetic"]},
         )
+
+    def note_continued(self, continued: Sequence[Mapping[str, object]]) -> None:
+        """Record from which saved points the run went on.
+
+        Args:
+            continued: one entry per time, the first one first; empty for a run without a break.
+        """
+        self._provenance["continued"] = [dict(entry) for entry in continued]
+        write_provenance(self.path, self._provenance)
 
     def _described(self) -> ResolvedConfig:
         """Return the run's config.
@@ -404,6 +406,9 @@ class RunFolder:
         self._logs.close()
         try:
             _flush_folder(self.path)
+            # Now that every result is on the disk. Before the rename, so that a folder with the
+            # final name never has points in it.
+            shutil.rmtree(self.points_folder, ignore_errors=True)
             _remove_empty_folder(self._final)
             os.rename(self.path, self._final)
         except BaseException as error:
@@ -416,7 +421,7 @@ class RunFolder:
                 raise
             raise RunFolderError(f"could not move the run to {self._final}: {error}") from error
         self.path = self._final
-        _flush_names(self._final.parent)
+        flush_names(self._final.parent)
 
     def __enter__(self) -> RunFolder:
         """Return the folder."""

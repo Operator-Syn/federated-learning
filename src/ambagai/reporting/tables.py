@@ -24,6 +24,8 @@ DECIMALS = 3
 MISSING = "n/a"
 # The extra first column of a trial table, because a CSV has no title to carry the mark.
 STATUS_COLUMN = "status"
+# The files of one table.
+_ENDINGS = ("csv", "md", "meta.json")
 
 
 def format_value(value: object) -> str:
@@ -108,3 +110,28 @@ def write_table(
         why_trial=list(why_trial),
     )
     return path
+
+
+def remove_table(folder: Path, name: str, why: str) -> None:
+    """Remove a table that an earlier report left and the new one does not have.
+
+    Otherwise it would stand beside the new tables and look as if it belonged to them.
+
+    Args:
+        folder: where the tables are.
+        name: the file name without an ending.
+        why: why the new report does not have it, for the log.
+    """
+    files = [folder / f"{name}.{ending}" for ending in _ENDINGS]
+    old = [file for file in files if file.exists()]
+    for file in old:
+        file.unlink()
+    if old:
+        log_event(
+            _LOG,
+            "table_removed",
+            f"removed {name} of an earlier report: {why}",
+            name_of_table=name,
+            files=[file.name for file in old],
+            why=why,
+        )

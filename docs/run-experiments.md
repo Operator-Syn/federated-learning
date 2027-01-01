@@ -1,17 +1,18 @@
 # Running an experiment on your own computer
 
-From `git pull` to the finished tables, with Experiment 1 as the example. Written for Linux; the package line in step 1
+From `git pull` to the finished tables, with Experiment 1 as the example and [Experiment 2](#experiment-2) after it. Written for Linux; the package line in step 1
 is for Garuda and other Arch systems. The experiments use the Flower engine, which has no Windows version for
 Python 3.13, so on Windows run them inside WSL.
 
 Run every command from the `federated-learning` folder.
 
-**In short:** four commands, and the third one can be stopped and started as often as you like.
+**In short:** five commands, and the third one can be stopped and started as often as you like.
 
 ```bash
 git switch main && git pull && uv sync --locked --extra dev
 uv run ambagai data build
 systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp1
+uv run ambagai results check exp1
 uv run ambagai results report --experiment exp1
 ```
 
@@ -79,8 +80,14 @@ uv run ambagai exp exp1 --dry-run
 Press Ctrl+C once and wait a few seconds. To go on, give the same command as in step 2 again.
 
 A finished run is never lost and never done twice. That also holds after a crash, an empty battery or a closed terminal.
-A run that was in the middle starts again from its first round, which costs at most a minute or two for each run
-that was going.
+A run that was in the middle goes on too. After Ctrl+C or a closed terminal it goes on with the round it was in. After a
+crash or an empty battery, and after any stop on Windows, it goes on from its last saved point, so it does at most ten
+rounds again, which takes a few seconds. The results are the same as without a stop. If you pull new code in between, the
+finished runs still count, and a run that was in the middle starts from its first round. Its log says why. A picture of
+all this is in [chapter 09](plan/09-fl-engine.md) of the plan, under "Saved points of a run".
+
+After a crash or `kill -9` on Linux, up to 220 MB per run can stay in use by two helpers of Ray. When no experiment is
+going, `uv run ray stop --force` removes them.
 
 ## 5. What the messages mean
 
@@ -106,26 +113,86 @@ So don't split the seeds between two laptops, and don't add the runs from the cl
 This also means that your model hashes need not be the ones in `docs/decisions.md`. Your scores should be close to
 them: the baseline under S2 with seed 0 has 0.721 on the validation months there.
 
-More seeds can follow later on the same computer. The study plans ten (Ch3 3.4.10), so decide on more before you look at
-the results, and not because of them. Add the longer list to the command of step 2 and to the last command, the one for
-the tables. Only the runs of the new seed are done:
+**Ten seeds, no more and no fewer.** The study plans ten (Ch3 3.4.10 and 3.5.5), and only those give results and tau. Any
+other list, a longer one too, makes a trial. The tables now say what is significant, and seeds that are added after a
+look can turn a "no" into a "yes" by luck.
+
+If you already ran more than ten, nothing is lost. Use the commands without `--set`: they take the ten planned seeds, and
+the log names the runs that are left out. To look at an eleventh seed anyway:
 
 ```bash
 uv run ambagai exp exp1 --set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"
 uv run ambagai results report --experiment exp1 --set "exp.seeds=[0,1,2,3,4,5,6,7,8,9,10]"
 ```
 
-A list with all ten planned seeds and more still counts as the full set. If one of the ten is missing, it is a trial and
-gives no tau. More seeds change tau a little, and all later experiments have to use the same tau, so settle the number
-before those start.
+Only the runs of the new seed are done, and the tables go to `results/exp1/trial/`.
 
-## 7. The tables, and what to send back
+## 7. The check, the tables, and what to send back
+
+First ask whether everything is there:
+
+```bash
+uv run ambagai results check exp1
+```
+
+It trains nothing and takes less than a minute for 80 runs. The last lines are the answer:
+
+| It says | Meaning |
+|---|---|
+| `passed: the full set is complete` | Go on with the tables |
+| `passed as a small version only` | All runs that you asked for are there, but the settings, such as the seeds, are not the experiment's own. The lines below name them. The tables are a trial |
+| `the check did NOT pass` | The lines above name the runs and say what to do |
+
+| Word | Meaning | What to do |
+|---|---|---|
+| `missing` | The run was not done, or stopped half way | Give the command of step 2 again |
+| `damaged` | A file of the run is gone, cut off or changed, or the run is from an older version and lacks a measure. The line names it | The same. The run is done again and the old folder is kept |
+| `incomplete` | A station failed twice and was left out | The same |
+| `outdated` | The run read another build of the prepared data | Put the same dataset folder back and build again, or move those run folders away and give the command of step 2 again |
+| `not comparable` | Runs with the same seed did not meet the same stations, speeds or first model, or some runs have other station tiers | Draw no conclusion and send the log |
+| `unusable extra folder` | A run was copied or renamed inside `runs/` | Move that folder out of `runs/exp1` |
+| `left out` | Finished runs with other seeds or settings | Nothing, they can stay |
+
+If you gave `--set` for the runs, give the same values to the check. Then make the tables. This command makes the check once more by
+itself, stops at damaged runs, and marks the tables as a trial when something is missing:
 
 ```bash
 uv run ambagai results report --experiment exp1
 ```
 
-Then keep two things:
+### What you get for the report
+
+That one command reads the finished runs and writes everything for the thesis report. It trains nothing, so you can give it
+again at any time. For Experiment 1:
+
+| File in `results/exp1/` | Shows, for each of the 8 scenarios | Answers |
+|---|---|---|
+| `tables/T-exp1` | the lowest participation, the stations below the target of 0.10, balanced accuracy (all stations, per tier, lowest 10%) and round duration | RQ3 |
+| `tables/T-exp1-tiers` | how many stations of a tier lack a demand level, and how much of each level is found | RQ3, to read the tiers in T-exp1 rightly |
+| `tables/T-exp1-paired` | each scenario against S0, seed by seed: difference, interval, p and result. Read its last column | RQ3: does losing stations matter |
+| `figures/F-1` | validation balanced accuracy, round by round | RQ3: how it learns |
+| `figures/F-2` | how often each station took part, by tier | RQ3: who is left out |
+| `figures/F-3` | balanced accuracy of each station, by tier | RQ3: who is predicted less well |
+
+- **Figures** come as a PDF for the paper and as a PNG at 300 dpi. All have the same style, and no title inside the
+  picture, because the thesis puts a caption below it.
+- **Tables** come as a `.md` file to read, with means and 95% intervals, and a `.csv` file with every digit.
+- **Where a number comes from** is in the `.meta.json` file beside each of them.
+- **A trial is marked.** When runs or seeds are missing, or a setting was changed, the files go to `results/exp1/trial/` and say
+  `TRIAL, NOT A RESULT`. Those are not for the report.
+
+In `T-exp1-paired`, the result is higher, lower or no significant difference. "Cannot decide" means that there are too few seeds, as in a trial. "Equal pairs" is the number of seeds with the same value on both sides. If it says "waits for runs" instead, the runs it names are missing.
+
+For your own calculations there is also one table with a row for every run, its settings and all its numbers. It opens in pandas with
+`pandas.read_parquet`, and [chapter 12](plan/12-logging-outputs-reporting.md#aggregation-and-reporting) of the plan explains its columns:
+
+```bash
+uv run ambagai results collect exp1
+```
+
+### What to send back
+
+Keep two things:
 
 1. **The results, on GitHub.** `results/tau.json` and `results/exp1/`. They hold no station names. Put them on a branch
    and open a pull request. The second command is one line. It commits every file by itself, because in this repository a
@@ -149,6 +216,159 @@ Then keep two things:
 If something went wrong, the newest folder in `runs/exp1/logs/` has the story: `log.txt` to read and `events.jsonl` with the
 details. A single run has the same two files in its own folder.
 
-## The other experiments
+## The validation checks
 
-`exp1` is the first that is ready. The later ones will use the same commands with their own names.
+They show that the simulation works before the experiments are compared. With the data built as in step 1:
+
+```bash
+uv run ambagai validate check1
+uv run ambagai validate check2
+uv run ambagai validate check3
+uv run ambagai validate check4
+```
+
+Check 1 compares training over the stations with training on all records together. It does 10 runs on Flower and 10
+trainings without stations, about 9 minutes on the cloud computer with four at a time. Add `--seed 0` for a small version
+of about 3 minutes. It can be stopped and started again like an experiment. Check 2 only draws who is online and takes
+about 10 seconds. Check 3 does 10 runs of the adapted mechanism with a participation floor, about 4 minutes, and counts
+from their records whether an online station behind the floor was ever left out. It can be stopped and started again too.
+Check 4 compares the three selection mechanisms with their papers on made-up stations, needs no data and takes about 40
+seconds. Each ends with `passed` or `FAILED` and the path of its report in `results/validation/`.
+
+## Experiment 2
+
+It works like Experiment 1, with 390 runs: 13 combinations of K and the participation floor for each of the three mechanisms,
+ten seeds each. It needs nothing from Experiment 1. Read steps 1 to 7 above first; only the differences are here.
+
+```bash
+git switch main && git pull && uv sync --locked --extra dev
+uv run ambagai data build
+uv run ambagai exp exp2 --dry-run
+systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp2
+uv run ambagai results check exp2
+uv run ambagai results report --experiment exp2
+```
+
+- **The plan.** The dry run ends with `39 conditions, 390 runs, 0 of them done`.
+- **The time.** On the cloud computer with 4 cores, three runs at a time took a little over a minute together. All 390 are then
+  about two and a half hours there, and up to 20 minutes more if some are added at the end. Your laptop can be faster or slower.
+- **It comes in stages,** and the count on the screen starts again with each: first 30 runs, then 360, then perhaps some more.
+  More are added when the best combination lies on the edge of the ones that were tried. You need to do nothing for that.
+- **It chooses by itself.** The last lines name the combination for Experiment 3 and the best of each mechanism, and
+  `results/exp2_choice.json` holds it. The rule was fixed before the runs ([chapter 11](plan/11-experiments.md#how-the-configuration-is-chosen)
+  of the plan). Don't change that file: Experiment 3 checks it and refuses one that was changed.
+- **You can look earlier.** The last command also works while runs are missing. The files are then in `results/exp2/trial/`,
+  marked as a trial, and name no winner. Don't change the seeds or the settings because of what they show.
+- **When no combination is good enough,** the last lines say so and nothing is chosen. Send the log then.
+
+What to send back is as in step 7, with the other name. The runs take about 300 MB on the disk and the packed file about 120 MB.
+That is too much for the chat, so put it in the Drive folder with the dataset.
+
+```bash
+git switch -c exp2-results
+git ls-files --others --modified --exclude-standard results/exp2_choice.json results/exp2 | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of Experiment 2" -- "$0"' FILE
+git push -u origin exp2-results
+uv run python -m zipfile -c ~/exp2-runs.zip runs/exp2
+```
+
+## Experiment 3
+
+It puts an adapted mechanism against the baseline in all 8 scenarios with all 10 seeds. Everything above about starting,
+stopping, messages and the one computer holds here too. Use the computer of Experiments 1 and 2, because their runs count
+again.
+
+**First:** Experiment 1, for tau and the baseline runs, and Experiment 2, for the choice in `results/exp2_choice.json`.
+
+```bash
+uv run ambagai exp exp3 --dry-run
+systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp3
+```
+
+The first line runs nothing. It says which mechanism, K and floor are compared with the baseline, and how many of the 160
+runs are done already. When Experiment 2 chose K = 10, the 80 baseline runs of Experiment 1 are among them.
+
+**How long.** On the cloud computer, 16 runs took between 5 and 9 minutes, three at a time and with other work beside them. So
+80 new runs are about 25 to 45 minutes there, and 160 about 50 to 90. A larger K takes longer. Your laptop can be faster
+or slower.
+
+The second line does the rest and ends with all tables and figures in `results/exp3/`. To check the runs, and to make the tables again from
+them:
+
+```bash
+uv run ambagai results check exp3
+uv run ambagai results report --experiment exp3
+```
+
+### Another method, K or floor
+
+Without Experiment 2, or to try something else, give the three values by hand. One example for each method:
+
+```bash
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=f3ast --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=e3cs --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+```
+
+A value given by hand wins over Experiment 2's choice. `--set fl.K=10`, `--set selection.mechanism=f3ast` and
+`--set selection.floor.rho=0.10` mean the same as the three above. What you leave out is taken from the choice. For fewer runs, name the
+scenarios and the seeds too:
+
+```bash
+uv run ambagai exp exp3 --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=5 --set exp3.adapted.rho=0.05 \
+  --set "exp3.scenarios=[S0, S2, 'S4@0.1']" --set "exp.seeds=[0, 1]"
+```
+
+Such a comparison is a trial, and every table and figure of it says so. It gets a folder of its own, for example
+`results/exp3/trial/rbcs_f_K5_rho0.05/`, so it never replaces the result. Give the same `--set` values to `results check`,
+and to `results report` to make its tables again. The runs are kept, and a later full set does not do them twice.
+
+### Reading the tables
+
+| File | Answers |
+|---|---|
+| `T-exp3-verdict` | Does the mechanism outperform the baseline in each scenario? The last column says yes, no, or cannot decide |
+| `T-exp3` | How large is each difference, with its interval, p and corrected p |
+| `T-exp3-measures`, `T-exp3-tiers` | All numbers of both approaches, as in the two tables of Experiment 1 |
+| `F-1`, `F-2`, `F-3` | Accuracy per round, participation per station and accuracy per station, both approaches in each panel |
+| `F-5` | What happens when the low tier is online less and less often |
+| `F-6` | Time to tau and round duration |
+
+"Cannot decide" means that these seeds could not have shown a difference, not that the approaches are equal. "Not compared yet" names the runs that are missing. Without
+`results/tau.json` the time to tau is left open and everything else is written.
+
+| Message | Meaning | What to do |
+|---|---|---|
+| `results/exp2_choice.json does not exist yet`, or `is only a trial` | Nothing says yet what to compare | Finish Experiment 2, or give the three values by hand |
+| `results/exp2_choice.json was changed by hand` | The file no longer follows from its own numbers | Run `ambagai exp exp2` again; its finished runs count. Give other values with `--set`, not in the file |
+| `the time to tau stays open` | Experiment 1 is not complete, or had other settings | Finish it, then make the report again |
+| `cannot be compared` | The two runs of a pair did not meet the same conditions. The message names what differs | Send the message and the log |
+
+### What to send back
+
+As in step 7, with the other name. Only the new runs are packed; those of Experiment 1 are already there.
+
+```bash
+git switch -c exp3-results
+git ls-files --others --modified --exclude-standard results/exp3 | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of Experiment 3" -- "$0"' FILE
+git push -u origin exp3-results
+uv run python -m zipfile -c ~/exp3-runs.zip runs/exp3
+```
+
+80 runs take about 50 MB on the disk and 160 about 100 MB, so put the file in the Drive folder with the dataset.
+
+## What each experiment gives for the report
+
+Every experiment ends with its tables and figures, made by one command from its finished runs:
+
+| Experiment | For the report | Answers | State |
+|---|---|---|---|
+| Tuning, `ambagai exp tuning` | T-tune, in `results/tuning/tables/` | which model and settings, before any question | done |
+| Pilot, `ambagai exp pilot` | T-pilot, in `results/pilot/tables/` | whether 150 rounds are enough | done |
+| [Experiment 1](#7-the-check-the-tables-and-what-to-send-back) | T-exp1, T-exp1-tiers, T-exp1-paired, F-1, F-2, F-3 | RQ3 | ready to run in full |
+| [Experiment 2](#experiment-2) | T-exp2, T-exp2-best, F-4 | RQ4 | ready to run in full |
+| [Experiment 3](#experiment-3) | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers, F-1, F-2, F-3, F-5, F-6 | RQ5 | ready, after the two before it |
+| Sensitivity runs | T-sens | RQ5: does the answer hold? | planned (M8) |
+
+Tuning and pilot write their table by themselves when they end. The sensitivity runs will use the same commands with their
+own names. Every table and figure is explained in
+[`plan/11-experiments.md`](plan/11-experiments.md#result-tables-and-figures-ch3-355-comparative-tables-participation-plots-station-level-ba-distributions-validation-ba-curves).

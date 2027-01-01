@@ -122,7 +122,7 @@ def play_and_score(seed: int, config: ResolvedConfig, root: Path) -> Curves:
     model_at = {}
     for number in range(1, config.fl.T + 1):
         params, record = play_round(simulation, number, params, book.counts)
-        book.add(record)
+        book.add(record, params)
         # Training starts from ``params`` in every round, so scoring here changes nothing.
         set_params(simulation.model, params)
         on_train.append(score_validation(simulation.model, train))

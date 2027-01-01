@@ -638,7 +638,7 @@ def main() -> int:
         require_rows(WEB_LOG, web_rows, problems)
         if web_rows:
             check_web(web_rows, included_rows, problems, findings)
-            kinds = {kind: 0 for kind in ("registry", "web")}
+            kinds: dict[str, int] = dict.fromkeys(("registry", "web"), 0)
             for row in web_rows:
                 kinds[row["trace_kind"]] = kinds.get(row["trace_kind"], 0) + 1
             same = sum(1 for row in web_rows if row["reproduction"].strip() == "same URL")

@@ -85,10 +85,12 @@ def _first_difference(found: Mapping[str, Any], expected: Mapping[str, object]) 
 
 
 def _check_summary(run: RunFiles) -> str:
-    """Compare the summary with the job."""
+    """Compare the summary with the job, and look for the measures that its experiment needs."""
     config = run.job.config
     expected = {"config_hash": config.config_hash(), "seed": run.job.seed, "T": config.fl.T}
-    return _first_difference(run.summary, expected)
+    lacking = [name for name in run.job.measures if run.summary.get(name) is None]
+    without = f"it has no value for {', '.join(lacking)}" if lacking else ""
+    return _first_difference(run.summary, expected) or without
 
 
 def _check_provenance(run: RunFiles) -> str:

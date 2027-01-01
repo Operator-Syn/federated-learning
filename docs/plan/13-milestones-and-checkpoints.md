@@ -15,6 +15,50 @@ result is written in `docs/decisions.md`.
 
 ## Overview
 
+### Where the milestones stand
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    M0["M0 Scaffold: done"]
+    M1["M1 Data: done"]
+    M2["M2 Availability, timing: done"]
+    M3["M3 Models, rounds: done"]
+    M4["M4 Measures, checks 1 and 2,<br/>tuning, Experiment 1: passed<br/>on the small version"]
+    M5["M5 Three mechanisms, floor,<br/>checks 3 and 4: done"]
+    M6["M6 Statistics, Experiments 2 and 3:<br/>built, checkpoint CP6 still open"]
+    FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3"])
+    M7["M7 Full Experiments 1 to 3"]
+    M8["M8 Sensitivity runs"]
+    M9["M9 Final tables and figures"]
+    M10["M10 Test run at real stations"]
+    M11["M11 Open-source readiness,<br/>when Yash says so"]
+
+    M0 --> M1
+    M1 --> M2
+    M2 --> M3
+    M3 --> M4
+    M4 --> M5
+    M5 --> M6
+    M4 --> FULL
+    M6 --> FULL
+    M6 --> M7
+    M7 --> M8
+    M8 --> M9
+    FULL -->|"needed for every<br/>number in the thesis"| M9
+    M9 --> M10
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class FULL,M10,M11 later
+    classDef planned stroke-dasharray:5 4
+    class M7,M8,M9,M10,M11 planned
+```
+
+Read it from the top; state of January 1, 2027. Dashed milestones are planned. Yellow marks what was added after the
+original plan: M10, M11, and the full runs on Yash's laptop, while only small versions run elsewhere. No milestone
+before M9 waits for them, and the numbers of a small version are no results ([below](#small-versions-and-full-runs)). M11
+stands alone because it needs no other milestone and is not part of the thesis.
+
 | Milestone | Early track | Ch4 weeks | Objective and RQ | Gate |
 |---|---|---|---|---|
 | M0 Scaffold | Dec 26 to Dec 27 | before W1 | all | CP0 |
@@ -29,6 +73,33 @@ result is written in `docs/decisions.md`.
 | M9 Freeze, final tables and figures, writing support | | W15 | all | CP9 |
 | M10 Real deployment and test run | | after CP9, not in the Ch4 calendar | none (not a thesis result) | CP10 |
 | M11 Open-source readiness | | when Yash says so, not in the Ch4 calendar | none (not a thesis result) | CP11 |
+
+## Small versions and full runs
+
+Added on December 27, 2026 (Yash). The cloud computer runs small versions only; the full sets run on Yash's laptop
+(`docs/run-experiments.md`). A milestone does not wait for them:
+
+- An acceptance point that needs a full set passes when its **small version** has run without an error and gives every
+  table, figure and file the full set gives, except those that need all seeds, such as `results/tau.json`. For
+  Experiment 1 the small version is all 8 scenarios with 2 of the 10 seeds.
+- Such a point is marked **passed on the small version** in `docs/decisions.md`, never just "passed", and its full set
+  goes on the list below.
+- Numbers of a small version are not results. They are marked as a trial, kept apart (`results/<name>/trial/` or outside the
+  repository), and not used to choose or conclude anything. Later code may use them to show that it works.
+- The issue of a full set stays open until the full set is in.
+- `ASSUMPTION`: CP9 does not pass while the list has an open line, because every number in the thesis comes from a full set.
+
+### Full runs still owed
+
+| Full set | Runs | Issue | Small version | What waits for it |
+|---|---|---|---|---|
+| Experiment 1: baseline, 8 scenarios, 10 seeds | 80 | #97 | 16 runs (seeds 0 and 1), Dec 27, 2026 | `results/tau.json`, so every time to threshold in Experiment 3 and in the sensitivity runs that repeat it (`surge13` and `surge20` make a tau of their own); the Experiment 1 numbers of the thesis; the baseline of Experiment 3, when Experiment 2 picks K = 10 |
+| Experiment 2: 39 configurations, 10 seeds, and perhaps some more past the edge of the grid | 390 | #98, #92 | 78 runs (seeds 0 and 1) and 10 past the edge, Dec 30, 2026 | `results/exp2_choice.json`, so the mechanism, K and floor of Experiment 3; the Experiment 2 numbers of the thesis |
+| Experiment 3: the chosen mechanism and the baseline, 8 scenarios, 10 seeds | 80 when Experiment 2 picks K = 10, otherwise 160; about 25 to 45, or 50 to 90 minutes on the cloud computer | #99 | 64 runs (seeds 0 and 1), Dec 30, 2026: RBCS-F in all 8 scenarios, F3AST and E3CS in 4 | the answer to RQ5: T-exp3-verdict and the other tables and figures of Experiment 3; the main run that the sensitivity runs are held against. It needs `results/tau.json` and `results/exp2_choice.json` first |
+
+On the cloud computer, with 4 cores and three runs at a time, a run took 69 seconds on average, so the 390 are about two and a half
+hours there. Experiment 2 can start without tau: it chooses by participation and validation balanced accuracy. Each milestone that passes
+on a small version adds its line here, and the line goes when the full set is checked and in `results/`.
 
 ## M0 Scaffold
 
@@ -91,7 +162,8 @@ CP4 acceptance:
 - [ ] Check 1 and check 2 reports exist and pass (or deviations are explained and accepted by Yash).
 - [ ] Tuning table exists; chosen E, lr, hidden layers, window and T are recorded in `docs/decisions.md`.
 - [ ] `timing.median_bandwidth` is set from the chosen model and E (T-EXP-02b) before the first Exp 1 run, and recorded in `docs/decisions.md`.
-- [ ] Exp 1 tables T-exp1 and figures F-1, F-2, F-3 for the baseline exist; `results/tau.json` written.
+- [ ] Exp 1 tables T-exp1 and figures F-1, F-2, F-3 for the baseline exist; `results/tau.json` written. (Needs a full
+      set: see "Small versions and full runs".)
 - [ ] Yash reviews the first numbers (class shares, BA levels, participation by tier).
 
 ## M5 Adapted mechanisms and floor (Objectives 1 and 3)
@@ -107,15 +179,17 @@ CP5 acceptance:
 - [ ] Check 4 report shows the expected behaviour of each implemented mechanism.
 - [ ] Yash records which mechanism is used for Experiments 2 and 3 (or chooses to run Exp 2 for all three).
 
+Passed on December 29, 2026: Yash chose all three for Experiment 2. The evidence is in `docs/decisions.md`.
+
 ## M6 Runner, statistics, reporting; first Exp 2 and Exp 3 (initial results 2)
 
-Deliverables: experiment planner with resume; statistics module; reporting; Exp 2 pilot (adapted, S2,
-K = 10, rho = 0.10, needs M5); Exp 2 (13 configurations, 10 seeds) and Exp 3 (8 scenarios, both
-approaches, 10 seeds) on the chosen settings, with the baseline rerun at the chosen K if it is not 10.
+Deliverables: experiment planner with resume; statistics module; reporting; Exp 2 pilot (each adapted mechanism, S2,
+K = 10, rho = 0.10, needs M5); Exp 2 (13 configurations for each of the three mechanisms, 39 in all, 10 seeds) and
+Exp 3 (8 scenarios, both approaches, 10 seeds) on the chosen settings, with the baseline rerun at the chosen K if it is not 10.
 
 CP6 acceptance:
 - [ ] `ambagai results check` passes for Exp 1 to 3.
-- [ ] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of T-exp2.
+- [ ] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of each mechanism in T-exp2.
 - [ ] T-exp2 with feasibility against the participation target and the chosen configuration; grid-edge rule applied if needed.
 - [ ] Exp 3 baseline runs use the chosen K (Exp 1 runs reused only when K = 10).
 - [ ] T-exp3 with CI, Wilcoxon p, Holm adjusted p and the outperform verdict per scenario; F-4, F-5, F-6 produced.

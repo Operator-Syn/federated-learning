@@ -64,6 +64,7 @@ ROUNDS = pa.schema(
         *_ROUND_FACTS,
         *_VALIDATION_SCORES,
         _sometimes("h_r"),
+        _sometimes("floor_deficit"),
         _always("weight_sum", pa.float64()),
         _always("model_change", pa.float64()),
     ]
@@ -93,11 +94,12 @@ TRAINING_FAILURES = pa.schema(
         _always("error", pa.string()),
         _always("message", pa.string()),
         _always("outcome", pa.string()),
+        _always("epochs_kept", pa.int32()),
     ]
 )
 
 # Per-station values a mechanism may report, in column order (SelectorState has the same names).
-STATE_COLUMNS = ("rate", "queue", "probability", "score")
+STATE_COLUMNS = ("rate", "queue", "probability", "score", "time_expected", "time_lowest")
 
 MECHANISM_STATE = pa.schema(
     [

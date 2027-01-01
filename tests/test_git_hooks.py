@@ -18,9 +18,11 @@ HOOKS = "scripts/git-hooks"
 NO_PYTHON = "no Python found"
 TO_MAIN = "refusing to push to main"
 
-CLEAN = 'NAME = "station"\n'
-UNUSED_IMPORT = "import os\n"
-BADLY_FORMATTED = "NAME = 'station'\n"
+# The docstring is one of the project's rules for ruff.
+DOCSTRING = '"""A module."""\n\n'
+CLEAN = DOCSTRING + 'NAME = "station"\n'
+UNUSED_IMPORT = DOCSTRING + "import os\n"
+BADLY_FORMATTED = DOCSTRING + "NAME = 'station'\n"
 
 
 class HookedRepository(SmallRepository):

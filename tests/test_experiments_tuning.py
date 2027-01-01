@@ -13,7 +13,7 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments import tuning
 from ambagai.experiments.bandwidth import equal_time_bandwidth, require_bandwidth, typical_rows
 from ambagai.experiments.planner import PlanError, list_jobs
-from ambagai.experiments.runner import plan_jobs, run_experiment
+from ambagai.experiments.runner import plan_jobs
 from ambagai.experiments.tuning import (
     Scored,
     best_of_each_model,
@@ -23,7 +23,7 @@ from ambagai.experiments.tuning import (
     ranking_table,
 )
 from ambagai.logging.events import EVENT_DATA
-from tests.small_plans import copy_dataset, small_grid, small_overrides
+from tests.small_plans import copy_dataset, play, small_grid, small_overrides
 
 
 # ----------------------------------------------------------------------------------------- the grid
@@ -133,7 +133,7 @@ def tuned(
     root = copy_dataset(small_dataset, tmp_path_factory.mktemp("tuned") / "project")
     grid = small_grid(lr="[0.1]", lstm_hidden="[4]")
     overrides = small_overrides(small_dataset, grid, "exp.tuning_seeds=[0, 1]")
-    conclusion, _ = run_experiment("tuning", root, overrides, workers=2)
+    conclusion, _ = play("tuning", root, overrides)
     return root, overrides, conclusion.lines
 
 
@@ -161,7 +161,7 @@ def test_a_changed_test_score_changes_nothing(tuned: tuple[Path, list[str], list
         changed = {key: 0.0 for key in summary if "test_ba" in key}
         assert changed
         path.write_text(json.dumps(summary | changed))
-    again, _ = run_experiment("tuning", root, overrides, workers=2)
+    again, _ = play("tuning", root, overrides)
     assert again.lines == lines
     pd.testing.assert_frame_equal(pd.read_csv(table, comment="#"), before)
 

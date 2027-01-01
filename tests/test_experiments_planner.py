@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,9 @@ from ambagai.experiments.planner import (
     experiment_folder,
     list_jobs,
 )
+from ambagai.experiments.runner import plan_jobs
 
+ROOT = Path(__file__).parents[1]
 TWO = [Condition("slow", {"train.lr": 0.001}), Condition("fast", {"train.lr": 0.1})]
 
 
@@ -36,6 +39,27 @@ def test_every_condition_gets_every_seed_and_the_seeds_go_first(tmp_path: Path) 
     assert [job.name for job in jobs] == [
         "slow, seed 0", "fast, seed 0", "slow, seed 1", "fast, seed 1",
     ]  # fmt: skip
+
+
+@pytest.mark.parametrize("name", ["exp1", "exp2"])
+def test_a_run_has_one_folder_whichever_list_of_seeds_it_was_started_from(
+    name: str, tmp_path: Path
+) -> None:
+    """Seeds 0, 1 and 2 are also the tuning's. The full set finds these runs and repeats none."""
+    few = plan_jobs(name, tmp_path, ["exp.seeds=[0, 1, 2]"])
+    full = plan_jobs(name, tmp_path, [])
+    assert {job.folder for job in few} == {job.folder for job in full if job.seed < 3}
+    assert len(few) * 10 == len(full) * 3
+
+
+def test_every_finished_tuning_run_keeps_its_id() -> None:
+    """All 324, against the list that was written when they were made."""
+    listed = json.loads((ROOT / "results/tuning/tables/T-tune.meta.json").read_text())["runs"]
+    planned = plan_jobs("tuning", ROOT, [])
+    assert {(job.config.config_hash(), job.seed) for job in planned} == {
+        (run["config_hash"], run["seed"]) for run in listed
+    }
+    assert len(planned) == len(listed) == 324
 
 
 def test_a_job_knows_its_folder_and_no_two_share_one(tmp_path: Path) -> None:

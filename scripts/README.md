@@ -24,10 +24,10 @@ make help      # list every target, generated from the Makefile's own comments
 | `make spec-audit` | builds the PDF and audits it: the symbol each display equation defines must appear in the notation table, and a fixed list of repository-only phrases must not appear in the PDF. Page fill, stranded headings and overfull lines are **reported as notes, never failures** — layout is the author's call | before sending the specification to anyone |
 | `make selftest` | feeds each checker a fixture it must reject, so a gate that has stopped biting fails the build instead of passing everything | whenever a checker or a Makefile target changes |
 | `make eda` | runs `notebooks/01-lrd-eda.ipynb` and renders that run to `runs/eda-snapshots/01-lrd-eda.pdf`. There is one PDF and each run replaces it; the run date and the commit are printed under the title. A run that fails leaves the old PDF as it was. It needs `pandoc` and `xelatex`. The folder is git-ignored, because a render shows values from the partner's records | after changing the notebook, to read the latest run as a PDF |
-| `make lint` | ruff errors only — the tier the pre-commit hook blocks on | before committing |
-| `make typecheck` | basedpyright over `src` and `scripts`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
+| `make lint` | ruff: the rules in `pyproject.toml` (errors, import order, docstrings, types on every function) and whether every Python file is formatted | before committing |
+| `make typecheck` | basedpyright over `src`, `scripts` and `tests`, scoped by `[tool.basedpyright]` in `pyproject.toml` | before committing Python |
 | `make test` | runs the pytest suite under `tests/`, from the config to whole training runs on a small made-up dataset; no partner data | before committing Python, and in `make check` |
-| `make format` | applies `ruff format` to `src`, `scripts` and `tests` | when the hook warns about formatting drift |
+| `make format` | applies `ruff format` to `src`, `scripts`, `tests` and `.agents` | when the hook warns about formatting drift, or `make lint` stops at it |
 | `make notebooks` | notebook storage check, judging the form git would commit | before committing a notebook |
 | `make literature` | runs the literature searches and rebuilds `02-search-log.csv` and `03-screening-log.csv`; needs network access | when the searches are re-run |
 | `make literature-check` | fails when the method logs disagree with the stored search responses, or a held PDF has no row | in `make check` |
@@ -60,6 +60,7 @@ worse than none.
 | `export_eda_snapshot.py` | executes the EDA notebook and renders it to one PDF with a fixed name; the old file is replaced only once the new one has been built |
 | `build_literature_figure.py` | draws the five-stage flow figure from the logs, an explicit SVG because Mermaid pushes every side box one rank down | when the logs change |
 | `openalex_match.py` (second pass) | for a work with no DOI the index cannot place, the location is traced by hand and recorded in `06-web-location.csv`; the check fails when a not-indexed work has no traced URL, or a trace omits the engine, the query or the evidence | after the match report changes |
+| `check_diagrams.py` | checks the Mermaid diagrams in the docs: every line is Mermaid that the docs use, every module, file, command, setting, thesis section and equation in a box exists, every diagram of the plan is small enough and linked from `docs/plan/16-traceability.md`, and no link between the pages of `docs/` leads nowhere. It draws nothing: look at the picture on GitHub | after changing a diagram or renaming a module; `tests/test_diagrams.py` runs it in `make check` |
 | `check_literature_method.py` | fails when a search-log row disagrees with the response it summarises, when a search has no string or a future date, when an included work is marked in a recency band its year does not belong to, or when a held PDF has no screening row. Prints the funnel and the content findings (works outside the window, works cited but not held) without failing on them | in `make check`, before handing the chapter to a reader |
 
 ## Fresh clone setup
@@ -111,7 +112,7 @@ Two tiers, deliberately unequal:
 - `ruff check .` over the repository — **blocks** the commit and prints ruff's own output.
 - `ruff format --check src scripts tests` — **warns** with the files and the fix command, then allows
   the commit. Blocking on formatting teaches people `--no-verify`, which disables the blocking tier
-  too.
+  too. `make check` does stop at it, so a pull request with untidy formatting cannot merge.
 - If ruff cannot be found, the hook aborts: a linter that silently does not run is worse than none.
 
 Formatting is scoped to `src`, `scripts` and `tests` because `ruff format` rewrites notebook JSON, which
@@ -200,6 +201,21 @@ uv run python scripts/measure_round_noise.py --bandwidth 1   # training and uplo
 It prints totals over all stations, never the figures of one station. By default the bandwidth follows from the
 model size, so that training and upload take equal time; `--parameters` alone therefore prints the same table.
 With `--bandwidth` set, the model size does change it.
+
+## `compare_participation.py`
+
+Compares who takes part and how long rounds last under the baseline, F3AST, RBCS-F and E3CS, with and without the
+participation floor. The tables in `docs/mechanism_review.md`, "Who takes part, and how long a round lasts", come
+from it. Needs a data build; it trains nothing, looks at no score and takes under a minute.
+
+```bash
+uv run ambagai data build
+uv run python scripts/compare_participation.py
+uv run python scripts/compare_participation.py --k 5 --seeds 100
+uv run python scripts/compare_participation.py --set availability.scenario=S4 --set availability.S4_low_tier_p=0.1   # the default is S2
+```
+
+It prints averages over groups of stations and over the seeds, never the figures of one station.
 
 ## `measure_overfitting.py`
 

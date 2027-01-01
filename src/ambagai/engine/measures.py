@@ -17,6 +17,7 @@ from ambagai.engine.evaluate import TestScores
 from ambagai.logging.round_record import ValidationScores
 from ambagai.logging.runlog import ROUNDS_FILE, RunLog
 from ambagai.metrics.duration import summarize_durations
+from ambagai.metrics.floor_audit import audit_floor, count_violations
 from ambagai.metrics.participation import (
     jain_index,
     rate_spread,
@@ -95,13 +96,14 @@ def participation_fields(rounds: RunLog, tiers: Sequence[str], target: float) ->
     }
 
 
-def floor_fields(rounds: RunLog, rates: NDArray[np.float64], rho: float) -> Fields:
+def floor_fields(rounds: RunLog, rates: NDArray[np.float64], rho: float, places: int) -> Fields:
     """What the participation floor did, for the floor audit only.
 
     Args:
         rounds: the finished rounds.
         rates: the participation rate of every station.
         rho: the floor in force; 0 when the run has none, as in every baseline run.
+        places: K.
 
     Returns:
         Field name to value; nothing without a floor.
@@ -111,6 +113,12 @@ def floor_fields(rounds: RunLog, rates: NDArray[np.float64], rho: float) -> Fiel
     return {
         "n_below_rho": len(stations_below(rates, rho)),
         "floor_slot_share": slot_share(rounds.column("floor_picks"), rounds.column("selected")),
+        # Worked out again from who was online and who was selected, not from the floor's own words.
+        "floor_violations": count_violations(
+            audit_floor(
+                rounds.column("available_all"), rounds.column("selected"), rho, places, len(rates)
+            )
+        ),
     }
 
 
@@ -153,6 +161,6 @@ def run_measures(
         **score_fields(final_validation, test),
         **station_fields(test, tiers, config.metrics.lowest_station_share),
         **participation,
-        **floor_fields(rounds, rates, config.effective_rho),
+        **floor_fields(rounds, rates, config.effective_rho, config.fl.K),
         **duration_fields(rounds),
     }

@@ -10,13 +10,31 @@ import os
 import shutil
 import signal
 import time
+from collections.abc import Callable, Generator, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
+import pytest
+
+from ambagai.experiments import runner
+from ambagai.experiments.catalog import Conclusion
+from ambagai.experiments.check1 import run as check1_run
 from ambagai.experiments.planner import Condition, Job, list_jobs
+from ambagai.experiments.processes import Ended
 from ambagai.experiments.runner import Checked, run_one
 from tests.small_dataset import data_overrides
 
 ROUNDS = 2
+
+# Experiments 1 and 3 with three scenarios, two seeds and one approach set by hand. The runs of the
+# `small_experiments` fixture have these settings.
+QUICK = (
+    "timing.median_bandwidth=79.1",
+    "exp.seeds=[0, 1]",
+    "exp3.scenarios=[S0, S2, 'S4@0.1']",
+    "model.mlp.hidden=[4, 4]",
+)
+BY_HAND = ("exp3.adapted.mechanism=f3ast", "exp3.adapted.K=10", "exp3.adapted.rho=0.1")
 
 
 def copy_dataset(small_dataset: Path, place: Path) -> Path:
@@ -80,6 +98,55 @@ def small_job(small_dataset: Path, root: Path, seed: int = 0) -> Job:
     return list_jobs("tuning", [Condition("small")], [seed], root, overrides)[0]
 
 
+# -------------------------------------------------------------------------- without other processes
+def work_here[Task](
+    work: Callable[[Task], None], tasks: Sequence[Task], *_: object, **__: object
+) -> Generator[Ended[Task]]:
+    """Stand in for `work_side_by_side`: do the tasks one after the other in this process.
+
+    Args:
+        work: what is done with each task.
+        tasks: the tasks.
+        *_: how many at once and the longest time, which have no meaning here.
+        **__: the same by name.
+
+    Yields:
+        How each task ended.
+    """
+    for task in tasks:
+        work(task)
+        yield Ended(task, None, 0.0)
+
+
+@contextmanager
+def in_this_process() -> Iterator[None]:
+    """Do all runs and trainings that are started inside the block in this process.
+
+    Starting a process takes far longer than a small run, most of all on Windows. So tests about
+    what comes after the runs go this way. A run that fails here fails the test. How runs go in
+    processes of their own has its own tests, in `test_experiments_runner.py`.
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        for module in (runner, check1_run):
+            patch.setattr(module, "work_side_by_side", work_here)
+        yield
+
+
+def play(name: str, root: Path, overrides: Sequence[str]) -> tuple[Conclusion, Path]:
+    """Run a small experiment without other processes.
+
+    Args:
+        name: the experiment.
+        root: the project root.
+        overrides: its ``--set`` values.
+
+    Returns:
+        What `run_experiment` returns: the conclusion and the folder of its log.
+    """
+    with in_this_process():
+        return runner.run_experiment(name, root, overrides, workers=1)
+
+
 # ------------------------------------------------------------------------- work for other processes
 def note(folder: Path, name: str) -> int:
     """Leave a mark in a folder and return how many marks with this name were there before."""
@@ -121,4 +188,7 @@ def do_task(task: str) -> None:
             Path(detail).with_suffix(".started").touch()
             time.sleep(600)
         finally:
-            Path(detail).write_text("ended in good order")
+            # It gets its name once it is whole, because a test reads it as soon as it is there.
+            half = Path(detail).with_suffix(".half")
+            half.write_text("ended in good order")
+            half.replace(detail)
