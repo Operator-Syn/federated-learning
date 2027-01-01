@@ -517,6 +517,25 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_metrics_station_scores.py`, `tests/test_engine_measures.py`, `tests/test_reporting_exp1.py`; six real runs calculated again separately
 
+## 2026-12-27: The docs have diagrams to trace every part by
+
+- **Date:** 2026-12-27
+- **Decision:** every finished part of the simulation has a Mermaid diagram in the plan page that explains it, and `docs/plan/16-traceability.md` leads to all of them, from the research questions down to one round of one run. Yellow boxes are what was added after the original plan, dashed ones what is not built yet. A new part comes with its diagram and its trace entry (`AGENTS.md`).
+- **Not in the plan:** the plan had tables for tracing and no diagrams.
+- **Why:** Yash wants to be able to trace everything by looking at it.
+- **Kept true by:** `scripts/check_diagrams.py`, which also runs as a test. It checks that every module, file, command, setting, thesis section and equation in a diagram exists, and that no diagram is missing from the entry page. Whether an arrow is right is still for a person to check.
+- **Assumed:** the most that is readable without zooming, 18 boxes and 36 characters in a line (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "as long as everything is properly and visually documented (like mermaid diagrams and all) i am good so i can trace it")
+- **Supporting runs:** `tests/test_diagrams.py`
+
+## 2026-12-27: Every experiment ends with tables and figures for the report
+
+- **Date:** 2026-12-27
+- **Decision:** each experiment comes with its tables and figures for the thesis report, made from its finished runs by one command, `ambagai results report`. Figures are written as PDF and as PNG at 300 dpi, all in one style, and everything is marked as a trial when it is not the full set. `docs/run-experiments.md` lists what each experiment gives, and `docs/plan/16-traceability.md` which research question it answers.
+- **Beside the plan:** the plan has the tables, the figures and the command. New is that no experiment counts as built without them.
+- **Decided by:** Yash (Dec 27: "that should be also part of the sop", about getting the figures and tables from the runs for the report)
+- **Supporting runs:** `tests/test_reporting_exp1.py`, `tests/test_figure_style.py`
+
 ## 2026-12-27: Validation check 1 compares both models after equally many training steps (M4)
 
 - **Date:** 2026-12-27

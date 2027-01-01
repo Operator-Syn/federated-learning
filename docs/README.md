@@ -15,6 +15,11 @@ Research PDFs use `SurnameYear - Full Title.pdf`, with a compound surname keepin
 (`Ogier du Terrail2023 - …`) and a colon in the title written as ` - `, because Windows cannot store a
 colon in a file name; the unattributed course handout retains its descriptive name.
 
+## Tracing the thesis through the code
+
+[`plan/16-traceability.md`](plan/16-traceability.md) leads from each research question to its thesis section, code, check and
+result, with a diagram for every finished part, and lists what was added to the original plan. It is a guide, not a source.
+
 ## Write-ups for the thesis
 
 [`thesis-additions/`](thesis-additions/README.md) holds explanations and draft text for work that may be added to

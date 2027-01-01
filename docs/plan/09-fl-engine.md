@@ -45,6 +45,38 @@ is exact on the same machine and library versions; another processor or torch ve
 
 ## The rounds, shared by both engines
 
+### Two engines, one result
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    BEFORE["Same start for both: data, outages,<br/>speeds, first model<br/>engine/simulation.py"]
+    OPEN["Pick the stations of the round<br/>open_round"]
+    NATIVE["native: trains them one after<br/>another, in one program<br/>engine/native.py"]
+    FLOWER["flower: trains them side by side,<br/>in worker programs<br/>engine/flower/"]
+    CLOSE["Average in the order they were<br/>picked, score, log: close_round"]
+    AFTER["Test score once, run folder<br/>engine/run.py"]
+
+    BEFORE --> OPEN
+    OPEN -->|"engine.name: native"| NATIVE
+    OPEN -->|"engine.name: flower"| FLOWER
+    NATIVE --> CLOSE
+    FLOWER --> CLOSE
+    CLOSE -->|"next round"| OPEN
+    CLOSE -->|"after round T"| AFTER
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class FLOWER later
+```
+
+The two engines differ only in the middle row. They end at the same model because everything around that row is one
+piece of code, a station trains with the same function (`training/local.py`) and the same random numbers for its seed,
+station and round, and the models are averaged in the order of the selection and not in the order in which they come
+in. Flower is the default for all experiments (Yash, Dec 27). It is yellow because the original plan had it as an option
+for later.
+
+### Which module does what
+
 | Module | Job |
 |---|---|
 | `engine/launch.py` | picks the engine named in `engine.name` and the run folder |
@@ -111,20 +143,36 @@ point that they have". A station saves a point after every epoch, and the second
 E = 5 and a failure in epoch 4, the second try trains epochs 4 and 5 only.
 
 ```mermaid
-flowchart TD
-    start(["Station gets the global model"]) --> look{"Saved point with<br/>the same key?"}
-    look -- "none, or refused<br/>(the log says why)" --> first["Start at epoch 1"]
-    look -- "yes, after epoch e" --> later["Take back weights, momentum,<br/>random states and losses;<br/>go on with epoch e + 1"]
-    first --> epoch["Train one epoch"]
-    later --> epoch
-    epoch -- "worked" --> save["Save a point"]
-    save --> more{"Epochs left?"}
-    more -- "yes" --> epoch
-    more -- "no" --> answer(["Send the update,<br/>delete the point"])
-    epoch -- "error, dead process<br/>or no answer" --> tries{"First try?"}
-    tries -- "yes: note the failure" --> look
-    tries -- "no: note the failure" --> skip(["Round goes on<br/>without the station"])
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    EPOCH["Trains one epoch<br/>training/local.py"]
+    SAVE["Saves a point after it<br/>engine/training_points.py"]
+    LAST{"Was it the<br/>last epoch?"}
+    SENT(["Model sent back,<br/>point deleted"])
+    FAILS["The first try fails"]
+    USABLE{"Is there a whole point<br/>of this same training?"}
+    GOON["Second try goes on after<br/>the last saved epoch"]
+    ANEW["Second try starts from<br/>the beginning"]
+    NOTED(["epochs_kept in<br/>training_failures.parquet"])
+
+    EPOCH --> SAVE
+    SAVE --> LAST
+    LAST -->|"no, next epoch"| EPOCH
+    LAST -->|"yes"| SENT
+    EPOCH -->|"error, or the worker died"| FAILS
+    FAILS --> USABLE
+    USABLE -->|"yes"| GOON
+    USABLE -->|"no"| ANEW
+    GOON --> NOTED
+    ANEW --> NOTED
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class SAVE,FAILS,USABLE,GOON,ANEW,NOTED later
 ```
+
+Start at the top: that loop is a normal training, and the right side happens only when the first try fails. All of the
+yellow part was added after the original plan. Both ways of the second try end at the same model; going on only saves
+time. When the second try fails too, the station is skipped, as described above.
 
 | Module | Job |
 |---|---|
@@ -161,27 +209,46 @@ that a program could answer. This holds for `ambagai run` and for `ambagai exp`,
 native one.
 
 ```mermaid
-flowchart TD
-    start(["ambagai run or ambagai exp"]) --> done{"Finished folder<br/>seed_k there?"}
-    done -- "yes" --> nothing(["A plan skips it,<br/>ambagai run refuses"])
-    done -- "no" --> prepare["Work in unfinished_seed_k;<br/>prepare data, availability, times<br/>and first model from the seed"]
-    prepare --> newest{"Newest saved point:<br/>whole, and from the same<br/>settings, seed, data and code?"}
-    newest -- "no: the log says why" --> older{"The point before it?"}
-    older -- "no" --> one["Start at round 1"]
-    older -- "yes" --> goon
-    newest -- "yes, after round t" --> goon["Take back model, random streams,<br/>mechanism and rows of rounds 1 to t;<br/>go on with round t + 1"]
-    one --> round["Play one round"]
-    goon --> round
-    round --> due{"10th round<br/>or the last?"}
-    due -- "yes" --> save["Save a point,<br/>keep the two newest"]
-    due -- "no" --> left{"Rounds left?"}
-    save --> left
-    left -- "yes" --> round
-    left -- "no" --> finish(["Score, write the files,<br/>delete the points,<br/>take the name seed_k"])
-    round -. "Ctrl+C, stop signal, closed<br/>terminal or error: save the<br/>last whole round" .-> stopped(["Stopped: the same<br/>command goes on"])
-    round -. "power cut or kill:<br/>nothing more is saved" .-> stopped
-    stopped -.-> start
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    START(["Start one run:<br/>ambagai run"])
+    AGAIN["Prepare data, outages, times and<br/>first model from the seed<br/>engine/simulation.py"]
+    LOOK{"Is there a whole<br/>saved point of this<br/>same run?"}
+    ONE["Start with round 1"]
+    GOON["Go on after the saved round<br/>engine/saved_run.py"]
+    ROUND["Play one round<br/>engine/round_steps.py"]
+    DUE{"Is it a 10th round<br/>or the last one?"}
+    SAVE["Save a point, keep the newest two<br/>engine/run_points.py"]
+    LEFT{"Rounds left?"}
+    DONE(["Score, write the files, delete<br/>the points, name it seed_0"])
+    HALT["Save the last whole round"]
+    STOPPED(["Stopped: give the same<br/>command again"])
+
+    START --> AGAIN
+    AGAIN --> LOOK
+    LOOK -->|"no"| ONE
+    LOOK -->|"yes"| GOON
+    ONE --> ROUND
+    GOON --> ROUND
+    ROUND --> DUE
+    DUE -->|"yes"| SAVE
+    DUE -->|"no"| LEFT
+    SAVE --> LEFT
+    LEFT -->|"yes"| ROUND
+    LEFT -->|"no"| DONE
+    ROUND -->|"stopped, or an error"| HALT
+    HALT --> STOPPED
+    ROUND -->|"power cut or kill"| STOPPED
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class LOOK,GOON,DUE,SAVE,HALT,STOPPED later
 ```
+
+Start at the top; `ambagai exp` starts its runs in the same way. The loop is a normal run. When it is stopped (Ctrl+C,
+the system's stop signal or a closed terminal) or loses its power, the same command begins at the top again and takes
+the yellow way. The same run means the same settings, seed, data, code, package versions and processor; a point of
+anything else, or a damaged one, is not used, and the log says why. Then the point before it is tried. All of the
+yellow part was added after the original plan.
 
 To trace a step, from the picture to the code, the log and the test:
 

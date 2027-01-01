@@ -3,6 +3,39 @@
 Source: Ch3 3.2, 3.4.1 to 3.4.6, Eq 3.6 to 3.14. No mechanism is locked in (Ch3 3.2, 3.4.3): build all
 three behind one interface, with the floor as a wrapper that works with any of them.
 
+## Who picks the stations
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    ALL["All 47 stations"]
+    VT["Only the stations that<br/>checked in this round"]
+    BLIND["Baseline: K at random<br/>selection/baseline.py"]
+    FLOOR["Participation floor first, Eq 3.12<br/>selection/floor.py"]
+    RULE["Then the mechanism's own rule<br/>selection/f3ast.py<br/>selection/rbcs_f.py<br/>selection/e3cs.py"]
+    CHOSEN["K stations for this round"]
+    FEDAVG["FedAvg, Eq 3.6<br/>selection/aggregators.py"]
+    OWN["The mechanism's own weights<br/>F3AST: Eq 3.11<br/>RBCS-F: as in Eq 3.6<br/>E3CS: share of all 47 stations"]
+    MODEL(["Next global model"])
+
+    ALL --> BLIND
+    BLIND --> CHOSEN
+    VT --> FLOOR
+    FLOOR --> RULE
+    RULE --> CHOSEN
+    CHOSEN -->|"baseline"| FEDAVG
+    CHOSEN -->|"adapted"| OWN
+    FEDAVG --> MODEL
+    OWN --> MODEL
+```
+
+One way is the baseline (M3). The other is the adapted mechanism (M5), with only one of the three in a run. Everything else
+in a round is the same for both ways. One difference is left out: after the floor, E3CS's own rule picks from all 47
+stations, online or not. How one round of each mechanism goes is drawn for
+[F3AST](#f3ast-ribero-et-al-2023-as-adapted-in-ch3-344-and-346) below, and for
+[RBCS-F](../mechanism_review.md#specification-of-rbcs-f) and [E3CS](../mechanism_review.md#specification-of-e3cs) in the
+mechanism review.
+
 ## Common rules for every adapted mechanism (Ch3 3.4.2)
 
 1. Selects exactly the same K per round as the baseline (or all candidates if fewer than K).
@@ -169,10 +202,10 @@ What a mechanism inside the floor can count on, every round:
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
-flowchart LR
+flowchart TB
     loop["Round loop<br/>V(t), counts, K"] --> floor["Floor picks the stations<br/>furthest behind, up to K"]
     ties[("Stream floor_ties")] -.->|"order of equal counts"| floor
-    floor -->|"candidates without the picks,<br/>places left (can be 0)"| inner["Mechanism's own rule"]
+    floor -->|"the other candidates,<br/>places left (can be 0)"| inner["Mechanism's own rule"]
     own[("Stream mechanism_select")] -.->|"its own draws"| inner
     floor --> all["S(t) = the picks and<br/>the mechanism's choice"]
     inner --> all
