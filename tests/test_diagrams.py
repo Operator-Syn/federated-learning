@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 from scripts.check_diagrams import (
@@ -29,12 +30,12 @@ def diagram(*lines: str, page: str = "docs/plan/09-fl-engine.md") -> Diagram:
     return Diagram(page, 1, "Two engines, one result", lines)
 
 
-def test_the_docs_have_no_wrong_diagram():
+def test_the_docs_have_no_wrong_diagram() -> None:
     assert find_problems(REPO_ROOT) == []
 
 
 # ---------------------------------------------------------------------------------- the form
-def test_a_flowchart_is_read_with_every_shape_and_arrow():
+def test_a_flowchart_is_read_with_every_shape_and_arrow() -> None:
     boxes, arrows, problems = read_diagram(
         diagram(
             '%%{init: {"flowchart": {"wrappingWidth": 300}}}%%',
@@ -56,7 +57,7 @@ def test_a_flowchart_is_read_with_every_shape_and_arrow():
     assert problems == []
 
 
-def test_a_state_diagram_is_read():
+def test_a_state_diagram_is_read() -> None:
     boxes, arrows, problems = read_diagram(
         diagram("stateDiagram-v2", 'state "Online" as ON', "[*] --> ON: 0.5", "ON --> ON: stays")
     )
@@ -77,7 +78,7 @@ def test_a_state_diagram_is_read():
         (("stateDiagram-v2", "ON -> OFF"), "not a state"),
     ],
 )
-def test_a_mistake_in_the_form_is_noticed(lines, expected):
+def test_a_mistake_in_the_form_is_noticed(lines: tuple[str, ...], expected: str) -> None:
     assert any(expected in problem for problem in read_diagram(diagram(*lines))[2])
 
 
@@ -100,7 +101,7 @@ def test_a_mistake_in_the_form_is_noticed(lines, expected):
         "0.7 to 1.5 x M, 3.9 standard errors",
     ],
 )
-def test_a_right_name_passes(text):
+def test_a_right_name_passes(text: str) -> None:
     assert list(name_problems(text, NAMES)) == []
 
 
@@ -117,26 +118,26 @@ def test_a_right_name_passes(text):
         ("Eq 3.6, 3.21", "no equation 3.21"),
     ],
 )
-def test_a_wrong_name_is_noticed(text, expected):
+def test_a_wrong_name_is_noticed(text: str, expected: str) -> None:
     assert any(expected in problem for problem in name_problems(text, NAMES))
 
 
 # ----------------------------------------------------------------------- the look, index and links
-def test_a_diagram_that_is_too_big_or_looks_different_is_noticed():
+def test_a_diagram_that_is_too_big_or_looks_different_is_noticed() -> None:
     boxes = {f"B{number}": "text" for number in range(19)} | {"LONG": "x" * 37}
     problems = list(look_problems(diagram("flowchart TB", "classDef later fill:#fff"), boxes))
     assert len(problems) == 3
     assert re.search("20 boxes.*37 characters.*style later", " ".join(problems))
 
 
-def test_a_diagram_without_a_link_from_the_entry_page_is_noticed():
+def test_a_diagram_without_a_link_from_the_entry_page_is_noticed() -> None:
     found = [diagram("flowchart TB")]
     link = "[engines](09-fl-engine.md#two-engines-one-result)"
     assert list(missing_from_index(found, link)) == []
     assert len(list(missing_from_index(found, "no link"))) == 1
 
 
-def test_headings_get_the_link_targets_of_github():
+def test_headings_get_the_link_targets_of_github() -> None:
     assert anchor("2026-12-26: `ambagai run` built (M3, issue #71)") == (
         "2026-12-26-ambagai-run-built-m3-issue-71"
     )
@@ -145,7 +146,7 @@ def test_headings_get_the_link_targets_of_github():
     }  # fmt: skip
 
 
-def test_a_dead_link_is_noticed(tmp_path):
+def test_a_dead_link_is_noticed(tmp_path: Path) -> None:
     (tmp_path / "other.md").write_text("# There\n", encoding="utf-8")
     text = "[a](other.md#there) [b](other.md#gone) [c](gone.md) [d](https://example.com) [e](#gone)"
     (tmp_path / "page.md").write_text(text, encoding="utf-8")
@@ -157,7 +158,7 @@ def test_a_dead_link_is_noticed(tmp_path):
     ]
 
 
-def test_only_mermaid_blocks_are_read_and_the_heading_above_is_known():
+def test_only_mermaid_blocks_are_read_and_the_heading_above_is_known() -> None:
     text = "# A\n\n```\nflowchart\n```\n\n## B\n\n```mermaid\nflowchart TB\n```\n"
     (found,) = find_diagrams("docs/x.md", text)
     assert (found.line, found.heading, found.source) == (9, "B", ("flowchart TB",))
