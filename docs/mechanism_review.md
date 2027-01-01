@@ -34,8 +34,9 @@ flowchart TB
     class CHOICE,BEST later
 ```
 
-The yellow boxes are newer than the original plan, whose default was to take one mechanism into both experiments. Both experiments are built, and their full
-runs are still owed. The first question is criterion 1. The second is criteria 2 and 3.
+The yellow boxes are newer than the original plan, whose default was to take one mechanism into both experiments. Both
+experiments are built, and their full runs are still owed. The first question is criterion 1. The second is criteria 2
+and 3.
 
 ## Five criteria (Ch3 3.2)
 
