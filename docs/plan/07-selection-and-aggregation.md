@@ -15,7 +15,7 @@ flowchart TB
     RULE["Then the mechanism's own rule<br/>selection/f3ast.py<br/>selection/rbcs_f.py<br/>selection/e3cs.py"]
     CHOSEN["K stations for this round"]
     FEDAVG["FedAvg, Eq 3.6<br/>selection/aggregators.py"]
-    OWN["The mechanism's own weights,<br/>for F3AST Eq 3.11"]
+    OWN["The mechanism's own weights<br/>F3AST: Eq 3.11<br/>RBCS-F: as in Eq 3.6<br/>E3CS: share of all 47 stations"]
     MODEL(["Next global model"])
 
     ALL --> BLIND
@@ -27,15 +27,14 @@ flowchart TB
     CHOSEN -->|"adapted"| OWN
     FEDAVG --> MODEL
     OWN --> MODEL
-
-    classDef planned stroke-dasharray:5 4
-    class VT,FLOOR,RULE,OWN planned
 ```
 
-The left way is the baseline, which works since M3. The right way, dashed, is the adapted mechanism: planned for M5
-and not built yet. Only one of the three mechanisms is used in a run. Everything else in a round is the same for both
-ways. One difference is left out: E3CS's own rule may also pick from all 47 (Q5 in
-[15](15-assumptions-and-open-questions.md)).
+One way is the baseline (M3). The other is the adapted mechanism (M5), with only one of the three in a run. Everything else
+in a round is the same for both ways. One difference is left out: after the floor, E3CS's own rule picks from all 47
+stations, online or not. How one round of each mechanism goes is drawn for
+[F3AST](#f3ast-ribero-et-al-2023-as-adapted-in-ch3-344-and-346) below, and for
+[RBCS-F](../mechanism_review.md#specification-of-rbcs-f) and [E3CS](../mechanism_review.md#specification-of-e3cs) in the
+mechanism review.
 
 ## Common rules for every adapted mechanism (Ch3 3.4.2)
 
@@ -203,10 +202,10 @@ What a mechanism inside the floor can count on, every round:
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
-flowchart LR
+flowchart TB
     loop["Round loop<br/>V(t), counts, K"] --> floor["Floor picks the stations<br/>furthest behind, up to K"]
     ties[("Stream floor_ties")] -.->|"order of equal counts"| floor
-    floor -->|"candidates without the picks,<br/>places left (can be 0)"| inner["Mechanism's own rule"]
+    floor -->|"the other candidates,<br/>places left (can be 0)"| inner["Mechanism's own rule"]
     own[("Stream mechanism_select")] -.->|"its own draws"| inner
     floor --> all["S(t) = the picks and<br/>the mechanism's choice"]
     inner --> all
