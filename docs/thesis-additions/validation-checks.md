@@ -211,8 +211,8 @@ uv run ambagai validate check4
 
 Check 1 runs on Flower and takes about 9 minutes on 4 cores with `--workers 4`. `--seed 0` gives a small version with
 one seed in about 3 minutes. Check 2 takes about 10 seconds. Check 4 takes about 40
-seconds and needs no data. More on this is in `docs/plan/11-experiments.md`, "Running checks 1 and 2" and "Check 4 in
-detail".
+seconds and needs no data. More on this is in `docs/plan/11-experiments.md`, "Running checks 1, 2 and 3" and "How
+check 4 decides".
 
 The reports are `check1.md`, `check2.md` and `check4.md` in `results/validation/`. They are not in the repository, because the
 second has a row for every station.
