@@ -14,11 +14,13 @@ flowchart TB
     BA["Balanced accuracy, Eq 3.18<br/>metrics/balanced_accuracy.py"]
     STATION["Per station and per tier<br/>metrics/station_scores.py"]
     EXTRA["How many stations of a tier<br/>lack a level: tier_n_flagged"]
+    AUDIT["Did the floor keep its rule?<br/>metrics/floor_audit.py"]
     SUMMARY(["summary.json<br/>one per run"])
     TAU(["Threshold tau, Eq 3.19<br/>results/tau.json"])
 
     ROUNDS --> PART
     ROUNDS --> TIME
+    ROUNDS --> AUDIT
     TEST --> BA
     BA --> STATION
     STATION --> EXTRA
@@ -27,6 +29,7 @@ flowchart TB
     BA --> SUMMARY
     STATION --> SUMMARY
     EXTRA --> SUMMARY
+    AUDIT --> SUMMARY
     SUMMARY -->|"S0 runs, all seeds"| TAU
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
