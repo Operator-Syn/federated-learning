@@ -404,6 +404,44 @@ Read it from the top; the command is `ambagai exp exp3`. "This very run" means t
 setting has to be the same, and the run is looked at like any other: whole files, and the prepared data that is there now.
 The yellow box is not in the original plan ([15](15-assumptions-and-open-questions.md), entry of 2026-12-30).
 
+### From the runs to the verdict
+
+`ambagai exp exp3` ends with the report, and `ambagai results report --experiment exp3` makes it again from the runs.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    RUNS["Finished runs<br/>runs/exp3/, and runs/exp1/ where they count"]
+    PAIR{"Same scenario and seed:<br/>was everything else equal?<br/>reporting/run_pairs.py"}
+    STOP(["Stop and name<br/>what differs"])
+    TAU["Time to tau of every run<br/>reporting/tau_times.py"]
+    OPEN["No results/tau.json yet:<br/>left open, with the reason"]
+    FULL{"Every scenario<br/>and seed there?"}
+    WAIT["The comparison says<br/>which runs it waits for"]
+    TEST["All tests in one call<br/>stats/compare.py"]
+    JUDGE["Outperform rule<br/>stats/outperform.py"]
+    OUT["T-exp3-verdict, T-exp3<br/>reporting/exp3_tables.py"]
+    SHOW["T-exp3-measures, T-exp3-tiers<br/>F-1, F-2, F-3, F-5, F-6"]
+
+    RUNS --> PAIR
+    PAIR -->|"no"| STOP
+    PAIR -->|"yes"| TAU
+    TAU -.->|"without tau"| OPEN
+    TAU --> SHOW
+    TAU --> FULL
+    FULL -->|"no"| WAIT
+    FULL -->|"yes"| TEST --> JUDGE --> OUT
+```
+
+- **Equal** means: every setting outside `selection.` (K is one of them), who was online in every round, every station's
+  speed, bandwidth and round time, the deadline, and the first model. It is read from what the two runs wrote, not from
+  the plan.
+- **Difference** is always the adapted mechanism minus the baseline.
+- **Tested** are the measures in `stats.tested.exp3`. The others have their difference and interval and say "not tested".
+- **Verdict**: yes, no, or "cannot decide" when the seeds could not have shown a difference, however clear it was.
+- **Where it goes**: `results/exp3/`, or `results/exp3/trial/<mechanism>_K<K>_rho<rho>/` for a trial, so trials of several
+  methods stand beside each other.
+
 ## Sensitivity (Ch3 3.5.5)
 
 These runs check whether the answer to RQ5 holds. Repeat Experiment 3, changing one thing at a time:
@@ -440,7 +478,10 @@ sign and significance.
 | T-exp1-paired | Every other scenario against S0, baseline only: difference with interval, Wilcoxon p, Holm corrected p and result |
 | T-exp2 | 39 configurations, 13 for each mechanism, with feasibility (participation target 0.10, every seed as an `ASSUMPTION`) and choice |
 | T-exp2-best | The best configuration of each mechanism, the chosen one first, with how far it is ahead |
-| T-exp3 | Paired comparison per scenario with Wilcoxon and Holm |
+| T-exp3-verdict | Per scenario: both halves of the outperform rule and the verdict |
+| T-exp3 | Per scenario and measure: both means, the difference with interval, Wilcoxon p, Holm corrected p, result and verdict |
+| T-exp3-measures | The columns of T-exp1 for both approaches, with the time to tau and what the floor did |
+| T-exp3-tiers | The columns of T-exp1-tiers for both approaches |
 | T-sens | Robustness table |
 | F-1 | Validation BA curves per round, both approaches, per scenario (mean with CI band) |
 | F-2 | Participation per station (sorted bars, coloured by tier), both approaches |

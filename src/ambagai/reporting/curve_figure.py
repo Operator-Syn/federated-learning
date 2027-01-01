@@ -41,12 +41,18 @@ def mean_curve(runs: Sequence[FinishedRun], method: str) -> pd.DataFrame:
     return table.assign(round=scores.index)
 
 
-def _draw_curve(axes: Axes, curve: pd.DataFrame) -> None:
-    """Draw one scenario: the mean as a line and the interval as a band around it."""
+def draw_curve(axes: Axes, curve: pd.DataFrame, colour: str = BASELINE) -> None:
+    """Draw one curve: the mean as a line and the interval as a band around it.
+
+    Args:
+        axes: the panel.
+        curve: from :func:`mean_curve`.
+        colour: the colour of the approach.
+    """
     axes.fill_between(
-        curve["round"], curve["low"], curve["high"], color=BASELINE, alpha=0.25, linewidth=0
+        curve["round"], curve["low"], curve["high"], color=colour, alpha=0.25, linewidth=0
     )
-    axes.plot(curve["round"], curve["mean"], color=BASELINE)
+    axes.plot(curve["round"], curve["mean"], color=colour)
 
 
 def _draw_undisturbed(axes: Axes, curve: pd.DataFrame) -> None:
@@ -76,7 +82,7 @@ def draw_curves(groups: Sequence[RunGroup], method: str) -> Figure:
     compared = _UNDISTURBED in curves and len(curves) > 1
     figure, panels = scenario_panels(list(curves), "Round", "Validation balanced accuracy")
     for axes, (label, curve) in zip(panels, curves.items(), strict=True):
-        _draw_curve(axes, curve)
+        draw_curve(axes, curve)
         if compared and label != _UNDISTURBED:
             _draw_undisturbed(axes, curves[_UNDISTURBED])
     _add_legend(figure, compared)

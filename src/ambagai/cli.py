@@ -741,9 +741,11 @@ def results_report(
     """
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.config.registry import UnknownOptionError
+    from ambagai.experiments.planner import PlanError
     from ambagai.logging.finished_run import FinishedRunError
     from ambagai.reporting.catalog import REPORTS, read_input, write_report
     from ambagai.reporting.run_groups import GroupError
+    from ambagai.stats.pairs import PairError
 
     try:
         REPORTS.validate(experiment)
@@ -752,7 +754,8 @@ def results_report(
     resolved = _resolve(experiment, config, set_)
     output = out_dir or Path.cwd() / "results" / experiment
     options = {"experiment": experiment, "config": config, "set": set_, "out_dir": out_dir}
-    errors = (FinishedRunError, GroupError)
+    # A plan error here means that an earlier experiment has not decided a setting yet.
+    errors = (FinishedRunError, GroupError, PairError, PlanError)
     with _logged(output, "results-report", resolved, options, errors, verbose):
         data = read_input(experiment, Path.cwd(), config, set_ or [])
         for path in write_report(experiment, output, data):

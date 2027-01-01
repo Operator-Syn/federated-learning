@@ -751,3 +751,16 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the entry "Many equal pairs" of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`
+
+## 2026-12-30: Experiment 3 ends with its tables and figures (M6, issues #99, #102 and #103)
+
+- **Decision:** `ambagai exp exp3` ends with four tables (T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers) and five figures (F-1, F-2, F-3, F-5, F-6). `ambagai results report --experiment exp3` makes them again from the runs.
+- **Before anything is paired:** the two runs of a pair are compared by what they wrote: K and every other setting outside the selection, who was online, all station times, and the first model. A difference stops the report and is named.
+- **Time to tau:** left open with the reason until Experiment 1 is complete. A tau from runs with other settings is not used.
+- **Not in the plan:** the table with the verdict only, the two tables with every measure of both approaches, a folder for each trial, and "cannot decide" as a verdict of its own. With two seeds no test can succeed, and a plain "no" would look like a finding.
+- **Passed on the small version:** 64 runs with seeds 0 and 1 on Flower, none failed and no station was skipped. RBCS-F with K = 10 and a floor of 0.10 in all 8 scenarios beside Experiment 1's 16 runs, F3AST with K = 5 and 0.05, and E3CS with K = 15 and 0.15, each in S0, S2, S4@0.1 and S4@0.7 beside a baseline with the same K. A separate script worked out all 64 rows of the three T-exp3 again from the run folders and got the same numbers.
+- **What it does not show:** which method is better. Its numbers are marked as a trial, are kept outside the repository and choose nothing.
+- **Still to do:** the full set on Yash's laptop, after Experiments 1 and 2 (list in `docs/plan/13-milestones-and-checkpoints.md`).
+- **Assumed:** the four entries on Experiment 3 of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_reporting_exp3.py`, `tests/test_reporting_run_pairs.py`, `tests/test_experiments_exp3.py`

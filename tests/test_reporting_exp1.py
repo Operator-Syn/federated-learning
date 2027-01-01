@@ -83,6 +83,8 @@ def test_how_a_mean_is_written() -> None:
     assert cell_text(mean_interval([0.7])) == "0.700"
     assert cell_text(mean_interval([123862.7])) == "123,863"
     assert cell_text(mean_interval([90000.0, 90100.0])) == "90,050 ± 635"
+    # A difference in time around 0 can be small and its interval long: both are whole then.
+    assert cell_text(mean_interval([-1000.0, 900.0])) == "-50 ± 12,071"
     # A bootstrap interval is not even around its mean, so one half would be wrong.
     assert [cell_text(PValue(p)) for p in (0.00195, 0.0004)] == ["0.002", "< 0.001"]
     assert cell_text(MeanInterval(0.7, 0.65, 0.73, 10)) == "0.700 (0.650 to 0.730)"
@@ -409,8 +411,8 @@ def test_the_command_from_runs_to_files(
 
 def test_an_experiment_without_a_report_is_named() -> None:
     """Exit status 2, as for every wrong option."""
-    result = CliRunner().invoke(app, ["results", "report", "-e", "exp3"])
-    assert result.exit_code == 2 and "valid options: exp1, exp2" in result.output
+    result = CliRunner().invoke(app, ["results", "report", "-e", "pilot"])
+    assert result.exit_code == 2 and "valid options: exp1, exp2, exp3" in result.output
 
 
 def test_the_scenarios_are_the_eight_of_the_experiment() -> None:

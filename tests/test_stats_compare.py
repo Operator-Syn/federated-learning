@@ -212,6 +212,20 @@ def test_the_rule_of_research_question_5(
     assert ("does not outperform" in caplog.messages[-1]) == (not wanted[2])
 
 
+def test_the_log_gives_the_answer_that_the_table_gives(caplog: pytest.LogCaptureFixture) -> None:
+    """Two seeds can never decide, so the log must not say that the mechanism lost."""
+    wanted = exp3(["overall_test_ba", "min_u"], MIXED, UP)
+    two = [
+        Comparison(one.scenario, one.metric, {s: one.first[s] for s in (0, 1)},
+                   {s: one.second[s] for s in (0, 1)})
+        for one in wanted
+    ]  # fmt: skip
+    with caplog.at_level(logging.INFO):
+        assert not outperform("S3", compare_pairs("exp3", two, [0, 1], StatsConfig())).decidable
+    assert "S3: cannot decide whether" in caplog.messages[-1]
+    assert "does not outperform" not in caplog.messages[-1]
+
+
 def test_cannot_decide_is_not_no_difference() -> None:
     """Ten mixed seeds could have shown a difference and did not. Two seeds never can."""
     metrics = ["overall_test_ba", "min_u"]

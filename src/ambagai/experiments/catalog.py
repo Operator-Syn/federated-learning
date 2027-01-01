@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from os import PathLike
 from pathlib import Path
 
-from ambagai.config.loader import given_settings
+from ambagai.config.loader import given_settings, parse_override
 from ambagai.config.registry import Registry
 from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.planner import Condition, Job, as_overrides
@@ -63,12 +63,20 @@ class Results:
         """The folder for its tables (plan chapter 12)."""
         return self.folder / "tables"
 
+    @property
+    def shared_folder(self) -> Path:
+        """The folder of all experiments' results, with the files that several of them read."""
+        # A trial has a folder of its own inside the experiment's.
+        return self.folder.parents[1] if self.why_trial else self.folder.parent
+
 
 class Experiment(ABC):
     """What the runner asks of every experiment."""
 
     # What a frozen choice is called in ``docs/decisions.md``.
     decision_title: str = ""
+    # Settings that are only another name here for what ``as_meant`` answers.
+    other_names: tuple[str, ...] = ()
 
     def seeds(self, config: ResolvedConfig) -> list[int]:
         """Return the seeds each condition runs with.
@@ -213,11 +221,15 @@ def overrides_as_meant(
         config: the user's config file.
 
     Returns:
-        The ``--set`` values with the added ones behind them. Asking twice adds nothing more.
+        The ``--set`` values, without those that are only another name for the added ones. Asking
+        twice changes nothing more.
 
     Raises:
         PlanError: when the user gave two values for one thing.
         ConfigError: when a setting does not exist.
     """
-    meant = find_experiment(name).as_meant(given_settings(config, overrides))
-    return [*overrides, *as_overrides(meant)]
+    experiment = find_experiment(name)
+    meant = experiment.as_meant(given_settings(config, overrides))
+    # Left in, they and all that follows from them would be named as further reasons for a trial.
+    kept = [text for text in overrides if parse_override(text)[0] not in experiment.other_names]
+    return [*kept, *as_overrides(meant)]
