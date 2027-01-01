@@ -160,8 +160,28 @@ itself, stops at damaged runs, and marks the tables as a trial when something is
 uv run ambagai results report --experiment exp1
 ```
 
-It writes three tables and three figures. `T-exp1-paired` compares every scenario with S0: read its last column, which says
-higher, lower or no significant difference. "Cannot decide" means that there are too few seeds, as in a trial. "Equal pairs" is the number of seeds with the same value on both sides. If it says "waits for runs" instead, the runs it names are missing.
+### What you get for the report
+
+That one command reads the finished runs and writes everything for the thesis report. It trains nothing, so you can give it
+again at any time. For Experiment 1:
+
+| File in `results/exp1/` | Shows, for each of the 8 scenarios | Answers |
+|---|---|---|
+| `tables/T-exp1` | the lowest participation, the stations below the target of 0.10, balanced accuracy (all stations, per tier, lowest 10%) and round duration | RQ3 |
+| `tables/T-exp1-tiers` | how many stations of a tier lack a demand level, and how much of each level is found | RQ3, to read the tiers in T-exp1 rightly |
+| `tables/T-exp1-paired` | each scenario against S0, seed by seed: difference, interval, p and result. Read its last column | RQ3: does losing stations matter |
+| `figures/F-1` | validation balanced accuracy, round by round | RQ3: how it learns |
+| `figures/F-2` | how often each station took part, by tier | RQ3: who is left out |
+| `figures/F-3` | balanced accuracy of each station, by tier | RQ3: who is predicted less well |
+
+- **Figures** come as a PDF for the paper and as a PNG at 300 dpi. All have the same style, and no title inside the
+  picture, because the thesis puts a caption below it.
+- **Tables** come as a `.md` file to read, with means and 95% intervals, and a `.csv` file with every digit.
+- **Where a number comes from** is in the `.meta.json` file beside each of them.
+- **A trial is marked.** When runs or seeds are missing, or a setting was changed, the files go to `results/exp1/trial/` and say
+  `TRIAL, NOT A RESULT`. Those are not for the report.
+
+In `T-exp1-paired`, the result is higher, lower or no significant difference. "Cannot decide" means that there are too few seeds, as in a trial. "Equal pairs" is the number of seeds with the same value on both sides. If it says "waits for runs" instead, the runs it names are missing.
 
 For your own calculations there is also one table with a row for every run, its settings and all its numbers. It opens in pandas with
 `pandas.read_parquet`, and [chapter 12](plan/12-logging-outputs-reporting.md#aggregation-and-reporting) of the plan explains its columns:
@@ -170,7 +190,9 @@ For your own calculations there is also one table with a row for every run, its 
 uv run ambagai results collect exp1
 ```
 
-Then keep two things:
+### What to send back
+
+Keep two things:
 
 1. **The results, on GitHub.** `results/tau.json` and `results/exp1/`. They hold no station names. Put them on a branch
    and open a pull request. The second command is one line. It commits every file by itself, because in this repository a
@@ -334,6 +356,19 @@ uv run python -m zipfile -c ~/exp3-runs.zip runs/exp3
 
 80 runs take about 50 MB on the disk and 160 about 100 MB, so put the file in the Drive folder with the dataset.
 
-## The other experiments
+## What each experiment gives for the report
 
-`exp1`, `exp2` and `exp3` are ready. The sensitivity runs will use the same commands with their own names.
+Every experiment ends with its tables and figures, made by one command from its finished runs:
+
+| Experiment | For the report | Answers | State |
+|---|---|---|---|
+| Tuning, `ambagai exp tuning` | T-tune, in `results/tuning/tables/` | which model and settings, before any question | done |
+| Pilot, `ambagai exp pilot` | T-pilot, in `results/pilot/tables/` | whether 150 rounds are enough | done |
+| [Experiment 1](#7-the-check-the-tables-and-what-to-send-back) | T-exp1, T-exp1-tiers, T-exp1-paired, F-1, F-2, F-3 | RQ3 | ready to run in full |
+| [Experiment 2](#experiment-2) | T-exp2, T-exp2-best, F-4 | RQ4 | ready to run in full |
+| [Experiment 3](#experiment-3) | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers, F-1, F-2, F-3, F-5, F-6 | RQ5 | ready, after the two before it |
+| Sensitivity runs | T-sens | RQ5: does the answer hold? | planned (M8) |
+
+Tuning and pilot write their table by themselves when they end. The sensitivity runs will use the same commands with their
+own names. Every table and figure is explained in
+[`plan/11-experiments.md`](plan/11-experiments.md#result-tables-and-figures-ch3-355-comparative-tables-participation-plots-station-level-ba-distributions-validation-ba-curves).

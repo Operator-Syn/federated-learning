@@ -15,6 +15,50 @@ result is written in `docs/decisions.md`.
 
 ## Overview
 
+### Where the milestones stand
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    M0["M0 Scaffold: done"]
+    M1["M1 Data: done"]
+    M2["M2 Availability, timing: done"]
+    M3["M3 Models, rounds: done"]
+    M4["M4 Measures, checks 1 and 2,<br/>tuning, Experiment 1: passed<br/>on the small version"]
+    M5["M5 Three mechanisms, floor,<br/>checks 3 and 4: done"]
+    M6["M6 Statistics, Experiments 2 and 3:<br/>built, checkpoint CP6 still open"]
+    FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3"])
+    M7["M7 Full Experiments 1 to 3"]
+    M8["M8 Sensitivity runs"]
+    M9["M9 Final tables and figures"]
+    M10["M10 Test run at real stations"]
+    M11["M11 Open-source readiness,<br/>when Yash says so"]
+
+    M0 --> M1
+    M1 --> M2
+    M2 --> M3
+    M3 --> M4
+    M4 --> M5
+    M5 --> M6
+    M4 --> FULL
+    M6 --> FULL
+    M6 --> M7
+    M7 --> M8
+    M8 --> M9
+    FULL -->|"needed for every<br/>number in the thesis"| M9
+    M9 --> M10
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class FULL,M10,M11 later
+    classDef planned stroke-dasharray:5 4
+    class M7,M8,M9,M10,M11 planned
+```
+
+Read it from the top; state of January 1, 2027. Dashed milestones are planned. Yellow marks what was added after the
+original plan: M10, M11, and the full runs on Yash's laptop, while only small versions run elsewhere. No milestone
+before M9 waits for them, and the numbers of a small version are no results ([below](#small-versions-and-full-runs)). M11
+stands alone because it needs no other milestone and is not part of the thesis.
+
 | Milestone | Early track | Ch4 weeks | Objective and RQ | Gate |
 |---|---|---|---|---|
 | M0 Scaffold | Dec 26 to Dec 27 | before W1 | all | CP0 |

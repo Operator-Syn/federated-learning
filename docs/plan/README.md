@@ -3,6 +3,9 @@
 Plan written on 2026-12-20 and updated on 2026-12-25 to the thesis Google Doc after its Dec 25 alignment
 pass (Chapter 1, Chapter 2, Chapter 3, Chapter 4) and the existing data checks in `data-check/`.
 
+**To trace something** (a research question, an equation, a part of the code or a number), start with
+[`16-traceability.md`](16-traceability.md): it has an overview diagram and leads to the diagram of every part.
+
 **Start here:** paste `00-agent-brief.md` (same text as `agent-prompt.md`) into your coding agent.
 
 The goal: give a coding agent everything it needs to scaffold a modular, config-driven simulation that
@@ -39,7 +42,7 @@ Experiment 2 grid and a first Experiment 3 comparison) before the formal schedul
 | `13-milestones-and-checkpoints.md` | Milestones M0 to M9 with checkpoints and acceptance criteria, aligned to Chapter 4, and M10 (real deployment) after them | Planning and progress checks |
 | `14-todos.md` | Numbered TODO checklists per module and milestone | Day-to-day work |
 | `15-assumptions-and-open-questions.md` | Every assumption, every chapter conflict, questions for Yash | Before locking any result |
-| `16-traceability.md` | RQ and objective to Ch3 section, module, config, metric, experiment, output, milestone | Checking nothing is missing |
+| `16-traceability.md` | The entry page for tracing: overview diagram, a list of all diagrams, what was added to the original plan, and the tables from RQ to Ch3 section, module, config, metric, experiment, output and milestone | Looking for where something is, why it is there or whether something is missing |
 | `reference/` | Label-count script and output; copies of the `data-check` scripts and summary outputs (no raw records) | Porting the data code and regression targets |
 
 ## Quick facts (from the chapters)
