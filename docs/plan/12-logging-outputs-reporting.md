@@ -41,7 +41,8 @@ flowchart TB
     END(["final_model.pt, summary.json"])
     WHOLE{"Is every<br/>file there?"}
     DONE(["Renamed to seed_0:<br/>a finished run"])
-    STOPPED(["Stopped: the name stays, and<br/>the log says up to which round"])
+    STOPPED(["Not finished: the name stays, and<br/>the same command goes on"])
+    POINTS(["saved_points/<br/>every 10 rounds"])
 
     FIRST --> LOGS
     LOGS --> SETTINGS
@@ -52,16 +53,19 @@ flowchart TB
     FAILS --> END
     END --> WHOLE
     WHOLE -->|"yes"| DONE
+    WHOLE -->|"no"| STOPPED
+    ROUNDS --> POINTS
     ROUNDS -->|"stopped"| STOPPED
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class LOGS,FAILS later
+    class LOGS,FAILS,POINTS later
 ```
 
 Read it from the top, in the order of time. A folder without the word unfinished is therefore always a complete run.
-The yellow files were added after the original plan: the event log in two forms (the plan had a plain `log.txt`), and
-the table of failed trainings. Two files more, `round_times.npy` and `round_noise.json`, exist only in the runs with
-noise. The code is `logging/run_folder.py`.
+The yellow files were added after the original plan: the event log in two forms (the plan had a plain `log.txt`), the
+table of failed trainings, and the saved points, which are deleted when the run is finished
+([09](09-fl-engine.md#saved-points-of-a-run)). Two files more, `round_times.npy` and `round_noise.json`, exist only
+in the runs with noise. The code is `logging/run_folder.py`.
 
 `condition_id` is a short readable name plus a hash of the resolved config, for example
 `f3ast_S2_K10_rho0.1_3f9a1c42`. The hash leaves out these keys. `timing.model_size` follows from the model and
@@ -389,20 +393,37 @@ A column the mechanism does not have is null. The baseline fills only `weight_su
 availability and timing hashes. Analysis refuses to run until this passes.
 
 ```mermaid
-flowchart TD
-    plan["The plan: every condition with every seed,<br/>with the same --config and --set as the runs"] --> look{"Is each run folder there,<br/>whole, on today's data,<br/>with every station?"}
-    look -- "all finished" --> more{"Do more runs follow?<br/>(Experiment 2, past the edge)"}
-    more -- "yes" --> look
-    more -- "no" --> pairs{"Same online times, station times,<br/>first model and station tiers<br/>where runs are compared?"}
-    look -- "some are not" --> named["Each one is named<br/>with what to do"]
-    named --> pairs
-    pairs --> extra["What else is in the folder"]
-    extra --> verdict{"Anything wrong?"}
-    verdict -- "no, own settings" --> full["Passed: the full set.<br/>The report writes results"]
-    verdict -- "no, other settings" --> small["Passed as a small version only.<br/>The report is a trial"]
-    verdict -- "runs missing, incomplete<br/>or outdated" --> trial["Not passed.<br/>The report is a trial and says why"]
-    verdict -- "runs damaged<br/>or not comparable" --> stop["Not passed.<br/>The report stops"]
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    PLAN["The plan: every condition and seed,<br/>settings as in the runs<br/>experiments/completeness.py"]
+    LOOK{"Is every run there,<br/>whole, on today's data,<br/>with every station?"}
+    MORE{"Do more runs follow?<br/>Experiment 2, past the edge"}
+    NAMED["Each one is named<br/>with what to do"]
+    PAIRS["Did compared runs meet the same<br/>outages, times and first model?<br/>experiments/pairing.py"]
+    VERDICT{"Anything<br/>wrong?"}
+    FULL(["Passed: the full set<br/>The report writes results"])
+    SMALL(["Passed as a small version<br/>The report is a trial"])
+    TRIAL(["Not passed: the report is<br/>a trial and says why"])
+    STOP(["Not passed:<br/>the report stops"])
+
+    PLAN --> LOOK
+    LOOK -->|"all finished"| MORE
+    MORE -->|"yes"| LOOK
+    MORE -->|"no"| PAIRS
+    LOOK -->|"some are not"| NAMED
+    NAMED --> PAIRS
+    PAIRS --> VERDICT
+    VERDICT -->|"no, own settings"| FULL
+    VERDICT -->|"no, other settings"| SMALL
+    VERDICT -->|"missing, incomplete, outdated"| TRIAL
+    VERDICT -->|"damaged, not comparable"| STOP
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class MORE,SMALL,TRIAL later
 ```
+
+Read it from the top; the command is `ambagai results check`. Yellow is what the original plan did not have: it only knew
+passed, or not passed and stopped.
 
 How it works (`experiments/completeness.py`, with the pairs in `experiments/pairing.py`):
 
