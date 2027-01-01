@@ -19,7 +19,6 @@ from ambagai.cli import app
 from ambagai.config.loader import load_config
 from ambagai.experiments.exp2.grid import Cell, planned_cells
 from ambagai.experiments.planner import as_overrides
-from ambagai.experiments.runner import run_experiment
 from ambagai.logging.finished_run import FinishedRun
 from ambagai.reporting import exp2
 from ambagai.reporting.catalog import ReportInput
@@ -30,7 +29,7 @@ from ambagai.reporting.interval_cells import cell_text
 from ambagai.reporting.origin import TRIAL_MARK
 from ambagai.reporting.run_groups import GroupError, group_runs
 from tests.made_up_results import PROVENANCE, TIERS, MadeUpRun, summary_of
-from tests.small_plans import copy_dataset, small_overrides
+from tests.small_plans import copy_dataset, play, small_overrides
 
 T_INTERVAL = "t_interval_95"
 SEEDS = (0, 1)
@@ -315,7 +314,7 @@ def test_the_command_from_runs_to_files(
         "exp2.participation_target=0.01", "exp2.participation_target_fallback=0.005",
         "selection.floor.rho=0.05", "model.mlp.hidden=[8, 8]",
     )  # fmt: skip
-    run_experiment("exp2", root, settings, workers=3)
+    play("exp2", root, settings)
     monkeypatch.chdir(root)
     options = [part for setting in settings for part in ("--set", setting)]
     result = CliRunner().invoke(app, ["results", "report", "-e", "exp2", *options])

@@ -17,7 +17,7 @@ from ambagai.experiments.planner import Job, PlanError
 from ambagai.experiments.runner import plan_jobs, run_experiment, why_trial
 from ambagai.logging.read_events import read_events
 from tests.exp2_outcomes import write_full_choice
-from tests.small_plans import copy_dataset, small_overrides
+from tests.small_plans import copy_dataset, play, small_overrides
 
 METHODS = ("f3ast", "rbcs_f", "e3cs")
 
@@ -302,7 +302,7 @@ def test_experiment_1_is_used_again_and_the_rest_runs(small: tuple[Path, list[st
 def test_every_method_runs(small: tuple[Path, list[str]], mechanism: str) -> None:
     root, quick = small
     choose(root, mechanism, 5, 0.05)
-    run_experiment("exp3", root, quick, workers=2)
+    play("exp3", root, quick)
     names = {path.parent.name.rsplit("_", 1)[0] for path in (root / "runs/exp3").glob("*/seed_0")}
     assert names == {"baseline_fedavg_S2_K5", f"{mechanism}_S2_K5_rho0.05"}
 
@@ -312,7 +312,7 @@ def test_a_real_run_takes_the_usual_names_too(small: tuple[Path, list[str]]) -> 
     root, quick = small
     choose(root, "e3cs", 15, 0.05)
     usual = ["selection.mechanism=f3ast", "fl.K=10", "selection.floor.rho=0.1"]
-    _, log = run_experiment("exp3", root, [*quick, *usual], workers=2)
+    _, log = play("exp3", root, [*quick, *usual])
     names = {path.parent.name.rsplit("_", 1)[0] for path in (root / "runs/exp3").glob("*/seed_0")}
     assert names == {"baseline_fedavg_S2_K10", "f3ast_S2_K10_rho0.1"}
     [setup] = [e for e in read_events(log / "events.jsonl") if e["event"] == "adapted_setup"]
@@ -322,6 +322,6 @@ def test_a_real_run_takes_the_usual_names_too(small: tuple[Path, list[str]]) -> 
 def test_a_floor_that_k_cannot_keep_is_a_warning(small: tuple[Path, list[str]]) -> None:
     """5 of 47 stations a round are a share of 0.106 each, less than 0.2."""
     root, quick = small
-    _, log = run_experiment("exp3", root, [*quick, *by_hand("f3ast", 5, 0.2)], workers=2)
+    _, log = play("exp3", root, [*quick, *by_hand("f3ast", 5, 0.2)])
     [setup] = [e for e in read_events(log / "events.jsonl") if e["event"] == "adapted_setup"]
     assert setup["level"] == "WARNING" and setup["data"]["floor_too_high"]

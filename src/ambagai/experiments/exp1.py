@@ -28,6 +28,13 @@ _LOG = logging.getLogger(__name__)
 # The scenario in which every station is always online.
 _FULL_AVAILABILITY = "S0"
 
+# The fields of summary.json that the tables and figures of Experiments 1 and 3 read.
+REPORTED_MEASURES = (
+    "u", "min_u", "n_below_target", "tier_mean_u", "overall_test_ba", "station_test_ba",
+    "station_ba_flags", "tier_mean_ba", "tier_gap_ba", "lowest10_mean_ba", "tier_n_flagged",
+    "tier_recall", "mean_round_duration",
+)  # fmt: skip
+
 
 def scenario_condition(label: str) -> Condition:
     """Turn a scenario label into settings.
@@ -47,6 +54,10 @@ def scenario_condition(label: str) -> Condition:
 
 class Experiment1(Experiment):
     """The baseline under all eight scenario conditions."""
+
+    def needed_measures(self, config: ResolvedConfig) -> tuple[str, ...]:
+        """Name what the tables and figures read."""
+        return REPORTED_MEASURES
 
     def conditions(self, config: ResolvedConfig) -> list[Condition]:
         """List the scenarios."""

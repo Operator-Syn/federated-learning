@@ -55,6 +55,7 @@ class Job:
         config: the complete config of the run.
         seed: its seed.
         folder: where the finished run goes.
+        measures: the fields of its ``summary.json`` that the plan's experiment needs a value for.
     """
 
     experiment: str
@@ -62,6 +63,7 @@ class Job:
     config: ResolvedConfig
     seed: int
     folder: Path
+    measures: tuple[str, ...] = ()
 
     @property
     def name(self) -> str:
@@ -145,6 +147,7 @@ def list_jobs(
     seeds: Sequence[int],
     root: Path,
     overrides: Sequence[str] = (),
+    config_file: Path | None = None,
 ) -> list[Job]:
     """List every run of some conditions, seed by seed.
 
@@ -157,6 +160,7 @@ def list_jobs(
         seeds: the seeds of each condition.
         root: the repository root.
         overrides: ``--set`` values of the user, applied before a condition's own settings.
+        config_file: an extra YAML file of the user (``--config``), applied before ``overrides``.
 
     Returns:
         The jobs.
@@ -169,7 +173,7 @@ def list_jobs(
     configs = [
         (
             condition,
-            load_config(experiment, overrides=[*overrides, *as_overrides(condition.settings)]),
+            load_config(experiment, config_file, [*overrides, *as_overrides(condition.settings)]),
         )
         for condition in conditions
     ]

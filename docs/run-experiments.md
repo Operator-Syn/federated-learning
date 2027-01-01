@@ -6,12 +6,13 @@ Python 3.13, so on Windows run them inside WSL.
 
 Run every command from the `federated-learning` folder.
 
-**In short:** four commands, and the third one can be stopped and started as often as you like.
+**In short:** five commands, and the third one can be stopped and started as often as you like.
 
 ```bash
 git switch main && git pull && uv sync --locked --extra dev
 uv run ambagai data build
 systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp1
+uv run ambagai results check exp1
 uv run ambagai results report --experiment exp1
 ```
 
@@ -126,7 +127,34 @@ uv run ambagai results report --experiment exp1 --set "exp.seeds=[0,1,2,3,4,5,6,
 
 Only the runs of the new seed are done, and the tables go to `results/exp1/trial/`.
 
-## 7. The tables, and what to send back
+## 7. The check, the tables, and what to send back
+
+First ask whether everything is there:
+
+```bash
+uv run ambagai results check exp1
+```
+
+It trains nothing and takes less than a minute for 80 runs. The last lines are the answer:
+
+| It says | Meaning |
+|---|---|
+| `passed: the full set is complete` | Go on with the tables |
+| `passed as a small version only` | All runs that you asked for are there, but the settings, such as the seeds, are not the experiment's own. The lines below name them. The tables are a trial |
+| `the check did NOT pass` | The lines above name the runs and say what to do |
+
+| Word | Meaning | What to do |
+|---|---|---|
+| `missing` | The run was not done, or stopped half way | Give the command of step 2 again |
+| `damaged` | A file of the run is gone, cut off or changed, or the run is from an older version and lacks a measure. The line names it | The same. The run is done again and the old folder is kept |
+| `incomplete` | A station failed twice and was left out | The same |
+| `outdated` | The run read another build of the prepared data | Put the same dataset folder back and build again, or move those run folders away and give the command of step 2 again |
+| `not comparable` | Runs with the same seed did not meet the same stations, speeds or first model, or some runs have other station tiers | Draw no conclusion and send the log |
+| `unusable extra folder` | A run was copied or renamed inside `runs/` | Move that folder out of `runs/exp1` |
+| `left out` | Finished runs with other seeds or settings | Nothing, they can stay |
+
+If you gave `--set` for the runs, give the same values to the check. Then make the tables. This command makes the check once more by
+itself, stops at damaged runs, and marks the tables as a trial when something is missing:
 
 ```bash
 uv run ambagai results report --experiment exp1
@@ -134,6 +162,13 @@ uv run ambagai results report --experiment exp1
 
 It writes three tables and three figures. `T-exp1-paired` compares every scenario with S0: read its last column, which says
 higher, lower or no significant difference. "Cannot decide" means that there are too few seeds, as in a trial. "Equal pairs" is the number of seeds with the same value on both sides. If it says "waits for runs" instead, the runs it names are missing.
+
+For your own calculations there is also one table with a row for every run, its settings and all its numbers. It opens in pandas with
+`pandas.read_parquet`, and [chapter 12](plan/12-logging-outputs-reporting.md#aggregation-and-reporting) of the plan explains its columns:
+
+```bash
+uv run ambagai results collect exp1
+```
 
 Then keep two things:
 
@@ -188,6 +223,7 @@ git switch main && git pull && uv sync --locked --extra dev
 uv run ambagai data build
 uv run ambagai exp exp2 --dry-run
 systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp2
+uv run ambagai results check exp2
 uv run ambagai results report --experiment exp2
 ```
 
@@ -233,9 +269,11 @@ runs are done already. When Experiment 2 chose K = 10, the 80 baseline runs of E
 80 new runs are about 25 to 45 minutes there, and 160 about 50 to 90. A larger K takes longer. Your laptop can be faster
 or slower.
 
-The second line does the rest and ends with all tables and figures in `results/exp3/`. To make them again from the finished runs:
+The second line does the rest and ends with all tables and figures in `results/exp3/`. To check the runs, and to make the tables again from
+them:
 
 ```bash
+uv run ambagai results check exp3
 uv run ambagai results report --experiment exp3
 ```
 
@@ -259,8 +297,8 @@ uv run ambagai exp exp3 --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K
 ```
 
 Such a comparison is a trial, and every table and figure of it says so. It gets a folder of its own, for example
-`results/exp3/trial/rbcs_f_K5_rho0.05/`, so it never replaces the result. Give the same `--set` values to `results report`
-to make its tables again. The runs are kept, and a later full set does not do them twice.
+`results/exp3/trial/rbcs_f_K5_rho0.05/`, so it never replaces the result. Give the same `--set` values to `results check`,
+and to `results report` to make its tables again. The runs are kept, and a later full set does not do them twice.
 
 ### Reading the tables
 

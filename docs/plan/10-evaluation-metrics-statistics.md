@@ -234,14 +234,38 @@ One of the 1,024 patterns is that clear in each direction. Holm multiplies the s
 | Experiment | Tests | Smallest corrected p | Can it be significant? |
 |---|---|---|---|
 | 1: 7 scenarios x 3 metrics | 21 | 21 x 0.00195 = 0.041 | yes |
-| 3: 8 scenarios x 5 metrics, the first plan | 40 | 40 x 0.00195 = 0.078 | **never** |
-| 3: 8 scenarios x 3 metrics | 24 | 24 x 0.00195 = 0.047 | yes |
-| 3: 8 scenarios x 2 metrics, the default | 16 | 16 x 0.00195 = 0.031 | yes |
+| 3: 8 scenarios x 5 metrics, the first plan, not used | 40 | 40 x 0.00195 = 0.078 | **never** |
+| 3: 8 scenarios x 3 metrics, not chosen | 24 | 24 x 0.00195 = 0.047 | yes, but hardly |
+| 3: 8 scenarios x 2 metrics, **chosen** (Yash, Dec 31) | 16 | 16 x 0.00195 = 0.031 | yes |
 | 3: 5 metrics, one family for each (`per_metric`) | 8 | 8 x 0.00195 = 0.016 | yes, but it departs from Ch3 3.5.5 |
 
 In the families of 16 to 24 the first test to pass needs all ten seeds on the same side: with one small difference the other
-way p is already 4 / 1024 = 0.0039, and 16 x 0.0039 = 0.063. After it, the factor falls test by test, and from the factor 12 on 0.0039 is enough. A
+way p is already 4 / 1024 = 0.0039, and 16 x 0.0039 = 0.063. After it, the factor falls test by test, and from the factor 12 on 0.0039 is enough (12 x 0.0039 = 0.047). A
 difference of exactly 0 leaves nine pairs, whose smallest p is also 0.0039.
+
+**Why Experiment 3 does not test all five measures** (Yash, Dec 31, before its full runs):
+
+- **Five measures can show nothing.** They are 40 tests in one family. Even when all ten seeds agree in every test, the
+  corrected p is 0.078, above 0.05.
+- **The family cannot be split.** Five families of 8 tests would pass, but Ch3 3.5.5 corrects "within each experiment".
+- **Ch3 3.5 names two measures** for the outperform rule: minimum participation rate and overall balanced accuracy. They
+  decide "outperforms". RQ5 also asks about station-level balanced accuracy, time to the threshold and round duration. The other three measures
+  answer that part, with their differences and intervals.
+- **A third measure leaves almost no room.** A test with one small difference the other way passes only at the factor 12 or below.
+  With 24 tests, 12 others have to be perfect first. With 16 tests, 4 have to be.
+
+```
+perfect tests needed first = number of tests - 12
+24 - 12 = 12
+16 - 12 = 4
+```
+
+Holm multiplies the smallest p by the number of tests, the next by one less, and so on. The factor is 12 after 12 tests of 24, or
+after 4 of 16.
+
+Low-tier mean BA, time to tau and mean round duration are still in the report, with their mean difference and its 95% interval. They get
+no p value and no claim of significance. The choice only says what is worked out from finished runs, so it changes no training, no
+model and no run id.
 
 Two outcomes look alike and mean different things:
 
@@ -256,7 +280,7 @@ seeds and 16 tests it never appears, whatever the runs show. For example, 7 equa
 2 / 2^3 = 0.25: not significant, and still a finding. A pair without a value is different. A time to tau that was never reached is missing data, so it
 lowers the number of pairs and can lead to "cannot decide".
 
-Tests per experiment (`stats.tested`, `ASSUMPTION`; Yash chooses for Experiment 3 before it is run):
+Tests per experiment (`stats.tested`). The list of Experiment 3 is Yash's choice of Dec 31, 2026; that of Experiment 1 is an `ASSUMPTION`:
 
 | Experiment | Paired comparison | Metrics tested | Shown with difference and interval only |
 |---|---|---|---|

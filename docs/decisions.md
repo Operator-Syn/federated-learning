@@ -764,3 +764,41 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the four entries on Experiment 3 of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash
 - **Supporting runs:** `tests/test_reporting_exp3.py`, `tests/test_reporting_run_pairs.py`, `tests/test_experiments_exp3.py`
+
+## 2026-12-31: No result without a completeness check (M6, issues #81 and #82)
+
+- **Decision:** `ambagai results check <experiment>` says whether every planned run is there, whole, on today's data, with every station, and fit to be compared. `ambagai results collect <experiment>` gathers the runs into `results/<experiment>/runs.parquet`, one row per run. `ambagai results report` makes the check first.
+- **One list of runs:** the check takes the runs from the plan of `ambagai exp` and judges a folder with the same function, so the two cannot disagree about what is finished. It follows Experiment 2 past the edge of its grid and counts the baseline runs of Experiment 1 in Experiment 3.
+- **What stops a report:** damaged runs, and paired runs that did not have the same online times, station times, first model or station tiers. A run whose summary lacks a measure that the tables need counts as damaged, so `ambagai exp` does it again and no report stops halfway. With missing, incomplete or outdated runs a report stays a trial, as before, and now also says that the check did not pass.
+- **What stops an experiment:** the same comparison of paired runs, before tau or the choice of Experiment 2 is written.
+- **Small versions:** a set with other settings than the experiment's own passes as a small version only. The screen, the log and the table say so.
+- **Why:** Ch3 3.5.5 has the results "examined for completeness and consistency before statistical analysis". Until now a report noticed missing runs, but it read only three files of each run, and only Experiment 3 compared what its pairs had met.
+- **What does not change:** no run gets another id or another result, and a report on complete runs has the same tables to the byte.
+- **Tried on:** the small versions with seeds 0 and 1, on Flower: Experiment 1 (16 runs), Experiment 2 (78 runs and the 10 that follow past the edge) and Experiment 3 with RBCS-F, K = 10 and a floor of 0.10 (32 runs, 16 of them from Experiment 1). All three **pass as a small version**, each in less than 15 seconds. The means in T-exp2 come out the same from the run table. In a copy with one run taken away, one cut off, one without a station, one from other data and one with another speed, each was named with its kind of fault.
+- **Quicker tests:** tests about what comes after the runs do their small runs in the test's own process (`play` in `tests/small_plans.py`), because on Windows starting a process takes longer than such a run and the whole suite has a time limit there. Runs in processes of their own keep their tests in `tests/test_experiments_runner.py`, and Experiments 2 and 3 have one small plan each that starts them.
+- **Assumed:** the four entries of 2026-12-31 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_completeness.py`, `tests/test_run_table.py`
+
+## 2026-12-31: Experiment 3 tests two measures, not all five (M6)
+
+- **Date:** 2026-12-31, before any full run of Experiment 3
+- **Decision:** in Experiment 3, only the minimum participation rate and the overall balanced accuracy get a p value. Low-tier balanced accuracy, time to tau and mean round duration are reported with their mean difference and its 95% interval. This was the default since 2026-12-30 and is now settled.
+- **Why not all five:** eight scenarios with five measures are 40 tests, and Holm multiplies the smallest p by the number of tests.
+
+  ```
+  smallest p of ten seeds = 2 / 2^10 = 2 / 1024 = 0.00195
+  40 x 0.00195 = 0.078
+  24 x 0.00195 = 0.047
+  16 x 0.00195 = 0.031
+  ```
+
+  Ten seeds that all point the same way are 1 of 1,024 patterns, in either of two directions. That is the clearest result there can be. With 40 tests even that one ends at 0.078, above 0.05, so nothing could be significant. With the two measures it ends at 0.031.
+- **Why these two:** Ch3 3.5 names them for the outperform rule, so they decide whether the mechanism outperforms the baseline. RQ5 also asks about station-level balanced accuracy and the cost in time to the threshold and round duration. The other three measures answer that part, with their differences and intervals.
+- **Trial runs:** two-seed trials of Experiment 3 were there before this choice. The reason does not rest on them: it is the count of tests and the rule in Ch3 3.5.
+- **Why not a separate correction for each measure:** Ch3 3.5.5 corrects "within each experiment".
+- **Why not three, with low-tier balanced accuracy:** it was the other option. 24 tests end at 0.047, so there is almost no room: 12 of them need all ten seeds on one side before a test with one small exception can count. With 16 tests it is 4.
+- **What does not change:** no training, no model, no choice of a configuration and no run id. The list is used after the runs (`stats.tested`). The text of the thesis stays as it is.
+- **Decided by:** Yash (Dec 31: "Approved", with the wish to have the reason in `docs/`)
+- **Written down in:** `docs/plan/10-evaluation-metrics-statistics.md`, "How many tests ten seeds can carry"; Q9 in `docs/plan/15-assumptions-and-open-questions.md`; `docs/thesis-additions/paired-tests.md`
+- **Supporting runs:** none needed; `tests/test_stats_compare.py` has the families of 16 and 40 tests

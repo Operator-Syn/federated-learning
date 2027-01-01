@@ -186,6 +186,23 @@ def open_run(folder: Path) -> FinishedRun:
     return run
 
 
+def open_in_place(folder: Path) -> FinishedRun:
+    """Open a finished run in an experiment's folder, and check that it is its own place.
+
+    Args:
+        folder: its run folder, ``<experiment>/<condition_id>/seed_<k>``.
+
+    Returns:
+        The run.
+
+    Raises:
+        FinishedRunError: when the run cannot be used, or was copied or moved there.
+    """
+    run = open_run(folder)
+    _check_place(run)
+    return run
+
+
 def _check_place(run: FinishedRun) -> None:
     """Check that a run lies in the folder of its own condition and seed.
 
@@ -206,13 +223,34 @@ def _check_place(run: FinishedRun) -> None:
 
 
 def _seed_of(folder: Path) -> int | None:
-    """Return k for a folder named ``seed_<k>``, otherwise None."""
+    """Return k for a folder named ``seed_<k>`` with something in it, otherwise None."""
     match = _SEED_FOLDER.fullmatch(folder.name)
-    return int(match[1]) if match and folder.is_dir() else None
+    return int(match[1]) if match and folder.is_dir() and any(folder.iterdir()) else None
 
 
-def _unfinished(experiment_dir: Path) -> list[str]:
-    """Name the runs under an experiment's folder that have no finished folder yet."""
+def run_folders(experiment_dir: Path) -> list[Path]:
+    """List the folders with a finished run's name, by condition and then by seed.
+
+    Args:
+        experiment_dir: the experiment's folder, for example ``runs/exp1``.
+
+    Returns:
+        The folders; whether they can be used is not looked at.
+    """
+    found = [(folder, _seed_of(folder)) for folder in experiment_dir.glob("*/*")]
+    places = [(folder.parent.name, seed, folder) for folder, seed in found if seed is not None]
+    return [folder for _, _, folder in sorted(places)]
+
+
+def unfinished_runs(experiment_dir: Path) -> list[str]:
+    """Name the runs under an experiment's folder that have no finished folder yet.
+
+    Args:
+        experiment_dir: the experiment's folder.
+
+    Returns:
+        ``<condition_id>/seed_<k>`` of each.
+    """
     folders = experiment_dir.glob(f"*/{UNFINISHED_PREFIX}*")
     return sorted(
         f"{folder.parent.name}/{folder.name.removeprefix(UNFINISHED_PREFIX)}"
@@ -237,12 +275,8 @@ def find_runs(experiment_dir: Path) -> list[FinishedRun]:
             because a mean over fewer seeds would look like any other mean. The same for a run
             that lies in the folder of another one.
     """
-    found = [(folder, _seed_of(folder)) for folder in experiment_dir.glob("*/*")]
-    places = [(folder.parent.name, seed, folder) for folder, seed in found if seed is not None]
-    runs = [open_run(folder) for _, _, folder in sorted(places)]
-    for run in runs:
-        _check_place(run)
-    unfinished = _unfinished(experiment_dir)
+    runs = [open_in_place(folder) for folder in run_folders(experiment_dir)]
+    unfinished = unfinished_runs(experiment_dir)
     log_event(
         _LOG,
         "runs_found",

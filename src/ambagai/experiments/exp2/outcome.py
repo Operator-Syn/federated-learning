@@ -19,6 +19,18 @@ _ALWAYS = ("overall_val_ba_final", "u", "min_u")
 _WITH_A_FLOOR = ("floor_violations", "floor_slot_share")
 
 
+def needed_measures(rho: float) -> tuple[str, ...]:
+    """Name the fields of ``summary.json`` that the choice needs.
+
+    Args:
+        rho: the run's participation floor.
+
+    Returns:
+        The names.
+    """
+    return (*_ALWAYS, *(_WITH_A_FLOOR if rho > 0 else ()))
+
+
 @dataclass(frozen=True)
 class Outcome:
     """The runs of one configuration, one per seed.
@@ -70,7 +82,7 @@ def read_outcome(cell: Cell, runs: Sequence[FinishedRun]) -> Outcome:
     Raises:
         FinishedRunError: when a run has no value for a field that is needed.
     """
-    require_fields(runs, [*_ALWAYS, *(_WITH_A_FLOOR if cell.rho > 0 else ())])
+    require_fields(runs, needed_measures(cell.rho))
     summaries = [run.summary for run in runs]
     rates = np.array([summary["u"] for summary in summaries], dtype=np.float64)
     return Outcome(

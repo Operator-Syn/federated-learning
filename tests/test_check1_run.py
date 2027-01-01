@@ -6,6 +6,7 @@ import json
 import logging
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -25,6 +26,7 @@ from ambagai.logging.log_files import EVENTS_FILE
 from ambagai.logging.outputs import PACKAGE_LOGGER
 from ambagai.logging.read_events import read_events
 from tests.small_dataset import data_overrides, small_config
+from tests.small_plans import in_this_process
 
 SMALL = ("fl.T=4", "engine.name=native")
 
@@ -40,9 +42,32 @@ def pooled_files(root: Path) -> list[Path]:
 
 
 @pytest.fixture(scope="module")
-def finished(small_dataset: Path) -> CheckResult:
+def exact_cases() -> list[Any]:
+    """What the exact case found, once a check has worked it out."""
+    return []
+
+
+@pytest.fixture(scope="module")
+def finished(small_dataset: Path, exact_cases: list[Any]) -> CheckResult:
     """One whole check with two seeds; the tests of this file use its trainings again."""
-    return run_check1(config_for(small_dataset), [0, 1], small_dataset, 2)
+    real = check1_run.run_exact_case
+
+    def note(*arguments: Any) -> Any:
+        """Work out the exact case and keep what it found."""
+        exact_cases.append(real(*arguments))
+        return exact_cases[-1]
+
+    with in_this_process(), pytest.MonkeyPatch.context() as patch:
+        patch.setattr(check1_run, "run_exact_case", note)
+        return run_check1(config_for(small_dataset), [0, 1], small_dataset, 2)
+
+
+@pytest.fixture(autouse=True)
+def exact_case_once(
+    finished: CheckResult, exact_cases: list[Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Take the exact case from the first check. It takes seconds and is the same every time."""
+    monkeypatch.setattr(check1_run, "run_exact_case", lambda *_: exact_cases[0])
 
 
 @pytest.fixture
@@ -106,14 +131,13 @@ def test_finished_trainings_are_used_again(
 @pytest.mark.parametrize(
     "spoil",
     [
-        lambda path: path.unlink(),
         lambda path: path.write_text('{"seed": 0, "curve": ['),
         lambda path: path.write_text(path.read_text().replace("train_ba", "other")),
         lambda path: path.write_text(
             json.dumps(json.loads(path.read_text()) | {"data_manifests": {"labelled": "other"}})
         ),
     ],
-    ids=["missing", "cut_off", "older_version", "other_data"],
+    ids=["cut_off", "older_version", "other_data"],
 )
 def test_an_unusable_pooled_training_is_done_again(
     finished: CheckResult, small_dataset: Path, spoil: Callable[[Path], None]
@@ -121,6 +145,20 @@ def test_an_unusable_pooled_training_is_done_again(
     first = pooled_files(small_dataset)[0]
     before = json.loads(first.read_text())
     spoil(first)
+    with in_this_process():
+        run_check1(config_for(small_dataset), [0, 1], small_dataset, 1)
+    after = json.loads(first.read_text())
+    assert after["final_model_hash"] == before["final_model_hash"]
+    assert after["curve"] == before["curve"]
+
+
+def test_a_pooled_training_gives_the_same_in_a_process_of_its_own(
+    finished: CheckResult, small_dataset: Path
+) -> None:
+    """As in a real check. It also shows that a missing training is done."""
+    first = pooled_files(small_dataset)[0]
+    before = json.loads(first.read_text())
+    first.unlink()
     run_check1(config_for(small_dataset), [0, 1], small_dataset, 1)
     after = json.loads(first.read_text())
     assert after["final_model_hash"] == before["final_model_hash"]

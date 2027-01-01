@@ -38,6 +38,8 @@ has the picture.
 
 | Ch3 | What | Module | Where it shows |
 |---|---|---|---|
+| 3.5.5 | "examined for completeness and consistency before statistical analysis" | `experiments/completeness.py`, `experiments/pairing.py`, and `reporting/checked.py` before every report ([picture](12-logging-outputs-reporting.md#completeness-check-ch3-355)) | `ambagai results check`; `completeness_checked` in the log |
+| 3.5.5 | one row for every run | `reporting/run_table.py` | `runs.parquet` |
 | 3.5.5 | mean ± 95% confidence interval | `stats/ci.py` | every table of means |
 | 3.5.5 | same seeds for both sides | `stats/pairs.py` | "Pairs" in T-exp1-paired and T-exp3 |
 | 3.5.5 | Wilcoxon signed-rank test at 0.05 | `stats/wilcoxon.py` | "p" |
