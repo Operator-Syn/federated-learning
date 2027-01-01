@@ -11,6 +11,10 @@ Orient with `.agents/skills/onboarding/SKILL.md` before changing anything.
 - **Run `make check` before every commit.** CI runs the same command as the `checks` job.
   It skips the spec audit when `latexmk` is missing, so a green run without LaTeX did not
   audit the PDF.
+- **ruff and basedpyright decide on style and types.** `make format` tidies the formatting, and
+  `make check` stops at any finding in `src/`, `scripts/` or `tests/`. Every function has typed
+  arguments and a typed return, and outside `tests/` a docstring. Repair a finding; a
+  `# noqa` or `# type: ignore` names its rule and is the exception.
 - **One file per commit.** Stage by path, never `git add -A` or `git add .`.
 - **Every part has a diagram and a trace entry.** A pull request that adds a part or changes how one
   works also adds or changes its Mermaid diagram and its row in `docs/plan/16-traceability.md`

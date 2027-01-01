@@ -85,7 +85,13 @@ def cut(name: str) -> Callable[[Job], None]:
     return damage
 
 
-DAMAGES: dict[str, tuple[Callable[[Job], None], str]] = {
+def put_a_file_in_its_place(job: Job) -> None:
+    """Replace the run folder by a file with the same name."""
+    shutil.rmtree(job.folder)
+    job.folder.write_text("x")
+
+
+DAMAGES: dict[str, tuple[Callable[[Job], object], str]] = {
     "a missing file": (lambda job: (job.folder / "tiers.json").unlink(), "tiers.json"),
     "an empty file": (lambda job: (job.folder / "final_model.pt").write_bytes(b""), "final_model"),
     # The run logged at INFO, so its log cannot be empty.
@@ -93,10 +99,7 @@ DAMAGES: dict[str, tuple[Callable[[Job], None], str]] = {
     "another seed": (lambda job: change_summary(job, seed=9), "seed"),
     "other settings": (lambda job: change_summary(job, config_hash="0" * 64), "config_hash"),
     "another score": (lambda job: change_summary(job, overall_val_ba_final=0.99), "last score"),
-    "a file instead of a folder": (
-        lambda job: (shutil.rmtree(job.folder), job.folder.write_text("x")) and None,
-        "a file has the name",
-    ),
+    "a file instead of a folder": (put_a_file_in_its_place, "a file has the name"),
 }
 
 

@@ -17,12 +17,12 @@ from __future__ import annotations
 import signal
 import threading
 import time
-from collections.abc import Callable, Iterable
-from contextlib import suppress
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager, suppress
 
 import psutil
 
-from ambagai.stop_signal import in_main_thread, stops_in_good_order
+from ambagai.stop_signal import ignore_stop_signals, in_main_thread, stops_in_good_order
 
 # Seconds Flower gets to end by itself. The stations that are training finish first, which takes
 # milliseconds.
@@ -115,6 +115,25 @@ def _wait_for_the_end(thread: threading.Thread) -> None:
         thread.join(_BETWEEN_KILLS_S)
 
 
+@contextmanager
+def _deaf_to_more_interrupts() -> Iterator[None]:
+    """Take no notice of Ctrl+C, a stop signal or a closed terminal inside the block.
+
+    The run is ending anyway, and that always comes to an end. A second Ctrl+C by someone who does
+    not want to wait would leave processes and temporary folders behind.
+    """
+    if not in_main_thread():
+        yield
+        return
+    # They stay ignored afterwards: stops_in_good_order() puts them back.
+    ignore_stop_signals()
+    before = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, before)
+
+
 def _end_everything(
     thread: threading.Thread, stopped: threading.Event, others: set[psutil.Process]
 ) -> None:
@@ -125,14 +144,12 @@ def _end_everything(
         stopped: tells the server to stop.
         others: processes that were there before Flower started.
     """
-    if in_main_thread():
-        # The run is ending anyway, and this always comes to an end.
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
-    stopped.set()
-    # Listed before Flower ends, because Ray's processes lose their parent when it closes.
-    started = _started_processes() - others
-    _wait_for_the_end(thread)
-    _wait_until_gone(started | _started_processes() - others)
+    with _deaf_to_more_interrupts():
+        stopped.set()
+        # Listed before Flower ends, because Ray's processes lose their parent when it closes.
+        started = _started_processes() - others
+        _wait_for_the_end(thread)
+        _wait_until_gone(started | _started_processes() - others)
 
 
 def run_to_the_end(simulate: Callable[[], None], stopped: threading.Event) -> None:

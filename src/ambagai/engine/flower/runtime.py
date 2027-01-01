@@ -29,6 +29,7 @@ from ambagai.config.schema import ResolvedConfig
 from ambagai.engine.flower.attempt_files import give_up_on_open_attempts
 from ambagai.engine.flower.ending import kill_busy_workers, run_to_the_end
 from ambagai.engine.flower.grid import WaitingGrid
+from ambagai.engine.flower.own_group import ray_in_its_own_group
 from ambagai.logging.events import log_event
 
 _LOG = logging.getLogger(__name__)
@@ -201,6 +202,7 @@ def simulate[Result](
         _scratch_folder() as scratch,
         _same_environment(),
         _errors_of_flower_in_the_log(),
+        ray_in_its_own_group(),
         after_rounds,
     ):
         settings = _backend_settings(config, scratch)

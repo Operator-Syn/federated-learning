@@ -54,13 +54,14 @@ def test_the_mechanism_is_not_told_that_a_failed_station_answered(
 ) -> None:
     """It hears that station 4 was selected and did not answer. Station 5 did answer, although its
     model cannot be used."""
-    heard: list[tuple[int, list[int], list[int]]] = []
+    heard: list[tuple[int, list[int], list[int], dict[int, float]]] = []
     monkeypatch.setattr(
-        simulation.selector, "observe", lambda t, s, r: heard.append((t, list(s), list(r)))
+        simulation.selector, "observe", lambda t, s, r, d: heard.append((t, list(s), list(r), d))
     )
     _, record = play_round(simulation, 1, simulation.first_params, NO_COUNTS)
     assert (record.failed, record.rejected) == ([4], [5])
-    assert heard == [(1, list(range(47)), WITHOUT_BHS05)]
+    times = {station: record.round_times[station] for station in WITHOUT_BHS05}
+    assert heard == [(1, list(range(47)), WITHOUT_BHS05, times)]
 
 
 def test_the_mechanism_gets_no_model_of_a_failed_station(

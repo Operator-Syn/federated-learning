@@ -90,7 +90,7 @@ def test_count_parameters_duck_types_without_torch() -> None:
             return self.n
 
     class Model:
-        def parameters(self):
+        def parameters(self) -> list[Tensor]:
             return [Tensor(6), Tensor(3)]
 
     assert count_parameters(Model()) == 9

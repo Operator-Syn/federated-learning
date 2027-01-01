@@ -116,7 +116,7 @@ def flags_of(root: Path, kind: str) -> list[dict[str, str]]:
     return [f for f in flags if f["kind"] == kind]
 
 
-def edit_cell(path: Path, cell: str, value: object) -> None:
+def edit_cell(path: Path, cell: str, value: str | float | None) -> None:
     """Overwrite one cell of a synthetic workbook (to plant a mistake)."""
     workbook = openpyxl.load_workbook(path)
     sheet = workbook[SHEET]

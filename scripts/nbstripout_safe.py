@@ -31,9 +31,10 @@ from __future__ import annotations
 import signal
 import sys
 import warnings
+from typing import Any
 
 
-def configure_signal(signal_module=signal) -> None:
+def configure_signal(signal_module: Any = signal) -> None:
     """Make the process exit quietly when its reader closes the pipe.
 
     POSIX only: Windows has no SIGPIPE, so the attribute check is what keeps this
@@ -57,6 +58,7 @@ def split_wrapper_args(argv: list[str]) -> tuple[list[str], bool]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run nbstripout as the Git filter calls it and return its exit status."""
     configure_signal()
 
     forwarded, textconv = split_wrapper_args(list(sys.argv[1:] if argv is None else argv))

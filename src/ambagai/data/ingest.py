@@ -463,7 +463,7 @@ def require_manifest_workbooks(files: list[RawFile], manifest: dict[str, object]
     if renamed:
         lines.append(
             f"{len(renamed)} workbook(s) have a different file name from data/lrd-manifest.json "
-            "(a second download often gets \" (1)\" added); rename each one back:"
+            '(a second download often gets " (1)" added); rename each one back:'
         )
         lines.extend(f"  - {found!r} should be named {listed!r}" for found, listed in renamed)
     if missing:

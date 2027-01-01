@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SPEC_DIR = REPO_ROOT / "docs" / "spec"
@@ -45,7 +46,7 @@ STANDALONE_FORBIDDEN = [
 ]
 
 
-def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
     """Run a command and return the completed process without raising on failure."""
     return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
 

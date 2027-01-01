@@ -192,7 +192,7 @@ def openalex_by_title(title: str, year: str) -> dict[str, Any] | None:
 
 def judge(row: dict[str, str]) -> dict[str, str]:
     """Return the verdict row for one included work."""
-    result = {field: "" for field in FIELDS}
+    result = dict.fromkeys(FIELDS, "")
     result.update(
         {
             "n": row["n"],

@@ -139,8 +139,14 @@ selection:
     tie_break: random                # random | station_index
     candidates: checked_in           # checked_in | all
   f3ast: {beta: null, r0: null, data_share: n_train_proportional, weight_clip: null}  # beta, r0 derived
-  rbcs_f: {target_rate: null, tradeoff: null, bandit: {}}   # to be filled from the paper
-  e3cs: {min_prob: null, lr: null, sees_availability: false}  # to be filled from the paper
+  rbcs_f:                            # T. Huang et al. (2021), see docs/mechanism_review.md
+    target_rate: null                # null = 0.75 x K / 47, the paper's 0.15 at 8 of 40 clients
+    tradeoff: 5.0                    # V, the fairest value the paper tried
+    bandit: {ridge: 1.0, exploration: 0.1, seconds_per_median: 4.6}
+  e3cs:                              # T. Huang et al. (2022), see docs/mechanism_review.md
+    min_prob: null                   # null = 0.5 x K / 47, the paper's E3CS-0.5
+    lr: 0.5
+    sees_availability: false
 
 exp:
   seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -168,8 +174,11 @@ exp2:
   select_by: highest_mean_val_ba_among_feasible
   K_grid: [5, 10, 15]
   rho_grid: [0.0, 0.05, 0.10, 0.15, 0.20]
+  mechanisms: [f3ast, rbcs_f, e3cs]  # all three (Yash, Dec 29, 2026); one winner for Experiment 3
+  max_extensions: 1                  # ASSUMPTION: steps past the edge of the grid, winner only
 
 exp3:
+  adapted: {mechanism: null, K: null, rho: null}   # null = what Experiment 2 chose; a value wins over it
   scenarios: [S0, S1, S2, S3, "S4@0.1", "S4@0.3", "S4@0.5", "S4@0.7"]
 
 metrics:
@@ -186,6 +195,11 @@ stats:
   ci: t_interval_95                  # t_interval_95 | bootstrap_95
   test: wilcoxon_signed_rank
   correction: holm
+  holm_family: per_experiment        # per_experiment (Ch3 3.5.5) | per_metric (departs from it); not part of the config hash
+  tested:                            # who gets a p value (plan 10); not part of the config hash
+    exp1: [overall_test_ba, min_u, low_tier_mean_ba]   # each scenario against S0; ASSUMPTION
+    exp2: []                         # it chooses by the mean; nothing is tested
+    exp3: [overall_test_ba, min_u]   # those of the outperform rule (Yash, Dec 31); 10 seeds carry at most 25 tests
   outperform_rule: higher_min_participation_and_not_lower_ba
 
 sensitivity:
@@ -199,13 +213,20 @@ sensitivity:
     round_noise_low: {timing.per_round_jitter: 0.2, timing.timeout_reachable: true}
     round_noise_high: {timing.per_round_jitter: 0.5, timing.timeout_reachable: true}
 
-validation:                          # limits of validation checks 1 and 2; not part of the config hash
+validation:                          # limits of validation checks 1, 2 and 4; not part of the config hash
   check1_ba_tolerance: 0.05          # ASSUMPTION, plan 11
+  check1_judged: equal_steps         # equal_steps | equal_passes; decided by Yash, Dec 27 (plan 15)
   check2_rounds: 10000               # ASSUMPTION, plan 15; S3 draws 19 times as many
   check2_station_limit: 3.9          # ASSUMPTION, plan 15; in standard errors
   check2_tier_limit: 0.01            # ASSUMPTION, plan 11
   check2_outage_tolerance: 0.10      # ASSUMPTION, plan 11; share of L
   check2_spread_tolerance: 0.05      # ASSUMPTION, plan 15; share of the spread of independent stations
+  check4_toy_tolerance: 0.02         # ASSUMPTION, plan 15; F3AST's example, share of rounds
+  check4_rate_tolerance: 0.01        # ASSUMPTION, plan 15; F3AST's rate against the real share
+  check4_share_tolerance: 0.01       # ASSUMPTION, plan 15; RBCS-F's promised share of rounds
+  check4_queue_growth: 0.05          # ASSUMPTION, plan 15; RBCS-F's queues in the last quarter
+  check4_standard_errors: 3.9        # as check 2; E3CS's draws below the minimum chance
+  check4_success_tolerance: 0.02     # ASSUMPTION, plan 15; E3CS's successes against Fig 4
 
 engine:
   name: flower                       # flower | native | nvflare (default flower since 2026-12-25)
@@ -217,3 +238,4 @@ log:
   round_level: full                  # full | summary
   save_final_model: true
   level: INFO                        # DEBUG | INFO | WARNING; not part of the config hash
+  save_every: 10                     # rounds between two saved points of a run, 0 = none; not part of the config hash

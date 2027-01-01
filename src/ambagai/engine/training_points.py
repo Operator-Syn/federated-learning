@@ -11,6 +11,7 @@ the station: the training goes on, a next try starts from the beginning, and the
 
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -105,9 +106,14 @@ class FilePoint:
             return FoundPoint(problem=str(error))
 
     def clear(self) -> None:
-        """Delete the file and what a write that was cut short left beside it."""
+        """Delete the file and what a write that was cut short left beside it.
+
+        A file that the system does not let go stays. That is no error of the station: the key keeps
+        it from being used again, and it goes with the folder when the run ends.
+        """
         for path in self._path.parent.glob(self._path.name + "*"):
-            path.unlink(missing_ok=True)
+            with suppress(OSError):
+                path.unlink()
 
 
 def usable_point(store: PointStore, key: str) -> FoundPoint:

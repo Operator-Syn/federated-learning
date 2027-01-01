@@ -1,4 +1,14 @@
-# Experiment 3: adapted mechanism versus baseline. K and rho are placeholders for the Exp 2 choice.
+# Experiment 3: adapted mechanism versus baseline, both with the same K.
+#
+# What the baseline is compared with. null takes it from Experiment 2 (results/exp2_choice.json). A
+# value given here or with --set wins over that, and the tables are then marked as a trial:
+#   uv run ambagai exp exp3 --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+# selection.mechanism, fl.K and selection.floor.rho mean the same on the command line.
+# The scenarios and the seeds are exp3.scenarios and exp.seeds in base.yaml.
 extends: [mechanisms/f3ast, scenarios/S2]
+exp3:
+  adapted: {mechanism: null, K: null, rho: null}
+# Every run gets its scenario, mechanism, K and floor from the lines above. These two stay as a
+# start for `ambagai run` and for the sensitivity variants.
 fl: {K: 10}
 selection: {floor: {rho: 0.10}}

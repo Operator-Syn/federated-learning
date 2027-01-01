@@ -12,8 +12,8 @@ from ambagai.config.schema import PilotRule
 from ambagai.experiments import pilot
 from ambagai.experiments.pilot import Rise, end_means, measure_rise
 from ambagai.experiments.planner import Condition, Job, PlanError, list_jobs
-from ambagai.experiments.runner import plan_jobs, run_experiment
-from tests.small_plans import copy_dataset, small_overrides
+from ambagai.experiments.runner import plan_jobs
+from tests.small_plans import copy_dataset, play, small_overrides
 
 RULE = PilotRule()
 
@@ -100,7 +100,7 @@ def test_the_pilot_goes_on_until_the_score_stops_rising(
     curves = {3: np.array([0.5, 0.6, 0.7]), 4: np.array([0.5, 0.6, 0.7, 0.7])}
     real = pilot.score_curve
     monkeypatch.setattr(pilot, "score_curve", lambda folder: curves[len(real(folder))])
-    conclusion, _ = run_experiment("pilot", root, changed, workers=2)
+    conclusion, _ = play("pilot", root, changed)
     assert conclusion.freeze == {"fl.T": 4}
     table = pd.read_csv(root / "results/pilot/trial/tables/T-pilot.csv", comment="#")
     assert list(table["T"]) == [3, 4] and list(table["still_rising"]) == [True, False]

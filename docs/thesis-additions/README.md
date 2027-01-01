@@ -10,9 +10,13 @@ this folder never edits them.
 | File | What it covers | State |
 |---|---|---|
 | [noisy-sensitivity-run.md](noisy-sensitivity-run.md) | A sensitivity run in which station speeds change every round and late updates are left out | The switch is built; the run comes with the other sensitivity runs (M8); no results yet |
+| [validation-checks.md](validation-checks.md) | How validation checks 1, 2 and 4 of section 3.5.5 are judged | Built. Yash decided how check 1 compares and accepted the rule of check 2; the other rules of check 1 and those of check 4 are still open |
 | [class-weighted-loss.md](class-weighted-loss.md) | What the class-weighted loss of a batch is divided by | Built, and decided by Yash; compared on the validation months |
 | [tier-scores.md](tier-scores.md) | What stands beside the mean score of a tier, and the exact rules for four points that section 3.5 leaves open | Built; for Yash to accept; no results yet |
 | [tuning-results.md](tuning-results.md) | What the tuning and the T pilot chose, how sure that is, and the sentences of 3.4.7 and 3.4.9 it touches | Run; the LSTM sizes are an assumption that Yash has not decided on |
+| [paired-tests.md](paired-tests.md) | Which measures get a p value, and why ten seeds can carry at most 25 tests in one experiment | Built; Yash chose the two measures of the outperform rule for Experiment 3 (Dec 31); Chapter 3 needs no change; no results yet |
+| [mechanism-review.md](mechanism-review.md) | Which statements of Chapter 2, 3.2 and 3.4 about the nine mechanisms differ from their papers, and draft text for the results of the review | For Yash to correct in the thesis |
+| [experiment-2-three-mechanisms.md](experiment-2-three-mechanisms.md) | Experiment 2 runs all three mechanisms instead of one, and its rule picks the one for Experiment 3 | Decided by Yash; no results yet; the thesis text stays as it is |
 
 ## What each file holds
 

@@ -39,7 +39,8 @@ jobs:
   windows-runs:
     name: runs on Windows
     runs-on: windows-latest
-    timeout-minutes: 30
+    # The same tests take 15 to 30 minutes here, depending on the computer GitHub gives.
+    timeout-minutes: 50
     env:
       # The same as `git clone -c core.longpaths=true` in the README: the full paths of three papers
       # are longer than the 260 characters Windows allows by default.

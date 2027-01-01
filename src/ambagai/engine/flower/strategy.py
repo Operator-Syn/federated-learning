@@ -73,14 +73,19 @@ class SharedStepsStrategy(Strategy):
         book: the records of the finished rounds.
     """
 
-    def __init__(self, simulation: Simulation, nodes: Sequence[int]) -> None:
-        """Get ready for round 1.
+    def __init__(self, simulation: Simulation, nodes: Sequence[int], book: RoundBook) -> None:
+        """Get ready for the first round to play.
+
+        Flower always counts from 1. In a run that goes on after round 80, its round 1 is round 81
+        here, so the rounds that are finished are added to every number it gives.
 
         Args:
-            simulation: the prepared run, not used before.
+            simulation: the prepared run.
             nodes: Flower's number of every station, in position order.
+            book: the rounds that are finished.
         """
-        self.book = RoundBook(simulation)
+        self.book = book
+        self._finished_before = book.rounds.n_rounds
         self._simulation = simulation
         self._nodes = list(nodes)
         self._station_of = {node: station for station, node in enumerate(nodes)}
@@ -93,7 +98,7 @@ class SharedStepsStrategy(Strategy):
         """Select the stations and write a message to each one that will answer.
 
         Args:
-            server_round: t, from 1.
+            server_round: Flower's number of the round, from 1.
             arrays: w(t).
             config: Flower's own settings for the clients; not used.
             grid: Flower's link to the clients; not used, the messages go out after this returns.
@@ -102,26 +107,27 @@ class SharedStepsStrategy(Strategy):
             One message per returning station, none in a round without any.
         """
         params = arrays.to_numpy_ndarrays()
-        opened = open_round(self._simulation, server_round, self.book.counts)
+        round_number = self._finished_before + server_round
+        opened = open_round(self._simulation, round_number, self.book.counts)
         self._open = opened, params
         stations = self._simulation.data.train
         return [
             Message(
-                pack_task(params, server_round, stations[station].n_rows),
+                pack_task(params, round_number, stations[station].n_rows),
                 dst_node_id=self._nodes[station],
                 message_type=MessageType.TRAIN,
-                group_id=str(server_round),
+                group_id=str(round_number),
             )
             for station in opened.returned
         ]
 
     def _read_trainings(
-        self, server_round: int, replies: Iterable[Message]
+        self, round_number: int, replies: Iterable[Message]
     ) -> dict[int, StationTraining]:
         """Read the replies of a round.
 
         Args:
-            server_round: t.
+            round_number: t.
             replies: the replies, in the order they came in.
 
         Returns:
@@ -133,7 +139,7 @@ class SharedStepsStrategy(Strategy):
         trainings: dict[int, StationTraining] = {}
         for reply in replies:
             station = self._station_of[reply.metadata.src_node_id]
-            sender = f"round {server_round}: station {station}"
+            sender = f"round {round_number}: station {station}"
             trainings[station] = unpack_training(open_reply(reply, sender))
         return trainings
 
@@ -143,7 +149,7 @@ class SharedStepsStrategy(Strategy):
         """Average the updates, score the new model and keep the record of the round.
 
         Args:
-            server_round: t.
+            server_round: Flower's number of the round; not used, the open round knows its own.
             replies: the stations' replies, in any order.
 
         Returns:
@@ -151,9 +157,9 @@ class SharedStepsStrategy(Strategy):
         """
         assert self._open is not None, "Flower asks for the average only after the selection"
         opened, params = self._open
-        trainings = self._read_trainings(server_round, replies)
+        trainings = self._read_trainings(opened.number, replies)
         new_params, record = close_round(self._simulation, opened, params, trainings)
-        self.book.add(record)
+        self.book.add(record, new_params)
         return ArrayRecord(new_params), None
 
     def configure_evaluate(
@@ -172,12 +178,15 @@ class SharedStepsStrategy(Strategy):
         """Print nothing: the run folder holds the whole config."""
 
 
-def play_rounds(grid: Grid, simulation: Simulation) -> tuple[Params, RunLog]:
-    """Play rounds 1 to T with the stations behind a grid.
+def play_rounds(
+    grid: Grid, simulation: Simulation, book: RoundBook | None = None
+) -> tuple[Params, RunLog]:
+    """Play the rounds that are left with the stations behind a grid.
 
     Args:
         grid: Flower's link to the clients, all of them connected.
-        simulation: the prepared run, not used before.
+        simulation: the prepared run, at the start of the first round to play.
+        book: the rounds that are finished; none by default.
 
     Returns:
         The final global model w(T + 1) and the record of every round.
@@ -185,12 +194,13 @@ def play_rounds(grid: Grid, simulation: Simulation) -> tuple[Params, RunLog]:
     Raises:
         StationFailedError: when a station that should answer does not.
     """
-    strategy = SharedStepsStrategy(simulation, call_the_roll(grid, simulation.n_stations))
-    result = strategy.start(
+    book = book or RoundBook(simulation)
+    strategy = SharedStepsStrategy(simulation, call_the_roll(grid, simulation.n_stations), book)
+    strategy.start(
         grid,
-        ArrayRecord(simulation.first_params),
-        num_rounds=simulation.config.fl.T,
+        ArrayRecord(book.params),
+        num_rounds=len(book.rounds_left),
         # The grid itself stops waiting for a silent station (runtime.WaitingGrid).
         timeout=math.inf,
     )
-    return result.arrays.to_numpy_ndarrays(), strategy.book.rounds
+    return book.params, book.rounds

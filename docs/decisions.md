@@ -351,8 +351,8 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decision:** `ambagai validate check2` draws every scenario with the simulator's own code and compares the observed availability with Table 3.2, per station, per tier and per outage. It also judges eight generators that are wrong on purpose and passes only when all of them are rejected, so a check that accepts everything fails.
 - **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The station furthest off uses 69% of its limit, the largest gap of a tier is 0.0018 (limit 0.01), and mean outages are within 0.8% of Eq 3.5 (limit 10%).
 - **Under the wording of issue #94:** S1 and S3 would be rejected, with 1 and 20 of the 47 stations outside their own 99% interval. That wording rejects correct code, so another rule is used.
-- **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept them.
-- **Decided by:** recorded for Yash; the go-ahead for the next milestones is of Dec 26
+- **Assumed:** the rule and its limits (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Chapter 3 names none.
+- **Decided by:** Yash accepted the rule on Dec 27 ("Yes, accept it"), after hearing of the longer draw under S3 and the limit of 0.01 per tier. The limit of 3.9 standard errors per station, which is wider than the plan's 99% interval (about 2.6), and the test on stations that go offline together were explained right after that yes. Yash answered "address that", heard that the code on main has both, and then "i am good", as long as everything is documented so that it can be traced. The go-ahead for the next milestones is of Dec 26
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`; the report is rebuilt with one command in about 8 seconds
 
 ## 2026-12-27: Validation check 2 notices stations that go offline together (M4)
@@ -361,8 +361,8 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decision:** Check 2 also compares the spread of the number of stations online with that of independent stations, within 5%. Two more generators that are wrong on purpose have to be rejected, twelve in all. A check with other settings or another seed than the study's is a trial, says so, and writes to `check2_trial.*`.
 - **Why:** the review of the check found that a generator with one shared draw for all stations passed it. A shared outage would change the experiments a lot. It also found that a check with wider limits replaced the real report.
 - **Result:** passed, with seed 0 and 47 stations in 8 scenarios. The largest difference in spread is 0.9% (S4 at 0.1).
-- **Assumed:** the limit of 5% (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`). Yash still has to accept it together with the rest of the rule.
-- **Decided by:** recorded for Yash
+- **Assumed:** the limit of 5% (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** explained to Yash right after the yes to the rule on Dec 27; the answers are in the entry above
 - **Supporting runs:** `tests/test_check2_measure.py`, `tests/test_check2_run.py`, and 40 seeds of four scenarios
 
 ## 2026-12-26: Runs work on Windows too
@@ -407,6 +407,21 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** a point after every epoch and none inside one; nothing is saved on a GPU (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
 - **Supporting runs:** `tests/test_checkpoint_point_file.py`, `tests/test_training_saved_state.py`, `tests/test_engine_station_points.py`, and a worker process that is killed on purpose in `tests/test_engine_flower_processes.py`
+
+## 2026-12-27: A run that was stopped goes on from its last saved round
+
+- **Date:** 2026-12-27
+- **Decision:** A run saves a point every 10 rounds, after the last round, and when it is stopped in good order. The same command goes on from there, with `ambagai run` and `ambagai exp`, on both engines. Before, a run that was in the middle started again from round 1.
+- **Not in the plan:** the plan has no saved points, and Chapter 3 does not mention them. No method and no result changes.
+- **Exact:** the tables, the summary and the final model are the same bytes as without a stop. A run on the real data (baseline, S2, seed 0, 150 rounds) that was killed at round 80 ended at the same model `7f818f621ce1` as one without a stop, on both engines.
+- **Safe:** a point is refused when it is damaged, or when the settings, the seed, the data, the code, the package versions or the processor are not the same. The run then uses the point before it, or starts from round 1, and the log says why. So pulling new code in the middle of an experiment costs the runs that were going their finished rounds. Finished runs still count, also the ones made before this change: 8 runs from commit `f2902cd` were kept as they were, and only 4 stopped ones were played.
+- **On record:** `continued` in `provenance.json`, and the events `point_saved`, `run_continued`, `point_refused` and `point_not_saved`. A finished run has no saved points left.
+- **To trace it:** the diagrams of a station and of a run, and the table from each step to its code, log event and test, are in `docs/plan/09-fl-engine.md` ("Saved points of a station" and "Saved points of a run")
+- **For the mechanisms of M5:** each one has to say what it has learned (`state_to_save`, `restore`; `docs/plan/07-selection-and-aggregation.md`). A test stops and continues every mechanism as soon as it is built.
+- **Stopping:** a second Ctrl+C no longer cuts the clean-up of a Flower run short, and a stop signal to the whole terminal no longer ends Ray before the run. Both could leave temporary folders, and the second one a log without a reason. A closed terminal now ends every command like the stop signal, with status 129 (Dec 28). Before, it ended Python at once: no reason in the log, the last rounds not saved, and temporary folders left. A command started with `nohup` still goes on.
+- **Assumed:** 10 rounds (`log.save_every`), because 15 points cost 0.18 seconds in a run of 24 to 39 seconds (2026-12-27 in `docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "Don't forget to implement check pointing so stations can seamlessly continue from whatever failing point that they have")
+- **Supporting runs:** `tests/test_engine_run_points.py` (a stop in every round and at every step after the last one, during the writing of a point, again and again, and with the power cut), and in `tests/test_engine_flower_processes.py` four Flower runs side by side that are stopped and go on together, and one whose terminal is closed; `tests/test_stop_signal.py`
 
 ## 2026-12-27: Model and local training settings chosen by the tuning grid
 
@@ -520,3 +535,289 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Beside the plan:** the plan has the tables, the figures and the command. New is that no experiment counts as built without them.
 - **Decided by:** Yash (Dec 27: "that should be also part of the sop", about getting the figures and tables from the runs for the report)
 - **Supporting runs:** `tests/test_reporting_exp1.py`, `tests/test_figure_style.py`
+
+## 2026-12-27: Validation check 1 compares both models after equally many training steps (M4)
+
+- **Date:** 2026-12-27
+- **Decision:** `ambagai validate check1` compares federated training under S0, all 47 stations in every round, with training on the pooled records. The pooled model is judged after as many training steps as the federated run takes, about 7 passes over the records. The comparison after equally many passes, 300, which the plan named first, stays in the report beside it.
+- **Why:** the pooled model overfits. Its validation score is highest around pass 11 (0.721) and falls to 0.623 at pass 300, while its score on the training months rises from 0.744 to 0.927.
+- **Both gaps:** the federated model scores 0.733 on the validation months. The pooled one scores 0.719 after equal steps, a gap of 0.014, and 0.625 after equal passes, a gap of 0.108. The limit is 0.05. Mean over 10 seeds, tuned settings.
+- **Known beforehand:** both gaps had been measured before the choice, with the starting settings: 0.012 after equal steps and 0.103 after equal passes. The choice rests on the overfitting, and the other gap is always reported.
+- **Against overfitting:** the check logs and reports the pooled model's score on the training and on the validation months after every pass. The best pass is shown and not used, because picking it would tune the pooled model on the validation months. No score of the test months is used.
+- **Also new:** a case in which both models have to be equal (one step per station), three wrong averages that have to be noticed, and a rule that every station took part in every round.
+- **The limit of 0.05:** Yash keeps it (Dec 27: "Keep 0.05"). The question named the 0.014 that had been measured, and that the thesis gives no number.
+- **Assumed:** those three. `docs/plan/15-assumptions-and-open-questions.md` lists everything in checks 1 and 2 that is not in the original plan, with what Yash has accepted and what is still open ("Checks 1 and 2 beside the original plan").
+- **Decided by:** Yash (Dec 27, asked whether the two models may be compared at equal training steps: "Do not overfit so do what you can to avoid that and record the things that are not in the original plan to the proper docs/ system")
+- **Supporting runs:** `runs/validation_check1/`, 10 federated runs and 10 pooled trainings; `tests/test_check1_parts.py`, `tests/test_check1_run.py`
+
+## 2026-12-27: A milestone passes on its small version
+
+- **Date:** 2026-12-27
+- **Decision:** where a milestone needs a full set of runs, its small version is enough to pass it. The point is then marked "passed on the small version", and the full set goes on one list of runs still owed, in `docs/plan/13-milestones-and-checkpoints.md`. The first line is Experiment 1 with its 80 runs.
+- **Not in the plan:** the plan closes a milestone only when every point is met in full.
+- **Why:** the full sets run on Yash's laptop, and the next milestones do not have to wait for them. A small version shows that the code works from the runs to the tables.
+- **What does not change:** the numbers of a small version are no results. They are marked as a trial, give no `results/tau.json` and choose nothing. The issue of a full set stays open until its runs are in.
+- **Assumed:** the list is empty before CP9 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "for something that needs full runs - do the smaller versions and mark them as passed and completed so we can proceed with the other Milestones")
+
+## 2026-12-27: Evidence for checkpoint CP4 (M4, issue #113)
+
+- **Date:** 2026-12-27
+- **Result:** three of the five points are met in full and two passed on the small version. So M4 passes on its small version. The full Experiment 1 and tau are still owed (#97).
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| Check 1 and check 2 reports exist and pass, or Yash accepts the deviations | **Met in full.** Check 1 passes over all 10 seeds: federated and pooled training differ by 0.014 in validation balanced accuracy at equally many training steps (limit 0.05; Yash, Dec 27: "Keep 0.05", asked with the 0.014 in hand). Check 2 passes with a changed rule, which Yash accepted on Dec 27 | The entries on both checks; `results/validation/`, made again with `ambagai validate check1` and `ambagai validate check2` |
+| Tuning table exists; E, learning rate, hidden layers, window and T are recorded | **Met in full.** 324 runs and 10 pilot runs: MLP 64/32, window 6, E = 2, learning rate 0.01, T = 150 | `results/tuning/tables/T-tune.md`, `results/pilot/tables/T-pilot.md`, the entries on both above |
+| Median bandwidth set from the chosen model before the first run of Experiment 1 | **Met in full.** 87.2, frozen before the trial below | `configs/base.yaml`, the entry on the chosen settings above |
+| T-exp1 and F-1, F-2, F-3 for the baseline exist; `results/tau.json` is written | **Passed on the small version**, without tau. 16 of 80 runs: 8 scenarios, seeds 0 and 1, on Flower from a clean clone. Both tables and the three figures are made from them and marked as a trial. The full set and tau are owed (#97) | The runs and the tables are kept outside the repository; `docs/plan/13-milestones-and-checkpoints.md` lists what is owed |
+| Yash reviews the first numbers (class shares, balanced accuracy, participation by tier) | **Passed on the small version.** On Dec 27 Yash got the participation and balanced accuracy of the trial, with F-2 and T-exp1, and asked whether they fit the thesis. The class shares were confirmed with the tables of M1. The numbers of the full set get a look of their own when they are in | T-exp1, T-exp1-tiers and F-1 to F-3 of the trial; T-data-2 |
+
+- **Checked by:** a separate check from a clean clone: the data build, both checks (check 1 with 2 seeds), the small Experiment 1, its report and all tests pass, and its tables are the same files as the ones of the trial
+- **The trial:** all 16 runs finished at the first try in 5 minutes 17 seconds, three at a time on 4 cores. No training failed and no station was skipped. The same 16 runs on the native engine end at the same 16 models and validation scores.
+- **What the trial cannot show:** intervals. With two seeds some 95% intervals are wider than the scores themselves, and in F-1 they reach below 0 and above 1.
+- **Supporting runs:** `ambagai exp exp1 --set "exp.seeds=[0,1]"` and `ambagai results report --experiment exp1 --set "exp.seeds=[0,1]"` at 97b222d (runs at a48ff0e)
+
+## 2026-12-27: ruff and basedpyright check formatting, docstrings, types and the tests too
+
+- **Date:** 2026-12-27
+- **Decision:** `make check`, and with it every pull request, also stops at untidy formatting (`ruff format --check`), at a missing docstring outside the tests (ruff's D1 rules), at a function without types on its arguments or its return (ANN), at a few needless detours (C4, SIM), and at type errors in `tests/`, on the same level as `src/`. Both versions are fixed in `uv.lock`, so every computer gives the same result.
+- **Not in the plan:** chapter 03 named ruff for linting and formatting, and mypy as an option. ruff's formatting was only a warning, and basedpyright took the place of mypy without a record.
+- **Left out on purpose:** docstrings in tests, where the name says what is checked (about 200 have none); `Any` as a type, for values read from YAML or JSON; formatting of notebooks, which would disturb an open one; and the other rule sets of ruff, which would have changed many files for little.
+- **Two folders were hidden until now:** ruff's settings leave out the top folder `data/`, and the way that was written also hid `src/ambagai/data` and `src/ambagai_eda/data`, without a word. Both are checked now and their findings are repaired. `tests/test_lint_coverage.py` stops at any Python file that ruff or basedpyright leaves out, apart from the frozen scripts in `docs/plan` and `docs/literature/snapshots` and, for basedpyright, the one script in `.agents`.
+- **What it does to prepared data and runs:** any change in `src/ambagai/data` makes the next `ambagai data build` prepare the data again. The tables come out the same to the byte, but runs made before this change count as made with another build of the data. An experiment with only a part of its runs finished then stops with a message and does not mix or repeat them; one whose runs are all finished can still be reported. So a set of runs is finished before this change is pulled, as `docs/run-experiments.md` asks for every pull. A set that was stopped by the pull goes on with the commit before this change and its data built again.
+- **What a groupmate notices:** `make format` tidies everything. The hook at a commit still only warns about formatting, so a commit is never held up by it.
+- **Cost:** `make check` takes about two seconds longer.
+- **Decided by:** Yash (Dec 27: "use ruff llinter basedpywright for consistency and linting"); the choice of rules is an assumption
+- **Supporting runs:** none; no program behaves differently, and the feature and sequence tables built before and after are equal to the byte
+
+## 2026-12-28: Values that the papers of RBCS-F and E3CS leave open (M5, issues #62 and #63)
+
+- **Date:** 2026-12-28
+- **Decision:** `docs/mechanism_review.md` now has every rule, value and starting state of RBCS-F and E3CS with its page. Where a paper gives several values or none, a default is chosen and marked: V = 5 for RBCS-F, a minimum chance of half an equal share (0.5 x K / 47) for E3CS, a random order for equal queues, and FedAvg's weights for RBCS-F.
+- **Not in the plan:** plan chapter 07 left these values to be taken from the papers, and the papers do not settle all of them.
+- **Why:** V = 5 is the fairest of the values the paper tries, and there a smaller V ended at a higher accuracy (p. 12). Half an equal share did best on uneven data in the E3CS paper (p. 13 and 14) and is the 0.10 that Ch3 3.5 quotes from it.
+- **Not tuned:** no value was chosen by looking at this study's records.
+- **Checked against the papers:** with the papers' own simulated clients, the queues of RBCS-F level off where its Fig. 2 (p. 9) shows it, and the share of successes under E3CS is the one in its Fig. 4 (p. 12).
+- **Settled in the next entry:** the averaging of E3CS, how it treats stations picked by the floor, and the target rate and unit of time of RBCS-F.
+- **Assumed:** all defaults named here, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_published_figures.py`, `tests/test_selection_queues.py`, `tests/test_selection_exchange_time.py`, `tests/test_selection_chances.py`
+
+
+## 2026-12-28: How RBCS-F and E3CS fit this study (M5, issues #62, #63 and #64)
+
+- **Date:** 2026-12-28
+- **Decision, RBCS-F:** the target rate is 0.75 x K / 47, and the median station time of a run counts as 4.6 seconds. V = 5, alpha = 0.1 and lambda = 1 are the paper's, and the updates are averaged with FedAvg's weights (Ch3 Eq 3.6).
+- **Decision, E3CS:** a returned update counts with its station's share of the training rows of all 47 stations, and the current global model stands in for everyone else, as in the paper (Eq 5, p. 6; Algorithm 1, line 9, p. 9).
+- **Decision, E3CS with the floor:** the floor's picks go first, have a chance of 1 and keep their weight. The published rule runs on the places and stations left: the minimum chance is 0.5 x places left / stations left, and the weight update uses the same two numbers. With no places left nothing is drawn and no weight changes.
+- **Not in the plan:** plan chapter 07 averaged E3CS's updates over the selected stations only. That was a mistake and is corrected there. The papers have no floor, and RBCS-F's paper has times in seconds, 40 clients and no text about averaging weights.
+- **Why the target rate:** the paper's 0.15 is 0.75 of its equal share of 8 / 40. With K = 5 an equal share is 5 / 47 = 0.106, so a fixed 0.15 could not be reached and the queues would grow for ever.
+- **Why 4.6 seconds:** V weighs time against queue length. In the paper's setup (p. 9) the four classes of clients need about 2.4, 3.7, 5.6 and 11.4 seconds, so the median client needs 4.6. Our times have no unit, so the median is used to set one. It is the same number for all stations and all rounds and tells RBCS-F nothing about a single station.
+- **Why the weight update follows the places left:** with one place and 38 stations left, the step for ten places would multiply a weight by 7.5 after one success, against 1.28 without a floor.
+- **What follows for the comparison:** with 10 of 47 equally large stations returning, E3CS moves the model 10 / 47 = 0.21 of the way that the baseline does. It learns more slowly per round because of its averaging, whatever stations it selects.
+- **Run ids:** the new settings count only in runs of the mechanism they belong to. The finished runs keep their ids.
+- **Not tuned:** no value was chosen by looking at an accuracy.
+- **Assumed:** all of this, until Yash decides otherwise (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_rbcs_f.py`, `tests/test_selection_e3cs.py`, `tests/test_selection_published_figures.py`, `tests/test_config_mechanisms.py`
+
+## 2026-12-28: What every selection mechanism gets from the round loop
+
+- **Decision:** a mechanism is told the median of the station times before round 1 and, after each round, how long every station took that answered. The participation floor sits around the mechanism: it picks first, and the mechanism fills the places that are left, also when there are none. Ties inside the floor have a random stream of their own. Mechanisms whose weights do not add up to 1 share one tested sum, w(t) plus each station's change times its weight.
+- **Why:** F3AST, RBCS-F and E3CS have to fit one interface, so that the round loop, both engines, the logs and the saved points never ask which one runs (chapter 07 has the picture). RBCS-F learns exchange times and weighs them in seconds, which needs the times of the answers. Its paper gives the settings in seconds, so it also needs a unit that turns our times into theirs. The median station time is that unit and nothing else. No mechanism uses the deadline, so it is not passed on. `mechanism_state.parquet` has a column for each value a mechanism can report, RBCS-F's two times included.
+- **Assumed:** the two entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_base.py`, `tests/test_selection_aggregators.py`, `tests/test_engine_native.py`; the baseline under S2, seed 0, ends at 7f818f621ce1 on both engines as before
+
+## 2026-12-28: Validation check 4 built (M5, issue #96)
+
+- **Date:** 2026-12-28
+- **Decision:** `ambagai validate check4` plays the simulator's F3AST, RBCS-F and E3CS on made-up stations, without training and without the floor, once with each paper's own clients and settings and once with this study's. Nineteen rules compare them with the papers: the equations in every round, and the published behaviour in the long run. Nineteen broken versions have to be rejected.
+- **Not in the plan:** the plan asked for three behaviours of F3AST and the guarantees of the other two. Added are the comparison of every number in every round with a second writing of the equations, the averaging weights read from the averaged model itself, the study's own settings beside the papers', and the broken versions.
+- **Why:** a mechanism can reach the right long-run rates with a wrong step in between, and a check that accepts everything looks the same as a passed one.
+- **Judged with V = 5 only:** RBCS-F's promise is for endless training. With V = 50 its slowest clients are still below their share after 3,000 rounds, as the paper warns (section 5.2.2, p. 8). The report shows both.
+- **E3CS's shares only from below:** it draws stations one after another, so a station's share of rounds is close to its chance but not equal to it. The chances themselves are tested exactly.
+- **Not tuned:** no record of this study is used. The limits were set before the simulator's own mechanisms were finished, on small versions of them written from the papers, and not changed afterwards.
+- **Assumed:** all limits, until Yash accepts them (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_check4_paper.py`, `tests/test_check4_run.py`, and all rules on the simulator's own mechanisms with seeds 0 to 9
+
+## 2026-12-28: F3AST and the participation floor are built as Chapter 3 writes them
+
+- **Decision:** F3AST follows Eq 3.7 to 3.11, 3.13 and 3.14. The participation floor follows Eq 3.12 and works around any mechanism. Where the paper by Ribero et al. says something else or leaves a point open, the code follows Chapter 3, and chapter 07 of the plan lists every such point with its page.
+- **Why:** the thesis is the source of truth. The plan had one point to confirm: the rate of F3AST counts selections and not returned updates, and the paper does the same (Eq 5, page 5).
+- **Checked:** every equation on a hand example; the three guarantees of 3.4.5 on made-up availability; a floor of 0 gives the published mechanism with the same random draws; and the older simulation behind Chapter 3 (`floor_sim.py`), which shares no code with this one, gives the same selections, rates and share of floor places, on made-up stations and on the 47 real ones.
+- **Not built:** a limit on F3AST's averaging weights. Neither Chapter 3 nor the paper has one. With a rate step of 1 / T a weight can grow to at most 2.71 times its starting value in 150 rounds.
+- **Assumed:** four entries of 2026-12-28 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_selection_f3ast.py`, `tests/test_selection_floor.py`, `tests/test_selection_floor_real.py`, `tests/test_engine_run_points.py`
+
+## 2026-12-29: Validation check 3 counts the participation floor again from the records (M5)
+
+- **Decision:** `ambagai validate check3` does ten runs of the adapted mechanism with a floor of 0.10 and works out for every round who was behind the floor and who should have been selected. It takes who was online from the simulator's matrix and who was selected from the round table. The code that does this (`metrics/floor_audit.py`) shares nothing with the floor itself, and what the floor logged is only compared at the end. Every run with a floor also reports `floor_violations` from it, so Experiment 2 is audited run by run.
+- **Why:** a check that believed the floor's own log would pass a floor that is wrong and says it is right. It also has to be able to fail, so 12 records with a mistake put in on purpose are judged every time, from no floor at all to one station forgotten in one round.
+- **Outcome, F3AST under S2, K = 10, seeds 0 to 9:** passed. In 1,500 rounds nobody behind the floor was left out while there was room. In 4 to 8 rounds per run more than 10 stations were behind, which Chapter 3 allows. Between 15.7% and 16.1% of the places went to stations behind the floor.
+- **Still to do:** the check runs with the mechanism that Yash chooses at CP5. Until then it is F3AST.
+- **Assumed:** the two entries of 2026-12-29 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; `tests/test_check3_run.py`, `tests/test_metrics_floor_audit.py`
+
+## 2026-12-29: Experiment 2 runs all three mechanisms, and its best one goes into Experiment 3 (M5, issue #114)
+
+- **Date:** decided on 2026-12-29. The rule in full, with the order in a tie and the step at the edge, was written down on 2026-12-30
+- **Decision:** F3AST, RBCS-F and E3CS stay modules that one setting switches (`selection.mechanism`). Experiment 2 runs all three with the participation floor: 13 configurations each, 39 in all, 390 runs with 10 seeds. The best configuration goes into Experiment 3 against the baseline.
+- **Known when the rule was written:** Experiment 2 itself had not started, but seven of its 39 configurations had been run before for other reasons, six of them with K = 10:
+  - Validation check 3 ran F3AST with a floor of 0.10 and all ten seeds. That is one of the 39, setting for setting. Every station reached 0.10 in every seed, and the mean validation score was 0.723. So at least one configuration is feasible at 0.10.
+  - The trials of M5 ran all three mechanisms without a floor and with a floor of 0.10, seeds 0 and 1. Their mean validation scores were 0.74 and 0.72 for F3AST, 0.72 and 0.72 for RBCS-F, and 0.59 and 0.59 for E3CS. F3AST without a floor and E3CS both times left stations below 0.10. E3CS without a floor also ran with seed 2 and scored 0.59.
+  - One run of E3CS with K = 5 and a floor of 0.10, seed 0, was made in a check. 25 stations stayed below 0.10, and its score was not looked at.
+  - Who takes part was known for K = 5 and K = 10, without a floor and with 0.10, from the simulation in the mechanism review (`scripts/compare_participation.py`, the same ten seeds, no training). With K = 5 and a floor of 0.10, F3AST keeps every station at 0.10 in every seed, and RBCS-F and E3CS do not: their lowest rates are 0.093 and 0.053.
+  - No validation score was known for K = 5 or K = 15 under S2, or for any other floor.
+- **What that means for the rule:** its steps come from the thesis, and none was chosen or changed because of these numbers. Experiment 2 makes all 390 runs in its own folder and does not count the earlier ones. The rule is not changed after its first run.
+- **The rule:**
+  1. A configuration is feasible when every station's successful participation rate is at least 0.10 in every one of the 10 seeds.
+  2. Among the feasible configurations of all three mechanisms together, the highest mean overall balanced accuracy on the validation months wins.
+  3. Equal means are settled in a fixed order: the higher lowest participation rate, the smaller K, the smaller floor, and then F3AST before RBCS-F before E3CS.
+  4. The target drops to 0.05 only when no configuration of any mechanism is feasible. When none is feasible then either, nothing is chosen and Yash decides.
+  5. When the winner lies on the edge of the grid, the grid grows by one step, K + 5 or floor + 0.05, for the winning mechanism only, and the choice is made again. The target stays what it was: once it has dropped to 0.05 it is 0.05 for the added configurations too, and 0.10 is not tried again.
+- **What never decides:** a test record, a single seed, or a trial. The report shows the best configuration of every mechanism beside the winner.
+- **Each mechanism's own parameters** stay at the values settled in M5. None is tuned for this experiment.
+- **From the thesis (3.5):** the target of 0.10, the lower one of 0.05, the highest validation score, no test records, and a grid that may be extended by 5 or 0.05. **Assumed beyond it:** "in every seed" (Yash, Dec 20), one choice over three mechanisms, the order in a tie, one step at the edge and only for the winner, the target that stays at 0.05 once it has dropped, and that one feasible mechanism is enough to keep the target at 0.10 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Not as the thesis has it:** 3.2 lets the review choose the mechanism, and 3.4.10 and 3.5 speak of one mechanism with 13 configurations. The text of the thesis stays as it is (Yash, Dec 29: "We cannot change the writing now"). What differs is described in `docs/thesis-additions/experiment-2-three-mechanisms.md`.
+- **Why all three:** the review found no clear winner without training. All three can be measured under the same conditions for about three times the runs, and a rule that is fixed beforehand is fairer than a choice by judgement.
+- **Known beforehand, and no reason to change the rule:** a floor of 0.10 leaves no room above the target of 0.10, so at K = 10 all ten seeds reached it in about 90% of simulations; E3CS leaves about 14 of 47 stations below 0.10 even with the floor, because it also draws stations that are offline; and E3CS learns slowly because of the averaging in its paper.
+- **Decided by:** Yash (Dec 29, asked why one mechanism has to be picked and offered this plan with its 390 runs: "Yes I can accept that", and later the same day "I already said this why are we repeating"). The details of the rule are recorded for Yash
+- **Supporting runs:** none of Experiment 2 yet. The earlier ones above are `runs/validation_check3/` and the trials of M5, which are kept outside the repository. The rule in full is in `docs/plan/11-experiments.md`, "How the configuration is chosen"
+
+## 2026-12-29: Evidence for checkpoint CP5 (M5, issue #114)
+
+- **Date:** 2026-12-29
+- **Result:** all five points are met, so M5 passes.
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| A floor of 0 gives each published mechanism's selection exactly | **Met.** All three choose exactly as published. A second writing of the mechanisms agrees with the simulator in 28,800 rounds of F3AST and 6,240 of RBCS-F and E3CS, 35,040 in all, with and without a floor: 0 rounds differ | `tests/test_selection_floor.py`, `tests/test_selection_huang_floor.py` |
+| The three guarantees of the floor hold on made-up availability | **Met.** Each has a test of its own. A recount of real runs agrees: S2 with ten seeds, and S4 with a low tier that is online in 10% of the rounds, where the floor goes unmet and the rounds go on | `tests/test_selection_floor.py`; chapter 07 of the plan, "Participation floor" |
+| Check 3: nobody behind the floor is left out while at most K are behind | **Met.** 0 broken rounds in 1,500, and all 12 mistakes put in on purpose are rejected | `ambagai validate check3` |
+| Check 4: each mechanism behaves as its paper says | **Met.** All rules hold, and all 19 wrong versions are rejected | `ambagai validate check4` |
+| Yash records the mechanism for Experiments 2 and 3, or runs Experiment 2 for all three | **Met.** Experiment 2 runs all three | The entry above, and the end of `docs/mechanism_review.md` |
+
+- **Checked by:** a separate check from a new clone of main at 31453445dd24894d3839f4a9b6f3739863e50f9f, with a new data build
+- **Check 3 ran with F3AST.** RBCS-F and E3CS passed it with one seed each. The floor is the same code around all three, and every run of Experiment 2 is counted again in the same way: a single broken round stops the experiment.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `runs/validation_check3/`, 10 runs on Flower; the reports in `results/validation/`, made again with the two commands
+
+## 2026-12-30: Experiment 3 is planned from Experiment 2's choice or from values given by hand (M6, issue #99)
+
+- **Decision:** `ambagai exp exp3` runs the adapted mechanism and the baseline in every scenario with every seed, both with the same K. The mechanism, K and floor are in `exp3.adapted`: null takes them from `results/exp2_choice.json`, and a value given by hand wins over the file, whether it is written as `exp3.adapted.K` or as `fl.K`, and also when it equals the default. The baseline runs of Experiment 1 are used again when K = 10 and every other setting is the same.
+- **Why:** the full runs wait, and the experiment has to work with any of the three methods until then (Yash, Dec 29: "make sure it is still configurable").
+- **Not mixed with the thesis's result:** a comparison with a value given by hand is a trial, also when the value equals Experiment 2's choice. The runs themselves are the same runs, so the full set uses them again.
+- **Run ids:** the section `exp3` counts with fixed values in the config hash, as the seeds already do. No finished run gets another id.
+- **Not in the plan:** the values by hand, and using a part of Experiment 1's runs when not all of them are finished.
+- **Assumed:** the two entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** Yash for the three methods and for keeping it configurable (Dec 29); how it works is recorded for Yash
+- **Supporting runs:** `tests/test_experiments_exp3.py`
+
+## 2026-12-30: Paired tests, Holm correction and the outperform verdict built (M6, issues #83 to #86 and #88)
+
+- **Decision:** `ambagai.stats` pairs two sets of runs by seed, gives the mean difference with its 95% interval, the exact two-sided Wilcoxon p, the Holm corrected p and whether the first side is higher, lower or neither, and judges the outperform rule of Ch3 3.5. Experiment 1's report has a new table, T-exp1-paired, which compares every scenario with S0.
+- **Not in the plan:** the plan tested five metrics in Experiment 3, all in one family. That is 8 x 5 = 40 tests. Ten seeds give no p below 2 / 1024 = 0.00195, and 40 x 0.00195 = 0.078, so no result could ever have been significant. A family can hold at most 25 tests.
+- **Default until Yash chooses:** one family per experiment stays, because Ch3 3.5.5 asks for it: "The Holm correction will be applied to account for multiple statistical comparisons within each experiment." Only the list of tested metrics is open. In Experiment 3 only the two metrics of the outperform rule are tested (16 tests, smallest corrected p 0.031). Low-tier accuracy, time to tau and round duration have their difference and interval. The list is a setting, `stats.tested`. The other setting, `stats.holm_family: per_metric`, departs from 3.5.5 and marks a report as a trial.
+- **When to choose:** before Experiment 3 is run. A list of tests that is picked after seeing the results is no fair test.
+- **Our own count of the sign patterns:** SciPy's exact mode is not exact when differences are equal. The count gives SciPy's value without ties, and that of its permutation test over all patterns with them.
+- **Also new:** a test that could not have been significant, whatever the runs show, says "cannot decide" and not "no significant difference", in the table, the CSV and the log. The verdict has `decidable` beside it.
+- **Run ids:** the new settings compare finished runs and change none, so they are not in the config hash. `stats.ci` always counts there with its default, so another interval can be used on finished runs. Every run keeps its id.
+- **Assumed:** three entries of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`; the report of the 16 trial runs of Experiment 1, whose older two tables come out the same to the byte
+
+## 2026-12-30: The small version of Experiment 2 passes (M6, issues #89, #92 and #98)
+
+- **Date:** 2026-12-30
+- **Result:** the points of checkpoint CP6 on Experiment 2 are **passed on the small version**: seeds 0 and 1 of all 39 configurations, on Flower. The 390 runs of the full set are owed (`docs/plan/13-milestones-and-checkpoints.md`), and #92 and #98 stay open until they are in. #89, the plan of runs, is met in full.
+
+| Point | Result | Where it is proved |
+|---|---|---|
+| The pilot runs are the cells with K = 10 and a floor of 0.10 | **Passed on the small version.** The 6 pilot runs came first, and the grid took them over without repeating one | The log of the experiment: 6 runs, then 72, then 10 |
+| T-exp2 with feasibility and the chosen configuration; the rule for the edge applied if needed | **Passed on the small version.** The best configuration lay on the edge, so its mechanism got 5 more and the choice was made again. The same winner comes out when the choice is worked out from the run summaries without the program's code | `ambagai results report --experiment exp2` writes T-exp2, T-exp2-best and F-4 |
+| F-4 | **Passed on the small version** | The same command |
+
+- **What it showed about the program:** all 88 runs finished at the first try. No training failed, no station was skipped, and no floor broke its rule in any of the 10,200 rounds that had one. The same command given again repeats nothing and writes the same choice file to the byte. With all ten seeds it counts these runs as done. A choice from a trial goes into the trial folder, and Experiment 3 refuses it.
+- **Time:** 33 minutes for the 78 runs, three at a time on 4 cores, and 12 for the 10 added ones while the tests ran beside them.
+- **What it does not show:** which mechanism is best. With two seeds many intervals are wider than the differences between the configurations. The numbers are not used for anything and are not in the repository.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `ambagai exp exp2 --set "exp.seeds=[0,1]"` at a14a064 and `ambagai results report --experiment exp2 --set "exp.seeds=[0,1]"`
+
+## 2026-12-30: Only an experiment's own seeds give a result
+
+- **Decision:** a report, a choice and tau count as results only with exactly the seeds of the experiment's own settings: ten for the experiments, three for the tuning. Every other list makes a trial, also one that has all planned seeds and more. The order does not matter.
+- **Changes an earlier rule:** since Dec 27 a longer list counted as the full set.
+- **Why:** the tables now have p values. When seeds are added after a look at them, a result that is not significant can become so by luck, and the table would not show it. The thesis plans ten seeds (Ch3 3.4.10 and 3.5.5).
+- **Runs with an eleventh seed** are not lost: the commands without `--set` use the ten planned ones and name the others in the log.
+- **What does not change:** no run gets another id, and no finished run is repeated.
+- **Assumed:** the entry "Added seeds" of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_experiments_runner.py`, `tests/test_reporting_run_groups.py`
+
+## 2026-12-30: Equal seeds are a finding, too few seeds are not
+
+- **Decision:** a paired test says "cannot decide" only when its number of pairs and the number of tests could not have given a significant result, whatever the runs showed. Pairs with the same value on both sides are counted before they are taken out. With enough seeds, mostly equal pairs give "no significant difference", and the table, the CSV and the log have the number of equal pairs.
+- **Changes an earlier rule:** in the first version of the same day, equal pairs lowered the number that counts, so ten finished seeds could end at "cannot decide".
+- **Why:** in a trial of Experiment 3, the lowest participation was the same on both sides under most seeds. That is something the runs show: the mechanism did not raise it. "Cannot decide" hid that behind the words for a trial that is too small.
+- **For the verdict:** the mechanism then does not outperform, and `decidable` stays true. Accuracy that is the same is not lower, so it does not stand in the way.
+- **What does not change:** no p value, no corrected p and no "higher" or "lower". The missing values of a time to tau can still lead to "cannot decide".
+- **Not claimed:** that the two sides are equal. The mean difference and its interval stand beside the result.
+- **Assumed:** the entry "Many equal pairs" of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_stats_wilcoxon.py`, `tests/test_stats_compare.py`, `tests/test_reporting_exp1.py`
+
+## 2026-12-30: Experiment 3 ends with its tables and figures (M6, issues #99, #102 and #103)
+
+- **Decision:** `ambagai exp exp3` ends with four tables (T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers) and five figures (F-1, F-2, F-3, F-5, F-6). `ambagai results report --experiment exp3` makes them again from the runs.
+- **Before anything is paired:** the two runs of a pair are compared by what they wrote: K and every other setting outside the selection, who was online, all station times, and the first model. A difference stops the report and is named.
+- **Time to tau:** left open with the reason until Experiment 1 is complete. A tau from runs with other settings is not used.
+- **Not in the plan:** the table with the verdict only, the two tables with every measure of both approaches, a folder for each trial, and "cannot decide" as a verdict of its own. With two seeds no test can succeed, and a plain "no" would look like a finding.
+- **Passed on the small version:** 64 runs with seeds 0 and 1 on Flower, none failed and no station was skipped. RBCS-F with K = 10 and a floor of 0.10 in all 8 scenarios beside Experiment 1's 16 runs, F3AST with K = 5 and 0.05, and E3CS with K = 15 and 0.15, each in S0, S2, S4@0.1 and S4@0.7 beside a baseline with the same K. A separate script worked out all 64 rows of the three T-exp3 again from the run folders and got the same numbers.
+- **What it does not show:** which method is better. Its numbers are marked as a trial, are kept outside the repository and choose nothing.
+- **Still to do:** the full set on Yash's laptop, after Experiments 1 and 2 (list in `docs/plan/13-milestones-and-checkpoints.md`).
+- **Assumed:** the four entries on Experiment 3 of 2026-12-30 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_reporting_exp3.py`, `tests/test_reporting_run_pairs.py`, `tests/test_experiments_exp3.py`
+
+## 2026-12-31: No result without a completeness check (M6, issues #81 and #82)
+
+- **Decision:** `ambagai results check <experiment>` says whether every planned run is there, whole, on today's data, with every station, and fit to be compared. `ambagai results collect <experiment>` gathers the runs into `results/<experiment>/runs.parquet`, one row per run. `ambagai results report` makes the check first.
+- **One list of runs:** the check takes the runs from the plan of `ambagai exp` and judges a folder with the same function, so the two cannot disagree about what is finished. It follows Experiment 2 past the edge of its grid and counts the baseline runs of Experiment 1 in Experiment 3.
+- **What stops a report:** damaged runs, and paired runs that did not have the same online times, station times, first model or station tiers. A run whose summary lacks a measure that the tables need counts as damaged, so `ambagai exp` does it again and no report stops halfway. With missing, incomplete or outdated runs a report stays a trial, as before, and now also says that the check did not pass.
+- **What stops an experiment:** the same comparison of paired runs, before tau or the choice of Experiment 2 is written.
+- **Small versions:** a set with other settings than the experiment's own passes as a small version only. The screen, the log and the table say so.
+- **Why:** Ch3 3.5.5 has the results "examined for completeness and consistency before statistical analysis". Until now a report noticed missing runs, but it read only three files of each run, and only Experiment 3 compared what its pairs had met.
+- **What does not change:** no run gets another id or another result, and a report on complete runs has the same tables to the byte.
+- **Tried on:** the small versions with seeds 0 and 1, on Flower: Experiment 1 (16 runs), Experiment 2 (78 runs and the 10 that follow past the edge) and Experiment 3 with RBCS-F, K = 10 and a floor of 0.10 (32 runs, 16 of them from Experiment 1). All three **pass as a small version**, each in less than 15 seconds. The means in T-exp2 come out the same from the run table. In a copy with one run taken away, one cut off, one without a station, one from other data and one with another speed, each was named with its kind of fault.
+- **Quicker tests:** tests about what comes after the runs do their small runs in the test's own process (`play` in `tests/small_plans.py`), because on Windows starting a process takes longer than such a run and the whole suite has a time limit there. Runs in processes of their own keep their tests in `tests/test_experiments_runner.py`, and Experiments 2 and 3 have one small plan each that starts them.
+- **Assumed:** the four entries of 2026-12-31 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_completeness.py`, `tests/test_run_table.py`
+
+## 2026-12-31: Experiment 3 tests two measures, not all five (M6)
+
+- **Date:** 2026-12-31, before any full run of Experiment 3
+- **Decision:** in Experiment 3, only the minimum participation rate and the overall balanced accuracy get a p value. Low-tier balanced accuracy, time to tau and mean round duration are reported with their mean difference and its 95% interval. This was the default since 2026-12-30 and is now settled.
+- **Why not all five:** eight scenarios with five measures are 40 tests, and Holm multiplies the smallest p by the number of tests.
+
+  ```
+  smallest p of ten seeds = 2 / 2^10 = 2 / 1024 = 0.00195
+  40 x 0.00195 = 0.078
+  24 x 0.00195 = 0.047
+  16 x 0.00195 = 0.031
+  ```
+
+  Ten seeds that all point the same way are 1 of 1,024 patterns, in either of two directions. That is the clearest result there can be. With 40 tests even that one ends at 0.078, above 0.05, so nothing could be significant. With the two measures it ends at 0.031.
+- **Why these two:** Ch3 3.5 names them for the outperform rule, so they decide whether the mechanism outperforms the baseline. RQ5 also asks about station-level balanced accuracy and the cost in time to the threshold and round duration. The other three measures answer that part, with their differences and intervals.
+- **Trial runs:** two-seed trials of Experiment 3 were there before this choice. The reason does not rest on them: it is the count of tests and the rule in Ch3 3.5.
+- **Why not a separate correction for each measure:** Ch3 3.5.5 corrects "within each experiment".
+- **Why not three, with low-tier balanced accuracy:** it was the other option. 24 tests end at 0.047, so there is almost no room: 12 of them need all ten seeds on one side before a test with one small exception can count. With 16 tests it is 4.
+- **What does not change:** no training, no model, no choice of a configuration and no run id. The list is used after the runs (`stats.tested`). The text of the thesis stays as it is.
+- **Decided by:** Yash (Dec 31: "Approved", with the wish to have the reason in `docs/`)
+- **Written down in:** `docs/plan/10-evaluation-metrics-statistics.md`, "How many tests ten seeds can carry"; Q9 in `docs/plan/15-assumptions-and-open-questions.md`; `docs/thesis-additions/paired-tests.md`
+- **Supporting runs:** none needed; `tests/test_stats_compare.py` has the families of 16 and 40 tests

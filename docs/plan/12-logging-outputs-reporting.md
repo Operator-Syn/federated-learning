@@ -23,6 +23,7 @@ runs/<experiment>/<condition_id>/seed_<k>/
   log.txt                  # the event log to read, from the first step to the end or what stopped the run ("Event log" below)
   events.jsonl             # the same events to analyse, with the numbers behind each
   earlier_tries/<n>/       # only after a stopped run was started again: the two logs of each stopped try
+  saved_points/            # only while the run is unfinished: the points from which it goes on (chapter 09)
 ```
 
 ### When each file is written
@@ -67,13 +68,15 @@ noise. The code is `logging/run_folder.py`.
 the features, which are hashed, so a run has the same id before and after its model is built. The size
 itself is `B` in `timing.json` and `timing.model_size` in `config.resolved.yaml`. `engine.workers` changes
 the speed of a run and none of its results, so a condition has one id on every computer. `log.level` decides how
-much the log holds and nothing else. The keys that only say which runs there are (`exp.seeds`, `exp.tuning_grid`,
-`exp.pilot_rule`) count with fixed values, so a longer list adds runs and repeats none (chapter 15).
+much the log holds and nothing else, and `log.save_every` how many rounds a stopped run does again. The keys that only say which runs there are (`exp.seeds`, `exp.tuning_grid`,
+`exp.pilot_rule`) count with fixed values, so a longer list adds runs and repeats none (chapter 15). The same holds for the grid of
+Experiment 2 and the rule that chooses from it (`exp2.K_grid`, `exp2.rho_grid`, `exp2.feasible_if`,
+`exp2.participation_target_fallback`); `exp2.mechanisms` and `exp2.max_extensions` are left out.
 
 **A folder named `seed_<k>` is a complete run.** A run works in `unfinished_seed_<k>` beside it and gets
 the final name in one step, after every expected file is there and on the disk. A run that was stopped
-leaves only the `unfinished_` folder, and starting it again begins from an empty one, but keeps the logs of
-the stopped tries in `earlier_tries/`. The folder and its log are opened before the data is read, so a run that
+leaves only the `unfinished_` folder. Starting it again clears that folder, but keeps the logs of the stopped tries in
+`earlier_tries/` and goes on from the newest point in `saved_points/`. A finished run has no saved points. The folder and its log are opened before the data is read, so a run that
 cannot even start leaves a log that says why. A finished folder is
 never overwritten, whatever the settings, and two processes cannot work in the same one: the running one
 holds `unfinished_seed_<k>.lock` beside it. A killed run can leave that file behind; it blocks nobody. All of
@@ -87,7 +90,8 @@ name, the system, the processor type and the number of cores. `arithmetic` says 
 result on that computer: the processor's name, the instructions and threads that PyTorch and NumPy use, and the
 environment variables that change them. Two computers can end with slightly different models for the same config,
 seed and data, because their processors add numbers up in another order; compare this part first. `commit` and `dirty` are null when the code
-is not in a git checkout. `data_manifests` has the SHA-256 of the workbook list, of the clients manifest
+is not in a git checkout. `continued` has one entry for every time the run was stopped and went on: `after_round`, the last round it did not have
+to do again, `saved_by_try` and `saved_at`. It is empty for a run without a break. `data_manifests` has the SHA-256 of the workbook list, of the clients manifest
 and of the manifest with the hash of every client file.
 
 `summary.json` has `condition_id`, `config_hash`, `seed`, `T`, `D`, `n_stations_d_gt_D` and
@@ -129,8 +133,8 @@ output, so each use gets a folder of its own and none is overwritten:
 | `data build`, `data correct`, `data accept` | `data/processed/logs/<command>_<time in UTC>/` |
 | `data report` | `results/tables/logs/<command>_<time in UTC>/` |
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
-| `validate check2` | `results/validation/logs/<command>_<time in UTC>/` |
-| `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
+| `validate check1`, `validate check2`, `validate check3`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of checks 1 and 3 has its own log beside its result in `runs/validation_check1/` and `runs/validation_check3/` too |
+| `results check`, `results collect`, `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -203,7 +207,8 @@ face the same conditions must show the same fingerprints here:
 
 Warnings: `rounds_with_nobody_online`, `stations_never_online`, `stations_without_training_rows`. The pooled
 reference of validation check 1 logs `pooled_training_started`, `pooled_epoch_finished` for every epoch and
-`pooled_training_finished`.
+`pooled_training_finished`. Every epoch has the loss, and the balanced accuracy on the training and on the validation
+records.
 
 **What the log says from round 1 on.**
 
@@ -219,6 +224,10 @@ reference of validation check 1 logs `pooled_training_started`, `pooled_epoch_fi
 | `run_measured` | the measures of `summary.json`: which stations took part least, are below the target and have the lowest scores, the quartiles of the round durations, and why a field is empty |
 | `nobody_ever_took_part` | a warning that no update was averaged in any round, so the final model is the first one |
 | `flower_message` | an error that Flower reported by itself |
+| `point_saved` | after which round a point was saved and why; its size and the seconds it took are in `clock` |
+| `run_continued` | after which round the run goes on, and which try saved the point |
+| `point_refused` | a warning that a saved point was not used, and why: it is damaged, or it comes from other settings, another seed, other data, other code, other package versions or another processor |
+| `point_not_saved` | a warning that the disk took no point; the run goes on |
 
 A round's line in `log.txt` names the stations by position, for example `round 6: averaged 5, 6, 14; offline 12,
 19; validation balanced accuracy 0.412`. `round_finished` also lists everyone who was online in that round, also
@@ -226,18 +235,30 @@ those who were not selected. Right after the settings are written, `arithmetic_n
 `provenance.json` in its `clock`, because it differs between computers.
 
 The tables are written when a run ends. Until then `round_finished` is the only record of its rounds, so a run
-that was stopped can still be read up to its last round.
+that was stopped can still be read up to its last round. In a run that was stopped and went on, the events of the
+rounds before are in `earlier_tries/<n>/events.jsonl`. After a power cut the same round can be in two of the logs, because
+the rounds after the last saved point were done again, with the same result. The tables hold every round once.
 
 **What a validation check says.** `validation_started` has the limits it judges by, and `validation_finished`
-every rule with its limit, what was found and the verdict. In between, check 2 logs `availability_checked` for
-every scenario, with the result under the original rule and the spread of the number of stations online beside
-it, and `wrong_generator_checked` for every generator that is wrong on purpose. A failed check is a `WARNING`, its report is written all the same, and the
-command ends with exit status 4.
+every rule with its limit, what was found and the verdict. In between, check 1 logs `exact_case_checked`,
+`pooled_trainings_found`, `pooled_training_ended` for every pooled training, the events of an experiment for the
+federated runs, `trainings_compared` with both gaps, the scores of every seed and how long each side trained, and
+`overfitting_looked_for` with the pooled model's scores in training and in validation after every pass. Check 2 logs
+`availability_checked` for every scenario, with the result under the original rule and the spread of the number
+of stations online beside it, and `wrong_generator_checked` for every
+generator that is wrong on purpose. Check 3 logs the events of an experiment for its runs, `floor_audited` for every
+seed, with the rounds and stations of every broken rule, the rounds with more than K behind and the floor's share of the
+places, and `wrong_floor_checked` for every mistake that is put in on purpose. Check 4 logs `mechanism_checked` for each
+of the three mechanisms, with every rule, the settings and expected numbers of each case and a code of all its
+selections, and `wrong_mechanism_checked` for every planted mistake, with the rules that noticed it. A failed check is a
+`WARNING`, its report is written all the same, and the
+command ends with exit status 4. Exit status 5 means that a training is missing: the same command keeps the finished
+ones and goes on.
 
-**What stops a command.** The last event is `stopped` when an error, Ctrl+C or the computer's own stop signal (a
-shutdown, a job scheduler, `kill`) ended the command, with the reason. The exit status is then 130 for Ctrl+C and
-143 for the stop signal, and a stopped run keeps its `unfinished_` folder. Only a program that is killed outright or
-a power cut leaves a log without a last word.
+**What stops a command.** The last event is `stopped` when an error, Ctrl+C, the computer's own stop signal (a
+shutdown, a job scheduler, `kill`) or a closed terminal ended the command, with the reason. The exit status is then 130
+for Ctrl+C, 143 for the stop signal and 129 for a closed terminal, and a stopped run keeps its `unfinished_` folder. Only a
+program that is killed outright, a power cut, or a closed window on Windows leaves a log without a last word.
 
 **Following one station.** Stations are positions 0 to 46, in the order of `tiers.json` in the run folder, which
 has their ids and tiers. This prints what happened to one of them in every round. Change the first two lines:
@@ -286,7 +307,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `checked_in` | list[int] | V(t) as the mechanism saw it, so empty for availability-blind selectors |
 | `available_all` | list[int] | V(t), for every selector |
 | `selected` | list[int] | S(t) |
-| `floor_set_size` | int | size of F(t) |
+| `floor_set_size` | int | size of F(t). Above K some stations of F(t) have to wait, and the event `floor_over_full` says how many |
 | `floor_picks` | list[int] | stations taken through the floor |
 | `returned` | list[int] | selected stations that answered with a model |
 | `rejected` | list[int] | returned stations whose model holds NaN or infinite values; left out of the average. Empty in a normal round |
@@ -300,6 +321,7 @@ The participation rate (Eq 3.17) is computed from `aggregated`.
 | `val_recall_below`, `val_recall_usual`, `val_recall_surge` | float | per-class recall |
 | `val_loss`, `val_loss_weighted` | float | pooled validation loss, unweighted and class-weighted |
 | `h_r` | float | F3AST selection variance (null for others) |
+| `floor_deficit` | float | how many selections the station furthest behind the floor is short of rho x t before the round, over all 47 stations, online or not; 0 when none is behind, null without a floor |
 | `weight_sum` | float | sum of aggregation weights used; 1 for FedAvg, 0 when nothing was averaged |
 | `model_change` | float | distance between the global model before and after the round (below) |
 
@@ -351,9 +373,11 @@ not.
 |---|---|---|
 | `round`, `station` | int | t and one of the 47 stations |
 | `rate` | float | r(s, t) as used in round t (F3AST) |
-| `queue` | float | virtual queue (RBCS-F) |
-| `probability` | float | selection probability (E3CS) |
-| `score` | float | selection score of the stations that were scored |
+| `queue` | float | length of the virtual queue that round t was selected with (RBCS-F) |
+| `probability` | float | selection probability in round t; 1 for a floor pick (E3CS) |
+| `score` | float | selection score of the stations that were scored; for E3CS the natural logarithm of its weight, 0 at the start |
+| `time_expected` | float | exchange time the mechanism expects of the station, in the paper's seconds: 4.6 is the median station (RBCS-F) |
+| `time_lowest` | float | lowest exchange time it still thinks possible, in the same seconds, the value its choice uses (RBCS-F) |
 | `weight_sum` | float | the round's `weight_sum` again, beside the state that produced it |
 
 A column the mechanism does not have is null. The baseline fills only `weight_sum`.
@@ -364,9 +388,66 @@ A column the mechanism does not have is null. The baseline fills only `weight_su
 `summary.json`, T rows in `rounds.parquet`, and matching config hashes, and that paired runs share
 availability and timing hashes. Analysis refuses to run until this passes.
 
+```mermaid
+flowchart TD
+    plan["The plan: every condition with every seed,<br/>with the same --config and --set as the runs"] --> look{"Is each run folder there,<br/>whole, on today's data,<br/>with every station?"}
+    look -- "all finished" --> more{"Do more runs follow?<br/>(Experiment 2, past the edge)"}
+    more -- "yes" --> look
+    more -- "no" --> pairs{"Same online times, station times,<br/>first model and station tiers<br/>where runs are compared?"}
+    look -- "some are not" --> named["Each one is named<br/>with what to do"]
+    named --> pairs
+    pairs --> extra["What else is in the folder"]
+    extra --> verdict{"Anything wrong?"}
+    verdict -- "no, own settings" --> full["Passed: the full set.<br/>The report writes results"]
+    verdict -- "no, other settings" --> small["Passed as a small version only.<br/>The report is a trial"]
+    verdict -- "runs missing, incomplete<br/>or outdated" --> trial["Not passed.<br/>The report is a trial and says why"]
+    verdict -- "runs damaged<br/>or not comparable" --> stop["Not passed.<br/>The report stops"]
+```
+
+How it works (`experiments/completeness.py`, with the pairs in `experiments/pairing.py`):
+
+- **One list of runs.** The runs come from the plan that `ambagai exp` follows, and each folder is judged by the function that
+  decides there whether a run is done again. The check, the plan and the reports can therefore not disagree about what is
+  finished. All files of a run are read and compared with each other, not only the two named above.
+- **States.** *missing* (also when it was stopped half way), *damaged* (also when its summary has no value for a measure that the
+  experiment's tables or choice need, as in a run from an older version), *incomplete* (it went on without a station that failed
+  twice) and *outdated* (it read another build of the prepared data).
+- **Pairs.** Under one seed, runs that differ only in the selection and in K must have had the same stations online in every
+  round. Runs that may also differ in the availability scenario must have the same station times, deadline and first model. That
+  covers every comparison: the scenarios of Experiment 1 with S0, the configurations of Experiment 2, and both approaches in
+  Experiment 3. The tiers come from the stations' records, so they must be the same under every seed too, unless `tiers.assignment`
+  is `random`. `ambagai exp` makes the same comparison before it concludes anything, tau and the choice of Experiment 2 among it.
+- **Runs of another experiment.** Experiment 3 counts the baseline runs of Experiment 1 as its plan does, and they are checked in the same way.
+- **Extra runs.** Finished runs with other settings or seeds are named and change nothing. A folder that would stop every report, such as
+  a run that was copied into the place of another seed, keeps the check from passing.
+- **A small version** is a set with other settings than the experiment's own. It can pass, and the screen, the log
+  (`full_set: false`) and the table of `results collect` say that it is not the full set.
+- **Without the prepared data** on the computer, for example where only the run folders were sent, the runs are compared with each other:
+  all have to have read the same build. The screen says so.
+- The exit status is 0 when it passed, also as a small version, and 4 when it did not.
+
+**What "refuses" means.** `ambagai results report` makes the check first. Damaged runs and pairs that met different conditions stop it. With
+anything else that is open it writes a trial, as before, with the reason in every file, and no comparison is tested while a run is
+missing. So no result exists without a check that passed, and a look at the runs so far stays possible. Two more cases stop a report
+before it writes its first file: some of its runs read another build of the prepared data than the others, or the stations' tiers were
+drawn anew for each seed, so that a figure has no one colour for a station.
+
 ## Aggregation and reporting
 
-- `ambagai results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run).
+- `ambagai results collect <experiment>` builds `results/<experiment>/runs.parquet` (one row per run). It takes the runs from the
+  completeness check and names those it lacks, on the screen, in the log and in `runs.meta.json` beside it. While runs are
+  missing, or with other settings than the experiment's own, the table goes to `results/<experiment>/trial/` (Experiment 3: into the folder of
+  the setup). Git ignores it, because the same command makes it again from the run folders. The reports don't read it. Its columns:
+
+  | Columns | Meaning |
+  |---|---|
+  | `is_trial` | whether these numbers are no results |
+  | `experiment`, `condition`, `state` | in whose folder the run is, its short name, and the state from the check; a damaged run has no row |
+  | `selection.mechanism`, `fl.K`, `selection.floor.rho`, `availability.scenario`, `engine.name` and every setting that the experiment varies | the run's settings under their config keys; the floor is 0 for the baseline, which has none |
+  | every field of `summary.json` | a value per tier has a column for each, such as `tier_mean_ba.low`; `u` and the other values per station are lists by position; `station_ba_flags` is JSON text; the validation curve stays in the run folder |
+  | `tau`, `time_to_tau`, `reached_tau` | worked out with `results/tau.json` where the experiment has the baseline; empty until Experiment 1 is complete |
+  | `availability_code`, `timing_code`, `first_model_hash`, `data_hash` | equal in two rows when the runs met the same conditions |
+  | `git_commit`, `git_dirty` | the code of the run |
 - `ambagai results report --experiment <experiment>` writes tables as CSV and Markdown
   (`results/<experiment>/tables/`) and figures as PNG and PDF (`results/<experiment>/figures/`), using
   `reporting/style.mplstyle` (serif font, 300 dpi, colour-blind safe palette). The colour and the marker of each tier
@@ -377,8 +458,12 @@ availability and timing hashes. Analysis refuses to run until this passes.
   (`runs_grouped`), and runs on another build of the prepared data stop it.
 - The numbers are results only when the settings are fixed and the experiment's own, every planned run is there, and
   no run went on without a station. Until then everything goes into `results/<experiment>/trial/`, which git ignores.
+- An experiment whose later runs depend on the earlier ones, as Experiment 2 past the edge of its grid, says in its report
+  which conditions follow (`Report.further`). The report looks for those runs as well, and it is a trial until they are there.
 - Runs from more than one kind of processor, set of package versions or version of the code may stand in one table,
   but the table and the log (`runs_from_different_sources`) warn of it, because the last digits can differ.
+- A table that a new report does not have, such as T-exp2-best without a winner, is removed when an earlier report left it, and
+  the log says so (`table_removed`). Nothing in a folder then contradicts the newest tables.
 - The same runs give the same bytes: figures hold no time and no version, and their fonts come with matplotlib.
 - Number formatting: BA and rates to 3 decimals in tables, p values to 3 decimals with "< 0.001".
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
@@ -397,20 +482,40 @@ availability and timing hashes. Analysis refuses to run until this passes.
   it. A table or figure calls `require_fields(runs, names)` first, which stops and names the runs that lack a value.
 
 - A trial, which is an experiment run with `--set` for a setting of the study, has its files in
-  `results/<experiment>/trial/`, so it never replaces a result. A list of seeds that holds every planned one and more is
-  no trial. `ambagai exp` and `ambagai results report` decide with the same function.
+  `results/<experiment>/trial/`, so it never replaces a result. Another list of seeds than the experiment's own is a
+  trial too, also a longer one. `ambagai exp` and `ambagai results report` decide with the same function.
+
+### What the log of a report says about significance
+
+Everything that a table says about significance can be worked out again from the report's log.
+
+| Event | Says |
+|---|---|
+| `pairs_compared` | one comparison: the value of every seed on both sides, the differences, the seeds left out, the number of equal pairs, the rank sums, the mean difference with its interval, p, corrected p, the family and the outcome, which is `cannot decide` when so few pairs and so many tests could not have been significant. A warning when a pair was left out |
+| `family_corrected` | how many tests were corrected together, how many are significant, and the smallest corrected p that was possible. A warning when that is above `stats.alpha`, because then no test could succeed |
+| `outperform_judged` | both halves of the rule for RQ5 in one scenario, and whether the seeds could decide it |
+| `scenarios_not_compared` | a warning that Experiment 1 was not compared with S0, and which runs are missing |
+| `pairs_checked` | Experiment 3: how many pairs met the same conditions, with their seeds; a warning when a scenario has no pair |
+| `approaches_not_compared` | a warning that Experiment 3 has no paired comparison yet, and what it waits for |
+| `tau_times` | tau, the first round in which each run reached it, and the runs that never did |
+| `tau_not_used` | a warning that the time to tau stays open, and why |
+| `runs_expected`, `runs_not_usable`, `paired_runs_compared`, `extra_runs`, `completeness_checked` | the completeness check, which `results check` and `results collect` log in the same way: the planned runs; those that do not count, by state and with the reason; what paired runs should share and do not; what else is in the folder; the verdict with what to do |
+| `run_table_written`, `run_table_left_out` | `results collect`: how many of the planned runs are in the table |
+| `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
 ### What the log of an experiment holds
 
 | Event | Says |
 |---|---|
 | `plan_made` | the conditions with their settings, the seeds, the engine and how many runs that makes |
+| `adapted_setup` | Experiment 3 only: the mechanism, K and floor that the baseline is compared with, and which of them were given by hand; a warning when K of 47 stations cannot keep that floor |
 | `runs_at_once` | how many runs go side by side, with the cores and the free memory behind the number |
 | `runs_found` | how many of the runs are finished, missing, damaged or skipped a station, before each try |
 | `run_set_aside` | a run that is done again: the damaged file, or how many trainings were skipped, and where the old folder is |
 | `same_validation_rows` | that the data for both input windows has the same validation rows, and how many |
 | `run_finished`, `run_failed` | each run with its validation score, or its error in one line; the traceback is in the run's own log |
 | `runs_left` | the runs that failed twice, when the experiment cannot be concluded |
+| `paired_runs_compared` | that runs which are compared met the same conditions; a difference is a warning and stops the experiment before it concludes |
 | `runs_come_from` | the code versions and computers behind the runs, with a warning when there is more than one |
 | `setting_scored` | every combination of the tuning grid: rank, mean, spread, the score of each seed, size |
 | `setting_chosen` | the rule, the first combination, how far it is ahead, and the best of each model |
@@ -418,6 +523,12 @@ availability and timing hashes. Analysis refuses to run until this passes.
 | `rise_measured` | both means of the pilot's rule for each T, the rise, and that of every seed |
 | `tau_written` | tau with the ten scores it comes from |
 | `tau_skipped` | that a trial gives no tau, and what made it a trial |
+| `pilot_measured` | Experiment 2: the numbers of each mechanism's pilot, and how many configurations follow |
+| `floor_broken` | Experiment 2, `ERROR`: a configuration whose floor broke its own rule, which stops everything |
+| `grid_extended` | Experiment 2: the best configuration so far lies on the edge, and the settings that are added |
+| `configuration_ranked` | Experiment 2: every configuration with its rank, whether it is feasible, and its score and lowest participation in every seed |
+| `configuration_chosen`, `nothing_chosen` | Experiment 2: the rule, the target, the winner, how far it is ahead, what only the order of a tie decided, and the best of each mechanism |
+| `choice_written` | that `exp2_choice.json` was written, and whether it is only a trial |
 | `settings_frozen` | what was written to `configs/base.yaml` |
 | `experiment_concluded` | the result in a few lines and the files written |
 

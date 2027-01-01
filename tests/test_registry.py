@@ -82,13 +82,11 @@ def test_every_training_option_has_an_implementation(registry: reg.Registry) -> 
 
 
 def test_resolve_lazy_and_clear_when_not_implemented() -> None:
-    reg.MODELS.register("tmp_model", "json:JSONDecoder")
-    try:
-        assert reg.MODELS["tmp_model"].resolve().__name__ == "JSONDecoder"
-    finally:
-        reg.MODELS.unregister("tmp_model")
-    with pytest.raises(NotImplementedError, match="not available yet"):
-        reg.MECHANISMS["f3ast"].resolve()
+    """An option's code is looked up only when it is used, and missing code is named."""
+    assert reg.Entry("tmp_model", "json:JSONDecoder").resolve().__name__ == "JSONDecoder"
+    for target in ("ambagai.selection.no_such_module:Thing", "json:NoSuchThing"):
+        with pytest.raises(NotImplementedError, match="'later'.*not available yet"):
+            reg.Entry("later", target).resolve()
 
 
 def test_default_engine_is_flower_in_schema_and_base_yaml() -> None:

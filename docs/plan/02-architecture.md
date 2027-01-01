@@ -106,7 +106,7 @@ setup(config, seed):
     speed, bw    = timing.draw(config.timing, streams.timing)
     d[s]         = timing.round_time(n[s], E, speed[s], bw[s], B)      # Eq 3.15
     D            = timing.deadline(d, config.timing)                   # Eq 3.16
-    selector     = selection.build(config.selection, n, K, T)          # floor wrapper around mechanism
+    selector     = selection.build(config.selection, n, K, T, median d) # floor wrapper around mechanism
     c[s] = 0                                                           # selection counts
 
 for t in 1..T:
@@ -125,7 +125,7 @@ for t in 1..T:
                (if aggregated is empty: w_{t+1} = w_t)
     duration = timing.round_duration(S, returned, d, D)
     c[s] += 1 for s in S
-    selector.observe(t, S, returned)            # e.g. F3AST rate update, Eq 3.10; a rejected station did answer
+    selector.observe(t, S, returned, d of returned)    # e.g. F3AST rate update, Eq 3.10; a rejected station did answer
     val = metrics.evaluate(w_{t+1}, val_pooled)  # every round, for curves and time to threshold
     log.round(t, V, S, returned, rejected, duration, val, selector.state_for_log())
 
@@ -155,8 +155,10 @@ class Selector(Protocol):
     def reset(self, ctx: "RunContext") -> None: ...
     def select(self, t: int, candidates: list[int], checked_in: list[int], k: int, counts: np.ndarray, rng) -> list[int]: ...
     def aggregate(self, w_global, updates: dict[int, "Params"], selected, returned) -> "Params": ...
-    def observe(self, t: int, selected: list[int], returned: list[int]) -> None: ...
+    def observe(self, t: int, selected: list[int], returned: list[int], times: dict[int, float]) -> None: ...
     def state_for_log(self) -> dict: ...                                      # rates, queues, probabilities
+    def state_to_save(self) -> dict[str, np.ndarray]: ...                     # all it has learned, for a saved point
+    def restore(self, state: dict[str, np.ndarray]) -> None: ...              # go on from there
 
 class FloorWrapper(Selector):            # composes any Selector, Eq 3.12
     def __init__(self, inner: Selector, rho: float): ...

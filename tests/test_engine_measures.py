@@ -132,16 +132,30 @@ class Rounds:
     """Two rounds with three slots each, of which the floor filled one and none."""
 
     def column(self, name: str) -> list[list[int]]:
-        """One of the two columns the floor audit reads."""
-        return {"floor_picks": [[2], []], "selected": [[0, 1, 2], [0, 1, 3]]}[name]
+        """One of the three columns the floor audit reads."""
+        return {
+            "available_all": [[0, 1, 2, 3], [0, 1, 2, 3]],
+            "floor_picks": [[2], []],
+            "selected": [[0, 1, 2], [0, 1, 3]],
+        }[name]
 
 
 def test_the_floor_is_audited_only_when_there_is_one() -> None:
-    """With rho 0.5, stations 2 and 3 are below; 1 of 6 slots went to the floor."""
+    """With rho 0.5, stations 2 and 3 are below; 1 of 6 slots went to the floor.
+
+    In round 1 all four stations are behind. With three places one of them has to wait. With four
+    places station 3 was left out, which breaks the rule in one round.
+    """
     rates = np.array([1.0, 0.5, 0.4, 0.0])
-    assert floor_fields(Rounds(), rates, 0.0) == {}  # type: ignore[arg-type]
-    fields = floor_fields(Rounds(), rates, 0.5)  # type: ignore[arg-type]
-    assert fields == {"n_below_rho": 2, "floor_slot_share": pytest.approx(1 / 6)}
+    assert floor_fields(Rounds(), rates, 0.0, 3) == {}  # type: ignore[arg-type]
+    fields = floor_fields(Rounds(), rates, 0.5, 3)  # type: ignore[arg-type]
+    assert fields == {
+        "n_below_rho": 2,
+        "floor_slot_share": pytest.approx(1 / 6),
+        "floor_violations": 0,
+    }
+    with_room = floor_fields(Rounds(), rates, 0.5, 4)  # type: ignore[arg-type]
+    assert with_room["floor_violations"] == 1
 
 
 def test_a_measure_that_was_forgotten_stops_the_run(

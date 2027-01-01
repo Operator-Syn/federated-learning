@@ -14,10 +14,14 @@ from collections.abc import Callable, Generator, Sequence
 from dataclasses import replace
 from pathlib import Path
 
+import pandas as pd
 import pytest
+import yaml
 
-from ambagai.config.loader import load_config
+from ambagai.config.loader import load_config, load_resolved_config
 from ambagai.config.schema import ResolvedConfig
+from ambagai.engine import round_steps
+from ambagai.engine.native import NativeEngine
 from ambagai.experiments import runner
 from ambagai.experiments.capacity import Computer
 from ambagai.experiments.planner import PlanError, experiment_folder
@@ -30,10 +34,12 @@ from tests.small_plans import (
     always_fail,
     copy_dataset,
     fail_first_time,
+    play,
     small_grid,
     small_job,
     small_overrides,
 )
+from tests.stopped_runs import signals_as_in_a_terminal, stop_at
 
 
 @pytest.fixture
@@ -100,7 +106,7 @@ def test_the_log_says_what_was_planned_and_why_the_choice_was_made(
 def test_only_the_missing_and_the_damaged_run_are_done_again(
     root: Path, overrides: list[str]
 ) -> None:
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     gone, damaged, *kept = finished_folders(root)
     before = [(folder / "summary.json").stat().st_mtime_ns for folder in kept]
     hashes = json.loads((damaged / "summary.json").read_text())["final_model_hash"]
@@ -116,15 +122,55 @@ def test_only_the_missing_and_the_damaged_run_are_done_again(
 def test_a_damaged_run_is_logged_with_its_file_and_done_again(
     root: Path, overrides: list[str]
 ) -> None:
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     settings, model, *_ = finished_folders(root)
     (settings / "config.resolved.yaml").write_text("fl: {K: 10,")
     (model / "final_model.pt").write_bytes(b"cut off")
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     events = last_log(root)
     reasons = [event["data"]["reason"] for event in events if event["event"] == "run_set_aside"]
     assert len(reasons) == 2 and names(events)["run_finished"] == 2
     assert reasons[0].startswith("config.resolved.yaml") and reasons[1].startswith("final_model.pt")
+
+
+def test_a_run_from_before_the_saved_points_still_counts(root: Path, overrides: list[str]) -> None:
+    """Such a run has no ``log.save_every``, no ``continued`` and no ``epochs_kept``. Someone who
+    updates the code in the middle of an experiment keeps all finished runs."""
+    play("tuning", root, overrides)
+    for folder in finished_folders(root):
+        settings = yaml.safe_load((folder / "config.resolved.yaml").read_text())
+        del settings["log"]["save_every"]
+        (folder / "config.resolved.yaml").write_text(yaml.safe_dump(settings))
+        record = json.loads((folder / "provenance.json").read_text())
+        del record["continued"]
+        (folder / "provenance.json").write_text(json.dumps(record))
+        failures = pd.read_parquet(folder / "training_failures.parquet")
+        failures.drop(columns="epochs_kept").to_parquet(folder / "training_failures.parquet")
+    before = finished_folders(root)
+    run_experiment("tuning", root, overrides, workers=2)
+    assert names(last_log(root))["run_finished"] == 0 and finished_folders(root) == before
+
+
+def test_a_run_stopped_in_the_middle_goes_on_and_counts_like_any_other(
+    root: Path, overrides: list[str]
+) -> None:
+    """The plan goes on from its saved point, and later finds nothing wrong with its folder."""
+    play("tuning", root, overrides)
+    chosen, *others = finished_folders(root)
+    summary = (chosen / "summary.json").read_bytes()
+    config, seed = load_resolved_config(chosen / "config.resolved.yaml"), int(chosen.name[-1])
+    shutil.rmtree(chosen)
+    with pytest.MonkeyPatch.context() as patch:
+        stop_at(patch, round_steps, "check_updates", 2)
+        with pytest.raises(KeyboardInterrupt):
+            NativeEngine(root).run(config, seed, chosen)
+    for _ in range(2):
+        play("tuning", root, overrides)
+    assert names(last_log(root))["run_finished"] == 0, "the second time every run counts as done"
+    assert finished_folders(root) == [chosen, *others]
+    assert (chosen / "summary.json").read_bytes() == summary
+    [went_on] = json.loads((chosen / "provenance.json").read_text())["continued"]
+    assert went_on["after_round"] == 1
 
 
 def test_a_failed_run_gets_one_more_try(
@@ -180,7 +226,7 @@ def test_a_second_plan_for_the_same_experiment_is_refused(root: Path, overrides:
 
 
 def test_runs_on_other_data_stop_the_plan_and_stay(root: Path, overrides: list[str]) -> None:
-    run_experiment("tuning", root, overrides, workers=2)
+    play("tuning", root, overrides)
     path = finished_folders(root)[0] / "provenance.json"
     record = json.loads(path.read_text())
     record["data_manifests"]["raw"] = "of other workbooks"
@@ -198,13 +244,26 @@ def test_only_a_changed_setting_makes_a_trial() -> None:
     assert reason == "fl.T is 5, and the experiment's own setting is 150"
 
 
-def test_more_seeds_than_planned_are_no_trial() -> None:
-    """All ten planned seeds and others count as the full set; without one of the ten it is none."""
-    assert why_trial("exp1", ["exp.seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"]) == []
-    assert why_trial("exp1", ["exp.seeds=[11, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]"]) == []
-    for seeds in ("[0, 1]", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"):
-        [reason] = why_trial("exp1", [f"exp.seeds={seeds}"])
-        assert reason.startswith(f"exp.seeds is {seeds}")
+TEN = "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+
+
+@pytest.mark.parametrize(
+    ("name", "own", "others"),
+    [
+        ("exp1", TEN, ("[0, 1]", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]", f"{TEN[:-1]}, 10]")),
+        # The tuning has three seeds of its own, so the ten of the experiments are too many there.
+        ("tuning", "[0, 1, 2]", ("[0, 1]", TEN, "[0, 1, 2, 3]")),
+    ],
+)
+def test_only_an_experiments_own_seeds_give_a_result(
+    name: str, own: str, others: tuple[str, ...]
+) -> None:
+    """Fewer, others and more: seeds that are added after a look can turn a p value."""
+    assert why_trial(name, [f"exp.seeds={own}"]) == []
+    assert why_trial(name, [f"exp.seeds={json.loads(own)[::-1]}"]) == [], "the order is no change"
+    for seeds in others:
+        [reason] = why_trial(name, [f"exp.seeds={seeds}"])
+        assert reason == f"exp.seeds is {seeds}, and the experiment's own setting is {own}"
 
 
 def test_a_trial_cannot_be_frozen(root: Path, overrides: list[str]) -> None:
@@ -214,7 +273,9 @@ def test_a_trial_cannot_be_frozen(root: Path, overrides: list[str]) -> None:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such signals")
-@pytest.mark.parametrize(("name", "status"), [("SIGINT", 130), ("SIGTERM", 143), ("SIGKILL", -9)])
+@pytest.mark.parametrize(
+    ("name", "status"), [("SIGINT", 130), ("SIGTERM", 143), ("SIGHUP", 129), ("SIGKILL", -9)]
+)
 def test_a_stopped_plan_goes_on_where_it_was(
     root: Path, small_dataset: Path, name: str, status: int
 ) -> None:
@@ -224,11 +285,8 @@ def test_a_stopped_plan_goes_on_where_it_was(
     )
     command = [sys.executable, "-m", "ambagai.cli", "exp", "tuning", "--workers", "1"]
     command += [part for text in changed for part in ("--set", text)]
-    # A shell that runs the tests in the background has them ignore Ctrl+C, and a new process
-    # would do the same.
-    before = signal.signal(signal.SIGINT, signal.default_int_handler)
-    plan = subprocess.Popen(command, cwd=root, stderr=subprocess.DEVNULL)
-    signal.signal(signal.SIGINT, before)
+    with signals_as_in_a_terminal():
+        plan = subprocess.Popen(command, cwd=root, stderr=subprocess.DEVNULL)
     end = time.monotonic() + 60
     while not finished_folders(root):
         assert plan.poll() is None and time.monotonic() < end

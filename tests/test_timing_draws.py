@@ -10,6 +10,7 @@ e^(-0.75 x 1.645) = 0.291 and e^(0.75 x 1.645) = 3.434 times the median, about 1
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +36,7 @@ def rng(seed: int = 0) -> np.random.Generator:
     return np.random.default_rng(seed)
 
 
-def write_trace(path: Path, rows: list[tuple[object, object]]) -> str:
+def write_trace(path: Path, rows: Sequence[tuple[object, object]]) -> str:
     """Write a made-up trace CSV and return its path as the config expects it."""
     lines = ["device,time_per_sample,bandwidth"]
     lines += [f"device{i},{u},{b}" for i, (u, b) in enumerate(rows)]
