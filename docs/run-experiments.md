@@ -660,12 +660,17 @@ All other messages are those of [step 5](#5-what-the-messages-mean).
 git switch -c sensitivity-results
 git ls-files --others --modified --exclude-standard results | grep '^results/sensitivity' | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of a sensitivity run" -- "$0"' FILE
 git push -u origin sensitivity-results
-git restore results/exp1 results/exp2 results/exp3
+git diff --quiet -I '"commit":' -- results/exp1 results/exp2 results/exp3 && git restore results/exp1 results/exp2 results/exp3
 sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run python -m zipfile -c ~/sensitivity_$v-runs.zip runs/sensitivity_$v; done'
 ```
 
-The `git restore` line is there because `ambagai results all` made the files of Experiments 1 to 3 again too. `git status` then shows their
-`.meta.json` files as changed. Only what they say about the commit is different, the numbers are the same, and the line puts them back.
+The line with `git restore` is there because `ambagai results all` made the files of Experiments 1 to 3 again too. `git status` then shows their
+`.meta.json` files as changed, also when only the commit in them is different. The line looks at that first. When nothing but the commit
+is different, it puts the files back. When anything else is, it changes nothing and prints nothing.
+
+So give `git status` after it. **If it still lists files of Experiments 1 to 3, more than the commit changed**, such as a number or a picture, for example because a run was repeated
+after its results were sent. Don't put those back. Commit them with the `git ls-files` line of step 4 under
+[All three experiments](#all-three-experiments-one-after-the-other), and then push again. Use a Linux terminal for these lines, which on Windows is the one of WSL.
 
 **To try them in small first**, with two seeds and values given by hand, which makes a trial and no result. One of them:
 
@@ -681,7 +686,8 @@ sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_
 
 **Every command after that needs the same four `--set` values**, for all seven: `results check`, `results collect`, `results report`, `results all` and
 `results verify`. Without them a command looks for the full set, and says that runs or the choice of Experiment 2 are missing. For T-sens the small versions of Experiments 1 and 3 have to be
-there as well, with the same values ([their lines](#all-three-experiments-one-after-the-other)):
+there as well, with the same values ([their lines](#all-three-experiments-one-after-the-other)). Without the small version of Experiment 2, T-sens is complete too,
+but `results all` ends with `not everything was made again: exp2` and `results verify` says that the check did not pass. Both are as expected then:
 
 ```bash
 sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run ambagai results check sensitivity_$v --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10 || exit 1; done'
