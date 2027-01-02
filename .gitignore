@@ -40,6 +40,10 @@ results/*/trial/
 results/*/runs.meta.json
 # Reports of `ambagai validate`: they hold one row per station and are rebuilt by one command
 results/validation/
+# `ambagai results archive`: the list of every archived run is for the repository, and the archives are
+# not, because a run's summary has one value per station
+!results/run-summaries/*.csv
+results/run-summaries/*.zip
 # Logs of the reports
 results/**/logs/
 *.npy
