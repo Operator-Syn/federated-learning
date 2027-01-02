@@ -4,11 +4,13 @@ Which runs count is not decided here: they are the ones that the ``.meta.json`` 
 ``results/`` name. For each experiment that made some of them there is one archive with three small
 files per run, and one committed list (:mod:`ambagai.trace.run_lists`)::
 
-    runs/exp1/<condition>/seed_0/summary.json           every measure of the run
+    runs/exp1/<condition>/seed_0/summary.json           its measures, except the time to threshold
     runs/exp1/<condition>/seed_0/config.resolved.yaml   its settings
     runs/exp1/<condition>/seed_0/provenance.json        its code, packages and data
 
-The raw data, the records of single rounds and the models are not among them. The same runs give
+A run that two experiments have is in the archive and the list of both. The time to threshold needs
+tau and the single rounds, which stay in the run folders with the models; the raw data is not among
+them either. The same runs give
 the same archive on one computer, because no time and no owner goes in.
 """
 
@@ -26,7 +28,7 @@ from ambagai.logging.provenance import PROVENANCE_FILE, code_version
 from ambagai.logging.summary import SUMMARY_FILE
 from ambagai.trace import events
 from ambagai.trace.outputs import NamedRun, Output, find_outputs
-from ambagai.trace.run_index import RunIndex, Traced, Whereabouts
+from ambagai.trace.run_index import RunIndex, Traced
 from ambagai.trace.run_lists import ListedRun, RunList, lists_folder, read_lists, write_list
 
 ARCHIVED = (SUMMARY_FILE, RESOLVED_FILENAME, PROVENANCE_FILE)
@@ -161,16 +163,25 @@ def _archive_one(experiment: str, folders: Sequence[Path], runs: Path, place: Pa
 
 # --------------------------------------------------------------------------- which ones are written
 def _by_experiment(traced: Sequence[Traced]) -> dict[str, list[Path]]:
-    """Group the run folders that are here by the experiment they lie in."""
+    """Group the run folders that are here by the experiment they lie in.
+
+    Args:
+        traced: every named run. One that two experiments have is in the group of both.
+
+    Returns:
+        Experiment to run folders.
+    """
     groups: dict[str, list[Path]] = {}
-    for one in traced:
-        if one.folder is not None:
-            groups.setdefault(one.folder.parents[1].name, []).append(one.folder)
+    for folder in (folder for one in traced for folder in one.folders):
+        groups.setdefault(folder.parents[1].name, []).append(folder)
     return {name: sorted(set(folders)) for name, folders in sorted(groups.items())}
 
 
 def _only_listed(lists: Sequence[RunList], traced: Sequence[Traced]) -> dict[str, int]:
-    """Count for each list the named runs that only the list has, because they were made elsewhere.
+    """Count for each list the named runs whose folder its experiment does not have here.
+
+    A folder of the same run in another experiment does not count, because the archive of this
+    experiment would be written without the run.
 
     Args:
         lists: the lists from before.
@@ -179,8 +190,14 @@ def _only_listed(lists: Sequence[RunList], traced: Sequence[Traced]) -> dict[str
     Returns:
         Experiment to number, for those with at least one.
     """
-    names = {one.run.name for one in traced if one.where is Whereabouts.listed}
-    counts = {one.experiment: sum(run.name in names for run in one.runs) for one in lists}
+    known = {one.run.name for one in traced if one.is_found}
+    here = {(folder.parents[1].name, one.run.name) for one in traced for folder in one.folders}
+    counts = {
+        one.experiment: sum(
+            run.name in known and (one.experiment, run.name) not in here for run in one.runs
+        )
+        for one in lists
+    }
     return {name: count for name, count in counts.items() if count}
 
 
