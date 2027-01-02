@@ -93,7 +93,7 @@ round 40. Two other stations are behind as well.
 
 In round 40 the three stations that are behind take 3 places, and the method chooses 10 - 3 = 7 stations by its own rule. If our
 station were offline in round 41, it would stay behind and get its place in the next round in which it is online. Its priority ends
-as soon as it has caught up. With a floor of 0 nobody is ever behind, and the method works exactly as published.
+as soon as it has caught up. With a floor of 0 nobody is ever behind, and the method works by its own rule alone.
 
 ## What is ours and what is published
 
@@ -105,7 +105,7 @@ Each of the three papers protects weak clients in its own way. Page numbers are 
 | F3AST (Ribero et al., 2023) | A participation rate that it learns for each client, the one that lowers the variance of the model | No client a minimum. The authors say that minimum sampling requirements on groups of clients could be added, and leave it at that | In the long run | Eq 5 and Theorem III.3, p. 5; possible requirements, p. 7 |
 | RBCS-F (T. Huang et al., 2021) | A queue for each client, which grows while the client waits | A minimum share of rounds, as a "soft" rule that allows short-term violation | On average over endless training. The authors say that a finite run can lose some fairness | Eq 2 and 6, p. 4; Theorem 4 and section 5.2.2, p. 8 |
 | E3CS (T. Huang et al., 2022) | A minimum chance of being selected, the fairness quota | A chance, and not a number of turns | In every round | Eq 10, p. 7 |
-| **Our floor** (section 3.4.5) | A minimum share of rounds, compared with the turns a station really had | A place in the next round in which the station is online, as long as no more than K stations are behind | In every round of a run with a fixed end | Eq 3.12 |
+| **Our floor** (section 3.4.5) | A minimum share of rounds, compared with the turns a station really had | A place in the next round in which the station is online, as long as no more than K stations are behind | In every such round, also in a short run | Eq 3.12 |
 
 A chance is not a turn. With 10 places the minimum chance of E3CS is 0.106 in our setup:
 
@@ -143,7 +143,7 @@ rounds.
 |---|---|---|
 | What waiting does | It adds to a score, which is weighed against the time of the round | It gives a place, whatever the station's speed |
 | A slow station that is behind | Can be passed over until its queue is long enough | Is selected when it is next online, if no more than K are behind |
-| The promise | For the average over endless training | For every round of the run |
+| The promise | For the average over endless training | For every round of the run in which no more than K are behind |
 | What it remembers | The queue never goes below 0, so turns beyond the minimum are forgotten | All turns since round 1 |
 | Where it works | Inside RBCS-F | In front of F3AST, RBCS-F and E3CS |
 
@@ -191,21 +191,49 @@ places. How much that is depends on K:
 **TRIAL, NOT A RESULT.** This is the small version of Experiment 2: scenario S2 with seeds 0 and 1 only. How to read it:
 
 - **K = 10:** in these two seeds RBCS-F needed no help. Over ten seeds it sometimes does. The simulation of the selection alone in
-  [mechanism_review.md](../mechanism_review.md#who-takes-part-and-how-long-a-round-lasts) has a lowest rate of 0.053 without a floor
+  [mechanism_review.md](../mechanism_review.md#who-takes-part-and-how-long-a-round-lasts) has a lowest share of 0.053 without a floor
   and 0.100 with one.
-- **K = 5:** the gap is large, but it is not a fair race. RBCS-F aims at 0.75 x 5 / 47 = 0.08 there and not at 0.10. It misses its own
-  0.08 as well.
+- **K = 5:** the same simulation with ten seeds has 0.013 without a floor and 0.093 with one. So the floor helps a lot and is still
+  missed now and then, by 0.4 stations per seed. It needs 4.7 of the 5 places, which leaves almost no room to catch up.
+- **Not a fair race at K = 5:** RBCS-F aims at 0.75 x 5 / 47 = 0.08 there and not at 0.10. It misses its own 0.08 as well.
 
-**What a strict panelist can still say.** RBCS-F has two settings of its own, the target rate and V. With V = 0 it no longer looks at
-time and simply selects the longest queues, which is close to what the floor does. So we expect that much of what the floor does for
-RBCS-F could be had by changing RBCS-F itself, probably at the price of slower rounds. Our experiments do not compare that, because
-each method keeps the settings that follow from its paper. The selection alone can be compared without training, after `ambagai data build`:
+**What a strict panelist can still say.** Two settings of RBCS-F decide how long a station can wait, its target rate and V. The paper itself says that a smaller
+V is fairer, and that rounds get shorter as V grows (p. 12). With other settings RBCS-F comes very close to the floor without our help:
+
+| Setting | K | Lowest share of any station | Seeds with a station below 0.10 | Length of a round, as a part of the deadline |
+|---|---|---|---|---|
+| V = 5, as we use it, no floor | 10 | 0.027 | 18 of 40 | 0.43 |
+| V = 5 with a floor of 0.10 | 10 | 0.100 | 0 of 40 | 0.48 |
+| V = 2, no floor | 10 | 0.080 | 2 of 40 | 0.47 |
+| V = 0 and target rate 0.10, no floor | 10 | 0.153 | 0 of 40 | 0.72 |
+| V = 5, as we use it, no floor | 5 | 0.007 | 40 of 40 | 0.33 |
+| V = 5 with a floor of 0.10 | 5 | 0.093 | 16 of 40 | 0.60 |
+| V = 2 and target rate 0.10, no floor | 5 | 0.033 | 40 of 40 | 0.41 |
+| V = 0 and target rate 0.10, no floor | 5 | 0.093 | 4 of 40 | 0.64 |
+
+**SIMULATION, NOT A RESULT.** Only the selection was played, with nothing trained and no score looked at: scenario S2, 150 rounds, seeds 0
+to 39, with the training rows, tiers and station times of the study. How to read it:
+
+- **K = 10:** V = 2 alone is nearly as good as the floor, and its rounds are about equally long. With V = 0 no station stayed below, but
+  rounds took about half as long again.
+- **K = 5:** V = 0 with a target of 0.10 left a station behind in fewer seeds than the floor did, with slightly longer rounds.
+
+So the floor is not the only way to give every station a minimum when the method is RBCS-F. What it adds is this:
+
+1. **One number that is the minimum itself.** V says how much a second is worth, so the right V has to be found by trying. V = 2
+   nearly did it at K = 10 and was far from enough at K = 5.
+2. **A minimum for a method that has none.** F3AST has no setting for it. The same floor works there.
+
+Experiments 2 and 3 do not compare these settings, because each method keeps the ones that follow from its paper. After
+`ambagai data build` these commands print the lowest share and the length of a round again. The seeds with a station below 0.10 were
+counted from the same runs:
 
 ```bash
-uv run python scripts/compare_participation.py --k 5 10 --set selection.rbcs_f.tradeoff=0 --set selection.rbcs_f.target_rate=0.10
+uv run python scripts/compare_participation.py --k 5 10 --seeds 40
+uv run python scripts/compare_participation.py --k 10 --seeds 40 --set selection.rbcs_f.tradeoff=2
+uv run python scripts/compare_participation.py --k 5 --seeds 40 --set selection.rbcs_f.tradeoff=2 --set selection.rbcs_f.target_rate=0.10
+uv run python scripts/compare_participation.py --k 5 10 --seeds 40 --set selection.rbcs_f.tradeoff=0 --set selection.rbcs_f.target_rate=0.10
 ```
-
-Its rows without a floor then belong beside the rows with a floor that the same command gives without the two `--set` options.
 
 ## What the floor guarantees, and what it cannot do
 
@@ -220,8 +248,8 @@ It cannot do the following:
 | Limit | What happens |
 |---|---|
 | A station is offline | Nobody can select it. A station that is online in fewer than 10% of the rounds cannot reach a floor of 10%, and one that is offline at the end may have no time left to catch up |
-| More than K stations are behind at once | The K furthest behind get the places and the others wait. This happens in the first rounds of every run, because at the start all 47 are behind |
-| The floor is too high for the number of places | 47 stations at 10% need 47 x 0.10 = 4.7 places in every round. K = 5 is just enough. At 20% it is 9.4, so K = 5 is too few and section 3.4.10 leaves that pair out |
+| More than K stations are behind at once | The K furthest behind get the places and the others wait, so the first guarantee does not apply in that round. It happens in the first rounds of every run, because at the start all 47 are behind. When the floor needs nearly all places it happens in most rounds: in the trial in 79 to 100 of 150 rounds with K = 5 and a floor of 0.10, and in about 70 with K = 10 and a floor of 0.20 under F3AST and RBCS-F. With K = 10 and a floor of 0.10 it was 4 to 6 |
+| The floor is too high for the number of places | 47 stations at 10% need 47 x 0.10 = 4.7 places in every round. K = 5 is just enough. At 20% it is 9.4, so K = 5 is too few. Section 3.5 leaves out every floor above K / 47 |
 | E3CS selects offline stations | The floor counts selections, and E3CS also draws stations that are offline. Such a turn counts although no update comes back. So with E3CS a station can reach the floor and still be heard in fewer rounds |
 | Many early turns | The floor counts from round 1. A station with 5 turns in the first 5 rounds is not behind again until round 51, even if it gets none in between |
 | E3CS gives chances for fewer places | The floor takes its places first, so the minimum chance of E3CS is worked out again from what is left: 0.5 x places left / stations left ([mechanism_review.md](../mechanism_review.md#specification-of-e3cs)) |
@@ -234,7 +262,7 @@ It cannot do the following:
 |---|---|
 | The rule in code, one wrapper around any of the three methods | `src/ambagai/selection/floor.py`, explained in [chapter 07](../plan/07-selection-and-aggregation.md#participation-floor-ch3-345-eq-312-selectionfloorpy) |
 | Tests of the three guarantees, and that a floor of 0 changes nothing | `tests/test_selection_floor.py`, `tests/test_selection_huang_floor.py` |
-| The count worked out a second time, without the floor's own code | `src/ambagai/metrics/floor_audit.py`, reported in every run as `floor_violations` |
+| The count worked out a second time, without the floor's own code | `src/ambagai/metrics/floor_audit.py`, reported in every run with a floor as `floor_violations` |
 | Validation check 3, which also has to reject wrong floors | `ambagai validate check3`, explained in [chapter 11](../plan/11-experiments.md#how-check-3-decides) |
 | The floor turned up from 0 to 0.20 for all three methods | Experiment 2: T-exp2, T-exp2-best and the heat maps F-4 |
 | The adapted method against the baseline | Experiment 3: T-exp3-verdict, T-exp3 and the figures F-2, F-5 and F-6 |
@@ -252,8 +280,9 @@ station in any of the two seeds, counted by the updates that arrived.
 | RBCS-F | 0.100 | 0.107 | 0.193 |
 | E3CS | 0.020 | 0.040 | 0.113 |
 
-The floor did the most for F3AST, where a station was never heard without it. It did little for RBCS-F at this K, where one station
-ended a single turn short of the floor of 0.20 (29 of 150 rounds, and 30 were due). With E3CS some stations stayed far below the
+The floor did the most for F3AST, where a station was never heard without it. For RBCS-F a floor of 0.10 changed little at this K, because
+the lowest share was there already. A floor of 0.20 nearly doubled it, and the lowest station ended a single turn short (29 of 150
+rounds, and 30 were due). With E3CS some stations stayed far below the
 floor, because it also selects stations that are offline. The accuracy on the validation months did not clearly rise with the floor
 at K = 10, and with two seeds it cannot be said whether it fell. So the thesis should not promise that inclusion
 raises accuracy.
@@ -275,10 +304,11 @@ The same trial can be made with the command in
 ## Questions a panel may ask
 
 **Isn't your floor just the queue of RBCS-F?**
-They overlap. Both bring stations that waited to the front. The queue is one side of a trade with speed and its promise is for endless
-training, so a slow station can keep waiting. The floor gives the place as soon as the station is online, within our 150 rounds, as
-long as no more than K are behind. It also works in front of F3AST, which has no minimum at all. And the contribution does not
-rest on the floor alone: Chapter 1 claims the adapting and the testing on real records.
+Our contribution is adapting three methods to stations that are often offline and testing them on real records, and it does not rest on the
+floor alone. The two do overlap: both bring stations that waited to the front, and with a smaller V RBCS-F comes close to the floor by
+itself. The queue is weighed against speed, and its promise is for endless training. The floor is set directly as the minimum we want,
+it gives the place when the station is next online as long as no more than K are behind, and it also works in front of F3AST, which has
+no minimum at all.
 
 **Does it work with any selection method?**
 We tested three, so we say three. The floor runs before the method and passes on the places that are left, so it needs nothing from
@@ -300,8 +330,9 @@ For the discussion, or for an answer in the defense:
 > round it counts how often every station has been selected and gives the first places to available stations that are below their
 > minimum share. The idea of a minimum is shared with RBCS-F, which guarantees a long-term selection rate (T. Huang et al., 2021),
 > and with E3CS, which sets a minimum selection probability (T. Huang et al., 2022). The floor differs in how the minimum is kept.
-> It acts on actual selections in every round of a finite run, and it was used with three mechanisms, which fill the remaining
-> places by their own rules. Among the mechanisms reviewed in this study, none gives places first to clients whose count of selections is too low.
+> It acts on actual selections, its value is the minimum share itself, and it was used with three mechanisms, which fill the remaining
+> places by their own rules. RBCS-F can come close to the same minimum when it gives less weight to the length of a round. Among
+> the mechanisms reviewed in this study, none gives places first to clients whose count of selections is too low.
 >
 > The floor has limits. It cannot select a station that is offline, and when more than K stations are behind at the same time, some
 > of them have to wait. It also counts selections and not received updates, which matters for a mechanism that selects stations
@@ -316,7 +347,9 @@ Only papers that the thesis already cites and that are reviewed in the group's Z
 |---|---|
 | F3AST learns long-term rates and sets no minimum | Ribero et al. (2023), p. 5 and 7 |
 | RBCS-F: the minimum rate, the queue, the soft promise, the choice against time, finite runs | T. Huang et al. (2021), p. 4, 7 and 8 |
+| RBCS-F: a smaller V is fairer, and rounds get shorter as V grows | T. Huang et al. (2021), p. 12 |
 | E3CS: the minimum chance | T. Huang et al. (2022), p. 7 |
 | FairFedCS: a queue with a long-term promise | Shi et al. (2023), p. 3 |
 | The floor itself, and its limits | **No source.** It is this study's own rule (section 3.4.5) |
+| The simulation of RBCS-F with other settings | This study's own, with `scripts/compare_participation.py`. Not a source for the thesis |
 | The trial numbers | The small version of Experiment 2 ([decisions.md](../decisions.md#2027-01-01-evidence-for-checkpoint-cp6-m6-issue-115)). Not a source for the thesis |
