@@ -700,6 +700,7 @@ flowchart TB
     COMPARE["The same comparison for each:<br/>mechanism minus baseline<br/>reporting/exp3_compared.py"]
     ONE{"Is the variant the main<br/>run with its one change?<br/>reporting/one_change.py"}
     EMPTY["Its column says why it has no<br/>numbers; nothing is robust yet"]
+    SAME["Note where it has the main<br/>run's numbers: it cannot disagree<br/>reporting/same_numbers.py"]
     RULE["Same sign, same verdict?<br/>stats/robustness.py"]
     SENS(["T-sens: every measure in<br/>every scenario"])
     VERDICT(["T-sens-verdict"])
@@ -710,14 +711,15 @@ flowchart TB
     COMPARE --> ONE
     COMPARE -->|"runs are missing"| EMPTY
     ONE -->|"no"| EMPTY
-    ONE -->|"yes"| RULE
+    ONE -->|"yes"| SAME
+    SAME --> RULE
     EMPTY --> RULE
     RULE --> SENS
     RULE --> VERDICT
     RULE --> FLIPS
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class ONE,EMPTY,VERDICT,FLIPS later
+    class ONE,SAME,EMPTY,VERDICT,FLIPS later
 ```
 
 Read it from the top. `ambagai results all` makes the three tables as its last step and puts them into `results/sensitivity/tables/`. Nothing is
@@ -735,8 +737,31 @@ trained and nothing is tested again. The yellow boxes are not in the original pl
   the other three measures have a sign and an interval, and the CSV says "not tested".
 - **One change only.** The settings that the runs wrote down are compared with those of the main run. A variant with any other difference, or with
   other prepared data although its labels are the same, is not compared, and its column says "cannot be used".
+- **Agreement that comes by itself is named.** Where a variant has the values of the main run in every seed, the column "Same numbers in" says so, and
+  a note below the table lists them ([next section](#which-variant-can-disagree)).
 - **It never looks complete when it is not.** While a column has no numbers, the title says so, the column and the list below the table say why, no
   finding counts as robust, and every file is a trial. A flip that is there already is listed all the same.
+
+### Which variant can disagree
+
+Not every change reaches every measure. In the main setup the server waits for each station that it can reach, also for one that is slower than the deadline. So the
+deadline only caps how long a round counts, when a selected station is offline or slower ([Eq 3.20](06-availability-and-timing.md)). Who is picked, who answers and what the models learn stay the same. And no mechanism looks at
+the labels, so other labels change neither who is picked nor how long a round takes.
+
+| Variant | Participation, lowest u | Balanced accuracy, all and low tier | Round duration | Time to tau |
+|---|---|---|---|---|
+| surge13, surge20 | **same by itself** | can change | **same by itself** | can change |
+| random_tiers | can change, but not in S0 | can change; in S0 only that of the low tier | can change, but not in S0 | can change, but not in S0 |
+| deadline_short, deadline_long | **same by itself** | **same by itself** | can change; the longer one in S0 only when a station is slower than the main deadline | as the round duration |
+| round_noise_low, round_noise_high | can change | can change | can change | can change |
+
+Where a variant has the same numbers it cannot disagree, so its agreement says nothing about robustness. Three variants are left that can turn the lowest
+participation rate, and five that can turn the test balanced accuracy. The outperform verdict needs both measures, so the two deadline variants cannot change
+it. With ten seeds the two deadline variants train 320 models that Experiment 3 already has. They stay, because Ch3 3.5.5 asks for the experiment to be repeated.
+
+T-sens does not take this from the table above. It compares the values of every seed (`reporting/same_numbers.py`), so it stays right with other settings
+too. In the small version of January 2, 2027, the runs agree with the table. This was found in the check of the sensitivity runs and is not in the original plan. The rule
+of Ch3 3.5.5 stays as it is: all seven variants count, and the note says which of them could have disagreed.
 
 ## Result tables and figures (Ch3 3.5.5: comparative tables, participation plots, station-level BA distributions, validation BA curves)
 
