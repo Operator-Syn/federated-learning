@@ -26,13 +26,35 @@ Also settled by the Dec 25 chapter changes:
 
 ## Open questions for Yash
 
-Each open question has a default so the code can run now. The default is in `04-config-reference.md`.
+Each open question has a default, so the code runs without an answer. The default is in `04-config-reference.md`. An answer goes
+into `docs/decisions.md`, and the question then leaves this list.
 
 **Q5. E3CS and the floor.** E3CS does not see availability as published (failed clients are replaced by the
 global model). Eq 3.12 and Ch3 3.4.5 define floor stations among checked-in stations under every
 mechanism, so the default (fixed Dec 25 after the plan review) is: the floor picks only behind stations
 that checked in, and E3CS's own rule fills the remaining places from all 47. Still open: should E3CS's own
 rule also see check-ins in this design? Only matters if E3CS is the mechanism used.
+
+**Q10. Experiment 1 comparisons.** Default: each intermittent scenario against S0 for the baseline, paired by seed. Built that way on December 30, 2026 (T-exp1-paired). Not answered by Yash.
+
+**Q11. Tuning details.** Hidden-layer grid (default 32/16, 64/32, 128/64 for the MLP, one layer of 16, 32 or 64 units
+for the LSTM) and number of tuning seeds (default 3).
+The tuning ran with these defaults on December 27, 2026. Not confirmed by Yash.
+
+**Q16. Threshold for the surge sensitivity runs.** Recompute tau under the 1.3 and 2.0 labels from a
+baseline S0 run on those labels (default), or keep the main tau? Built on January 2, 2027, with the default, at K = 10
+as the main tau (entry of that date below), until Yash answers.
+
+**Smaller ones** stand with their date and default under "Raised during implementation" below: the form of the standard deviation (Dec 26),
+whether the minimum of the far-above-usual rule grows with the station (Dec 26), the technical specification on a round without an answer (Dec 26)
+and on the names of the mechanisms (Dec 25), the values of RBCS-F and E3CS that their papers leave open (Dec 28), and what the floor counts when
+E3CS is chosen (Dec 29). The questions of M11 are in its issues.
+
+## Questions answered during implementation
+
+Moved on January 2, 2027 (T-DOC-03). The answers with their dates are in
+[`docs/decisions.md`](../decisions.md#2027-01-02-questions-answered-during-implementation-m9-issue-107): Q7, Q9, Q12, Q13, Q14, Q15, Q17, Q18 and Q19. What
+follows is no open question. It is the calculation behind Q7 and Q18, which other chapters refer to.
 
 **Q7. Timing reference values.** Ch3 3.4.9 leaves the medians of time per sample and bandwidth as
 "[values to be set]". Default: 1.0 each in arbitrary units, model size = parameters x 4 bytes. Only ratios
@@ -82,45 +104,6 @@ from runs made before that step follow option 1. The step is T-EXP-02b in `14-to
 only: with Q18 as answered, it changes no update, participation rate or accuracy, so the tuning runs stay valid.
 Done on Dec 27, 2026: the tuning chose 8,323 parameters and E = 2, so b = 33,292 / 382 = 87.2.
 
-**Q9. Holm family and extra tested metrics.** The outperform rule fixes two tests per scenario (minimum
-participation, overall BA). Do station-level BA (low-tier mean), time to threshold and round duration also go
-through Wilcoxon in the same Holm family? Default: yes, one family per experiment.
-Changed on Dec 30, 2026: with ten seeds, five metrics in eight scenarios are 40 tests in one family, and then no result can
-be significant (chapter 10, "How many tests ten seeds can carry"). The one family is not open: Ch3 3.5.5 corrects "within
-each experiment". What 3.5.5 leaves open is which metrics are tested.
-Answered Dec 31, 2026 (Yash: "Approved"), before the full runs of Experiment 3: only the two metrics of the outperform rule
-(Ch3 3.5) are tested, minimum participation and overall BA. Low-tier mean BA, time to threshold and round duration have their
-difference and interval. Why not all five is in chapter 10, in the same part, and in `docs/thesis-additions/paired-tests.md`.
-
-**Q10. Experiment 1 comparisons.** Default: each intermittent scenario against S0 for the baseline, paired by seed.
-
-**Q11. Tuning details.** Hidden-layer grid (default 32/16, 64/32, 128/64 for the MLP, one layer of 16, 32 or 64 units
-for the LSTM) and number of tuning seeds (default 3).
-
-**Q12. Mechanism for initial results.** No mechanism is locked in. Default: F3AST for the first Exp 2 and
-Exp 3, since Ch3 writes out its equations; RBCS-F and E3CS added in M5. Alternative: run Exp 2 for all three
-and let the results chapter justify the choice.
-Answered Dec 29, 2026 (Yash: "Yes I can accept that"): Experiment 2 runs all three, and the best configuration goes into
-Experiment 3. The rule was written down on Dec 30, before Experiment 2 started (chapter 11, "How the configuration is chosen").
-
-**Q13. Software.** Default: native PyTorch engine first, Flower adapter second with an equivalence test.
-Project notes from Dec 14 recorded Flower plus PyTorch; Ch3 now lists six options.
-Answered Dec 25 and 26, 2026 (Yash): Flower is the default ("Keep Flower"), and it is built. The native engine
-stays selectable and gives the same results. The comparison of the options for the results chapter is still open.
-
-**Q14. Therapeutic groups.** Confirm the five-group mapping in `05-data-pipeline.md` (Carvedilol and
-Metoprolol are placed with antihypertensives; "Clonidine 150mg" is likely 150 mcg).
-Answered Dec 26, 2026 (Yash): the five groups are right, and "Clonidine 150mg" is a typo for
-150 mcg. `medicine_groups.csv` shows it as "Clonidine 150mcg"; the file-name spelling stays the
-medicine key.
-
-**Q15. F3AST details to check against Ribero et al. (2023).** Whether the rate update counts selection or
-successful return (Ch3 writes selection), and whether the unnormalized weights p/r need any safeguard.
-
-**Q16. Threshold for the surge sensitivity runs.** Recompute tau under the 1.3 and 2.0 labels from a
-baseline S0 run on those labels (default), or keep the main tau? Built on January 2, 2027, with the default, at K = 10
-as the main tau (entry of that date below).
-
 **Q18. Reachable stations slower than the deadline.** Ch3 3.4.1 and 3.4.4 say every reachable selected
 station returns (F3AST's selected stations "return within the round"), while Ch3 3.5.1 mentions stations
 that "fail to complete their assigned tasks within the round deadline". Default (`timing.timeout_reachable
@@ -139,20 +122,6 @@ Ch3 3.5, in the paragraph on excluded configurations, says stations may "fail to
 3.5.1 says they may "fail to complete their assigned tasks within the round deadline". Ch3 3.4.1 says the server
 waits until every reachable selected station has returned, which is what the code does. Both sentences are true
 only in the noise sensitivity runs added on Dec 26 (Q19), where late updates are dropped.
-
-**Q19. Noise between rounds.** Answered Dec 26, 2026 (Yash: "Yes, build it"; on the levels: "Yes, use both"):
-keep the main simulation as it is and add one extra sensitivity test in which station speeds change every round
-and late updates are dropped, at the levels 0.2 and 0.5. The switch is built and off by default (chapter 06,
-"Noise between rounds"); the runs belong to M8 (T-EXP-12). The levels stay an `ASSUMPTION` in the paper: neither
-the thesis nor the stations' records give a value, and no source is claimed for them. Another level needs one
-number changed in `configs/base.yaml` and in the variant's experiment file.
-For the paper (Yash writes it; the plan does not edit the thesis): 3.4.9 and 3.5.5 each need an addition, and the
-limitations table a row. The reasons, the worked formulas, the draft text and the thesis sentences it affects are
-in `docs/thesis-additions/noisy-sensitivity-run.md`.
-
-**Q17. Test window wording in Ch3 Table 3.5.** The limitations row says "a three-month test window", while
-3.3.3 tests on November to December 2025 (two months). The plan follows 3.3.3. A wording fix for the doc,
-not a code question.
 
 ## Assumptions made in this plan
 
@@ -197,13 +166,13 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 (The coding agent adds new questions here with the date and the default it used.)
 
 - 2026-12-25: The default engine changed to `flower`; `native` and `nvflare` are selectable through `engine.name`. Decision by Yash, recorded in `docs/decisions.md`. Default used: `flower`.
-- 2026-12-25: Config schema carries the chapter's grids as `exp.tuning_grid`, `exp2.K_grid` and `exp2.rho_grid`, none of which is a key in chapter 04. Default used: the grid values named in Ch3 3.4.10 and Table 3.3. Question: keep these as config keys or leave grids only in experiment YAMLs?
+- 2026-12-25: Config schema carries the chapter's grids as `exp.tuning_grid`, `exp2.K_grid` and `exp2.rho_grid`, none of which is a key in chapter 04. Default used: the grid values named in Ch3 3.4.10 and Table 3.3. They stayed config keys: the tuning and Experiment 2 read them, and the experiment files overrule them.
 - 2026-12-25: `timing.model_size` stays null at config parse because the input dimension comes from the built feature matrix. Default used: `ResolvedConfig.with_model_size(n_parameters)` fills `n_parameters * 4` once a model exists; no feature dimension is invented at parse time.
 - 2026-12-25: Scenario, mechanism, model and data YAMLs are fragments, merged by the loader's `extends` key; only `configs/base.yaml` is a complete config. Default used: loader consumes `extends`; experiment files are overlays.
 - 2026-12-25 The plan copy in `docs/plan/reference/` redacts station names and the source document's personal name for the public repository; see `docs/decisions.md`.
 - 2026-12-25 `scripts/check_glossary.py` still looks for `src/ambagai_eda/federation/policies.py` and will report `spec-check` skipped while the simulation lives in `src/ambagai/`. Default used: leave the check unchanged at M0 and point it at the `ambagai` selection registry when selection is implemented (M4/M5). Question: should `spec-check` compare glossary policy ids (`adaptive_sampling`, `resource_aware`, `fair_sampling`, `baseline_uniform`) with config mechanism names (`baseline_fedavg`, `f3ast`, `rbcs_f`, `e3cs`), and if so, what is the mapping?
 - 2026-12-25: The copied plan's assumptions table names `exp.pilot_rule` and `validation.*` as config homes, but neither is a key in chapter 04 and the M0 schema does not include them. Default used: omit them at M0; add them with `ASSUMPTION` defaults when M4 (pilot and validation checks) reaches those keys.
-- 2026-12-26 Station id map: built at `data build` time into the git-ignored `data/interim/station_ids.csv` (ids `BHS01` to `BHS47`, alphabetical by trimmed name) instead of a committed `data/reference/station_ids.csv`, because `AGENTS.md` keeps station names out of this public repository. Question: is a local map enough, or should the ids follow another order?
+- 2026-12-26 Station id map: built at `data build` time into the git-ignored `data/interim/station_ids.csv` (ids `BHS01` to `BHS47`, alphabetical by trimmed name) instead of a committed `data/reference/station_ids.csv`, because `AGENTS.md` keeps station names out of this public repository. Answered on Dec 26 (#18): the map stays on the computer (`docs/decisions.md`).
 - 2026-12-26 Stock balance (T-DATA-02): the "Stock Balance" heading sits at block offset +8 in 657 of the 753 blocks and every one of its cells is blank, so the cells table carries `stock_balance_raw` and nothing uses it. Default used: read and keep, never used.
 - 2026-12-26 Raw folder and file names: `data build` reads every `.xlsx` under `data.raw_dir` recursively (the README keeps them in `data/raw/lrd/`), and the medicine name is the file name without its trailing version tag (`... V2`). Each file's SHA-256 is checked against `data/lrd-manifest.json`.
 - 2026-12-26 Standard deviations: `p_std12` and the coefficient of variation in the characterization table use the population form (divide by n). The z-score scalings use the sample form (divide by n - 1), pandas' default. Default used: as stated. Question: should both use one form?
@@ -311,9 +280,9 @@ Yash (Dec 25): the thesis draft chapters are the source of truth, so these chang
 - 2026-12-27 Trials: an experiment run with `--set` for a setting of the study is marked as a trial and kept out of `results/<name>/`. The engine is not such a setting, because both engines give the same results. The seeds are one: since 2026-12-30 every other list than the experiment's own is a trial, also a longer one (entry of that day). Until then a list with all ten planned seeds and more counted as the full set.
 - 2026-12-27 Overfitting: the plan has no check for it. Default used: the chosen settings are scored on the training and the validation months after every round (`scripts/measure_overfitting.py`), with the test months left alone. A gap that grows while the validation score stands still or falls is read as overfitting. At round 150 there is none (0.725 against 0.726); it starts at about round 200, so T is not raised without a rising validation score. Ch3 3.4.10 fixes T beforehand, so a run does not stop early on its own validation score.
 - 2026-12-27 The score of the chosen combination: the best of 108 is partly the luckiest, so its tuning mean of 0.736 (three seeds) is too high. Default used: where a validation score of the chosen settings is needed, the mean of the ten pilot seeds, 0.723. A validation score is never reported as the performance of the model: the validation months serve the tuning, the pilot, tau and the choice of Experiment 2, for both approaches alike. The test months are read by no choice and give the reported scores only. A table of everything in tuning, freeze and pilot that the original plan does not say is in `docs/decisions.md` (2026-12-27).
-- 2026-12-27 Milestones that need full runs: they pass on a small version (Yash, Dec 27), and the full sets still owed are listed in chapter 13. Yash's words do not say when the list has to be empty. Default used: before CP9, because every number in the thesis comes from a full set. Until then no small version gives a tau, a frozen setting or a number in the text.
+- 2026-12-27 Milestones that need full runs: they pass on a small version (Yash, Dec 27), and the full sets still owed are listed in chapter 13. Yash's words did not say when the list has to be empty, and the default was before CP9. **Decided by Yash on 2027-01-02:** the official full runs come after all milestones, so CP9 passes on the small version too. The list has to be empty before the final freeze, because every number in the thesis comes from a full set. Until then no small version gives a tau, a frozen setting or a number in the text.
 - 2026-12-27 Runs side by side: the number follows from the real cores less one and from the free memory, with 2.2 GB for a run on Flower (2.0 measured with one worker), 1 GB on native and 1.5 GB left alone. Each run trains with one worker, and with two when it is the only one. It changes the time and no result.
-- 2026-12-27 Open-source readiness (M11), added by Yash and not in the original plan. The reason: an application to OpenAI's Codex for Open Source program, and a repository that others can use. Default used: M11 waits for Yash's word; only the Python package also waits until the thesis results are stable, read as after CP9; neither the release draft nor CP11 waits for the package; the application brief stays out of the repository, which is an addition to Yash's brief; its changes come as branches and pull requests. Open questions: may M11 use branches and pull requests, since the brief says not to push commits (#192); who owns the code, and what may be done with papers whose license does not allow sharing (#194); which license (#195); what to do about the papers in the source archive of a release, since both the package's own and GitHub's hold the whole repository (#204); how a first release v0.1.0 goes together with the tag `v1.0-results` of M9 (#199). The program's page is not at the address in the brief any more; what the current page asks is in #200.
+- 2026-12-27 Open-source readiness (M11), added by Yash and not in the original plan. The reason: an application to OpenAI's Codex for Open Source program, and a repository that others can use. Default used: M11 waits for Yash's word; only the Python package also waits until the thesis results are stable, read as after CP9 and since 2027-01-02 as after the final freeze, because CP9 no longer needs the full runs; neither the release draft nor CP11 waits for the package; the application brief stays out of the repository, which is an addition to Yash's brief; its changes come as branches and pull requests. Open questions: may M11 use branches and pull requests, since the brief says not to push commits (#192); who owns the code, and what may be done with papers whose license does not allow sharing (#194); which license (#195); what to do about the papers in the source archive of a release, since both the package's own and GitHub's hold the whole repository (#204); how a first release v0.1.0 goes together with the tag `v1.0-results` of M9 (#199). The program's page is not at the address in the brief any more; what the current page asks is in #200.
 - 2026-12-27 How long the pooled model of check 1 trains (T-EXP-04). **Decided by Yash (Dec 27: "Do not overfit so do what you can to avoid that"): equal training steps decide.** Ch3 3.5.5 asks to compare federated with centralized training on the pooled records and does not say how long the centralized model trains. This plan said equal passes. Both are reported with their curves.
 
   **Equal passes**, the plan's first wording. Every record is used equally often on both sides:

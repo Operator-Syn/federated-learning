@@ -287,7 +287,7 @@ picture is clear, so compare it with the code and look at it on GitHub, in the l
 Use this table to check that every research question has code, a metric, an experiment, an output and a
 milestone, and that nothing is built without a reason in the thesis. Sections refer to the Dec 25 doc.
 
-M10 (real deployment) has no row on purpose. It starts after the evaluation is frozen at CP9 and answers no
+M10 (real deployment) has no row on purpose. It starts after CP9 and answers no
 research question, so nothing it produces is reported as a thesis result (Yash, Dec 26, `docs/decisions.md`).
 
 M11 (open-source readiness) has no row in the table below for the same reason (Yash, Dec 27). Its tasks trace back to

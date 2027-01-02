@@ -27,12 +27,13 @@ flowchart TB
     M4["M4 Measures, checks 1 and 2,<br/>tuning, Experiment 1: passed<br/>on the small version"]
     M5["M5 Three mechanisms, floor,<br/>checks 3 and 4: done"]
     M6["M6 Statistics, Experiments 2<br/>and 3: passed on the small version"]
-    FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3,<br/>then the sensitivity runs"])
     M7["M7 Experiments 1 to 3 as one:<br/>passed on the small version"]
     M8["M8 Sensitivity runs and<br/>their table: built"]
     M9["M9 Final tables and figures"]
     M10["M10 Test run at real stations"]
     M11["M11 Open-source readiness,<br/>when Yash says so"]
+    FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3,<br/>then the sensitivity runs"])
+    FREEZE(["Final freeze: last numbers,<br/>archive, tag v1.0-results"])
 
     M0 --> M1
     M1 --> M2
@@ -40,27 +41,27 @@ flowchart TB
     M3 --> M4
     M4 --> M5
     M5 --> M6
-    M4 --> FULL
-    M6 --> FULL
     M6 --> M7
-    M7 --> FULL
     M7 --> M8
-    M8 --> FULL
     M8 --> M9
-    FULL -->|"needed for every<br/>number in the thesis"| M9
     M9 --> M10
+    M10 --> M11
+    M11 -->|"when all milestones<br/>are done"| FULL
+    FULL -->|"every number<br/>in the thesis"| FREEZE
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class FULL,M10,M11 later
+    class FULL,FREEZE,M10,M11 later
     classDef planned stroke-dasharray:5 4
-    class M8,M9,M10,M11 planned
+    class M8,M9,M10,M11,FULL,FREEZE planned
 ```
 
-Read it from the top; state of January 2, 2027. Dashed milestones are planned. Yellow marks what was added after the
-original plan: M10, M11, and the full runs on Yash's laptop, while only small versions run elsewhere. No milestone
-before M9 waits for them, and the numbers of a small version are no results ([below](#small-versions-and-full-runs)). M11
-stands alone because it starts when Yash says so and is not part of the thesis; only its Python package waits for the
-thesis results ([its tasks](#m11-open-source-readiness-when-yash-says-so)).
+Read it from the top; state of January 2, 2027. Dashed boxes are planned. Yellow marks what was added after the
+original plan: M10, M11, and the full runs on Yash's laptop with the freeze after them, while only small versions run
+elsewhere. No milestone waits for the full runs, and the numbers of a small version are no results
+([below](#small-versions-and-full-runs)). The full runs start when all milestones are done (Yash, January 2, 2027), and [the
+final freeze](#the-final-freeze-after-all-milestones) is the last step. M11 starts when Yash says so and is not part of the
+thesis. One task of it, the Python package, waits for the thesis results and may come after the freeze
+([its tasks](#m11-open-source-readiness-when-yash-says-so)).
 
 | Milestone | Early track | Ch4 weeks | Objective and RQ | Gate |
 |---|---|---|---|---|
@@ -90,9 +91,15 @@ Added on December 27, 2026 (Yash). The cloud computer runs small versions only; 
 - Numbers of a small version are not results. They are marked as a trial, kept apart (`results/<name>/trial/` or outside the
   repository), and not used to choose or conclude anything. Later code may use them to show that it works.
 - The issue of a full set stays open until the full set is in.
-- `ASSUMPTION`: CP9 does not pass while the list has an open line, because every number in the thesis comes from a full set.
+- The full sets come after all milestones (Yash, January 2, 2027: "I don't plan on making any official full runs until all
+  milestones are done"). So CP9 passes on the small version too, and no checkpoint waits for the list below.
+- The list has to be empty before [the final freeze](#the-final-freeze-after-all-milestones), because every number in the thesis
+  comes from a full set.
 
 ### Full runs still owed
+
+They start when all milestones are done, all from one version of the code: one pull before the first, and no other until the last
+is checked ([steps](../run-experiments.md#when-the-full-runs-start)).
 
 | Full set | Runs | Issue | Small version | What waits for it |
 |---|---|---|---|---|
@@ -236,6 +243,23 @@ Tag the repository (`v1.0-results`), archive the run summaries (not raw data), e
 in thesis style, write a short `results/README.md` mapping each table and figure to its Ch3 metric and RQ.
 CP9: every number in the results chapter traces to a `.meta.json` and run IDs.
 
+Since January 2, 2027 the milestone has two parts, because the full runs come after all milestones. The first is everything that
+makes, maps, archives and traces the results, built and tried on the small version, and CP9 is judged on it. The second is the
+final numbers, their archive and the tag, under the next heading.
+
+### The final freeze, after all milestones
+
+The last step of the whole plan, on Yash's laptop (Yash, January 2, 2027). Nothing of it is made from a small version, and the tag
+`v1.0-results` is not set before:
+
+1. all full runs, from one version of the code, until [the list](#full-runs-still-owed) has no open line;
+2. `ambagai results all` and `ambagai results verify`, both without `--set`, and the second ends with "passed";
+3. the results on a branch, a pull request, and the merge into `main`;
+4. the tag on that merge.
+
+The issues #97, #92, #98, #99, #100, #154 and #119 ask for full results in their own text, so they close as the full sets come in.
+#120, the release itself, closes last.
+
 ## M10 Real deployment and test run (after CP9)
 
 Added on December 26, 2026 (Yash). The finished system runs on real computers, with a test run at barangay
@@ -341,7 +365,8 @@ the owners can take. The rest of T-OSS-05 can go ahead before it; only its sente
 for the choice.
 
 T-OSS-11 was added the same day: an installable package, given out with a GitHub release first and perhaps on PyPI later.
-Yash agreed to it for the time when the thesis results are stable. `ASSUMPTION`: that means after CP9. The release draft
+Yash agreed to it for the time when the thesis results are stable. `ASSUMPTION`: that means after the final freeze, since CP9
+passes on a small version and the full runs come after all milestones (January 2, 2027). The release draft
 does not wait for the package, which goes with the first release made after it is ready. Neither does CP11: if the
 results are not stable by then, #204 stays open and the rest of M11 closes without it.
 

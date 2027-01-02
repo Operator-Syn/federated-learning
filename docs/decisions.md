@@ -557,7 +557,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Not in the plan:** the plan closes a milestone only when every point is met in full.
 - **Why:** the full sets run on Yash's laptop, and the next milestones do not have to wait for them. A small version shows that the code works from the runs to the tables.
 - **What does not change:** the numbers of a small version are no results. They are marked as a trial, give no `results/tau.json` and choose nothing. The issue of a full set stays open until its runs are in.
-- **Assumed:** the list is empty before CP9 (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Assumed:** the list is empty before CP9 (`docs/plan/15-assumptions-and-open-questions.md`). Replaced on 2027-01-02: the full runs come after all milestones, CP9 included ([entry](#2027-01-02-the-full-runs-come-after-all-milestones)).
 - **Decided by:** Yash (Dec 27: "for something that needs full runs - do the smaller versions and mark them as passed and completed so we can proceed with the other Milestones")
 
 ## 2026-12-27: Evidence for checkpoint CP4 (M4, issue #113)
@@ -599,7 +599,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **What does not change:** no research question, method, assumption, experiment or result. M11 is not part of the thesis.
 - **For people to decide:** the license belongs to all owners of the code, so no LICENSE file is added before they approve one. Tags, releases and the application itself are Yash's.
 - **Order:** Yash agreed to the package for the time when the thesis results are stable. The other tasks need no other milestone.
-- **No milestone waits for the full runs:** "stable" is taken to mean after CP9, which needs them, so CP11 can pass without the package (Yash's rule that full runs hold up no milestone).
+- **No milestone waits for the full runs:** "stable" is taken to mean after CP9, which needs them, so CP11 can pass without the package (Yash's rule that full runs hold up no milestone). Since 2027-01-02 CP9 passes on the small version, and "stable" means after the final freeze.
 - **Assumed:** that reading of "stable". The application brief stays out of the repository because it holds personal details; Yash's brief does not ask for that. The changes come as branches and pull requests (`docs/plan/15-assumptions-and-open-questions.md`).
 - **Decided by:** Yash (Dec 27: "This issue is for another milestone and I want you to create them"; "Yes, add it to M11" for the package)
 - **Supporting runs:** none (planning only)
@@ -853,7 +853,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **The runs:** 124 small runs, all finished at the first try. No training failed and no station was skipped. No table or record names a station.
 - **Shown to Yash:** the trial tables and figures, on January 1, 2027: T-exp1, T-exp2-best, T-exp3-verdict, F-4 and F-5.
 - **What it does not show:** which mechanism is best, or whether it outperforms the baseline. The numbers of two seeds are no results. They choose nothing and are not in the repository.
-- **Still owed:** the full runs of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. #97, #92, #98 and #99 stay open until they are in.
+- **Still owed:** the full runs of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. Since 2027-01-02 CP9 does not wait for them either: the full runs come after all milestones ([entry](#2027-01-02-the-full-runs-come-after-all-milestones)). #97, #92, #98 and #99 stay open until they are in.
 - **Also met:** #103, the figures F-1 to F-6 as PNG and PDF in the shared style.
 - **Moved to M8:** #87, the robustness table, and the rest of #102, the table T-sens. Both need the sensitivity runs.
 - **Decided by:** recorded for Yash, who asked to finish M6 (Dec 31) and that full runs block no milestone
@@ -908,7 +908,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Changed after the check:** runs from different versions of the code no longer pass (the entry above). The check had found that they did.
 - **Shown to Yash:** the trial tables and figures, on January 1, 2027. Those made here are identical to them.
 - **What it does not show:** any result. The numbers of two seeds choose nothing and are not in the repository.
-- **Still owed:** the rerun itself, which is the full sets of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. #119 stays open until they are in, with #97, #92, #98 and #99.
+- **Still owed:** the rerun itself, which is the full sets of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. Since 2027-01-02 CP9 does not wait for them either: the full runs come after all milestones ([entry](#2027-01-02-the-full-runs-come-after-all-milestones)). #119 stays open until they are in, with #97, #92, #98 and #99.
 - **Decided by:** recorded for Yash, who asked to start M7 (Dec 31) and that full runs block no milestone
 - **Supporting runs:** the commands of `docs/run-experiments.md`, "All three experiments, one after the other", with `exp.seeds=[0,1]`
 
@@ -949,6 +949,38 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the entries of 2027-01-02 on the robustness table in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_reporting_robustness.py`, `tests/test_study_robustness.py`
+
+## 2027-01-02: The full runs come after all milestones
+
+- **Decision:** the official full runs start when all milestones are done. No full run exists yet. The final freeze, which is the last numbers, their archive and the tag `v1.0-results`, comes after them as the last step of the plan.
+- **What changes:** CP9 passes on the small version, like CP4 to CP8. Until now it was assumed to wait for the full runs. M10 still starts after CP9.
+- **What does not change:** the numbers of a small version are no results. The list of full runs still owed stays in `docs/plan/13-milestones-and-checkpoints.md`, and issues whose own text asks for full results stay open until they are in.
+- **Why one pull is enough:** nothing is run before the last milestone, so all full runs come from the same finished code. The laptop guide says to pull once then, and not again until all of them are checked.
+- **Assumed:** the Python package of M11 (#204) waits for stable thesis results, and that now means after the final freeze. It is the one task that may come after the full runs, and CP11 does not wait for it.
+- **Decided by:** Yash (Jan 2: "I do not have any runs and I don't plan on making any official full runs until all milestones are done")
+- **Supporting runs:** none (planning only)
+
+## 2027-01-02: Questions answered during implementation (M9, issue #107)
+
+- **Decision:** the questions of `docs/plan/15-assumptions-and-open-questions.md` that have an answer are gathered here and are no longer listed as open there. Nothing was decided anew.
+
+| Question | Answer | When and by whom | Entry |
+|---|---|---|---|
+| Q7. The medians of training time and bandwidth | A typical station trains as long as it uploads. The time per sample is 1.0 and the bandwidth 87.2 | Dec 26, Yash ("I agree"); the value followed from the tuning on Dec 27 | [2026-12-26](#2026-12-26-training-and-upload-take-equal-time-at-a-typical-station-q7) |
+| Q9. Which measures of Experiment 3 are tested | The two of the outperform rule, lowest participation and overall balanced accuracy, in one Holm family per experiment | Dec 31, Yash ("Approved") | [2026-12-31](#2026-12-31-experiment-3-tests-two-measures-not-all-five-m6) |
+| Q12. The mechanism for Experiments 2 and 3 | Experiment 2 runs all three, and a written rule picks the best configuration for Experiment 3 | Dec 29, Yash ("Yes I can accept that") | [2026-12-29](#2026-12-29-experiment-2-runs-all-three-mechanisms-and-its-best-one-goes-into-experiment-3-m5-issue-114) |
+| Q13. The software | PyTorch with Flower as the default engine. The native engine stays and gives the same results | Dec 25 and 26, Yash ("Keep Flower"), and Dec 27 ("Default flower") | [2026-12-25](#2026-12-25-flower-is-the-default-fl-engine-with-native-and-nvidia-flare-as-switches), [2026-12-27](#2026-12-27-all-experiments-run-on-flower) |
+| Q14. The five medicine groups | They are right as they stand, and "Clonidine 150mg" is 150 mcg | Dec 26, Yash ("Yes, they're right") | [2026-12-26](#2026-12-26-medicine-groups-confirmed-clonidine-150-mg-is-150-mcg) |
+| Q15. Two details of F3AST | The rate counts selections, in Chapter 3 and in the paper alike. Neither has a limit on the weights, so none is built | Dec 28, from the paper (Ribero et al., 2023, Eq 5, page 5); not a choice of Yash's | [2026-12-28](#2026-12-28-f3ast-and-the-participation-floor-are-built-as-chapter-3-writes-them) |
+| Q17. Three or two test months in Table 3.5 | Two. The thesis now says "a two-month test window (November and December 2025)", as the code does | Seen in the thesis document on Jan 2 | this one |
+| Q18. Stations slower than the deadline | They still return, and the round time is capped at the deadline | Dec 26, Yash ("I agree") | [2026-12-26](#2026-12-26-reachable-stations-slower-than-the-deadline-still-return-q18) |
+| Q19. Noise between rounds | The main runs stay without it. Two sensitivity runs have it, at 0.2 and 0.5 | Dec 26, Yash ("Yes, build it" and "Yes, use both") | [2026-12-26](#2026-12-26-an-extra-sensitivity-run-with-real-world-noise) |
+
+- **For the results chapter:** Chapter 3 lists six software options. Q13 settles which one is used, and the comparison of the six is not written yet.
+- **Still open:** Q5 (E3CS and the floor), Q10, Q11, Q16 and some smaller ones. They keep their defaults, and the list is in chapter 15.
+- **The answers of December 20 and 25** (labels, history, zero months, feasibility in every seed) were given before the implementation and stay at the top of chapter 15.
+- **Decided by:** the people in the table; gathered for T-DOC-03
+- **Supporting runs:** none
 
 ## 2027-01-02: A page on the computer science contribution
 
