@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from click import unstyle
 from click.testing import Result
 from typer.testing import CliRunner
 
@@ -108,4 +109,5 @@ def test_trials_are_looked_at_only_when_asked(project: Path) -> None:
 def test_a_table_without_a_text_is_an_error(project: Path) -> None:
     """It would change nothing, and nobody should think that it did."""
     result = results("trace", "--table", "T-exp1")
-    assert result.exit_code == 2 and "--chapter" in result.output
+    # Where the output has colours, as on GitHub, they stand between the dashes and the name.
+    assert result.exit_code == 2 and "--chapter" in unstyle(result.output)
