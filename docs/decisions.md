@@ -988,6 +988,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Why it is here although the plan does not have it:** Yash asked for it (Jan 2): "that is our CS contribution right? Kindly document it properly thanks".
 - **What comes first:** the claim of Chapter 1, adapting a mechanism and testing it on real records. The floor supports it. The overlap with RBCS-F has a part of its own, because Yash saw it too (Jan 2: "So our contribution is close or overlaps with rbcs f").
 - **How far the claim goes:** "among the mechanisms reviewed in this study". RBCS-F and E3CS have minimums of their own, so the floor is not called the first fairness rule.
+- **What weakens the claim is on the page:** with a smaller V, RBCS-F comes close to the floor by itself. It was simulated without training (S2, seeds 0 to 39, `scripts/compare_participation.py`), and no setting of any experiment changes because of it.
 - **Trial numbers:** the page has a few from the small version of Experiment 2, marked as a trial. The full runs replace them.
 - **What does not change:** the thesis text, the code and every run.
 - **Decided by:** Yash asked for the page; its wording is for Yash to check
