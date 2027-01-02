@@ -16,9 +16,8 @@ from pathlib import Path
 
 from matplotlib.figure import Figure
 
-from ambagai.config.schema import AdaptedConfig, ResolvedConfig
+from ambagai.config.schema import ResolvedConfig
 from ambagai.experiments.adapted_setup import AdaptedSetup, setup_of
-from ambagai.experiments.catalog import find_experiment
 from ambagai.experiments.exp3 import (
     BASELINE,
     baseline_source,
@@ -33,29 +32,24 @@ from ambagai.reporting.compared_figures import (
     draw_both_station_scores,
 )
 from ambagai.reporting.exp1 import ABOUT_MEANS, ABOUT_TIERS
-from ambagai.reporting.exp1_tables import check_fields
+from ambagai.reporting.exp3_compared import Compared, compare_runs
 from ambagai.reporting.exp3_tables import (
-    EXPERIMENT,
     both_tier_rows,
-    compare_approaches,
     comparison_rows,
     measure_rows,
     sweep_sentence,
     verdict_rows,
-    verdicts,
-    why_not_compared,
 )
 from ambagai.reporting.figures import thesis_style, write_figure
 from ambagai.reporting.interval_cells import Row, for_csv, for_reader
 from ambagai.reporting.looks import approach_name
 from ambagai.reporting.paired_table import about_paired
-from ambagai.reporting.run_groups import group_runs
-from ambagai.reporting.run_pairs import PairedGroup, pair_groups
+from ambagai.reporting.run_pairs import PairedGroup
 from ambagai.reporting.sources import warn_of_sources
 from ambagai.reporting.sweep_figures import draw_sweep, draw_times
 from ambagai.reporting.tables import write_table
-from ambagai.reporting.tau_times import TauTimes, find_tau_times
-from ambagai.reporting.trial import TRIAL_FOLDER, reasons_for_trial
+from ambagai.reporting.tau_times import TauTimes
+from ambagai.reporting.trial import TRIAL_FOLDER
 
 _LOG = logging.getLogger(__name__)
 
@@ -79,14 +73,6 @@ _ABOUT_FLOOR = (
 def _settled(config: ResolvedConfig) -> AdaptedSetup:
     """Read the setup from a config in which nothing is left open."""
     return setup_of(config.exp3.adapted, config.exp3.adapted)
-
-
-def _setup(data: ReportInput) -> AdaptedSetup:
-    """Say what the baseline is compared with, and which part of it was given by hand."""
-    given = data.config.exp3.adapted
-    chosen = {key.rpartition(".")[2]: value for key, value in data.from_before.items()}
-    complete = AdaptedConfig.model_validate(given.model_dump(exclude_none=True) | chosen)
-    return setup_of(given, complete)
 
 
 def report_conditions(config: ResolvedConfig) -> dict[str, Mapping[str, object]]:
@@ -130,30 +116,24 @@ def _waiting(missing: Sequence[str]) -> list[Row]:
     return [{"Not compared yet": reason} for reason in missing]
 
 
-def _compared_rows(
-    pairs: Sequence[PairedGroup], config: ResolvedConfig, tau: TauTimes
-) -> tuple[list[Row], list[Row], list[str]]:
+def _compared_rows(found: Compared) -> tuple[list[Row], list[Row], list[str]]:
     """Build T-exp3 and T-exp3-verdict, or say in their place what is missing.
 
     Args:
-        pairs: both approaches in each scenario.
-        config: the experiment's config.
-        tau: when each run reached tau.
+        found: the comparison.
 
     Returns:
         The rows of both tables and the notes about the tests.
     """
-    missing = why_not_compared(pairs, config, tau)
-    if missing:
-        rows = _waiting(missing)
+    if found.missing:
+        rows = _waiting(found.missing)
         return rows, rows, []
-    results = compare_approaches(pairs, config, tau)
-    judged = verdicts(results, config)
+    results, judged, settings = found.results, found.judged, found.config.stats
     verdict = verdict_rows(results, judged) or [
         {"Not judged": "stats.tested leaves out a measure of the outperform rule"}
     ]
-    notes = [*about_paired(results, config.stats), *filter(None, [sweep_sentence(judged)])]
-    return comparison_rows(pairs, results, judged, tau, config.stats.ci), verdict, notes
+    notes = [*about_paired(results, settings), *filter(None, [sweep_sentence(judged)])]
+    return comparison_rows(found.pairs, results, judged, found.tau, settings.ci), verdict, notes
 
 
 def _about_tau(tau: TauTimes) -> str:
@@ -167,30 +147,39 @@ def _about_tau(tau: TauTimes) -> str:
     )
 
 
-def _write_tables(
-    folder: Path,
-    pairs: Sequence[PairedGroup],
-    config: ResolvedConfig,
-    tau: TauTimes,
-    about: Sequence[str],
-    why_trial: Sequence[str],
+def about_compared(found: Compared) -> list[str]:
+    """Say of every table what was compared and how its runs were made.
+
+    Args:
+        found: the comparison.
+
+    Returns:
+        One paragraph each, the one on the setup first.
+    """
+    return [
+        _about_setup(found.setup),
+        f"All runs were made with the `{found.config.engine.name}` engine.",
+        *warn_of_sources(found.runs),
+    ]
+
+
+def write_tables(
+    folder: Path, found: Compared, about: Sequence[str], remark: str = ""
 ) -> list[Path]:
     """Write the four tables.
 
     Args:
         folder: where they go.
-        pairs: both approaches in each scenario.
-        config: the experiment's config.
-        tau: when each run reached tau.
+        found: the comparison.
         about: what every table says about the comparison and its runs.
-        why_trial: why the numbers are not results.
+        remark: added to every title, for runs that are not those of Experiment 3 itself.
 
     Returns:
         Their Markdown files.
     """
-    runs = [run for pair in pairs for run in pair.runs]
+    pairs, config, tau = found.pairs, found.config, found.tau
     about_tau = _about_tau(tau)
-    compared, verdict, about_tests = _compared_rows(pairs, config, tau)
+    compared, verdict, about_tests = _compared_rows(found)
 
     def table(name: str, rows: Sequence[Row], title: str, *notes: str) -> Path:
         """Write one table with the notes that all of them have."""
@@ -198,9 +187,9 @@ def _write_tables(
             folder,
             name,
             for_csv(rows),
-            f"{name}: {title}",
-            runs,
-            why_trial,
+            f"{name}: {title}{remark}",
+            found.runs,
+            found.why_trial,
             [about[0], *notes, *about[1:]],
             shown=for_reader(rows),
         )
@@ -276,35 +265,26 @@ def _figures(
     }
 
 
-def _write_figures(
-    folder: Path,
-    pairs: Sequence[PairedGroup],
-    config: ResolvedConfig,
-    tau: TauTimes,
-    setup: AdaptedSetup,
-    why_trial: Sequence[str],
-) -> list[Path]:
+def _write_figures(folder: Path, found: Compared) -> list[Path]:
     """Write the figures. One that the runs have nothing for is removed, not left from before.
 
     Args:
         folder: where they go.
-        pairs: both approaches in each scenario.
-        config: the experiment's config.
-        tau: when each run reached tau.
-        setup: what the baseline is compared with.
-        why_trial: why they show no results.
+        found: the comparison.
 
     Returns:
         Their PNG files.
     """
-    runs, written = [run for pair in pairs for run in pair.runs], []
+    setup, written = found.setup, []
     with thesis_style():
-        for name, (figure, shows) in _figures(pairs, config, tau).items():
+        for name, (figure, shows) in _figures(found.pairs, found.config, found.tau).items():
             title = f"{shows}; {setup.name} against the baseline ({setup.origin})"
             if figure is None:
                 _leave_out(folder, name)
             else:
-                written.append(write_figure(folder, name, figure, title, runs, why_trial))
+                written.append(
+                    write_figure(folder, name, figure, title, found.runs, found.why_trial)
+                )
     return written
 
 
@@ -330,30 +310,11 @@ def write(folder: Path, data: ReportInput) -> list[Path]:
         FinishedRunError: when a run lacks a value that is needed.
         PairError: when the runs of a comparison cannot be paired.
     """
-    config, setup = data.config, _setup(data)
-    groups = group_runs(data.conditions, config.exp.seeds, data.runs)
-    check_fields(groups)
-    why_trial = [
-        *reasons_for_trial(data.own, config, list(data.conditions), groups),
-        *find_experiment(EXPERIMENT).why_trial(config),
-        *data.not_passed,
-    ]
-    scenarios = config.exp3.scenarios
-    names = [
-        (condition_label(one, BASELINE), condition_label(one, setup.mechanism)) for one in scenarios
-    ]
-    pairs = pair_groups(scenarios, names, groups)
-    runs = [run for pair in pairs for run in pair.runs]
-    tau = find_tau_times(data.results, pairs[0].baseline.runs[0].config, runs)
-    about = [
-        _about_setup(setup),
-        f"All runs were made with the `{config.engine.name}` engine.",
-        *warn_of_sources(runs),
-    ]
-    place = folder / TRIAL_FOLDER / setup.name if why_trial else folder
+    found = compare_runs(data)
+    place = folder / TRIAL_FOLDER / found.setup.name if found.why_trial else folder
     return [
-        *_write_tables(place / "tables", pairs, config, tau, about, why_trial),
-        *_write_figures(place / "figures", pairs, config, tau, setup, why_trial),
+        *write_tables(place / "tables", found, about_compared(found)),
+        *_write_figures(place / "figures", found),
     ]
 
 
