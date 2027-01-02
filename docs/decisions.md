@@ -853,7 +853,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **The runs:** 124 small runs, all finished at the first try. No training failed and no station was skipped. No table or record names a station.
 - **Shown to Yash:** the trial tables and figures, on January 1, 2027: T-exp1, T-exp2-best, T-exp3-verdict, F-4 and F-5.
 - **What it does not show:** which mechanism is best, or whether it outperforms the baseline. The numbers of two seeds are no results. They choose nothing and are not in the repository.
-- **Still owed:** the full runs of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. #97, #92, #98 and #99 stay open until they are in.
+- **Still owed:** the full runs of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. Since 2027-01-02 CP9 does not wait for them either: the full runs come after all milestones ([entry](#2027-01-02-the-full-runs-come-after-all-milestones)). #97, #92, #98 and #99 stay open until they are in.
 - **Also met:** #103, the figures F-1 to F-6 as PNG and PDF in the shared style.
 - **Moved to M8:** #87, the robustness table, and the rest of #102, the table T-sens. Both need the sensitivity runs.
 - **Decided by:** recorded for Yash, who asked to finish M6 (Dec 31) and that full runs block no milestone
@@ -908,7 +908,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Changed after the check:** runs from different versions of the code no longer pass (the entry above). The check had found that they did.
 - **Shown to Yash:** the trial tables and figures, on January 1, 2027. Those made here are identical to them.
 - **What it does not show:** any result. The numbers of two seeds choose nothing and are not in the repository.
-- **Still owed:** the rerun itself, which is the full sets of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. #119 stays open until they are in, with #97, #92, #98 and #99.
+- **Still owed:** the rerun itself, which is the full sets of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. Since 2027-01-02 CP9 does not wait for them either: the full runs come after all milestones ([entry](#2027-01-02-the-full-runs-come-after-all-milestones)). #119 stays open until they are in, with #97, #92, #98 and #99.
 - **Decided by:** recorded for Yash, who asked to start M7 (Dec 31) and that full runs block no milestone
 - **Supporting runs:** the commands of `docs/run-experiments.md`, "All three experiments, one after the other", with `exp.seeds=[0,1]`
 
@@ -977,7 +977,7 @@ Entries for later milestones are added in the same format when decisions are mad
 | Q19. Noise between rounds | The main runs stay without it. Two sensitivity runs have it, at 0.2 and 0.5 | Dec 26, Yash ("Yes, build it" and "Yes, use both") | [2026-12-26](#2026-12-26-an-extra-sensitivity-run-with-real-world-noise) |
 
 - **For the results chapter:** Chapter 3 lists six software options. Q13 settles which one is used, and the comparison of the six is not written yet.
-- **Still open:** Q5, Q10, Q11, Q16 and some smaller ones. They keep their defaults, and the list is in chapter 15.
+- **Still open:** Q5 (E3CS and the floor), Q10, Q11, Q16 and some smaller ones. They keep their defaults, and the list is in chapter 15.
 - **The answers of December 20 and 25** (labels, history, zero months, feasibility in every seed) were given before the implementation and stay at the top of chapter 15.
 - **Decided by:** the people in the table; gathered for T-DOC-03
 - **Supporting runs:** none
