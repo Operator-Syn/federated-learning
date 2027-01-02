@@ -7,10 +7,15 @@ Python 3.13, so on Windows run them inside WSL.
 
 Run every command from the `federated-learning` folder.
 
-**In short:** five commands, and the third one can be stopped and started as often as you like.
+**In short:** one line to get the newest code, [only before the first of the three experiments](#pull-only-before-the-first-experiment):
 
 ```bash
 git switch main && git pull && uv sync --locked --extra dev
+```
+
+Then four commands, and the second one can be stopped and started as often as you like:
+
+```bash
 uv run ambagai data build
 systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp1
 uv run ambagai results check exp1
@@ -19,12 +24,18 @@ uv run ambagai results report --experiment exp1
 
 ## 1. Get ready
 
-With a clone and the dataset folder in place, update both the code and the data:
+With a clone and the dataset folder in place, get the newest code. Leave this out when you have already begun with another of
+the three experiments ([why](#pull-only-before-the-first-experiment)):
 
 ```bash
 git switch main
 git pull
 uv sync --locked --extra dev
+```
+
+Then build the data. When nothing has changed, this only takes a moment:
+
+```bash
 uv run ambagai data build
 ```
 
@@ -41,6 +52,18 @@ uv run ambagai exp exp1 --dry-run
 ```
 
 It ends with `8 conditions, 80 runs, 0 of them done`.
+
+### Pull only before the first experiment
+
+Experiments 1, 2 and 3 are compared with each other, so all their runs have to come from one version of the code. `ambagai results verify`
+looks at that at the end and doesn't pass otherwise. So, whichever experiment you begin with:
+
+- **Before the first one,** pull as above. Runs from earlier tries don't count as begun.
+- **From then on, don't pull** and don't switch to `main` until all three are done and checked, also when that is days later.
+- **Sending results in between is fine.** Step 7 puts them on a branch. Stay on that branch for the next experiment: on
+  `main` the files it reads, `results/tau.json` and `results/exp2_choice.json`, would be gone again.
+
+If it happened anyway: [When the runs come from different versions](#when-the-runs-come-from-different-versions).
 
 ## 2. Start it
 
@@ -59,8 +82,8 @@ yourself, add `--workers 3`. It changes the time and no result.
 **How long.** On the cloud computer where this was measured, with 4 cores, four runs of 150 rounds took about a minute
 together. All 80 are then about 20 to 25 minutes. Your laptop can be faster or slower.
 
-**Leave the code alone meanwhile.** Don't pull and don't edit files under `src/` or `configs/` before all runs are done. The runs
-would come from different versions of the code, and the command warns about that at the end.
+**Leave the code alone meanwhile.** Don't pull and don't edit files under `src/` or `configs/` before the runs of all three
+experiments are done. They would come from different versions of the code, and the command warns about that at the end.
 
 ## 3. See how far it is
 
@@ -101,7 +124,7 @@ going, `uv run ray stop --force` removes them.
 | `another plan is already running this experiment` | The command is already going in another terminal | Use that one |
 | `only ... MB are free` | The disk is nearly full. 80 runs need about 35 MB, the rest is a reserve | Make room and give the same command again |
 | `finished runs used another build of the prepared data` | The data was built again from other workbooks | Put the same dataset folder back and build again |
-| `the runs come from 2 versions of the code` or `2 kinds of processor` | The runs may not be comparable | Read step 6 |
+| `the runs come from 2 versions of the code` or `2 kinds of processor` | The runs may not be comparable | For processors read step 6, for the code [When the runs come from different versions](#when-the-runs-come-from-different-versions) |
 
 When everything is done, the last lines give the threshold tau, the file it is in and the log. The exit status is 0.
 
@@ -241,8 +264,16 @@ seconds. Each ends with `passed` or `FAILED` and the path of its report in `resu
 It works like Experiment 1, with 390 runs: 13 combinations of K and the participation floor for each of the three mechanisms,
 ten seeds each. It needs nothing from Experiment 1. Read steps 1 to 7 above first; only the differences are here.
 
+**Only if this is your first of the three experiments**, get the newest code. After Experiment 1, leave this line out
+([why](#pull-only-before-the-first-experiment)):
+
 ```bash
 git switch main && git pull && uv sync --locked --extra dev
+```
+
+Then, in both cases:
+
+```bash
 uv run ambagai data build
 uv run ambagai exp exp2 --dry-run
 systemd-inhibit --what=sleep:handle-lid-switch uv run ambagai exp exp2
@@ -278,7 +309,8 @@ It puts an adapted mechanism against the baseline in all 8 scenarios with all 10
 stopping, messages and the one computer holds here too. Use the computer of Experiments 1 and 2, because their runs count
 again.
 
-**First:** Experiment 1, for tau and the baseline runs, and Experiment 2, for the choice in `results/exp2_choice.json`.
+**First:** Experiment 1, for tau and the baseline runs, and Experiment 2, for the choice in `results/exp2_choice.json`. Go on with the
+same code: no `git pull` and no switch to `main` since then ([why](#pull-only-before-the-first-experiment)).
 
 ```bash
 uv run ambagai exp exp3 --dry-run
