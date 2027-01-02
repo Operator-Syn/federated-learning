@@ -272,7 +272,7 @@ The last step of the whole plan, on Yash's laptop (Yash, January 2, 2027). Nothi
 The commands, one after the other, are in [the laptop guide](../run-experiments.md#the-last-step-freeze-the-results).
 
 The issues #97, #92, #98, #99, #100, #154 and #119 ask for full results in their own text, so they close as the full sets come in.
-#120, the release itself, closes last.
+#118 closes when the results chapter is written and its numbers are traced. #120, the release itself, closes last.
 
 ## M10 Real deployment and test run (after CP9)
 
