@@ -108,6 +108,7 @@ def test_some_missing_runs_make_a_trial(study: Path) -> None:
     result = remake()
     assert result.exit_code == 5
     assert "exp1: made from the 5 runs there are, as a trial" in result.output
+    assert "only a trial from before is written over" in result.output
     assert not (study / "results/tau.json").exists()
     assert tables(study) == {**TABLES, "exp1": [], "exp3": []}
     states = {event["experiment"]: event["state"] for event in remade_events(study)}
