@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,13 @@ from ambagai.reporting.robustness_tables import (
     finding_rows_to_use,
     flip_rows,
     flip_rows_to_read,
+    same_tests_in,
     verdict_rows,
+)
+from ambagai.reporting.same_numbers import (
+    about_same_numbers,
+    about_same_verdicts,
+    same_numbers,
 )
 from ambagai.reporting.sources import warn_of_sources
 from ambagai.reporting.tables import write_table
@@ -80,6 +87,23 @@ def as_run_set(name: str, compared: Compared) -> RunSet:
     return RunSet(name, Progress.compared, compared)
 
 
+def _with_same_numbers(main: RunSet, variant: RunSet) -> RunSet:
+    """Note, in the column and in the log, where a variant has the values of the main run."""
+    if main.compared is None or variant.compared is None:
+        return variant
+    same = same_numbers(main.compared, variant.compared)
+    measures = sorted({metric for _, metric in same})
+    log_event(
+        _LOG,
+        "same_numbers_as_main_run",
+        f"{variant.name} has the main run's values in {len(same)} findings"
+        + (f": {', '.join(measures)}" if measures else ""),
+        variant=variant.name,
+        findings=sorted(same),
+    )
+    return replace(variant, same_as_main=same)
+
+
 def held_to_one_change(main: RunSet, variant: RunSet, change: Mapping[str, Any]) -> RunSet:
     """Take the numbers of a variant away when more than its one change is different.
 
@@ -95,7 +119,7 @@ def held_to_one_change(main: RunSet, variant: RunSet, change: Mapping[str, Any])
         return variant
     wrong = more_than_one_change(main.compared, variant.compared, change)
     if not wrong:
-        return variant
+        return _with_same_numbers(main, variant)
     log_event(
         _LOG,
         "variant_not_comparable",
@@ -259,6 +283,7 @@ def _write(folder: Path, sets: Sequence[RunSet], why_trial: Sequence[str]) -> li
             "do the findings of Experiment 3 hold in the sensitivity runs",
             f"{findings} {verdicts}",
             _ABOUT_DIFFERENCE,
+            *about_same_numbers(sets[1:], len(config.exp3.scenarios)),
             _ABOUT_TESTS,
             _about_tau(sets),
             to_use=finding_rows_to_use(found, sets),
@@ -269,6 +294,7 @@ def _write(folder: Path, sets: Sequence[RunSet], why_trial: Sequence[str]) -> li
             "does the mechanism outperform the baseline in every sensitivity run",
             verdicts,
             _ABOUT_VERDICT,
+            *about_same_verdicts(same_tests_in(sets, config.exp3.scenarios)),
         ),
         table(
             "T-sens-flips",
