@@ -616,7 +616,7 @@ How to read a cell of `T-sens`, for example `+0.050 ± 0.010, significant`:
 - **The sign** says who is higher: plus is the adapted mechanism, minus is the baseline. For the time to tau and the round duration,
   minus is the better one.
 - **The interval** follows after `±`. `zero inside` means that the sign itself is not sure.
-- **`significant`, `no significant difference` or `cannot decide`** stands only in the rows of the lowest participation rate and the test balanced accuracy. The
+- **`significant`, `not significant` or `cannot decide`** stands only in the rows of the lowest participation rate and the test balanced accuracy. The
   other measures are not tested, so call none of their differences significant.
 - **`Robust`: `yes`** means the same sign in all eight, and nothing more. It does not say that a difference is large or real.
 - **`Same numbers in`** names the variants that could not disagree, because their change does not reach this measure. The deadline, for example, changes
