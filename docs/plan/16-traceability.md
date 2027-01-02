@@ -52,8 +52,8 @@ flowchart LR
 
 Read each row from left to right: the question, its section of the thesis with the code that answers it, and the check
 or experiment with its tables and figures. The dashed box is not built yet. The other parts are built, and all three
-experiments passed checkpoint CP6 on their small versions on January 1, 2027. The results of Experiments 1, 2 and 3 wait for
-their full runs ([13](13-milestones-and-checkpoints.md#small-versions-and-full-runs)).
+experiments passed checkpoint CP6 on their small versions on January 1, 2027, and CP7, all results from one command and checked
+against their runs, on January 2. The results of Experiments 1, 2 and 3 wait for their full runs ([13](13-milestones-and-checkpoints.md#small-versions-and-full-runs)).
 
 ## How to read the diagrams
 
@@ -238,7 +238,7 @@ unless Yash puts it there.
 | Experiment 3 tests two measures, not all five | `stats/families.py` | [draft](../thesis-additions/paired-tests.md) | [2026-12-31](../decisions.md#2026-12-31-experiment-3-tests-two-measures-not-all-five-m6) |
 | A missing experiment leaves the others standing, and what it leaves open is named | `study/remake.py` | no | [2027-01-02](../decisions.md#2027-01-02-all-results-of-experiments-1-to-3-come-from-one-command-m7-issue-119) |
 | The main numbers of the tables are worked out a second time, without the code that made the tables | `study/second_count.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
-| The check of the results asks for a clean checkout and the frozen settings | `study/origin_check.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
+| The check of the results asks for a clean checkout, one version of the code and the frozen settings | `study/origin_check.py`, `study/code_versions.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
 | A run counts as made from a clean checkout while results or papers are changed | `logging/provenance.py` | no | [2027-01-02](../decisions.md#2027-01-02-what-makes-a-checkout-clean-m7-issue-119) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |
 | The repository made ready for others to use, with an installable package (M11) | planned | no | [2026-12-27](../decisions.md#2026-12-27-open-source-readiness-is-a-milestone-of-its-own-m11) |
