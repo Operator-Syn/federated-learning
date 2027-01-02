@@ -727,6 +727,8 @@ leads back to its runs`.
 | `... runs that the results name could NOT be archived` | Those runs are not on this computer | Put their folders back into `runs/`, from the packed files in the Drive folder |
 | `the archive from before stays` | The list has runs that are not here. Nothing was lost | As above, when the archive has to be made again |
 | `... outputs of the guide are not there` | A table or figure is missing. Beside it stands its command | Give that command |
+| `was changed after it was written` | A number or a picture in that file is not the one the command wrote | Make it again with its command, which `results/README.md` has. Don't correct a number by hand |
+| `has no hash of its files` | It was made before January 2, 2027 | Make it again with its command |
 | `the trace check did NOT pass` | The lines above it name the file and the run | Send the log from `results/logs/` |
 
 The tuning and the pilot were run before the others. Their lists are in the repository already, so their runs need not be here.
@@ -747,8 +749,15 @@ take the PDF or the PNG that is named above it.
 uv run ambagai results trace --chapter ~/Downloads/results-chapter.txt
 ```
 
-It names a place in the tables for every number, and says which numbers are in no result. That a number is in a table doesn't say that the
-sentence is right, so compare the two. Give this again after every change of the chapter.
+It names the places that have each number, and says which numbers are in no result. Nearly every number with up to three decimals is in some
+table, so this alone rarely notices a typing mistake. It is much sharper for one section at a time: save its text as a file, and name the tables
+it is about, here T-exp3 and its verdict:
+
+```bash
+uv run ambagai results trace --chapter ~/Downloads/section-5-3.txt --table T-exp3-verdict --table exp3/tables/T-exp3
+```
+
+Then compare each place with its sentence yourself. Give this again after every change of the chapter.
 
 **5. Put it on GitHub, and set the tag.** One file per commit, as always:
 
