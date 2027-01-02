@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
+from pathlib import PurePosixPath
 
+from ambagai.study.code_versions import CodeVersions
 from ambagai.study.verify import Verified
 
 # So many differences are on the screen; the log has all of them.
 _ON_SCREEN = 20
+# The same for the names of files.
+_FILES_ON_SCREEN = 10
 
 
 def _about_numbers(found: Verified) -> list[str]:
@@ -31,6 +36,20 @@ def _about_numbers(found: Verified) -> list[str]:
     ]
 
 
+def _some(files: Sequence[str]) -> list[str]:
+    """Name some files, one to a line, and say how many more there are."""
+    more = len(files) - _FILES_ON_SCREEN
+    rest = [f"and {more} more, all in the log"] if more > 0 else []
+    return [*files[:_FILES_ON_SCREEN], *rest]
+
+
+def _about_versions(versions: CodeVersions) -> list[str]:
+    """Name the versions of the code with their experiments, and the files that differ."""
+    if versions.is_one:
+        return []
+    return [*versions.by_commit, *(f"differs: {line}" for line in _some(versions.changed or []))]
+
+
 def _about_origin(found: Verified) -> list[str]:
     """Say whether the runs come from a clean checkout with the frozen settings."""
     origin = found.origin
@@ -43,7 +62,27 @@ def _about_origin(found: Verified) -> list[str]:
     return [
         *lines,
         *(f"  {doubt}" for doubt in origin.doubts),
+        *(f"    {line}" for line in _about_versions(origin.versions)),
         *(f"  to know: {remark}" for remark in origin.remarks),
+    ]
+
+
+def _by_folder(files: Sequence[str]) -> list[str]:
+    """Name each folder with how many of some files it has; files at the top have their names."""
+    counts = Counter(str(PurePosixPath(file).parent) for file in files)
+    top = [f"results/{file}" for file in files if "/" not in file]
+    return top + [
+        f"results/{folder}/ ({count} files)" for folder, count in counts.items() if folder != "."
+    ]
+
+
+def _about_full_files(found: Verified) -> list[str]:
+    """Name the files of full sets that the check of a small version did not look at."""
+    if not found.not_looked_at:
+        return []
+    return [
+        "NOT looked at, because these are files of full sets and the runs are a small version:",
+        *(f"  {line}" for line in _by_folder(found.not_looked_at)),
     ]
 
 
@@ -54,6 +93,11 @@ def _steps(found: Verified) -> list[str]:
         steps.append("make the results again with `ambagai results all`, and look at what changes")
     if found.not_checked:
         steps.append("finish the missing runs; `ambagai results all` names them with the command")
+    if not found.origin.versions.is_one:
+        steps.append(
+            'repeat no run yet: docs/run-experiments.md, "When the runs come from different '
+            'versions", says how this is settled'
+        )
     if not found.origin.is_clean:
         steps.append("don't use these numbers for the thesis before that is settled")
     return steps
@@ -61,6 +105,11 @@ def _steps(found: Verified) -> list[str]:
 
 def _verdict(found: Verified) -> str:
     """Say whether it passed, and never call a small version a result."""
+    if found.numbers_match and not found.origin.is_clean:
+        return (
+            "the numbers match their runs, but where the runs come from is not in order: "
+            "the check did NOT pass"
+        )
     if not found.passed:
         return "the check did NOT pass"
     if found.is_small:
@@ -82,6 +131,7 @@ def describe_verified(found: Verified) -> list[str]:
         *_about_numbers(found),
         *(f"{one.name}: NOT checked, {one.why}" for one in found.not_checked),
         *_about_origin(found),
+        *_about_full_files(found),
         *(["what to do:"] if steps else []),
         *(f"  {step}" for step in steps),
         _verdict(found),
