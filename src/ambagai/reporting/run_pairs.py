@@ -21,6 +21,7 @@ from ambagai.logging.events import log_event
 from ambagai.logging.finished_run import FinishedRun
 from ambagai.logging.shared_conditions import first_model_hash
 from ambagai.reporting.run_groups import GroupError, RunGroup
+from ambagai.timing.round_noise_files import ROUND_TIMES_FILE
 from ambagai.timing.timing_file import TIMING_FILENAME
 
 _LOG = logging.getLogger(__name__)
@@ -76,6 +77,23 @@ def _timing_that_differs(one: FinishedRun, other: FinishedRun) -> str:
     return f"the station times differ ({', '.join(differing)})" if differing else ""
 
 
+def _round_times_that_differ(one: FinishedRun, other: FinishedRun) -> str:
+    """Say so when the stations were slow in other rounds, or nothing.
+
+    Only the two sensitivity runs with changing speeds have times for every round. With fixed speeds
+    the station times say it all.
+    """
+    left, right = (run.folder / ROUND_TIMES_FILE for run in (one, other))
+    if not (left.is_file() or right.is_file()):
+        return ""
+    same = (
+        left.is_file()
+        and right.is_file()
+        and np.array_equal(np.load(left, allow_pickle=False), np.load(right, allow_pickle=False))
+    )
+    return "" if same else "the stations were slow in other rounds"
+
+
 def _first_model_that_differs(one: FinishedRun, other: FinishedRun) -> str:
     """Say so when the two runs started from other weights, or nothing."""
     left, right = first_model_hash(one.folder), first_model_hash(other.folder)
@@ -87,6 +105,7 @@ _COMPARED = (
     _setting_that_differs,
     _availability_that_differs,
     _timing_that_differs,
+    _round_times_that_differ,
     _first_model_that_differs,
 )
 

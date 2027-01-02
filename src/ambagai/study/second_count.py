@@ -23,6 +23,7 @@ from typing import Any
 
 from ambagai.experiments.exp3 import BASELINE
 from ambagai.experiments.planner import Job
+from ambagai.experiments.sensitivity import is_for_tau_alone, is_sensitivity
 from ambagai.logging.summary import SUMMARY_FILE
 from ambagai.reporting.looks import approach_name
 from ambagai.study.compare import Difference, FileCheck, compare_values
@@ -183,6 +184,11 @@ def _tau_again(jobs: Sequence[Job], fraction: float) -> dict[str, float]:
     return {"tau": fraction * fmean(scores)}
 
 
+def _tables_like(experiment: str) -> str:
+    """Name the experiment whose tables another one has: a variant has those of Experiment 3."""
+    return "exp3" if is_sensitivity(experiment) else experiment
+
+
 def _check(
     file: str, stored: Callable[[], Mapping[str, Any]], again: Mapping[str, Any]
 ) -> FileCheck:
@@ -217,7 +223,9 @@ def count_again(
     Returns:
         One check for every table that has such numbers.
     """
-    place = folder.relative_to(results).as_posix()
+    place, like = folder.relative_to(results).as_posix(), _tables_like(experiment)
+    # No row of a table is about the runs that only give tau.
+    jobs = [job for job in jobs if not is_for_tau_alone(job.condition)]
     checks = [
         _check(
             f"{place}/{table.name}.csv",
@@ -225,10 +233,10 @@ def count_again(
             _means_again(table, jobs),
         )
         for table in TABLES
-        if table.experiment == experiment
+        if table.experiment == like
     ]
     verdict = folder / f"{_VERDICT.name}.csv"
-    if experiment == _VERDICT.experiment:
+    if like == _VERDICT.experiment:
         checks.append(
             _check(
                 f"{place}/{verdict.name}",

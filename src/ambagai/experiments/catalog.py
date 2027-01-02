@@ -222,6 +222,15 @@ EXPERIMENTS.register("pilot", "ambagai.experiments.pilot:RoundsPilot")
 EXPERIMENTS.register("exp1", "ambagai.experiments.exp1:Experiment1")
 EXPERIMENTS.register("exp2", "ambagai.experiments.exp2.run:Experiment2")
 EXPERIMENTS.register("exp3", "ambagai.experiments.exp3:Experiment3")
+# Experiment 3 once more for every key of ``sensitivity.variants``.
+_SENSITIVITY = "ambagai.experiments.sensitivity"
+EXPERIMENTS.register("sensitivity_surge13", f"{_SENSITIVITY}:SURGE13")
+EXPERIMENTS.register("sensitivity_surge20", f"{_SENSITIVITY}:SURGE20")
+EXPERIMENTS.register("sensitivity_random_tiers", f"{_SENSITIVITY}:RANDOM_TIERS")
+EXPERIMENTS.register("sensitivity_deadline_short", f"{_SENSITIVITY}:DEADLINE_SHORT")
+EXPERIMENTS.register("sensitivity_deadline_long", f"{_SENSITIVITY}:DEADLINE_LONG")
+EXPERIMENTS.register("sensitivity_round_noise_low", f"{_SENSITIVITY}:ROUND_NOISE_LOW")
+EXPERIMENTS.register("sensitivity_round_noise_high", f"{_SENSITIVITY}:ROUND_NOISE_HIGH")
 
 
 def find_experiment(name: str) -> Experiment:

@@ -33,7 +33,7 @@ class Verified:
     """What the check found.
 
     Attributes:
-        remade: the three experiments, made again in another folder.
+        remade: every experiment of the study, made again in another folder.
         files: every file that was compared.
         counted: every table whose numbers were worked out again from the summaries.
         origin: where the runs come from.
@@ -136,7 +136,7 @@ def _full_files(one: Remade, results: Path) -> list[str]:
 def verify_study(
     root: Path, results: Path, overrides: Sequence[str] = (), config: Path | None = None
 ) -> Verified:
-    """Check the results of Experiments 1 to 3 against their runs.
+    """Check the results of the study against their runs.
 
     Args:
         root: the repository root, where the runs are.

@@ -32,6 +32,7 @@ from ambagai.reporting.compared_figures import (
     draw_both_station_scores,
 )
 from ambagai.reporting.exp1 import ABOUT_MEANS, ABOUT_TIERS
+from ambagai.reporting.exp1_tables import check_tiers
 from ambagai.reporting.exp3_compared import Compared, compare_runs
 from ambagai.reporting.exp3_tables import (
     both_tier_rows,
@@ -141,7 +142,7 @@ def _about_tau(tau: TauTimes) -> str:
     if tau.tau is None:
         return f"The time to tau is left open: {tau.why_open}."
     return (
-        f"tau is {tau.tau.tau:.3f}, from the baseline's S0 runs of Experiment 1. The time to tau "
+        f"tau is {tau.tau.tau:.3f}, from {tau.source}. The time to tau "
         "is the mean over the runs that reached it, so read it with the number of those runs in "
         "T-exp3-measures."
     )
@@ -311,6 +312,7 @@ def write(folder: Path, data: ReportInput) -> list[Path]:
         PairError: when the runs of a comparison cannot be paired.
     """
     found = compare_runs(data)
+    check_tiers([group for pair in found.pairs for group in (pair.baseline, pair.adapted)])
     place = folder / TRIAL_FOLDER / found.setup.name if found.why_trial else folder
     return [
         *write_tables(place / "tables", found, about_compared(found)),

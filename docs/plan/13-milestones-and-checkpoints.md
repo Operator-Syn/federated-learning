@@ -27,9 +27,9 @@ flowchart TB
     M4["M4 Measures, checks 1 and 2,<br/>tuning, Experiment 1: passed<br/>on the small version"]
     M5["M5 Three mechanisms, floor,<br/>checks 3 and 4: done"]
     M6["M6 Statistics, Experiments 2<br/>and 3: passed on the small version"]
-    FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3"])
+    FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3,<br/>then the sensitivity runs"])
     M7["M7 Experiments 1 to 3 as one:<br/>passed on the small version"]
-    M8["M8 Sensitivity runs"]
+    M8["M8 Sensitivity runs: built,<br/>the table over all is next"]
     M9["M9 Final tables and figures"]
     M10["M10 Test run at real stations"]
     M11["M11 Open-source readiness,<br/>when Yash says so"]
@@ -45,6 +45,7 @@ flowchart TB
     M6 --> M7
     M7 --> FULL
     M7 --> M8
+    M8 --> FULL
     M8 --> M9
     FULL -->|"needed for every<br/>number in the thesis"| M9
     M9 --> M10
@@ -98,6 +99,7 @@ Added on December 27, 2026 (Yash). The cloud computer runs small versions only; 
 | Experiment 1: baseline, 8 scenarios, 10 seeds | 80 | #97 | 16 runs (seeds 0 and 1), Dec 27, 2026 | `results/tau.json`, so every time to threshold in Experiment 3 and in the sensitivity runs that repeat it (`surge13` and `surge20` make a tau of their own); the Experiment 1 numbers of the thesis; the baseline of Experiment 3, when Experiment 2 picks K = 10 |
 | Experiment 2: 39 configurations, 10 seeds, and perhaps some more past the edge of the grid | 390 | #98, #92 | 78 runs (seeds 0 and 1) and 10 past the edge, Dec 30, 2026 | `results/exp2_choice.json`, so the mechanism, K and floor of Experiment 3; the Experiment 2 numbers of the thesis |
 | Experiment 3: the chosen mechanism and the baseline, 8 scenarios, 10 seeds | 80 when Experiment 2 picks K = 10, otherwise 160; about 25 to 45, or 50 to 90 minutes on the cloud computer | #99 | 64 runs (seeds 0 and 1), Dec 30, 2026: RBCS-F in all 8 scenarios, F3AST and E3CS in 4 | the answer to RQ5: T-exp3-verdict and the other tables and figures of Experiment 3; the main run that the sensitivity runs are held against. It needs `results/tau.json` and `results/exp2_choice.json` first |
+| The seven sensitivity variants: Experiment 3 with one change each, both approaches, 8 scenarios, 10 seeds | 1,120, or 1,140 when Experiment 2 does not pick K = 10; about five to seven hours on the cloud computer | #100, #154 | 224 runs (seeds 0 and 1), Jan 2, 2027: RBCS-F in all 8 scenarios for every variant | T-sens, so whether the answer to RQ5 holds; the results part of `docs/thesis-additions/noisy-sensitivity-run.md`. It needs Experiments 1 to 3 first, from the same code ([steps](../run-experiments.md#the-sensitivity-runs)) |
 
 On the cloud computer, with 4 cores and three runs at a time, a run took 69 seconds on average, so the 390 are about
 two and a half hours there. Experiment 2 can start without tau: it chooses by participation and validation balanced
@@ -223,6 +225,9 @@ full sets is still owed and holds nothing up ([the list](#full-runs-still-owed))
 
 Seven variants of Experiment 3: the five of Ch3 3.5.5 and two levels of noise between rounds (T-EXP-12). CP8: robustness table T-sens; any finding whose direction flips is listed
 for the discussion chapter.
+
+State of January 2, 2027: all seven run, are checked and give their tables with one command each ([how](11-experiments.md#how-a-variant-is-run)),
+and worked on their small version. T-sens comes next. The full set is owed and holds nothing up ([the list](#full-runs-still-owed)).
 
 ## M9 Freeze (Ch4 Week 15)
 

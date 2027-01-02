@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ambagai.experiments.completeness_text import next_steps
+from ambagai.study.extent import covered, not_started
 from ambagai.study.remake import Remade, State
 
 _HEADLINES = {
@@ -58,7 +59,8 @@ def _verdict(remade: Sequence[Remade]) -> str:
         )
     if any(one.state is State.small for one in remade):
         return "everything was made again as a small version; its numbers are no results"
-    return "every table and figure of Experiments 1 to 3 was made again from the full sets"
+    names = covered([one.name for one in remade])
+    return f"every table and figure of {names} was made again from the full sets"
 
 
 def describe_remade(remade: Sequence[Remade], root: Path) -> list[str]:
@@ -71,4 +73,8 @@ def describe_remade(remade: Sequence[Remade], root: Path) -> list[str]:
     Returns:
         The lines for the screen.
     """
-    return [line for one in remade for line in _describe_one(one, root)] + [_verdict(remade)]
+    return [
+        *(line for one in remade for line in _describe_one(one, root)),
+        *not_started([one.name for one in remade]),
+        _verdict(remade),
+    ]

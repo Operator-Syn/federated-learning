@@ -355,7 +355,8 @@ experiment: see "Running an experiment" in chapter 11.
 | Experiment 3 (adapted, 8 scenarios; baseline reused from Exp 1 only if K = 10) | 8 | 10 | 80 |
 | Experiment 3 baseline rerun (only if Exp 2 picks K other than 10) | 8 | 10 | 0 or 80 |
 | Sensitivity (7 variants x Exp 3 with both approaches) | 7 x 16 | 10 | 1,120 |
-| Total | | | about 2,060, or about 2,140 with the baseline rerun |
+| Own tau of the two surge variants (only if Exp 2 picks K other than 10) | 2 x 1 | 10 | 0 or 20 |
+| Total | | | about 2,060, or about 2,160 when Exp 2 picks K other than 10 |
 
 One MLP run is 150 rounds with up to 15 local trainings of about 200 rows for 2 epochs, plus a pooled
 validation pass per round, which is seconds to a minute on a laptop CPU. The whole plan fits in hours with

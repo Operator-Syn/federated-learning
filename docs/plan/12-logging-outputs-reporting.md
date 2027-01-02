@@ -556,7 +556,10 @@ threshold tau for its time to tau, and the mechanism, K and floor that it compar
   from before stay as they are.
 - **A small version** takes the same `--set` values for all three, for example `--set "exp.seeds=[0,1]"` with the three values of
   `exp3.adapted`. Everything then goes into the folders `trial`.
-- The exit status is 0 when all three were made from every run that was asked for, 5 when runs are missing, and 3 when the runs of an
+- **The sensitivity runs** (M8) come after Experiment 3. While no variant has a run, nothing is asked about them, so Experiments 1 to 3 can be
+  closed first, and a line says that they are not started. From the first run of any variant on, all seven are
+  asked for, because the question whether the answer holds needs them all ([11](11-experiments.md#how-a-variant-is-run)).
+- The exit status is 0 when all of them were made from every run that was asked for, 5 when runs are missing, and 3 when the runs of an
   experiment are damaged or cannot be compared. The log is in `results/logs/`.
 
 ### Do the results match their runs
@@ -598,7 +601,7 @@ flowchart TB
 Read it from the top. Yellow is not in the original plan: it asks for a rerun from a clean checkout with frozen settings, but not
 for a command that looks whether it was one, nor for a second count.
 
-- **Every file** of the three experiments is compared, `tau.json` and `exp2_choice.json` too. Tables are compared cell by cell, JSON field
+- **Every file** of the three experiments, and of the sensitivity runs once they are begun, is compared, `tau.json` and `exp2_choice.json` too. Tables are compared cell by cell, JSON field
   by field, a PNG by its points and a PDF by its drawing. Numbers count as the same when they differ by less than a billionth of
   themselves, or by no more than 1e-15, which is what rounding leaves of a zero, because another processor can add up in another order. The code version in a `.meta.json` is left out:
   storing the results makes a commit of its own. A table or figure that the runs do not give is named as well.
@@ -630,7 +633,7 @@ Everything that a table says about significance can be worked out again from the
 | `scenarios_not_compared` | a warning that Experiment 1 was not compared with S0, and which runs are missing |
 | `pairs_checked` | Experiment 3: how many pairs met the same conditions, with their seeds; a warning when a scenario has no pair |
 | `approaches_not_compared` | a warning that Experiment 3 has no paired comparison yet, and what it waits for |
-| `tau_times` | tau, the first round in which each run reached it, and the runs that never did |
+| `tau_times` | tau, where it comes from (the main one, or a surge variant's own), the first round in which each run reached it, and the runs that never did |
 | `tau_not_used` | a warning that the time to tau stays open, and why |
 | `runs_expected`, `runs_not_usable`, `paired_runs_compared`, `extra_runs`, `completeness_checked` | the completeness check, which `results check` and `results collect` log in the same way: the planned runs; those that do not count, by state and with the reason; what paired runs should share and do not; what else is in the folder; the verdict with what to do |
 | `run_table_written`, `run_table_left_out` | `results collect`: how many of the planned runs are in the table |
