@@ -724,7 +724,9 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
   table. Another run under the same name does not count.
 - **A changed number is noticed in every table, figure and report**, because the `.meta.json` has the SHA-256 of each file as it was written. Line ends
   of Windows don't count. That covers T-tune, T-pilot, the data tables and the four checks too, which `ambagai results verify` doesn't compare with
-  their runs. It is a guard against mistakes: somebody who changes the file and its hash together is not noticed.
+  their runs. It is a guard against mistakes: somebody who changes the file and its hash together is not noticed. `tau.json` and
+  `exp2_choice.json` have no `.meta.json`, and there `ambagai results verify` notices a change.
+- **Files from before January 2, 2027** have no hash and do not pass. One line counts them and names the commands that make them again.
 - **The summary of a run that is here** has to be the one that was listed. When the folder holds another run with the same name, and a list has the right
   one, the run counts as listed and the folder is named.
 - **The data tables and checks 2 and 4** have no runs. Their `.meta.json` names the build of the data, or the seed and the settings of the draw.
@@ -778,7 +780,8 @@ Read it from the top.
   (`reporting/style.mplstyle`).
 - **Only for copying:** the grey lines say which file it is, which measure of Chapter 3 it shows, and whether a table is too wide for a page in portrait.
 - **Off GitHub**, because T-data-3 has one row for each station. Everybody with a clone can make the page again.
-- **Trials** get a page of their own with `--trial`, and every caption on it begins with "TRIAL, NOT A RESULT".
+- **Trials** get a page of their own with `--trial`, and every caption on it begins with "TRIAL, NOT A RESULT". The first row of each table says it too,
+  across its whole width, because only the table itself comes along when it is copied. A figure has the mark in the picture.
 
 ### What the log of a report says about significance
 
