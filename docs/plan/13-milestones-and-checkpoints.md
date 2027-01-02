@@ -26,7 +26,7 @@ flowchart TB
     M3["M3 Models, rounds: done"]
     M4["M4 Measures, checks 1 and 2,<br/>tuning, Experiment 1: passed<br/>on the small version"]
     M5["M5 Three mechanisms, floor,<br/>checks 3 and 4: done"]
-    M6["M6 Statistics, Experiments 2 and 3:<br/>built, checkpoint CP6 still open"]
+    M6["M6 Statistics, Experiments 2<br/>and 3: passed on the small version"]
     FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3"])
     M7["M7 Full Experiments 1 to 3"]
     M8["M8 Sensitivity runs"]
@@ -98,9 +98,11 @@ Added on December 27, 2026 (Yash). The cloud computer runs small versions only; 
 | Experiment 2: 39 configurations, 10 seeds, and perhaps some more past the edge of the grid | 390 | #98, #92 | 78 runs (seeds 0 and 1) and 10 past the edge, Dec 30, 2026 | `results/exp2_choice.json`, so the mechanism, K and floor of Experiment 3; the Experiment 2 numbers of the thesis |
 | Experiment 3: the chosen mechanism and the baseline, 8 scenarios, 10 seeds | 80 when Experiment 2 picks K = 10, otherwise 160; about 25 to 45, or 50 to 90 minutes on the cloud computer | #99 | 64 runs (seeds 0 and 1), Dec 30, 2026: RBCS-F in all 8 scenarios, F3AST and E3CS in 4 | the answer to RQ5: T-exp3-verdict and the other tables and figures of Experiment 3; the main run that the sensitivity runs are held against. It needs `results/tau.json` and `results/exp2_choice.json` first |
 
-On the cloud computer, with 4 cores and three runs at a time, a run took 69 seconds on average, so the 390 are about two and a half
-hours there. Experiment 2 can start without tau: it chooses by participation and validation balanced accuracy. Each milestone that passes
-on a small version adds its line here, and the line goes when the full set is checked and in `results/`.
+On the cloud computer, with 4 cores and three runs at a time, a run took 69 seconds on average, so the 390 are about
+two and a half hours there. Experiment 2 can start without tau: it chooses by participation and validation balanced
+accuracy. On January 1, 2027, the small versions ran once more from a new clone for checkpoint CP6, 124 runs in all.
+Each milestone that passes on a small version adds its line here, and the line goes when the full set is checked and
+in `results/`.
 
 ## M0 Scaffold
 
@@ -189,12 +191,18 @@ K = 10, rho = 0.10, needs M5); Exp 2 (13 configurations for each of the three me
 Exp 3 (8 scenarios, both approaches, 10 seeds) on the chosen settings, with the baseline rerun at the chosen K if it is not 10.
 
 CP6 acceptance:
-- [ ] `ambagai results check` passes for Exp 1 to 3.
-- [ ] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of each mechanism in T-exp2.
-- [ ] T-exp2 with feasibility against the participation target and the chosen configuration; grid-edge rule applied if needed.
-- [ ] Exp 3 baseline runs use the chosen K (Exp 1 runs reused only when K = 10).
-- [ ] T-exp3 with CI, Wilcoxon p, Holm adjusted p and the outperform verdict per scenario; F-4, F-5, F-6 produced.
-- [ ] Holm and Wilcoxon wrappers tested against statsmodels and SciPy.
+- [x] `ambagai results check` passes for Exp 1 to 3. (Passed on the small version.)
+- [x] Exp 2 pilot runs exist and are reused as the (K = 10, rho = 0.10) cell of each mechanism in T-exp2. (Passed on the
+      small version.)
+- [x] T-exp2 with feasibility against the participation target and the chosen configuration; grid-edge rule applied if needed.
+      (Passed on the small version.)
+- [x] Exp 3 baseline runs use the chosen K (Exp 1 runs reused only when K = 10). (Passed on the small version.)
+- [x] T-exp3 with CI, Wilcoxon p, Holm adjusted p and the outperform verdict per scenario; F-4, F-5, F-6 produced. (Passed on
+      the small version. The time to tau in F-6 needs the full Experiment 1.)
+- [x] Holm and Wilcoxon wrappers tested against statsmodels and SciPy. (Passed.)
+
+Passed on January 1, 2027, on the small versions. The evidence is in `docs/decisions.md`. The full runs are still owed and hold
+nothing up ([the list](#full-runs-still-owed)).
 
 ## M7 Full Experiments 1 to 3 (Ch4 Weeks 10 to 12)
 
