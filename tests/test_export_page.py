@@ -16,7 +16,7 @@ from ambagai.export.page import caption_text, table
 from ambagai.export.shown_table import ShownTable, ShownTableError, read_shown_table
 from ambagai.export.thesis_page import PAGE, TRIAL_PAGE, export_page
 from ambagai.reporting.origin import TRIAL_MARK
-from tests.small_archive import GUIDE, add_table, named_run, small_project
+from tests.small_archive import GUIDE, add_table, keep_hashes, named_run, small_project
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = """# T-exp1: the baseline in each scenario
@@ -39,6 +39,7 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.chdir(tmp_path)
     small_project(tmp_path)
     (tmp_path / "results/exp1/tables/T-exp1.md").write_text(TABLE, encoding="utf-8")
+    keep_hashes(tmp_path / "results/exp1/tables/T-exp1.csv")
     return tmp_path
 
 
@@ -117,6 +118,7 @@ def test_trials_are_marked_and_on_a_page_of_their_own(project: Path) -> None:
     """A trial never stands among results, also not here."""
     path = add_table(project, named_run(), folder="exp1/trial/tables", trial=True)
     path.with_suffix(".md").write_text(TABLE.replace("0.704", "0.111"), encoding="utf-8")
+    keep_hashes(path)
     assert export().exit_code == 0 and export("--trial").exit_code == 0
     assert "0.111" not in read_page(project)
     trial = read_page(project, TRIAL_PAGE)
