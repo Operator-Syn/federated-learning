@@ -29,7 +29,6 @@ from ambagai.experiments.exp1 import REPORTED_MEASURES, scenario_condition
 from ambagai.experiments.planner import Condition
 from ambagai.logging.finished_run import open_run
 
-_NAME = "exp3"
 BASELINE = "baseline_fedavg"
 # The experiment whose baseline runs can be used again.
 _FIRST = "exp1"
@@ -40,7 +39,7 @@ def condition_label(scenario: str, mechanism: str) -> str:
     return f"{scenario}, {'baseline' if mechanism == BASELINE else mechanism}"
 
 
-def _condition(scenario: str, mechanism: str, setup: AdaptedSetup, used_again: str) -> Condition:
+def condition_of(scenario: str, mechanism: str, setup: AdaptedSetup, used_again: str) -> Condition:
     """Describe one approach in one scenario.
 
     Args:
@@ -74,23 +73,27 @@ def baseline_source(setup: AdaptedSetup) -> str:
     return _FIRST if setup.K == load_config(_FIRST).fl.K else ""
 
 
-def compared_conditions(scenarios: Sequence[str], setup: AdaptedSetup) -> list[Condition]:
+def compared_conditions(
+    scenarios: Sequence[str], setup: AdaptedSetup, baseline_from: str | None = None
+) -> list[Condition]:
     """List both approaches in every scenario, the baseline first.
 
     Args:
         scenarios: the scenarios.
         setup: the adapted mechanism with its K and floor.
+        baseline_from: another experiment whose finished baseline runs count, or an empty text for
+            none. By default :func:`baseline_source` decides.
 
     Returns:
         Two conditions per scenario.
     """
-    source = baseline_source(setup)
+    source = baseline_source(setup) if baseline_from is None else baseline_from
     return [
         condition
         for scenario in scenarios
         for condition in (
-            _condition(scenario, BASELINE, setup, source),
-            _condition(scenario, setup.mechanism, setup, ""),
+            condition_of(scenario, BASELINE, setup, source),
+            condition_of(scenario, setup.mechanism, setup, ""),
         )
     ]
 
@@ -98,6 +101,8 @@ def compared_conditions(scenarios: Sequence[str], setup: AdaptedSetup) -> list[C
 class Experiment3(Experiment):
     """The adapted mechanism and the baseline in all eight scenario conditions."""
 
+    # Also its folder of runs and results, its YAML and its report. A sensitivity run has its own.
+    name = "exp3"
     leaves_open = "RQ5: whether the adapted mechanism outperforms the baseline"
     other_names = tuple(RUN_KEYS.values())
 
@@ -134,9 +139,9 @@ class Experiment3(Experiment):
         # Imported here because the report asks this module which conditions there are.
         from ambagai.reporting.catalog import ReportInput, write_report
 
-        again = sum(job.experiment != _NAME for job in results.jobs)
+        again = sum(job.experiment != self.name for job in results.jobs)
         data = ReportInput(
-            own=load_config(_NAME),
+            own=load_config(self.name),
             config=results.config,
             conditions={job.condition.label: job.config for job in results.jobs},
             runs=[open_run(job.folder) for job in results.jobs],
@@ -144,6 +149,9 @@ class Experiment3(Experiment):
             results=results.shared_folder,
         )
         return Conclusion(
-            lines=[f"{len(results.jobs)} runs are finished, {again} of them from Experiment 1"],
-            files=write_report(_NAME, results.shared_folder / _NAME, data),
+            lines=[
+                f"{len(results.jobs)} runs are finished"
+                + (f", {again} of them from Experiment 1" if again else "")
+            ],
+            files=write_report(self.name, results.shared_folder / self.name, data),
         )
