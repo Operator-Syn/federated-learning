@@ -53,8 +53,8 @@ def _verdict(remade: Sequence[Remade]) -> str:
     open_ones = [one.name for one in remade if not one.is_whole]
     if open_ones:
         return (
-            f"not everything was made again: {', '.join(open_ones)}. Files of theirs from before "
-            "were left as they are"
+            f"not everything was made again: {', '.join(open_ones)}. Results of theirs from before "
+            "were left as they are; only a trial from before is written over"
         )
     if any(one.state is State.small for one in remade):
         return "everything was made again as a small version; its numbers are no results"
