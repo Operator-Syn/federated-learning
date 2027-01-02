@@ -150,6 +150,7 @@ def test_something_else_with_the_name_of_a_pdf_is_noticed() -> None:
         ("0.7017143999861586", "0.7017143999861587", True),
         ("0.7017143", "0.7017144", False),
         ("0.0", "1e-12", False),
+        ("0.0", "1e-17", True),
         ("", "0", False),
         ("nan", "nan", True),
         ("yes", "no", False),
