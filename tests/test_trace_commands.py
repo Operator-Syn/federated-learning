@@ -103,3 +103,9 @@ def test_trials_are_looked_at_only_when_asked(project: Path) -> None:
     add_table(project, named_run(seed=9), folder="exp1/trial/tables", trial=True)
     assert results("trace").exit_code == 0
     assert results("trace", "--trial").exit_code == 4
+
+
+def test_a_table_without_a_text_is_an_error(project: Path) -> None:
+    """It would change nothing, and nobody should think that it did."""
+    result = results("trace", "--table", "T-exp1")
+    assert result.exit_code == 2 and "--chapter" in result.output
