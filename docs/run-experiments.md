@@ -667,6 +667,107 @@ uv run ambagai exp sensitivity_surge13 --set "exp.seeds=[0,1]" --set exp3.adapte
 The full set does not do those runs again later, if the choice turns out the same. But they count as the first run of a
 variant, so `results all` then asks for all seven.
 
+## The last step: freeze the results
+
+When all full runs are done and both result branches are merged, the results are frozen (milestone M9). That is the last step of the whole plan. Nothing
+here trains a model of an experiment. Checks 1 and 3 train a few of their own, if they haven't been done on this computer.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    REST["The data tables and the four checks<br/>ambagai data report<br/>ambagai validate"]
+    ALL["Every table and figure once more<br/>ambagai results all<br/>ambagai results verify"]
+    KEEP["Keep the summaries of all runs<br/>ambagai results archive"]
+    TRACE{"Does everything lead<br/>back to its runs?<br/>ambagai results trace"}
+    GAP(["It names what is missing<br/>and the command for it"])
+    PAGE["One page to copy the tables from<br/>ambagai results export"]
+    MERGE(["Branch, pull request, merge"])
+    TAG(["The tag v1.0-results"])
+
+    REST --> ALL
+    ALL --> KEEP
+    KEEP --> TRACE
+    TRACE -->|"no"| GAP
+    GAP --> REST
+    TRACE -->|"yes"| PAGE
+    PAGE --> MERGE
+    MERGE --> TAG
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class TRACE,GAP later
+```
+
+Read it from the top. Yellow was not in the original plan.
+
+**1. Get everything onto this computer.** The run folders have to be here, so take the laptop that made them.
+
+```bash
+git switch main && git pull && uv sync --locked --extra dev
+uv run ambagai data report
+sh -c 'for n in 1 2 3 4; do uv run ambagai validate check$n || exit 1; done'
+uv run ambagai results all
+uv run ambagai results verify
+```
+
+The last line has to end with `passed`. What to do otherwise is under [step 3 of the three experiments](#all-three-experiments-one-after-the-other).
+
+**2. Archive and trace.**
+
+```bash
+uv run ambagai results archive
+uv run ambagai results trace
+```
+
+The first writes two kinds of files into `results/run-summaries/`: a list of every run for GitHub, and for each experiment a `.zip` with the
+summary, the settings and the code version of each run, which Git leaves out. The second ends with `passed: every table and figure
+leads back to its runs`.
+
+| It says | Meaning | What to do |
+|---|---|---|
+| `... runs that the results name could NOT be archived` | Those runs are not on this computer | Put their folders back into `runs/`, from the packed files in the Drive folder |
+| `the archive from before stays` | The list has runs that are not here. Nothing was lost | As above, when the archive has to be made again |
+| `... outputs of the guide are not there` | A table or figure is missing. Beside it stands its command | Give that command |
+| `the trace check did NOT pass` | The lines above it name the file and the run | Send the log from `results/logs/` |
+
+The tuning and the pilot were run before the others. Their lists are in the repository already, so their runs need not be here.
+
+**3. Tables and figures for the thesis.**
+
+```bash
+uv run ambagai results export
+```
+
+Open `results/thesis-tables.html` in a browser. It has every table in the look of the thesis, by research question: Times New Roman, black lines,
+bold headings, and the caption above with a gap for its number. Mark a table, copy it, and paste it into the document. For a figure,
+take the PDF or the PNG that is named above it.
+
+**4. Check the numbers of the chapter.** In Google Docs: File, Download, Plain text. Then, with the name of that file:
+
+```bash
+uv run ambagai results trace --chapter ~/Downloads/results-chapter.txt
+```
+
+It names a place in the tables for every number, and says which numbers are in no result. That a number is in a table doesn't say that the
+sentence is right, so compare the two. Give this again after every change of the chapter.
+
+**5. Put it on GitHub, and set the tag.** One file per commit, as always:
+
+```bash
+git switch -c results-freeze
+git ls-files --others --modified --exclude-standard results | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: final results" -- "$0"' FILE
+git push -u origin results-freeze
+```
+
+Put the `.zip` files of `results/run-summaries/` into the Drive folder with the dataset. After the pull request is merged:
+
+```bash
+git switch main && git pull
+git tag -a v1.0-results -m "Results of the thesis"
+git push origin v1.0-results
+```
+
+To try steps 2 and 3 with a small version first, add `--trial` to the three commands. They then read the trials and say so everywhere.
+
 ## What each experiment gives for the report
 
 Every experiment ends with its tables and figures, made by one command from its finished runs:
@@ -681,5 +782,5 @@ Every experiment ends with its tables and figures, made by one command from its 
 | [Sensitivity runs](#the-sensitivity-runs), seven of them | the four tables of Experiment 3 for each, and T-late for two | RQ5: does the answer hold? | ready, after Experiment 3 |
 | All sensitivity runs together, `ambagai results all` | T-sens, T-sens-verdict, T-sens-flips | RQ5: which findings are robust | ready, after all seven |
 
-Tuning and pilot write their table by themselves when they end. Every table and figure is explained in
+[`results/README.md`](../results/README.md) says for each of them what it shows, which measure of Chapter 3 that is, and which runs are behind it. Tuning and pilot write their table by themselves when they end. Every table and figure is explained in
 [`plan/11-experiments.md`](plan/11-experiments.md#result-tables-and-figures-ch3-355-comparative-tables-participation-plots-station-level-ba-distributions-validation-ba-curves).
