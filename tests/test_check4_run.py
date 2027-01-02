@@ -6,6 +6,7 @@ of them away from its paper is noticed with the other tests.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -99,6 +100,14 @@ def test_the_files_hold_everything(finished: CheckResult) -> None:
         ("E3CS", "paper"): 100, ("E3CS", "study"): 47,
     }  # fmt: skip
     assert finished.files[2].read_bytes().startswith(b"\x89PNG")
+
+
+def test_the_origin_says_what_was_drawn_with(finished: CheckResult) -> None:
+    """No run is behind this check, so its seed and settings are what makes it repeatable."""
+    path = finished.files[0].with_suffix(".meta.json")
+    origin = json.loads(path.read_text(encoding="utf-8"))
+    assert origin["runs"] == [] and not origin["trial"]
+    assert set(origin["drawn"]) == {"seed", "config_hash"}
 
 
 # -------------------------------------------------------------------------------- how it is played

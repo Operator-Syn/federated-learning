@@ -122,6 +122,9 @@ that plan, and is built.
 | Check of the results | M6 | [Is every run there and right](12-logging-outputs-reporting.md#completeness-check-ch3-355) | 3.5.5 | `tests/test_completeness.py`, `tests/test_run_table.py` |
 | All results again | M7 | [From all runs to all results](12-logging-outputs-reporting.md#all-results-again-from-one-command) | 3.5.5 | `tests/test_study_remake.py` |
 | Results against their runs | M7 | [Do the results match their runs](12-logging-outputs-reporting.md#do-the-results-match-their-runs) | 3.5.5 | `tests/test_study_verify.py`, `tests/test_study_compare.py`, `tests/test_study_origin.py` |
+| Archive of the runs | M9 | [What is kept of every run](12-logging-outputs-reporting.md#the-archive-of-the-run-summaries) | none | `tests/test_trace_archive.py` |
+| Results back to their runs | M9 | [From a result to its runs](12-logging-outputs-reporting.md#from-a-result-back-to-its-runs) | 3.5.5 | `tests/test_trace_check.py`, `tests/test_trace_chapter.py`, `tests/test_trace_commands.py` |
+| The guide to the results | M9 | [What every table and figure is for](../../results/README.md#how-to-read-this-page) | 3.5.1 to 3.5.5 | `tests/test_trace_guide.py` |
 | Milestones | all | [Where the milestones stand](13-milestones-and-checkpoints.md#where-the-milestones-stand) | Chapter 4 | none |
 | Open-source readiness | M11 | [The order of its tasks](13-milestones-and-checkpoints.md#m11-open-source-readiness-when-yash-says-so) | not in the thesis | none |
 
@@ -129,6 +132,7 @@ The commands `ambagai results check` and `ambagai results collect` belong to the
 experiment's runs are all there and can be compared, the second writes them into one table with a row for every run
 ([12](12-logging-outputs-reporting.md#aggregation-and-reporting)). `ambagai results all` makes the results of all three experiments,
 and of the sensitivity runs once they are begun, again, each with the command of the table below, and `ambagai results verify` checks that the files in `results/` say what the runs say.
+`ambagai results archive` and `ambagai results trace` are the two rows of M9.
 
 ## From a number back to its cause
 
@@ -153,14 +157,20 @@ flowchart TB
 
 Read it from the top. The sidecar lies beside the table and has the same name. It gives the `condition_id` and the
 seed of every run, and those two are the name of its folder: `runs/<experiment>/<condition_id>/seed_<k>/`. The runs
-stay on the computer that made them, because they are not in the repository. The tables of `ambagai data report` have
+stay on the computer that made them, because they are not in the repository; the list in `results/run-summaries/` has each of them with its
+hashes. `ambagai results trace --chapter FILE` takes the first step for every number of a text at once
+([12](12-logging-outputs-reporting.md#from-a-result-back-to-its-runs)). The tables of `ambagai data report` have
 no runs behind them; for those, the log of the data build tells where each row went. How to follow one station through
 a run is in [12](12-logging-outputs-reporting.md), "Following one station".
 
 ## Which table or figure answers which question
 
+[`results/README.md`](../../results/README.md) has the same by output: what each table and figure shows, its measure in Chapter 3, its runs and its
+settings.
+
 | Question | Tables | Figures | Made by | State |
 |---|---|---|---|---|
+| none: settings of all experiments | T-tune, T-pilot | none | `ambagai exp tuning`, `ambagai exp pilot` | done |
 | RQ1 | the review in `docs/mechanism_review.md`; `check4.md` | none | by hand; `ambagai validate check4` | done |
 | RQ2 | T-data-1, T-data-2, T-data-3 | those of the notebook `notebooks/01-lrd-eda.ipynb` | `ambagai data report`, `make eda` | done |
 | RQ3 | T-exp1, T-exp1-tiers, T-exp1-paired | F-1 validation curves, F-2 participation per station, F-3 scores per station | `ambagai results report --experiment exp1` | waits for the full run |
@@ -251,6 +261,8 @@ unless Yash puts it there.
 | How often selected stations were late in the two noise variants, as a table | `reporting/late_table.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | The commands for all results ask for the sensitivity runs only once one of them is begun | `study/remake.py`, `study/extent.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | A page that explains the computer science contribution and what it shares with the published methods | `selection/floor.py` | [draft](../thesis-additions/cs-contribution.md) | [2027-01-02](../decisions.md#2027-01-02-a-page-on-the-computer-science-contribution) |
+| A command that follows every result, and every number of a text, back to its runs | `trace/check.py`, `trace/chapter.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
+| The list of archived runs is public, and the archives with a value per station are not | `trace/archive.py`, `trace/run_lists.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |
 | The repository made ready for others to use, with an installable package (M11) | planned | no | [2026-12-27](../decisions.md#2026-12-27-open-source-readiness-is-a-milestone-of-its-own-m11) |
 | The diagrams of this plan, and a test that their names exist | `scripts/check_diagrams.py` | no | [2026-12-27](../decisions.md#2026-12-27-the-docs-have-diagrams-to-trace-every-part-by) |
@@ -295,9 +307,10 @@ Yash's brief instead, in "Open-source brief to task" at the end.
 
 | RQ | Objective | Ch3 | Modules | Config keys | Metrics | Experiment / check | Outputs | Milestone |
 |---|---|---|---|---|---|---|---|---|
+| Settings fixed before any question (no RQ of its own) | SO3 | 3.4.10, 3.5 | `experiments.tuning`, `experiments.pilot`, `experiments.freeze` | `exp.tuning_grid`, `exp.pilot_rule`, `model.*`, `train.*`, `fl.T` | overall validation BA (Eq 3.18) | Tuning (108 combinations, S0) and pilot (T = 150, S0), with the baseline and the validation months only | T-tune, T-pilot | M4 |
 | RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 ([its diagram](11-experiments.md#how-check-4-decides)) | `docs/mechanism_review.md`, `check4.md`, `check4.csv`, `check4.png` | M5 |
 | RQ2 how counts, levels and gaps differ; scenarios supported | SO2 | 3.3, 3.3.2, 3.3.3, 3.3.4, 3.3.5, Table 3.2 | `data.*`, `availability.tiers`, `availability.scenarios` | `labels.*`, `features.*`, `splits.*`, `tiers.*`, `availability.*` | class shares per split; per-station registered counts, level frequencies, zero-allocation share; tier ranges | Data checks; validation check 2 | T-data-1, T-data-2, T-data-3, T-tier, `check2.csv` | M1, M2 |
-| RQ3 baseline under intermittency | SO3 build, SO4(a) | 3.4.1, 3.5 Exp 1 | `selection.baseline`, `engine`, `metrics`, `experiments.exp1` | `availability.scenario`, `fl.K`, `fl.T` | u(s), min u, stations below 0.10, overall BA, station BA (tier means, lowest 10%) | Experiment 1 (S0 to S4), validation check 1 | T-exp1, T-exp1-paired, F-1, F-2, F-3, `tau.json` | M4, M7 |
+| RQ3 baseline under intermittency | SO3 build, SO4(a) | 3.4.1, 3.5 Exp 1 | `selection.baseline`, `engine`, `metrics`, `experiments.exp1` | `availability.scenario`, `fl.K`, `fl.T` | u(s), min u, stations below 0.10, overall BA, station BA (tier means, lowest 10%) | Experiment 1 (S0 to S4), validation check 1 | T-exp1, T-exp1-tiers, T-exp1-paired, F-1, F-2, F-3, `tau.json`, `check1.md` | M4, M7 |
 | RQ4 configuration meeting the participation target | SO3 floor, SO4(b) | 3.4.5, 3.4.10, 3.5 Exp 2 | `selection.floor`, the three mechanism plugins, `experiments.exp2` (the rule in `exp2/choice.py`), `reporting.exp2` | `selection.floor.rho`, `fl.K`, `exp2.participation_target`, `exp2.feasible_if` | feasibility (u(s) >= 0.10; every seed is an `ASSUMPTION`), overall val BA, floor slot share, rounds with a station behind the floor that waited, floor violations | Experiment 2 (13 configs for each of 3 mechanisms, S2; [how it chooses](11-experiments.md#how-the-configuration-is-chosen)), validation check 3 | T-exp2, T-exp2-best, F-4, `exp2_choice.json`, `check3.md` | M5, M6, M7 |
 | RQ5 when it outperforms, at what time cost | SO4(c) | 3.5 Exp 3, 3.5.3, 3.5.4, 3.5.5 | `experiments.exp3`, `experiments.sensitivity`, `stats`, `timing` | `exp3.scenarios`, `stats.outperform_rule`, `sensitivity.variants`, `timing.*` | u(s), min u, overall and station BA, time to tau (Eq 3.19), round duration (Eq 3.20); outperform verdict | Experiment 3 (S0 to S4), sensitivity (7 variants; [how one is run](11-experiments.md#how-a-variant-is-run)) | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers, T-late, T-sens, T-sens-verdict, T-sens-flips, F-1, F-2, F-3, F-5, F-6 | M6, M7, M8 |
 

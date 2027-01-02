@@ -94,6 +94,7 @@ thesis-fl-sim/
                   exp3.py exp3_compared.py exp3_tables.py run_pairs.py tau_times.py compared_figures.py sweep_figures.py
                   sensitivity.py late_table.py robustness.py robustness_tables.py one_change.py same_numbers.py
     study/        remake.py remake_text.py verify.py verify_text.py compare.py file_values.py second_count.py origin_check.py code_versions.py extent.py robustness.py robustness_count.py events.py
+    trace/        outputs.py guide.py run_index.py run_lists.py archive.py check.py quoted.py places.py chapter.py check_text.py events.py
   tests/
     data/ availability/ timing/ selection/ models/ engine/ metrics/ stats/
     fixtures/                   # tiny synthetic workbooks and client sets, no real records
@@ -101,6 +102,8 @@ thesis-fl-sim/
     01_eda.ipynb                # can absorb the eda-prompt instructions
   runs/                         # run folders (gitignored)
   results/                      # aggregated tables and figures (commit the small CSV/MD/PNG outputs)
+    README.md                   # what each of them is for
+    run-summaries/              # the list of archived runs; the archives themselves are gitignored
   docs/
     mechanism_review.md         # Objective 1 record (criteria table per mechanism)
     decisions.md                # dated log of choices Yash makes

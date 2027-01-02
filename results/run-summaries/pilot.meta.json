@@ -1,0 +1,16 @@
+{
+  "experiment": "pilot",
+  "runs": 10,
+  "archive": "pilot.zip",
+  "archive_sha256": "eefa94adaff32f6636d7df185a95ef2930bc8c045d9db7c179881e39a694a3c1",
+  "archive_bytes": 45958,
+  "files_of_a_run": [
+    "summary.json",
+    "config.resolved.yaml",
+    "provenance.json"
+  ],
+  "code": {
+    "commit": "048697343df4f559ce975d6164cae14ccb0a7186",
+    "dirty": false
+  }
+}

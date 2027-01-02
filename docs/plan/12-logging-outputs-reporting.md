@@ -141,7 +141,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 | `validate check1`, `validate check2`, `validate check3`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of checks 1 and 3 has its own log beside its result in `runs/validation_check1/` and `runs/validation_check3/` too |
 | `results check`, `results collect`, `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
-| `results all`, `results verify` | `results/logs/<command>_<time in UTC>/` |
+| `results all`, `results verify`, `results archive`, `results trace` | `results/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -633,6 +633,109 @@ for a command that looks whether it was one, nor for a second count.
   Files of full sets that are stored beside it are named as not looked at.
 - The log is in `results/logs/`, with every difference.
 
+### The archive of the run summaries
+
+`ambagai results archive` keeps what is needed to follow a result when the run folders are gone (M9, T-M9-01). It trains nothing and changes
+no result.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    META(["Every .meta.json in results/<br/>names its runs"])
+    FIND["Find each named run<br/>trace/run_index.py"]
+    HERE{"Is its folder on<br/>this computer?"}
+    PACK["Pack three small files per run<br/>trace/archive.py"]
+    OLD{"In the list<br/>from before?"}
+    KEEP(["The archive from before stays,<br/>so that it loses no run"])
+    LOST(["The run is named as lost,<br/>exit status 5"])
+    ZIP(["results/run-summaries/<br/>one .zip for each experiment,<br/>kept off GitHub"])
+    LIST(["results/run-summaries/<br/>the list of runs, .csv and<br/>.meta.json, for the repository"])
+
+    META --> FIND
+    FIND --> HERE
+    HERE -->|"yes"| PACK
+    HERE -->|"no"| OLD
+    OLD -->|"yes"| KEEP
+    OLD -->|"no"| LOST
+    PACK --> ZIP
+    PACK --> LIST
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class OLD,KEEP,LIST later
+```
+
+Read it from the top. Yellow was not in the original plan, which asks for an archive of the summaries and no more.
+
+- **Which runs:** those that the tables, figures, `tau.json` and `exp2_choice.json` name, and no others.
+- **What is kept of a run:** `summary.json` with its measures, `config.resolved.yaml` with its settings and `provenance.json` with its code,
+  packages and data. The raw data, the single rounds, the logs and the models stay out, and so does `tiers.json`, which has the station ids.
+- **One measure is not in it:** the time to threshold. It needs tau, which is only known after Experiment 1, and the scores of every round. Both stay
+  in the run folders, so keep those too: the packed runs in the Drive folder are what T-exp3 and F-6 can be made from again.
+- **A run that two experiments have** is in the archive and the list of both, such as the chosen configuration of Experiment 2 under S2, which Experiment 3 has too.
+- **The list** has one row per run: `condition_id`, `seed`, `config_hash`, `final_model_hash`, `commit` and the SHA-256 of its `summary.json`. The
+  `.meta.json` beside it has the SHA-256 of the archive. So anyone with a clone can see which run a number came from, and whether an archive is the
+  right one. No station is named in either (`tests/test_trace_archive.py` looks for every station id).
+- **Off GitHub:** the archives, because a summary has one value for each station. Put them beside the dataset, as the full runs.
+- **The same runs give the same archive**, byte for byte on one computer, because no time and no owner goes in. Another version of zlib can pack the same
+  files differently, so a new archive always comes with a new list.
+- **A small version** is archived with `--trial`, into `results/run-summaries/trial/`, which Git leaves out.
+
+### From a result back to its runs
+
+`ambagai results trace` is the check of checkpoint CP9. It changes nothing. `ambagai results verify` asks whether the numbers are right; this asks
+where they come from.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    OUT(["Every table, figure and<br/>handed-on file in results/"])
+    TEXT(["A text, such as the results<br/>chapter, with --chapter"])
+    META{"Is there a .meta.json<br/>that names its runs?<br/>trace/outputs.py"}
+    GUIDE{"Does results/README.md<br/>say what it is for?<br/>trace/guide.py"}
+    RUNS{"Is every run known, with the<br/>same settings and model?<br/>trace/run_index.py"}
+    NUMBERS["Every number of the text that<br/>can be a result<br/>trace/quoted.py"]
+    PLACE{"Does a table have it?<br/>trace/places.py"}
+    ALL{"Is everything there<br/>that the guide names?"}
+    PASS(["Passed, exit status 0"])
+    MISSING(["Not complete: what is missing,<br/>with its command, exit status 5"])
+    BROKEN(["Did not pass: every gap is<br/>named, exit status 4"])
+
+    OUT --> META
+    META -->|"yes"| GUIDE
+    GUIDE -->|"yes"| RUNS
+    RUNS -->|"yes"| ALL
+    TEXT --> NUMBERS
+    NUMBERS --> PLACE
+    PLACE -->|"yes"| ALL
+    META -->|"no"| BROKEN
+    GUIDE -->|"no"| BROKEN
+    RUNS -->|"no"| BROKEN
+    PLACE -->|"no"| BROKEN
+    ALL -->|"yes"| PASS
+    ALL -->|"no"| MISSING
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class TEXT,NUMBERS,PLACE later
+```
+
+Read it from the top. Yellow was not in the original plan: CP9 asks that every number traces back, and does not say that a command looks for them.
+
+- **A run is known** when its folder is here or a list of archived runs has it, with the same `config_hash` and `final_model_hash` as in the
+  table. Another run under the same name does not count.
+- **The data tables and checks 2 and 4** have no runs. Their `.meta.json` names the build of the data, or the seed and the settings of the draw.
+- **An archive that is here** has to be the one its list was made with.
+- **With `--chapter FILE`** every number of a plain text file is looked for in the tables and in `configs/base.yaml`. Google Docs saves one under File,
+  Download, Plain text. The screen shows each number with the first two places that have it, and the log has all of them.
+- **How a number matches:** a table's value is rounded to as many decimals as the text has. The sign is left out, because a text says "0.014 lower"
+  where a table has -0.014. A percentage is compared with its fraction.
+- **What is left out and counted:** years, dates, and the numbers of headings, tables, figures, equations and sections. A whole number that no result has is listed
+  for a person to look at, and does not fail the check, because it can count anything.
+- **What it cannot tell:** whether a number is the right one. Finding a number proves little: the results have so many that nearly every number with
+  up to three decimals is somewhere in them. In a small version it was 978 of the 1,000 numbers from 0.000 to 0.999, and the command prints the
+  share for the results it looked at. So it rarely notices a typing mistake, and a person has to compare every place it names with the sentence.
+  Only the other answer is certain: a number that is in no result is wrong, or not from these results.
+- **A small version** is checked with `--trial` too. It can pass, as a small version only, and is not asked for tau, which needs all ten seeds.
+
 ### What the log of a report says about significance
 
 Everything that a table says about significance can be worked out again from the report's log.
@@ -660,6 +763,10 @@ Everything that a table says about significance can be worked out again from the
 | `same_numbers_as_main_run` | for each variant, the findings in which it has the main run's value in every seed, so that it agrees by itself |
 | `variant_not_comparable` | an error: a variant that is not the main run with its one change, with every difference |
 | `robustness_made`, `robustness_left_out` | which columns of T-sens have numbers, why the others have none, and the files written; or why there is no table at all |
+| `runs_archived`, `archive_left`, `runs_not_found` | `results archive`: the files of each experiment with the number of their runs; an archive from before that stays, and why; a warning with every run that nobody has |
+| `output_traced` | `results trace`: one table, figure or file with the number of its runs, its question in the guide, and every problem. A problem is a warning |
+| `results_traced` | the verdict, how many runs were found where, and what the guide names and is not there |
+| `number_traced`, `chapter_traced` | one number of a text with its line and every place that has it, a warning when none has; then how many were found |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
 ### What the log of an experiment holds

@@ -2,7 +2,8 @@
 
 ``check4.md`` is for a reader, ``check4.csv`` has one row per station of every case, and
 ``check4.png`` shows how each mechanism gets to where its paper says; a trial has ``_trial`` in the
-names. None of them has a time in it, so the same seed and settings give the same files.
+names. ``check4.meta.json`` names the seed and the settings that were drawn with. None of them has a
+time in it, so the same seed and settings give the same files.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from ambagai.experiments.validation import (
     write_report,
 )
 from ambagai.logging.whole_files import write_whole
+from ambagai.reporting.origin import write_origin
 
 CHECK = "check4"
 
@@ -247,4 +249,6 @@ def write_files(folder: Path, findings: Findings) -> tuple[Path, ...]:
     table = write_report(folder / f"{stem}.csv", csv)
     f3ast, rbcs_f, e3cs = (one.outcomes for one in findings.judged)
     write_whole(figure, draw_figure(f3ast, rbcs_f, e3cs, findings.config.fl.T))
+    drawn = {"seed": findings.seed, "config_hash": findings.config.config_hash()}
+    write_origin(folder, stem, "Validation check 4", (), findings.trial, drawn=drawn)
     return report, table, figure

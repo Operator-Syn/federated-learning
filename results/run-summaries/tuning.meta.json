@@ -1,0 +1,16 @@
+{
+  "experiment": "tuning",
+  "runs": 324,
+  "archive": "tuning.zip",
+  "archive_sha256": "04af03995446e15280a3adef9558dc57cb7f15084d213412f8551394e2237f7c",
+  "archive_bytes": 1460860,
+  "files_of_a_run": [
+    "summary.json",
+    "config.resolved.yaml",
+    "provenance.json"
+  ],
+  "code": {
+    "commit": "048697343df4f559ce975d6164cae14ccb0a7186",
+    "dirty": false
+  }
+}
