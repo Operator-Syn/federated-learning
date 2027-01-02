@@ -10,7 +10,13 @@ import yaml
 from ambagai.config.changes import flat_settings
 from ambagai.config.loader import ConfigError
 from ambagai.experiments import freeze as module
-from ambagai.experiments.freeze import FROZEN_BY_RUNS, FreezeError, freeze, replace_settings
+from ambagai.experiments.freeze import (
+    FROZEN_BY_RUNS,
+    FreezeError,
+    freeze,
+    recorded_settings,
+    replace_settings,
+)
 from ambagai.experiments.planner import PlanError
 from ambagai.experiments.tuning import grid_conditions
 
@@ -123,3 +129,12 @@ def test_the_new_file_is_read_back_before_it_is_used() -> None:
 def test_a_file_in_another_form_is_not_guessed_at(line: str) -> None:
     with pytest.raises(PlanError, match="base.yaml"):
         replace_settings(line, {"train.lr": 0.1})
+
+
+def test_what_was_frozen_can_be_read_back(root: Path) -> None:
+    """The newest entry with a title counts, and an entry without settings says nothing."""
+    freeze("Chosen", CHOSEN, ["- **Why:** it won."], root)
+    freeze("Chosen", CHOSEN | {"train.lr": 0.001}, ["- **Why:** again."], root)
+    log = (root / "docs/decisions.md").read_text(encoding="utf-8")
+    assert recorded_settings(log, "Chosen") == CHOSEN | {"train.lr": 0.001}
+    assert recorded_settings(log, "Old one") == recorded_settings(log, "Never decided") == {}

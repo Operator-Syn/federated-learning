@@ -15,7 +15,10 @@ import pytest
 
 from ambagai.config.schema import ResolvedConfig
 from ambagai.logging.provenance import (
+    CODE_PATHS,
+    NO_PART_OF_A_RUN,
     ProvenanceError,
+    changed_code,
     code_version,
     data_manifests,
     library_versions,
@@ -55,6 +58,58 @@ def test_a_changed_or_new_file_makes_it_dirty(repository: Path, name: str) -> No
     """The commit alone would then not be the code that ran."""
     (repository / name).write_text("x = 2\n")
     assert code_version(repository / "code.py")["dirty"] is True
+
+
+# Written out, and not read from the list, so that a change of the list does not pass unnoticed.
+NO_RUN_READS = ("docs", "notebooks", "presentation", "results", "thesis")
+
+
+def test_the_code_and_its_settings_always_count() -> None:
+    """Experiment 1 writes into results/ before Experiment 2 starts; a run reads all the others."""
+    assert set(NO_PART_OF_A_RUN) == set(NO_RUN_READS)
+    assert set(CODE_PATHS) == {"src/ambagai", "configs", "pyproject.toml", "uv.lock"}
+
+
+@needs_git
+@pytest.mark.parametrize("folder", NO_RUN_READS)
+def test_results_and_papers_do_not_make_it_dirty(repository: Path, folder: str) -> None:
+    """Experiment 1 writes its results before Experiment 2 starts, from the same code."""
+    (repository / folder).mkdir()
+    (repository / folder / "new.json").write_text("{}")
+    assert code_version(repository / "code.py")["dirty"] is False
+    (repository / "configs").mkdir()
+    (repository / "configs" / "base.yaml").write_text("fl: {K: 5}")
+    assert code_version(repository / "code.py")["dirty"] is True
+
+
+@needs_git
+@pytest.mark.parametrize("file", ["src/ambagai/new.py", "configs/new.yaml", "data/new.json"])
+def test_a_new_file_of_the_program_makes_it_dirty(repository: Path, file: str) -> None:
+    (repository / file).parent.mkdir(parents=True)
+    (repository / file).touch()
+    assert code_version(repository / "code.py")["dirty"] is True
+
+
+def _commit(repository: Path, name: str) -> str:
+    """Write one file, commit it and return the commit."""
+    path = repository / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(name)
+    who = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+    for command in (["add", name], [*who, "commit", "-q", "-m", name]):
+        subprocess.run(["git", *command], cwd=repository, check=True)
+    return str(code_version(repository / "code.py")["commit"])
+
+
+@needs_git
+def test_only_files_that_can_change_a_run_count_between_commits(repository: Path) -> None:
+    """Results that were committed between two experiments are no other code."""
+    first = str(code_version(repository / "code.py")["commit"])
+    results = _commit(repository, "results/tau.json")
+    settings = _commit(repository, "configs/base.yaml")
+    assert changed_code(repository / "code.py", first, results) == []
+    assert changed_code(repository / "code.py", first, settings) == ["configs/base.yaml"]
+    assert changed_code(repository / "code.py", first, "0" * 40) is None
 
 
 @needs_git

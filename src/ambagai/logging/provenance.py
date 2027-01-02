@@ -40,6 +40,13 @@ PACKAGES = (
 )
 
 
+# Folders of the repository that no run reads or imports. A change there, such as the tables of the
+# experiment before or a notebook that was opened, leaves the code of a run as its commit has it.
+NO_PART_OF_A_RUN = ("docs", "notebooks", "presentation", "results", "thesis")
+# What decides a run's numbers, beside its settings and its data.
+CODE_PATHS = ("src/ambagai", "configs", "pyproject.toml", "uv.lock")
+
+
 class ProvenanceError(RuntimeError):
     """A run's origin cannot be recorded. The message says what is missing."""
 
@@ -80,16 +87,34 @@ def code_version(source: Path) -> dict[str, object]:
     Returns:
         ``commit`` and ``dirty``. Both are None when the file is not tracked by git, for example in
         a downloaded copy: the commit of some other repository around it would be wrong. ``dirty``
-        counts new files that git does not ignore, because a run could import them.
+        counts new files that git does not ignore, because a run could import them, and leaves out
+        :data:`NO_PART_OF_A_RUN`.
     """
     folder = source.parent
     if _git(folder, "ls-files", "--error-unmatch", source.name) is None:
         return {"commit": None, "dirty": None}
-    changes = _git(folder, "status", "--porcelain")
+    left_out = [f":(top,exclude){name}" for name in NO_PART_OF_A_RUN]
+    changes = _git(folder, "status", "--porcelain", "--", ":(top)", *left_out)
     return {
         "commit": _git(folder, "rev-parse", "HEAD"),
         "dirty": None if changes is None else bool(changes),
     }
+
+
+def changed_code(source: Path, one: str, other: str) -> list[str] | None:
+    """List the files that differ between two commits and can change a run.
+
+    Args:
+        source: a source file of the running code, which says what repository is meant.
+        one: a commit.
+        other: another one.
+
+    Returns:
+        Their paths from the repository root; None when git is missing or does not know a commit.
+    """
+    paths = [f":(top){path}" for path in CODE_PATHS]
+    text = _git(source.parent, "diff", "--name-only", one, other, "--", *paths)
+    return None if text is None else text.splitlines()
 
 
 # ------------------------------------------------------------------------- packages and computer

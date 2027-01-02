@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from ambagai.experiments.plan_events import log_origins
+from ambagai.experiments.plan_events import log_checkout, log_origins
 from ambagai.logging.events import EVENT_DATA
 
 
@@ -41,3 +41,20 @@ def test_runs_that_may_not_be_comparable_are_a_warning(
     [record] = caplog.records
     assert record.levelname == level
     assert sum(getattr(record, EVENT_DATA)["commits"].values()) == 2
+
+
+@pytest.mark.parametrize(
+    ("code", "warning"),
+    [
+        ({"commit": "a", "dirty": False}, None),
+        ({"commit": "a", "dirty": True}, "in no commit"),
+        ({"commit": None, "dirty": None}, "not in a git checkout"),
+    ],
+)
+def test_runs_that_no_commit_can_repeat_are_warned_of_before_they_start(
+    caplog: pytest.LogCaptureFixture, code: dict[str, Any], warning: str | None
+) -> None:
+    with caplog.at_level("INFO", logger="ambagai"):
+        log_checkout(code)
+    assert len(caplog.records) == (warning is not None)
+    assert warning is None or warning in caplog.text

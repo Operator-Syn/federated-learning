@@ -41,6 +41,9 @@ FROZEN_BY_RUNS = (
     "fl.T",
 )
 
+# A setting as `_in_words` writes it: `train.lr: 0.01`
+_RECORDED = re.compile(r"`([a-z_A-Z0-9]+(?:\.[a-z_A-Z0-9]+)+): ([^`]+)`")
+
 
 class FreezeError(PlanError):
     """The settings could not be written. The message says why; no file was changed."""
@@ -155,6 +158,12 @@ def decision_entry(
     )
 
 
+def _newest_entry(log: str, title: str) -> str:
+    """Return the text of the newest entry with this title, or nothing when there is none."""
+    _, found, newest = log.rpartition(f": {title}\n")
+    return newest.partition("\n## ")[0] if found else ""
+
+
 def _is_recorded(log: str, title: str, settings: Mapping[str, object]) -> bool:
     """Whether the newest entry with this title has these settings.
 
@@ -166,8 +175,22 @@ def _is_recorded(log: str, title: str, settings: Mapping[str, object]) -> bool:
     Returns:
         True when nothing new would be written.
     """
-    _, found, newest = log.rpartition(f": {title}\n")
-    return bool(found) and f" {_in_words(settings)}." in newest.partition("\n## ")[0]
+    return f" {_in_words(settings)}." in _newest_entry(log, title)
+
+
+def recorded_settings(log: str, title: str) -> dict[str, object]:
+    """Read back which settings the newest entry with a title fixed.
+
+    Args:
+        log: the text of ``docs/decisions.md``.
+        title: what was decided, ``Experiment.decision_title``.
+
+    Returns:
+        Dotted key to value; empty when there is no such entry, or it fixes nothing.
+    """
+    lines = _newest_entry(log, title).splitlines()
+    decision = next((line for line in lines if line.startswith("- **Decision:**")), "")
+    return {key: json.loads(value) for key, value in _RECORDED.findall(decision)}
 
 
 def freeze(title: str, settings: Mapping[str, object], evidence: Sequence[str], root: Path) -> None:

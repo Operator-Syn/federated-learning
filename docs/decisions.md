@@ -858,3 +858,56 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Moved to M8:** #87, the robustness table, and the rest of #102, the table T-sens. Both need the sensitivity runs.
 - **Decided by:** recorded for Yash, who asked to finish M6 (Dec 31) and that full runs block no milestone
 - **Supporting runs:** the commands of `docs/run-experiments.md` with `exp.seeds=[0,1]`
+
+## 2027-01-02: All results of Experiments 1 to 3 come from one command (M7, issue #119)
+
+- **Decision:** `ambagai results all` makes every table and figure of Experiments 1 to 3 again from the run folders, with `results/tau.json` and `results/exp2_choice.json` in between. It trains nothing.
+- **Order:** Experiment 1, 2, 3. Experiment 3 reads tau and the choice that were written just before it.
+- **Nothing is worked out twice:** tau and the choice come from the code that ends `ambagai exp`, the tables from `ambagai results report`. A test compares the bytes.
+- **When runs are missing:** the other experiments are still made. The command names the one that lacks runs, the question it leaves open and the command that goes on, and ends with exit status 5. Results of that experiment from before are not touched (a trial is written over), because in a new clone they can be the results of Yash's laptop.
+- **Small versions:** the same `--set` values go to all three experiments, and everything lands in the folders `trial`.
+- **Not in it:** the tuning and the pilot. Their tables were made before any question was asked, and `ambagai exp tuning` and `ambagai exp pilot` write them from their own finished runs. The tables about the data and the reports of the validation checks are not in it either: they answer other questions and have their own commands.
+- **Decided by:** recorded for Yash (Dec 31: "start working with M7")
+- **Supporting runs:** `tests/test_study_remake.py`
+
+## 2027-01-02: What makes a checkout clean (M7, issue #119)
+
+- **Decision:** a run is recorded as made with uncommitted changes (`dirty` in `provenance.json`) only when a file that a run could use is changed or new. The folders `docs`, `notebooks`, `presentation`, `results` and `thesis` no longer count.
+- **Why:** Experiment 1 ends by writing `results/tau.json` and its tables. With the earlier rule every run of Experiments 2 and 3 after that would have been recorded as made with changed code, although the code was the one of the commit. The record could then not show what M7 asks for, a clean checkout.
+- **Also new:** `ambagai exp` warns before the first run when a file that counts is in no commit, because after the runs it is too late.
+- **What does not change:** no run gets another id or another result, and finished runs still count.
+- **Assumed:** that no run reads those five folders. None does today; a part that would read one has to take it off the list in `logging/provenance.py`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_logging_provenance.py`, `tests/test_experiments_plan_events.py`
+
+## 2027-01-02: Results are checked against their runs (M7, issue #119)
+
+- **Decision:** `ambagai results verify` makes every result of Experiments 1 to 3 again in a folder that is thrown away and compares it with `results/`, value by value. It names each difference with its file, row and column and ends with exit status 6, which no other command has.
+- **A second count:** the main numbers are also averaged straight from `summary.json`, without the code that makes the tables. A table that is made again repeats a mistake of that code, and this would show it.
+- **Clean checkout and frozen settings:** the same command reads what the runs recorded. A run with uncommitted changes, a run without a commit, settings that are in no commit, or a value in `configs/` that is not the one recorded here for the tuning or the pilot end it with exit status 4.
+- **Runs from different code do not pass:** when a file that can change a run differs between the commits of the runs, the command ends with exit status 4 as well, and names the versions, their experiments and the files. M7 asks for one clean checkout, and two programs are not one. A single run with an uncommitted change fails the check, so a hundred runs of another version may not pass it. The full sets take days, and a `git pull` in between is easily done.
+- **The numbers are judged apart from that:** the command still says when every number matches its runs, because nothing is wrong with the tables then. What is open is whether the experiments can stand beside each other. `docs/run-experiments.md` says how to avoid it and how it is settled, without repeating a run first.
+- **Several commits with the same code are only said:** results or documents can be committed between two experiments.
+- **Kept small:** intervals, p values and verdicts are not counted a second time here. They are tested against SciPy and statsmodels.
+- **Assumed:** the entries of 2027-01-02 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_study_verify.py`, `tests/test_study_compare.py`, `tests/test_study_origin.py`
+
+## 2027-01-02: Evidence for checkpoint CP7 (M7, issue #116)
+
+- **Date:** 2027-01-02
+- **Result:** both points are **passed on the small version** (seeds 0 and 1). So M7 passes, by the rule of 2026-12-27 on small versions.
+
+| Point | Result | What was seen |
+|---|---|---|
+| All result tables are made again from run folders with one command | **Passed on the small version** | `ambagai results all` made them from 16, 88 and 32 runs in 43 seconds and trained nothing. All tables and figures are the same to the byte as those of CP6; in the 18 record files only the commit differs |
+| The numbers in `results/` match the run folders' summaries | **Passed on the small version** | `ambagai results verify` compared 55 files with 9,476 values and worked 392 numbers out once more from the summaries. All are the same |
+
+- **Checked by:** a separate check from a new clone at 112525ea245c32c1cf9a21fb0ce17f595d832c9a, with the packages of `uv.lock` and a new data build. The runs are the small ones of CP6, from 6803a591352d30aa641f8bcc84bb5c5e5ef7aafa.
+- **Also tried:** the way of the full sets, with two seeds as the committed settings. tau, the choice and 56 files came out, none of them a trial, and all numbers matched. Values, rows, pictures, tau and the choice were changed on purpose, and each change was named. Runs were taken away and damaged, and the commands were stopped in the middle; nothing wrong was called passed.
+- **Changed after the check:** runs from different versions of the code no longer pass (the entry above). The check had found that they did.
+- **Shown to Yash:** the trial tables and figures, on January 1, 2027. Those made here are identical to them.
+- **What it does not show:** any result. The numbers of two seeds choose nothing and are not in the repository.
+- **Still owed:** the rerun itself, which is the full sets of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. #119 stays open until they are in, with #97, #92, #98 and #99.
+- **Decided by:** recorded for Yash, who asked to start M7 (Dec 31) and that full runs block no milestone
+- **Supporting runs:** the commands of `docs/run-experiments.md`, "All three experiments, one after the other", with `exp.seeds=[0,1]`

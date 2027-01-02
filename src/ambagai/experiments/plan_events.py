@@ -173,6 +173,32 @@ def log_origins(folders: Sequence[Path]) -> None:
     )
 
 
+def log_checkout(code: Mapping[str, object]) -> None:
+    """Warn before the first run when the runs could not be made again from a commit.
+
+    The record of every run says so too, but then the hours are already spent.
+
+    Args:
+        code: the commit and whether files differ from it, as the record of a run has them.
+    """
+    if code["commit"] and not code["dirty"]:
+        return
+    why = (
+        "files that a run uses are changed or new and in no commit; `git status` names them"
+        if code["commit"]
+        else "the code is not in a git checkout"
+    )
+    log_event(
+        _LOG,
+        "checkout_not_clean",
+        f"new runs do not come from a clean checkout: {why}. `ambagai results verify` will not "
+        "pass with them, so stop here when they are meant for the thesis",
+        level=logging.WARNING,
+        commit=code["commit"],
+        dirty=code["dirty"],
+    )
+
+
 def log_conclusion(name: str, conclusion: Conclusion) -> None:
     """Log what an experiment found.
 

@@ -48,7 +48,7 @@ from ambagai.experiments.run_state import TO_REPEAT, Checked, RunState, inspect_
 from ambagai.experiments.settled import Settled, list_settled_jobs, settle
 from ambagai.logging.command_log import command_log
 from ambagai.logging.file_lock import FileLock, LockTakenError
-from ambagai.logging.provenance import data_manifests, manifest_hashes
+from ambagai.logging.provenance import code_version, data_manifests, manifest_hashes
 from ambagai.reporting.trial import changed_by_hand
 
 # ASSUMPTION: far longer than any run of the study takes. It only ends a run that hangs.
@@ -368,6 +368,7 @@ def run_experiment(
     if freeze_choice and reasons:
         raise PlanError(f"the settings of a trial cannot be frozen: {'; '.join(reasons)}")
     with only_plan(folder), command_log(folder, f"exp-{name}", config, options) as log:
+        events.log_checkout(code_version(Path(__file__).resolve()))
         side_by_side = runs_at_once(workers, config.engine.name)
         settled = settle(name, root, overrides)
         jobs, roots = _run_stages(settled, side_by_side)

@@ -75,6 +75,10 @@ class Experiment(ABC):
 
     # What a frozen choice is called in ``docs/decisions.md``.
     decision_title: str = ""
+    # The file in the results folder that later experiments read, when it writes one.
+    hands_on: str = ""
+    # What stays open in the study for as long as it is not complete.
+    leaves_open: str = ""
     # Settings that are only another name here for what ``as_meant`` answers.
     other_names: tuple[str, ...] = ()
 

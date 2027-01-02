@@ -3,16 +3,18 @@
 ``config show`` (M0), ``data build``, ``data report``, ``data correct`` and ``data accept`` (M1),
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
 ``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5), and ``exp`` and
-``results report`` for exp2 and exp3, ``results check`` and ``results collect`` (M6) do real work.
+``results report`` for exp2 and exp3, ``results check`` and ``results collect`` (M6), and
+``results all`` and ``results verify`` (M7) do real work.
 Every other command exists so that the interface is fixed and discoverable: it validates its config
 options (when it takes any), then exits with status 1 and a message naming the milestone that
 implements it. A stub never exits 0.
 
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data or runs
-that cannot be used), 4 a check that ran to its end and did not pass (``validate`` and
-``results check``), 5 an experiment that is not finished (the same command goes on where it
-stopped), 130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
+that cannot be used), 4 a check that ran to its end and did not pass (``validate``,
+``results check`` and ``results verify``), 5 an experiment that is not finished (the same command
+goes on where it stopped), 6 results that do not say what their runs say (``results verify``),
+130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -85,6 +87,7 @@ EXIT_USAGE = 2
 EXIT_DATA = 3
 EXIT_CHECK_FAILED = 4
 EXIT_UNFINISHED = 5
+EXIT_RESULTS_DIFFER = 6
 
 ExperimentOption = Annotated[
     str | None, typer.Option("--experiment", "-e", help="Experiment name in configs/experiments/.")
@@ -863,6 +866,88 @@ def results_report(
         data = read_checked_input(experiment, Path.cwd(), config, set_ or [])
         for path in write_report(experiment, output, data):
             typer.echo(f"wrote {path}")
+
+
+@results_app.command(
+    "all", help="Make every table and figure of Experiments 1 to 3 again from the runs (M7)."
+)
+def results_all(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Make every table and figure of Experiments 1 to 3 again from the finished runs (M7).
+
+    Trains nothing. The experiments come in the order of the study, with what one hands to the
+    next: ``results/tau.json`` and ``results/exp2_choice.json``. One that lacks runs is named with
+    what it leaves open, and the others are made all the same.
+
+    Args:
+        config: extra YAML overlay (``--config``), for all three.
+        set_: ``key=value`` overrides (``--set``), for all three. With them it is a small version.
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, ``EXIT_DATA`` when the runs of an
+            experiment cannot be used, or ``EXIT_UNFINISHED`` when some are missing.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.study.remake import State, remake_study
+    from ambagai.study.remake_text import describe_remade
+
+    resolved, root = _resolve(None, config, set_), Path.cwd()
+    results = root / "results"
+    with _logged(results, "results-all", resolved, {"config": config, "set": set_}, (), verbose):
+        remade = remake_study(root, results, set_ or [], config)
+        for line in describe_remade(remade, root):
+            typer.echo(line)
+    if any(one.state is State.unusable for one in remade):
+        raise typer.Exit(EXIT_DATA)
+    if not all(one.is_whole for one in remade):
+        raise typer.Exit(EXIT_UNFINISHED)
+
+
+@results_app.command(
+    "verify", help="Check that the results of Experiments 1 to 3 match their runs (M7)."
+)
+def results_verify(
+    config: ConfigOption = None,
+    set_: SetOption = None,
+    verbose: VerboseOption = False,
+) -> None:
+    """Check that the results of Experiments 1 to 3 match their runs (M7).
+
+    Changes nothing in ``results/``. Makes every file again in a folder that is thrown away and
+    compares them value by value, works the main numbers out once more straight from the run
+    folders, and asks whether the runs come from a clean checkout with the frozen settings.
+
+    Args:
+        config: extra YAML overlay (``--config``), for all three.
+        set_: ``key=value`` overrides (``--set``), for all three, as they were for the runs.
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_USAGE`` on a config error, ``EXIT_RESULTS_DIFFER`` when a file does
+            not say what the runs say, ``EXIT_CHECK_FAILED`` when the runs are not from a clean
+            checkout with the frozen settings, or ``EXIT_UNFINISHED`` when an experiment could not
+            be checked because its runs are not all here.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.study.verify import verify_study
+    from ambagai.study.verify_text import describe_verified
+
+    resolved, root = _resolve(None, config, set_), Path.cwd()
+    results = root / "results"
+    with _logged(results, "results-verify", resolved, {"config": config, "set": set_}, (), verbose):
+        found = verify_study(root, results, set_ or [], config)
+        for line in describe_verified(found):
+            typer.echo(line)
+    if found.differences:
+        raise typer.Exit(EXIT_RESULTS_DIFFER)
+    if not found.origin.is_clean:
+        raise typer.Exit(EXIT_CHECK_FAILED)
+    if found.not_checked:
+        raise typer.Exit(EXIT_UNFINISHED)
 
 
 WorkersOption = Annotated[

@@ -53,6 +53,28 @@ def require_sound(result: Completeness) -> None:
         )
 
 
+def input_of(
+    result: Completeness, config: Path | None = None, overrides: Sequence[str] = ()
+) -> ReportInput:
+    """Find everything a report needs, for runs that the completeness check has looked at.
+
+    Args:
+        result: what the check found.
+        config: an extra YAML file that was used for the runs.
+        overrides: the ``--set`` values that were used for the runs.
+
+    Returns:
+        The input, with the reason why its numbers are no results when the check did not pass.
+
+    Raises:
+        UncheckedRunsError: when the runs cannot be analysed at all.
+        FinishedRunError: when a finished run is damaged.
+    """
+    require_sound(result)
+    data = read_input(result.settled.name, result.settled.root, config, overrides)
+    return replace(data, not_passed=why_not_passed(result))
+
+
 def read_checked_input(
     experiment: str, root: Path, config: Path | None = None, overrides: Sequence[str] = ()
 ) -> ReportInput:
@@ -74,6 +96,4 @@ def read_checked_input(
     """
     result = check_completeness(experiment, root, overrides, config)
     log_completeness(result)
-    require_sound(result)
-    data = read_input(experiment, root, config, overrides)
-    return replace(data, not_passed=why_not_passed(result))
+    return input_of(result, config, overrides)

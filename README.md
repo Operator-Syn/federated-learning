@@ -154,7 +154,7 @@ names its milestone. `make check` and `make test` are real from M0.
 | M4 First results | `ambagai exp tuning --freeze`, `ambagai exp pilot --freeze`, `ambagai validate check1`, `ambagai validate check2`, `ambagai exp exp1`, `ambagai results check exp1`, `ambagai results report --experiment exp1` |
 | M5 Adapted mechanisms and floor | `ambagai validate check3`, `ambagai validate check4` |
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results check exp3`, `ambagai results report --experiment exp3`, `ambagai results collect exp3` |
-| M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout |
+| M7 Full experiments | rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout, then `ambagai results all` and `ambagai results verify` |
 | M8 Sensitivity | `ambagai exp sensitivity_surge13` (and the other six `sensitivity_*` experiment files) |
 | M9 Freeze | `ambagai results report --experiment exp3`; tag `v1.0-results` |
 
