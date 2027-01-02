@@ -79,7 +79,8 @@ def _log_origin(origin: Origin) -> None:
             else "; ".join(origin.doubts)
         ),
         level=logging.INFO if origin.is_clean else logging.WARNING,
-        commits=origin.commits,
+        commits=origin.versions.runs,
+        changed_code=origin.versions.changed,
         frozen_settings=origin.frozen,
         doubts=origin.doubts,
         remarks=origin.remarks,
@@ -104,4 +105,5 @@ def log_verified(found: Verified) -> None:
         small_version=found.is_small,
         differences=len(found.differences),
         not_checked=[one.name for one in found.not_checked],
+        not_looked_at=found.not_looked_at,
     )
