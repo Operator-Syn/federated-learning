@@ -100,6 +100,9 @@ def describe(state: GridState) -> list[str]:
 class Experiment2(Experiment):
     """Three mechanisms x K x floor under S2, and the best of them for Experiment 3."""
 
+    hands_on = CHOICE_FILE
+    leaves_open = "RQ4, and the mechanism, K and floor that Experiment 3 compares"
+
     def needed_measures(self, config: ResolvedConfig) -> tuple[str, ...]:
         """Name what the choice reads."""
         return needed_measures(config.effective_rho)
