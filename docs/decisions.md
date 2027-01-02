@@ -1007,6 +1007,17 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash, who asked to go on with M9 within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_trace_archive.py`, `tests/test_trace_check.py`, `tests/test_trace_guide.py`, `tests/test_trace_chapter.py`
 
+## 2027-01-02: A changed number is noticed in every table (M9, issue #118)
+
+- **Decision:** every `.meta.json` now has the hash of each file it belongs to, and `ambagai results trace` compares them. The check of the guide had changed a number in T-tune, and neither `trace` nor `verify` noticed it.
+- **What it covers:** every table and figure, the data tables, and the reports of the four checks. For Experiments 1 to 3 and the sensitivity runs `verify` still works the numbers out again from the runs, which is stronger.
+- **What it does not cover:** somebody who changes a file and its hash together.
+- **T-tune and T-pilot** were written again from their 334 runs for this. Every number in them is the same, and only their `.meta.json` changed.
+- **With it:** the summary in a run folder is held against the public list, a folder with another run of the same name is mentioned, and `--chapter` can be held against one table with `--table`.
+- **Assumed:** the entry of 2027-01-02 on changed numbers in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash, who asked to go on with M9 within the implementation plan (Jan 2)
+- **Supporting runs:** `tests/test_trace_outputs.py`, `tests/test_trace_check.py`
+
 ## 2027-01-02: Tables in the look of the thesis, on one page (M9, issue #120)
 
 - **Decision:** `ambagai results export` writes one HTML page with every table and figure, in the order of the research questions and in the look of the thesis document. Tables are copied from there by hand, and figures come from their PDF or PNG, which have had their style since M4.
