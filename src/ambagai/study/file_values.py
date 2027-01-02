@@ -12,6 +12,7 @@ import json
 import re
 import zlib
 from collections.abc import Callable, Mapping
+from itertools import islice, takewhile
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,8 @@ Values = Mapping[str, Any]
 # A number with a fraction, such as a mean, makes no name for a row; a word or a count does.
 _IN_A_ROW_NAME = re.compile(r"[^.]*|0\.\d{1,2}")
 _WORDS_IN_A_ROW_NAME = 3
+# The first cell of every row in the table of a trial.
+_TRIAL = "trial"
 # The code that wrote a file is not a number in it. It changes with every commit, also with the one
 # that stores the results.
 _NOT_COMPARED = "code."
@@ -36,9 +39,10 @@ class UnreadableFileError(ValueError):
 
 
 def _row_name(number: int, cells: list[str]) -> str:
-    """Name a row of a table by its number and its first words: ``row 3 (S2, low)``."""
-    words = [cell for cell in cells if cell and cell != "trial" and _IN_A_ROW_NAME.fullmatch(cell)]
-    return f"row {number} ({', '.join(words[:_WORDS_IN_A_ROW_NAME])})"
+    """Name a row of a table by its number and the words it begins with: ``row 3 (S2, low)``."""
+    own = cells[cells[:1] == [_TRIAL] :]
+    words = takewhile(lambda cell: cell and _IN_A_ROW_NAME.fullmatch(cell), own)
+    return f"row {number} ({', '.join(islice(words, _WORDS_IN_A_ROW_NAME))})"
 
 
 def read_csv(content: bytes) -> Values:
