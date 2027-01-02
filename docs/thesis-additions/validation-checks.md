@@ -17,7 +17,7 @@ mechanism has to behave as its reference study describes, and not how that is se
 The full list of what differs from the original plan, with the state of each point, is in
 `docs/plan/15-assumptions-and-open-questions.md` ("Checks 1 and 2 beside the original plan").
 
-## Why this needs a few sentences in the thesis
+## What the thesis leaves open
 
 Section 3.5.5 says "substantial differences will be investigated". A reader will ask what counts as substantial. Someone
 who repeats check 1 from the text alone could also train the centralized model much longer and find a large gap that has
@@ -27,6 +27,8 @@ nothing to do with the simulation.
 
 Federated: scenario S0, all 47 stations in every round, 150 rounds. Centralized: the same model from the same first
 weights, trained on the records of all stations together. Both are scored on the validation months.
+[How check 1 decides](../plan/11-experiments.md#how-check-1-decides) has the picture, and the decision is in
+[Validation check 1 compares both models after equally many training steps](../decisions.md#2026-12-27-validation-check-1-compares-both-models-after-equally-many-training-steps-m4).
 
 ### How long the centralized model trains
 
@@ -90,19 +92,25 @@ rounding. It was, and three averages that were wrong on purpose were noticed.
 
 ## Check 2: observed against assigned availability
 
-Each scenario is drawn with the simulator's own code, only for more rounds than a run has: 10,000, and 190,000 in S3.
-There an offline station tends to stay offline, so 19 rounds tell as much as one independent round:
+Table 3.2 gives every station a chance of being online in a round. The simulator draws from these chances. The check
+counts how often each station really was online and compares the two.
 
-```
-(1 + 0.9) / (1 - 0.9) = 1.9 / 0.1 = 19
-```
+[How check 2 decides](../plan/11-experiments.md#how-check-2-decides) has the picture of all six rules. The decisions are
+in [Validation check 2 built](../decisions.md#2026-12-27-validation-check-2-built-m4) and
+[Validation check 2 notices stations that go offline together](../decisions.md#2026-12-27-validation-check-2-notices-stations-that-go-offline-together-m4).
 
-| What is compared | Limit |
-|---|---|
-| Each station's share of rounds online with its chance in Table 3.2 | 3.9 standard errors |
-| Each tier's average share with its chance | 0.01 |
-| Each tier's mean outage with L of Eq 3.5 | 10% of L |
-| How much the number of stations online changes from round to round, with stations that are independent | 5% |
+### The idea: draw often, then count
+
+This way of checking is called a Monte Carlo simulation: let chance play many times and look at what comes out on
+average.
+
+Think of a coin. Ten tosses can easily give 7 heads, and that says nothing about the coin. After 10,000 tosses a fair
+coin gives close to 5,000 heads, usually within about 50. If it gives 5,500, something is wrong with the coin.
+
+A station with a chance of 0.5 is that coin, and a round is a toss. So the check needs two things: enough rounds, and a
+limit for how far off luck alone can be.
+
+### How far off luck can be
 
 The standard error is the usual size of a difference that comes from luck alone:
 
@@ -110,14 +118,92 @@ The standard error is the usual size of a difference that comes from luck alone:
 standard error = sqrt( p x (1 - p) / rounds )
 ```
 
-In plain arithmetic, for p = 0.5 and 10,000 rounds: 0.5 x 0.5 = 0.25, divided by 10,000 is 0.000025, and the root of that is
-0.005. A station may be off by 3.9 x 0.005 = 0.0195.
+In plain arithmetic, for p = 0.5 and 10,000 rounds: 0.5 x 0.5 = 0.25, divided by 10,000 is 0.000025, and the root of
+that is 0.005. That is the 50 heads in 10,000 of the coin.
 
-The plan first asked for every station to lie inside its own 99% interval. With 47 stations at 99% each, all of them are
-inside in only 0.99 x 0.99 x ... (47 times) = 62% of tries, so correct code would fail in about 4 of 10. The check also draws
-twelve generators that are wrong on purpose, and each has to be rejected.
+### Why 10,000 rounds
+
+A run has 150 rounds. With p = 0.5 luck is then 0.041, because 0.25 / 150 = 0.00167 and its root is 0.041. A station
+whose chance is wrong by 0.05 would look like bad luck. Over 10,000 rounds luck is 0.005, and the same mistake is ten
+times as large. Drawing costs almost nothing, since no model is trained.
+
+### Why 190,000 rounds in S3
+
+In S3 a station that is offline tends to stay offline, so one round says little that the round before did not say.
+With a stickiness of 0.9 this many rounds tell as much as one independent round:
+
+```
+(1 + 0.9) / (1 - 0.9) = 1.9 / 0.1 = 19
+```
+
+So S3 is drawn for 19 x 10,000 = 190,000 rounds, and the same limits hold in every scenario. The other way would be to
+allow a larger difference in S3. That was tried in a simulation and also let wrong code pass: with every chance 0.03
+too low, 22 of 100 tries still passed.
+
+### Why 3.9 standard errors for a station
+
+The plan first asked for every station to lie inside its own 99% interval, which is 2.6 standard errors. For one station
+that is fair, but all 47 have to be inside at once:
+
+```
+0.99 x 0.99 x ... (47 times) = 0.62
+```
+
+Correct code would pass in only 62 of 100 tries. With 3.9 standard errors luck puts a single station outside in about
+1 of 10,000 tries, so all 47 are inside in more than 99 of 100. For p = 0.5 a station may be off by 3.9 x 0.005 =
+0.0195.
+
+### Why 0.01 for a tier
+
+This limit is the plan's own and was kept. An average over 16 stations is steadier than a single station, because
+their good and bad luck cancel out. For p = 0.5:
+
+```
+sqrt( 0.25 / (16 x 10,000) ) = 0.00125
+```
+
+So 0.01 is eight times what luck does. Correct code stays far inside, and a tier whose stations are all a little too low
+is noticed even when no single one is outside its own limit.
+
+### Why 10% for the mean outage
+
+How long a station stays offline comes from Equation 3.5:
+
+```
+L = 1 / [ (1 - stickiness) x p ]
+```
+
+For the low tier in S3 that is 1 / (0.1 x 0.469) = 21 rounds. The limit of 10% is the plan's own. Correct code was at
+most 0.8% off, and a generator whose outages are 20% too short has to be rejected, so 10% lies well between the two.
+
+### Why 5% for the number of stations online
+
+The rules so far look at each station and each tier by itself. If all stations shared one draw, each would still be
+online as often as it should, but they would all go offline together. The number of stations online shows this. When
+no station depends on another, it moves around its average by:
+
+```
+spread = sqrt( sum over the stations of p x (1 - p) )
+```
+
+In S2 the 47 values of p x (1 - p) add up to 8.2, and the root is 2.9. So about 33 of the 47 stations are online, give
+or take 2.9. Over 40 seeds correct code was at most 1.9% off, and the two wrong generators made for this rule were 10%
+to 31% off.
+
+### What was found
 
 The simulator passed with seed 0 in all 8 scenario conditions.
+
+| Rule | Limit | Found |
+|---|---|---|
+| The simulator's chances equal Table 3.2 | exactly | equal in all 8 |
+| Each station's share | 3.9 standard errors | all inside; the furthest uses 69% of its limit |
+| Each tier's average share | 0.01 | at most 0.0018 off |
+| Each tier's mean outage | 10% of L | at most 0.8% off |
+| Spread of the number online | 5% | at most 0.9% off |
+| Generators that are wrong on purpose | all rejected | all 12 rejected |
+
+The last rule is there because a check that accepts everything would look the same as one that passed.
 
 ## Check 4: the mechanisms against their papers
 
@@ -152,8 +238,8 @@ RBCS-F's paper had 0.110 of the rounds instead of 0.150.
 
 ## Limitations
 
-- **The limits are choices.** The limit of 0.05 in check 1, which was kept after the difference was known, and those of check 2 come from no source. For check 2 a
-  simulation showed that they accept correct code and reject small mistakes.
+- **The limits are choices.** The limit of 0.05 in check 1, which was kept after the difference was known, and those of
+  check 2 come from no source. For check 2 a simulation showed that they accept correct code and reject small mistakes.
 - **Check 1 is not a claim about the methods.** It looks for mistakes in the simulation. It does not show that federated
   training is as good as centralized training in general.
 - **Few rare records.** The validation months have 23 below-usual records, so a single one moves a score by about 0.014.
@@ -165,7 +251,8 @@ RBCS-F's paper had 0.110 of the rounds instead of 0.150.
 
 ## Draft text for the thesis
 
-**DRAFT. For Yash to reword.**
+**DRAFT, kept as a record.** The text of the thesis stays as it is (Yash, Dec 29: "We cannot change the writing now"). These
+sentences say what the checks do beyond it, should the text be opened again.
 
 ### Section 3.5.5, after the sentence on the comparison with centralized training
 

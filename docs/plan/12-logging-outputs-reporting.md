@@ -493,6 +493,8 @@ drawn anew for each seed, so that a figure has no one colour for a station.
 - Every table file gets a sidecar `.meta.json` naming the runs and config hashes it came from, so a number
   in the thesis can be traced back to its runs. It has `title`, `trial`, `why_trial`, `code` (git commit and
   whether files differed from it) and, for each run, its condition, seed, engine, config hash and model hash.
+  The three data tables come from the prepared data and not from runs, so their file names the build instead: its
+  name, its manifests and the settings behind it (`reporting/data_tables.py`).
 - The CSV keeps every digit; the three decimals are for the Markdown file.
 - A table or figure whose numbers are not results is marked `TRIAL, NOT A RESULT` in its title, in the first
   column of its CSV and in its `.meta.json`, with the reasons.

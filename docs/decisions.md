@@ -835,6 +835,30 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Written down in:** `docs/plan/10-evaluation-metrics-statistics.md`, "How many tests ten seeds can carry"; Q9 in `docs/plan/15-assumptions-and-open-questions.md`; `docs/thesis-additions/paired-tests.md`
 - **Supporting runs:** none needed; `tests/test_stats_compare.py` has the families of 16 and 40 tests
 
+## 2027-01-01: Evidence for checkpoint CP6 (M6, issue #115)
+
+- **Date:** 2027-01-01
+- **Result:** the last of the six points is passed in full, and the other five are **passed on the small version** (seeds 0 and 1). So M6 passes, by the rule of 2026-12-27 on small versions.
+
+| Point | Result | What was seen |
+|---|---|---|
+| `ambagai results check` passes for Experiments 1 to 3 | **Passed on the small version** | 16 of 16, 88 of 88 and 32 of 32 runs are there and whole, all on Flower. Asked for all ten seeds, it says that the check did not pass, names the missing runs and ends with status 4 |
+| The pilot runs are the cells of T-exp2 with K = 10 and a floor of 0.10 | **Passed on the small version** | 6 pilot runs, then 72, then 10: 88 in all, so none was done twice |
+| T-exp2 with feasibility and the chosen configuration; the rule for the edge applied if needed | **Passed on the small version** | 24 of 44 configurations keep every station at 0.10 or more. The best one lay on the edge, so 5 were added and the choice was made again. The scores and the choice are those of the small version of December 30 |
+| The baseline of Experiment 3 has the chosen K, and Experiment 1 counts again only with K = 10 | **Passed on the small version** | With K = 10, 16 of the 32 runs came from Experiment 1. With K = 5 none did, and the baseline was run anew. K was given by hand, because the choice of a trial may not be used |
+| T-exp3 with the interval, both p values and the verdict; F-4, F-5 and F-6 | **Passed on the small version** | All are there, and the differences worked out separately from the run table agree. Every verdict is "cannot decide", which is right with two seeds. The upper half of F-6, the time to tau, stays open until Experiment 1 has its ten seeds |
+| Holm and Wilcoxon tested against statsmodels and SciPy | **Passed** | `tests/test_stats_holm.py` and `tests/test_stats_wilcoxon.py`. The 201 tests of this part pass |
+
+- **Checked by:** a separate check from a new clone at 6803a591352d30aa641f8bcc84bb5c5e5ef7aafa, with the packages of `uv.lock` and a new data build. Main at fe84d581560328d0d2c54dd4df8c0de7cce67d81 has the same files.
+- **The runs:** 124 small runs, all finished at the first try. No training failed and no station was skipped. No table or record names a station.
+- **Shown to Yash:** the trial tables and figures, on January 1, 2027: T-exp1, T-exp2-best, T-exp3-verdict, F-4 and F-5.
+- **What it does not show:** which mechanism is best, or whether it outperforms the baseline. The numbers of two seeds are no results. They choose nothing and are not in the repository.
+- **Still owed:** the full runs of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. #97, #92, #98 and #99 stay open until they are in.
+- **Also met:** #103, the figures F-1 to F-6 as PNG and PDF in the shared style.
+- **Moved to M8:** #87, the robustness table, and the rest of #102, the table T-sens. Both need the sensitivity runs.
+- **Decided by:** recorded for Yash, who asked to finish M6 (Dec 31) and that full runs block no milestone
+- **Supporting runs:** the commands of `docs/run-experiments.md` with `exp.seeds=[0,1]`
+
 ## 2027-01-02: All results of Experiments 1 to 3 come from one command (M7, issue #119)
 
 - **Decision:** `ambagai results all` makes every table and figure of Experiments 1 to 3 again from the run folders, with `results/tau.json` and `results/exp2_choice.json` in between. It trains nothing.

@@ -51,8 +51,9 @@ flowchart LR
 ```
 
 Read each row from left to right: the question, its section of the thesis with the code that answers it, and the check
-or experiment with its tables and figures. The dashed box is not built yet. The other parts are built, while the results of
-Experiments 1, 2 and 3 wait for their full runs ([13](13-milestones-and-checkpoints.md#small-versions-and-full-runs)).
+or experiment with its tables and figures. The dashed box is not built yet. The other parts are built, and all three
+experiments passed checkpoint CP6 on their small versions on January 1, 2027. The results of Experiments 1, 2 and 3 wait for
+their full runs ([13](13-milestones-and-checkpoints.md#small-versions-and-full-runs)).
 
 ## How to read the diagrams
 

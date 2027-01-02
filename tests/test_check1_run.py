@@ -14,9 +14,11 @@ from typer.testing import CliRunner
 
 from ambagai.cli import EXIT_CHECK_FAILED, EXIT_DATA, EXIT_UNFINISHED, app
 from ambagai.config.schema import ResolvedConfig
+from ambagai.engine.simulation import load_simulation
+from ambagai.experiments.check1 import pooled
 from ambagai.experiments.check1 import run as check1_run
 from ambagai.experiments.check1.exact import ExactCase
-from ambagai.experiments.check1.pooled import RESULT_FILE, PooledJob
+from ambagai.experiments.check1.pooled import RESULT_FILE, PooledJob, train_pooled
 from ambagai.experiments.check1.run import EXPERIMENT, LOCK_FILE, run_check1
 from ambagai.experiments.planner import PlanError
 from ambagai.experiments.processes import Ended
@@ -25,6 +27,8 @@ from ambagai.logging.file_lock import FileLock
 from ambagai.logging.log_files import EVENTS_FILE
 from ambagai.logging.outputs import PACKAGE_LOGGER
 from ambagai.logging.read_events import read_events
+from ambagai.models.params import Params, params_hash
+from ambagai.training.sgd import TrainingError
 from tests.small_dataset import data_overrides, small_config
 from tests.small_plans import in_this_process
 
@@ -92,6 +96,34 @@ def test_the_report_has_both_comparisons_and_says_which_decides(finished: CheckR
     assert "BHS" not in text and "{" not in text  # no station, and every number is filled in
 
 
+def test_every_rule_is_judged_and_in_the_report(finished: CheckResult) -> None:
+    """A rule that got lost would let the check pass without looking."""
+    text = finished.files[0].read_text(encoding="utf-8")
+    expected = ["averaged model is the pooled one", "wrong on purpose", "All 47", "are close"]
+    assert len(finished.rules) == len(expected)
+    for rule, words in zip(finished.rules, expected, strict=True):
+        assert words in rule.name and rule.name in text
+
+
+def test_the_pooled_model_starts_from_the_first_weights_of_the_federated_run(
+    small_dataset: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """From other weights a gap could come from the start and not from the averaging."""
+    started: list[Params] = []
+
+    def stop(_: object, start: Params, *__: object) -> None:
+        """Stand in for the training: keep the first weights and go no further."""
+        started.append([values.copy() for values in start])
+        raise TrainingError("far enough")
+
+    monkeypatch.setattr(pooled, "train_centralized", stop)
+    config = config_for(small_dataset)
+    with pytest.raises(TrainingError, match="far enough"):
+        train_pooled(PooledJob(config, 1, small_dataset, tmp_path / "pooled_seed_1"))
+    federated = load_simulation(config, 1, small_dataset).first_params
+    assert [params_hash(one) for one in started] == [params_hash(federated)]
+
+
 def test_other_seeds_and_settings_give_a_trial(finished: CheckResult) -> None:
     """So a quick look never replaces the real report. The file beside it names the runs."""
     names = [path.name for path in finished.files]
@@ -150,6 +182,7 @@ def test_an_unusable_pooled_training_is_done_again(
     after = json.loads(first.read_text())
     assert after["final_model_hash"] == before["final_model_hash"]
     assert after["curve"] == before["curve"]
+    assert after["data_manifests"] == before["data_manifests"]
 
 
 def test_a_pooled_training_gives_the_same_in_a_process_of_its_own(
