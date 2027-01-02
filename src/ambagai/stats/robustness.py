@@ -9,13 +9,17 @@ The finding is robust when this sign is the same in the main run and in every va
 in the main run and +0.04, +0.06 and +0.01 in three variants it is. With -0.01 in one of them it is
 not.
 
+"Robust" is about the direction alone. A difference that is only noise is robust too when the noise
+has the same sign everywhere, which is likely, because all sets of runs share their seeds. So read
+it together with the intervals.
+
 What Ch3 does not say was settled before any sensitivity run was looked at. Each is an
 ``ASSUMPTION`` with its reason in plan chapter 15:
 
 - **A difference of zero** is no direction. In the main run there is then nothing that could hold.
   In a variant the direction is lost: the finding is not robust, and it did not flip either.
-- **A small difference counts like a large one.** A flip is named as clear only when both intervals
-  leave out zero.
+- **A small difference counts like a large one.** Beside every flip it is said whether both
+  intervals leave out zero. That is no test, and for a measure without a p value no significance.
 - **A variant without numbers** leaves the answer open, unless another variant has settled it: one
   difference with another sign is enough for a no.
 - **A verdict that cannot be decided** is no verdict, so it neither repeats nor changes another one.
@@ -138,17 +142,17 @@ class Finding:
             return Answer.no
         return Answer.cannot_tell if self.open else Answer.yes
 
-    def is_clear_flip(self, variant: str) -> bool:
-        """Whether a flip is more than chance can easily explain: both intervals leave out zero.
+    def both_leave_out_zero(self, variant: str) -> bool:
+        """Whether neither the interval of the main run nor that of a variant includes zero.
 
         Args:
             variant: a variant's name.
 
         Returns:
-            False as well for a variant that does not flip.
+            False as well when one of them has no number.
         """
         other = self.variants[variant]
-        if variant not in self.flips or self.main is None or other is None:
+        if self.main is None or other is None:
             return False
         sides = (self.main.difference, other.difference)
         return all(side is not None and leaves_out_zero(side) for side in sides)

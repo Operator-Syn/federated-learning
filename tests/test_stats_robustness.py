@@ -44,8 +44,12 @@ def finding(main: float | None, *others: float | None) -> Finding:
 
 
 def verdict(outperforms: bool, decidable: bool = True) -> Verdict:
-    """A verdict on S2."""
+    """A verdict on S2, decided by the lowest participation rate."""
     return Verdict("S2", outperforms, ba_not_lower=True, decidable=decidable)
+
+
+# The lowest rate is higher here too, and the mechanism is less accurate.
+LESS_ACCURATE = Verdict("S2", min_u_higher=True, ba_not_lower=False, decidable=True)
 
 
 # ----------------------------------------------------------------------------------- the direction
@@ -117,16 +121,18 @@ def test_without_the_main_run_nothing_can_be_told() -> None:
 
 
 @pytest.mark.parametrize(
-    ("main", "other", "clear"),
+    ("main", "other", "both"),
     [((0.05, 0.01), (-0.05, 0.01), True), ((0.05, 0.06), (-0.05, 0.01), False),
      ((0.05, 0.01), (-0.05, 0.06), False), ((0.05, None), (-0.05, 0.01), False),
-     ((0.05, 0.01), (0.05, 0.01), False)],
+     # An interval that ends at zero includes it.
+     ((0.05, 0.05), (-0.05, 0.01), False), ((0.05, 0.01), (-0.05, 0.05), False),
+     ((0.05, 0.01), (None, None), False)],
 )  # fmt: skip
-def test_a_flip_is_clear_when_both_intervals_leave_out_zero(
-    main: tuple[float, float | None], other: tuple[float, float | None], clear: bool
+def test_both_intervals_have_to_leave_out_zero(
+    main: tuple[float, float | None], other: tuple[float | None, float | None], both: bool
 ) -> None:
     found = Finding("S2", "min_u", result(*main), {"surge13": result(*other)})
-    assert found.is_clear_flip("surge13") is clear
+    assert found.both_leave_out_zero("surge13") is both
 
 
 # --------------------------------------------------------------------------------------- a verdict
@@ -137,6 +143,10 @@ def test_a_flip_is_clear_when_both_intervals_leave_out_zero(
         (verdict(False), verdict(False), Answer.yes, False, False),
         (verdict(True), verdict(False), Answer.no, True, False),
         (verdict(False), verdict(True), Answer.no, True, False),
+        # Both halves of the rule count: here only the accuracy is another one.
+        (verdict(True), LESS_ACCURATE, Answer.no, True, False),
+        (LESS_ACCURATE, verdict(True), Answer.no, True, False),
+        (LESS_ACCURATE, verdict(False), Answer.yes, False, False),
         # "cannot decide" says nothing about the mechanism, so it is no other verdict.
         (verdict(True), verdict(False, decidable=False), Answer.cannot_tell, False, True),
         (verdict(False, decidable=False), verdict(True), Answer.cannot_tell, False, False),
@@ -186,6 +196,23 @@ def test_a_variant_without_numbers_leaves_everything_open() -> None:
     findings, verdicts = judge({"surge13": SetOfResults()}, ["S2"])
     assert {answer for _, _, answer in findings} == {Answer.cannot_tell}
     assert verdicts == [Answer.cannot_tell]
+
+
+def test_one_pair_is_enough_for_a_direction() -> None:
+    """ASSUMPTION: nine seeds that never reached tau are left out, and the tenth still counts."""
+    alone = PairedResult("S2", "time_to_tau", 1, list(range(1, 10)), difference(0.05, None))
+    found = Finding("S2", "time_to_tau", result(0.05, metric="time_to_tau"), {"surge13": alone})
+    assert found.robust is Answer.yes
+
+
+def test_a_changed_verdict_is_a_warning_in_the_log(caplog: pytest.LogCaptureFixture) -> None:
+    other = SetOfResults(
+        [result(0.05), result(-0.01, metric="time_to_tau")], {"S2": verdict(False)}
+    )
+    with caplog.at_level(logging.INFO, logger="ambagai"):
+        judge({"surge13": other}, ["S2"])
+    [warning] = [one for one in caplog.records if one.levelno == logging.WARNING]
+    assert warning.getMessage() == "S2: same verdict everywhere: no (changes in surge13)"
 
 
 def test_a_flip_is_a_warning_in_the_log(caplog: pytest.LogCaptureFixture) -> None:

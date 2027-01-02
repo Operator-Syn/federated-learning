@@ -182,7 +182,7 @@ def log_finding(finding: Finding) -> None:
         main=_mean_of(finding.main),
         variants={name: _mean_of(one) for name, one in finding.variants.items()},
         flips=finding.flips,
-        clear_flips=[name for name in finding.flips if finding.is_clear_flip(name)],
+        flips_without_zero=[name for name in finding.flips if finding.both_leave_out_zero(name)],
         zero=finding.lost,
         without_number=finding.open,
     )
