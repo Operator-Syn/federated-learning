@@ -1060,15 +1060,15 @@ Entries for later milestones are added in the same format when decisions are mad
 
 | Point | Result | What was seen |
 |---|---|---|
-| Every number in the results chapter traces to a `.meta.json` and run IDs | **Passed on the small version** | `ambagai results trace --trial` looked at all 61 tables, figures, reports and handed-on files that `results/README.md` names. Each has its `.meta.json`, and all 694 runs they name were found. It ends with "passed as a small version only". Only tau is left open, because it needs all ten seeds |
+| Every number in the results chapter traces to a `.meta.json` and run IDs | **Passed on the small version**, for everything the chapter can quote from. The chapter itself does not exist yet | `ambagai results trace --trial` looked at all 61 tables, figures, reports and handed-on files that `results/README.md` names. Each has its `.meta.json`, and all 694 runs they name were found. It ends with "passed as a small version only". Only tau is left open, because it needs all ten seeds |
 
 - **The set:** the 344 runs of CP8 (made at 493c1e7), in a new clone at eb95811b02f92029b7973d267f556ce7667e2a7b with a new data build (48 checks passed). The data tables, the four checks and every table and figure of the experiments were made there. The tuning and the pilot, 334 runs, are known from their public lists.
 - **The numbers match the runs:** `ambagai results verify` compared 154 files with 42,567 values and worked out 2,392 numbers once more from the run folders. All are the same.
 - **It also holds without the run folders:** after `ambagai results archive`, a copy with only the lists passed too, all 694 runs from the lists.
 - **A wrong number is noticed:** one digit was changed in each of the 52 CSV files of that copy, and the trace named all 52.
-- **The text of a chapter could only be tried on a made-up text**, because no results chapter exists yet. In four sentences with nine numbers of T-exp3, one had two digits swapped. With `--table exp3/tables/T-exp3` the eight right ones were found and the wrong one was named. Against all tables at once the wrong one was found somewhere by chance. So a section is held against its own tables, and a person compares each place with its sentence.
+- **There is no results chapter yet, so its own numbers could not be traced.** #118 stays open for that. The command was tried on a made-up text instead. In four sentences with nine numbers of T-exp3, one had two digits swapped. With `--table exp3/tables/T-exp3` the eight right ones were found and the wrong one was named. Against all tables at once the wrong one was found somewhere by chance. So a section is held against its own tables, and a person compares each place with its sentence.
 - **Found and corrected on the way:** the count of runs had counted those of Experiment 2 twice, because the file with its choice doesn't give their model hashes. What passes did not change.
 - **What it does not show:** any result. Every table of an experiment is marked as a trial.
-- **Still owed:** the final freeze, as the last step of the plan: the full runs, the final tables, the archive, the trace of the real chapter, and the tag `v1.0-results` ([steps](run-experiments.md#the-last-step-freeze-the-results)). #120 stays open until then.
+- **Still owed:** the final freeze, as the last step of the plan: the full runs, the final tables, the archive, the trace of the real chapter, and the tag `v1.0-results` ([steps](run-experiments.md#the-last-step-freeze-the-results)). #118 and #120 stay open until then.
 - **Decided by:** recorded for Yash, who asked to go on with M9 within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_trace_check.py`, `tests/test_trace_chapter.py`
