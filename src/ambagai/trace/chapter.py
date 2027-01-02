@@ -2,8 +2,12 @@
 
 ``ambagai results trace --chapter FILE`` reads a text file, such as the results chapter saved from
 the thesis document, and looks for each of its numbers in the tables. A number that is found shows
-up with its place, and the ``.meta.json`` there names the runs. Finding it proves that the results
-have such a number, and not that the sentence uses it rightly, so a person compares the two.
+up with its place, and the ``.meta.json`` there names the runs.
+
+That a number is found says little. The results have so many numbers that nearly every one with up
+to three decimals is somewhere in them, so a typing mistake is nearly always found too. What the
+command gives is the places, and a person has to compare each of them with its sentence. Only a
+number that is in no result is a mistake for certain.
 """
 
 from __future__ import annotations
@@ -43,11 +47,13 @@ class ChapterResult:
         file: its name.
         numbers: every number that can be a result.
         left_out: how many numbers are something else, by what they are.
+        by_chance: which share of the numbers from 0.000 to 0.999 some result has.
     """
 
     file: str
     numbers: Sequence[TracedNumber]
     left_out: Mapping[str, int] = field(default_factory=dict)
+    by_chance: float = 0.0
 
     @property
     def found(self) -> list[TracedNumber]:
@@ -109,4 +115,4 @@ def trace_chapter(path: Path, results: Path, outputs: Sequence[Output]) -> Chapt
     known = [*places_in_results(results, outputs), *places_in_settings(load_config().to_dict())]
     index = PlaceIndex(known)
     traced = [TracedNumber(number, index.find(number)) for number in numbers]
-    return ChapterResult(path.name, traced, left_out)
+    return ChapterResult(path.name, traced, left_out, index.share_found_by_chance())
