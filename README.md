@@ -74,7 +74,7 @@ uv run python scripts/setup_git_hooks.py      # pre-commit and pre-push hooks, o
 uv run python scripts/setup_notebook_filters.py   # notebook output stripping, once per clone
 mkdir -p data/raw && cp -r /path/to/dataset-folder data/raw/lrd
 uv run ambagai data build     # ends with "checks: 48 passed, 0 failed, ..."
-uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/
+uv run ambagai data report    # writes T-data-1 to T-data-3 to results/tables/, each with its .meta.json
 make check                    # lint, types and tests; the workbook tests run too
 ```
 

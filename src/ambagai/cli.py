@@ -318,7 +318,7 @@ def data_report(
     """Write the prepared-dataset summary and characterization tables, T-data-1 to 3 (M1).
 
     Reads the outputs of ``data build`` and writes each table under ``results/tables/`` as
-    Markdown and CSV, printing one line per table.
+    Markdown and CSV, with a ``.meta.json`` that names the build, printing one line per table.
 
     Args:
         config: extra YAML overlay (``--config``).
@@ -332,13 +332,16 @@ def data_report(
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.data.paths import DataPaths
     from ambagai.data.pipeline import ReportError, report
+    from ambagai.reporting.data_tables import record_data_tables
 
     resolved = _resolve(None, config, set_)
     output = DataPaths.from_config(resolved, Path.cwd()).tables
     options = {"config": config, "set": set_}
     with _logged(output, "data-report", resolved, options, (ReportError,), verbose):
-        for path in report(resolved, Path.cwd()).values():
-            typer.echo(f"wrote {path} (and .csv)")
+        tables = report(resolved, Path.cwd())
+        record_data_tables(tables, resolved, Path.cwd())
+        for path in tables.values():
+            typer.echo(f"wrote {path} (and .csv, .meta.json)")
 
 
 WorkbookArgument = Annotated[
