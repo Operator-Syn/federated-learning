@@ -1,8 +1,9 @@
 """Write the report, the table and the figure of validation check 2.
 
 ``check2.md`` is for a reader, ``check2.csv`` has one row per station and scenario, and
-``check2.png`` shows both; a trial has ``_trial`` in the names. None of them has a time in it, so
-the same seed and settings give the same files.
+``check2.png`` shows both; a trial has ``_trial`` in the names. ``check2.meta.json`` names the seed
+and the settings that were drawn with. None of them has a time in it, so the same seed and settings
+give the same files.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from ambagai.experiments.validation import (
     write_report,
 )
 from ambagai.logging.whole_files import write_whole
+from ambagai.reporting.origin import write_origin
 
 CHECK = "check2"
 
@@ -192,6 +194,8 @@ def write_files(folder: Path, findings: Findings) -> tuple[Path, ...]:
     csv = stations.to_csv(index=False, lineterminator="\n")
     table = write_report(folder / f"{stem}.csv", csv)
     write_whole(figure, draw_figure(stations))
+    drawn = {"seed": findings.seed, "config_hash": findings.config.config_hash()}
+    write_origin(folder, stem, "Validation check 2", (), findings.trial, drawn=drawn)
     return report, table, figure
 
 
