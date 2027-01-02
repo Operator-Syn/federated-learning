@@ -20,7 +20,7 @@ from ambagai.export.shown_table import read_shown_table
 from ambagai.logging.events import log_event
 from ambagai.logging.whole_files import write_whole
 from ambagai.trace.guide import GuideRow, by_question, find_row, read_guide
-from ambagai.trace.outputs import DATA_TABLES, FIGURES, Output, find_outputs
+from ambagai.trace.outputs import DATA_TABLES, FIGURES, NO_HASHES, Output, find_outputs
 
 _LOG = logging.getLogger(__name__)
 PAGE, TRIAL_PAGE = "thesis-tables.html", "thesis-tables_trial.html"
@@ -46,12 +46,14 @@ class Exported:
         figures: how many figures it has.
         left_out: the outputs that are not on it, each with the reasons. They are not for the thesis
             before those are settled.
+        made_before: the rows in the guide of those that are from before the files had hashes.
     """
 
     path: Path
     tables: int
     figures: int
     left_out: Mapping[str, Sequence[str]]
+    made_before: Sequence[GuideRow | None] = ()
 
 
 def _place_of_data(one: Output) -> str:
@@ -71,7 +73,7 @@ def _as_table(results: Path, one: Output, row: GuideRow) -> list[str]:
     return [
         _about(one, row, len(shown.columns)),
         page.caption("Table", one.title, one.is_trial),
-        page.table(shown),
+        page.table(shown, one.is_trial),
         page.notes(shown.notes),
     ]
 
@@ -150,7 +152,8 @@ def export_page(results: Path, trials: bool = False) -> Exported:
     path = results / (TRIAL_PAGE if trials else PAGE)
     write_whole(path, page.whole_page(parts, _TITLE, _style()).encode("utf-8"))
     figures = sum(Path(one.folder).name == FIGURES for one in shown)
-    exported = Exported(path, len(shown) - figures, figures, left_out)
+    made_before = [find_row(guide, one) for one in found if NO_HASHES in one.problems]
+    exported = Exported(path, len(shown) - figures, figures, left_out, made_before)
     _log_page(exported, shown)
     return exported
 
