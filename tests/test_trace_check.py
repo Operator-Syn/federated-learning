@@ -13,7 +13,7 @@ from ambagai.trace.archive import archive_runs
 from ambagai.trace.check import TraceResult, trace_results
 from ambagai.trace.check_text import describe_trace
 from ambagai.trace.run_index import Whereabouts
-from tests.small_archive import GUIDE, add_run, add_table, named_run, small_project
+from tests.small_archive import GUIDE, add_run, add_table, forget_hashes, named_run, small_project
 
 
 @pytest.fixture
@@ -61,6 +61,25 @@ def test_a_run_that_is_named_only_without_its_model_still_counts(tmp_path: Path)
     add_table(tmp_path, replace(named_run(), final_model_hash=""))
     (tmp_path / "results/README.md").write_text(GUIDE, encoding="utf-8")
     assert trace(tmp_path).runs == {Whereabouts.here: 1}
+
+
+def test_files_from_before_the_hashes_get_one_line_with_the_command(project: Path) -> None:
+    """Not the same sentence for each of them, which hides what is really wrong."""
+    row = "| `T-new` | `exp1/tables` | a | b | c | `ambagai data report` |\n"
+    (project / "results/README.md").write_text(GUIDE + row, encoding="utf-8")
+    forget_hashes(add_table(project, named_run(), name="T-new"))
+    forget_hashes(project / "results/exp1/tables/T-exp1.csv")
+    lines = describe_trace(trace(project))
+    assert len(lines) == 3 and lines[-1] == "the trace check did NOT pass"
+    assert lines[1].startswith("2 outputs are from before the files had hashes")
+    assert "Make them again: ambagai results all, ambagai data report." in lines[1]
+
+
+def test_a_file_from_before_the_hashes_still_names_its_other_problems(project: Path) -> None:
+    forget_hashes(add_table(project, named_run("nobody"), name="T-exp1"))
+    lines = describe_trace(trace(project))
+    assert lines[1] == "exp1/tables/T-exp1: 1 problems" and "neither its folder" in lines[2]
+    assert lines[3].startswith("1 outputs are from before")
 
 
 def test_a_run_that_nobody_has_does_not_pass(project: Path) -> None:
