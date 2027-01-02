@@ -1011,7 +1011,8 @@ Entries for later milestones are added in the same format when decisions are mad
 
 - **Decision:** every `.meta.json` now has the hash of each file it belongs to, and `ambagai results trace` compares them. The check of the guide had changed a number in T-tune, and neither `trace` nor `verify` noticed it.
 - **What it covers:** every table and figure, the data tables, and the reports of the four checks. For Experiments 1 to 3 and the sensitivity runs `verify` still works the numbers out again from the runs, which is stronger.
-- **What it does not cover:** somebody who changes a file and its hash together.
+- **What it does not cover:** somebody who changes a file and its hash together, and the two files that later experiments read, `tau.json` and `exp2_choice.json`. Those have no `.meta.json`, and `ambagai results verify` compares them with the runs.
+- **Files from before** are refused, without a word against their numbers. One line counts them and names the commands that make them again.
 - **T-tune and T-pilot** were written again from their 334 runs for this. Every number in them is the same, and only their `.meta.json` changed.
 - **With it:** the summary in a run folder is held against the public list, a folder with another run of the same name is mentioned, and `--chapter` can be held against one table with `--table`.
 - **Assumed:** the entry of 2027-01-02 on changed numbers in `docs/plan/15-assumptions-and-open-questions.md`.
