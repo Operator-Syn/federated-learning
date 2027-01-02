@@ -138,7 +138,18 @@ def describe_chapter(result: ChapterResult) -> list[str]:
     if result.not_found:
         lines.append(f"{len(result.not_found)} numbers are in NO result:")
         lines += [f"  {_about_number(one)}" for one in result.not_found]
-    return [*lines, _chapter_verdict(result)]
+    return [*lines, *_how_much_it_says(result), _chapter_verdict(result)]
+
+
+def _how_much_it_says(result: ChapterResult) -> list[str]:
+    """Warn that a number can be wrong and found all the same, with how easily that happens here."""
+    if not result.found:
+        return []
+    return [
+        "CAREFUL: a number that is found can still be wrong. "
+        f"{result.by_chance:.0%} of all numbers from 0.000 to 0.999 are in some result, so a "
+        "typing mistake is rarely noticed. Compare each place with its sentence"
+    ]
 
 
 def _chapter_verdict(result: ChapterResult) -> str:
@@ -148,6 +159,6 @@ def _chapter_verdict(result: ChapterResult) -> str:
     if result.not_found:
         return "not every number of the text leads back to a result"
     return (
-        "every number with decimals leads back to a result or a setting; compare each place with "
-        "its sentence, because the same number can stand in several"
+        "every number with decimals is in some result or setting; whether it is the right one is "
+        "for a person to compare"
     )
