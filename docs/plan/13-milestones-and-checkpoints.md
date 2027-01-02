@@ -29,7 +29,7 @@ flowchart TB
     M6["M6 Statistics, Experiments 2<br/>and 3: passed on the small version"]
     FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3,<br/>then the sensitivity runs"])
     M7["M7 Experiments 1 to 3 as one:<br/>passed on the small version"]
-    M8["M8 Sensitivity runs: built,<br/>the table over all is next"]
+    M8["M8 Sensitivity runs and<br/>their table: built"]
     M9["M9 Final tables and figures"]
     M10["M10 Test run at real stations"]
     M11["M11 Open-source readiness,<br/>when Yash says so"]
@@ -227,7 +227,8 @@ Seven variants of Experiment 3: the five of Ch3 3.5.5 and two levels of noise be
 for the discussion chapter.
 
 State of January 2, 2027: all seven run, are checked and give their tables with one command each ([how](11-experiments.md#how-a-variant-is-run)),
-and worked on their small version. T-sens comes next. The full set is owed and holds nothing up ([the list](#full-runs-still-owed)).
+and worked on their small version. `ambagai results all` holds them against Experiment 3 in T-sens and lists every flip in
+T-sens-flips ([picture](11-experiments.md#the-robustness-table)). The full set is owed and holds nothing up ([the list](#full-runs-still-owed)).
 
 ## M9 Freeze (Ch4 Week 15)
 
