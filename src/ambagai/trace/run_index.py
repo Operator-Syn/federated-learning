@@ -33,13 +33,14 @@ class Traced:
     Attributes:
         run: the run as the output names it.
         where: where it was found.
-        folder: its folder, when it is here.
+        folders: its folders, when it is here. Two experiments can have the same run, and then each
+            has a folder of its own.
         differs: what is not the same when another run has its name.
     """
 
     run: NamedRun
     where: Whereabouts
-    folder: Path | None = None
+    folders: Sequence[Path] = ()
     differs: str = ""
 
     @property
@@ -84,12 +85,16 @@ class RunIndex:
 
     def _find(self, run: NamedRun) -> Traced:
         """Look in the run folders first, because they have everything about the run."""
-        differences: list[str] = []
-        for folder in self._folders.get(run.name, []):
-            differs = _hash_differences(run, _summary_of(folder))
-            if not differs:
-                return Traced(run, Whereabouts.here, folder)
-            differences.append(f"{differs} of the run in {folder.parents[1].name}")
+        looked_at = {
+            folder: _hash_differences(run, _summary_of(folder))
+            for folder in self._folders.get(run.name, [])
+        }
+        if same := [folder for folder, differs in looked_at.items() if not differs]:
+            return Traced(run, Whereabouts.here, same)
+        differences = [
+            f"{differs} of the run in {folder.parents[1].name}"
+            for folder, differs in looked_at.items()
+        ]
         listed = self._listed.get(run.name)
         if listed is not None:
             differs = _hash_differences(run, _hashes_of(listed))
