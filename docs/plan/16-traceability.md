@@ -6,6 +6,7 @@ the result, and back again. Sections, tables and equations are those of the thes
 | You want to know | Go to |
 |---|---|
 | where a research question is answered | [the overview](#the-overview), then [the table with every setting and measure](#every-research-question-in-detail) |
+| what the computer science contribution is | [its page](../thesis-additions/cs-contribution.md), with three diagrams |
 | how one part works | [the diagram of that part](#where-each-diagram-is) |
 | where an equation or a table of Chapter 3 is in the code | [equations](#equation-to-code) and [tables](#tables-in-ch3-to-config-or-output) |
 | which table or figure answers a question | [tables and figures](#which-table-or-figure-answers-which-question) |
@@ -95,6 +96,7 @@ that plan, and is built.
 | RBCS-F | M5 | [One round of RBCS-F](../mechanism_review.md#specification-of-rbcs-f) | 3.2 | `tests/test_selection_rbcs_f.py`, `tests/test_selection_queues.py` |
 | E3CS | M5 | [One round of E3CS](../mechanism_review.md#specification-of-e3cs) | 3.2 | `tests/test_selection_e3cs.py`, `tests/test_selection_chances.py` |
 | Participation floor | M5 | [Who the floor picks first](07-selection-and-aggregation.md#participation-floor-ch3-345-eq-312-selectionfloorpy) | 3.4.5, Eq 3.12 | `tests/test_selection_floor.py`, `tests/test_selection_floor_real.py` |
+| What the thesis contributes | M5 to M7 | [How its parts belong together](../thesis-additions/cs-contribution.md#what-the-contribution-is), [one round with the floor](../thesis-additions/cs-contribution.md#how-the-floor-works), [RBCS-F beside the floor](../thesis-additions/cs-contribution.md#the-overlap-with-rbcs-f) | 1.5, 3.4.5 | none, an explanation |
 | Training at a station | M3 | [What one station does](08-models-and-training.md#what-one-station-does-with-the-global-model) | 3.4.7 | `tests/test_local_training.py`, `tests/test_class_weights.py` |
 | A training round | M3 | [One round, from check-in to averaging](02-architecture.md#one-round-from-check-in-to-averaging) | 3.4.1, Eq 3.6 | `tests/test_engine_rounds.py`, `tests/test_engine_failed_stations.py` |
 | Saved points of a station | M4 | [Saved points of a station](09-fl-engine.md#saved-points-of-a-station) | not in the thesis | `tests/test_engine_station_points.py`, `tests/test_training_saved_state.py` |
@@ -257,6 +259,7 @@ unless Yash puts it there.
 | A surge variant makes its own tau at Experiment 1's K, from runs of its own | `experiments/sensitivity.py`, `reporting/tau_times.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | How often selected stations were late in the two noise variants, as a table | `reporting/late_table.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | The commands for all results ask for the sensitivity runs only once one of them is begun | `study/remake.py`, `study/extent.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
+| A page that explains the computer science contribution and what it shares with the published methods | `selection/floor.py` | [draft](../thesis-additions/cs-contribution.md) | [2027-01-02](../decisions.md#2027-01-02-a-page-on-the-computer-science-contribution) |
 | A command that follows every result, and every number of a text, back to its runs | `trace/check.py`, `trace/chapter.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
 | The list of archived runs is public, and the archives with a value per station are not | `trace/archive.py`, `trace/run_lists.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |

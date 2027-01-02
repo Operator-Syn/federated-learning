@@ -187,6 +187,7 @@ numbers in the run are right, only that the committed file has no outputs.
 `docs/thesis-additions/noisy-sensitivity-run.md`, `docs/thesis-additions/class-weighted-loss.md`,
 `docs/thesis-additions/tier-scores.md`, `docs/thesis-additions/tuning-results.md`,
 `docs/thesis-additions/paired-tests.md`, `docs/thesis-additions/robustness.md`, `docs/thesis-additions/validation-checks.md`,
-`docs/thesis-additions/mechanism-review.md`, `docs/thesis-additions/experiment-2-three-mechanisms.md`, and the frozen one-off analysis kept as evidence at
+`docs/thesis-additions/cs-contribution.md`, `docs/thesis-additions/mechanism-review.md`,
+`docs/thesis-additions/experiment-2-three-mechanisms.md`, and the frozen one-off analysis kept as evidence at
 `docs/literature/snapshots/matrix-vs-rrl-2026-11-26/report.md`. Build inputs:
 `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`.
