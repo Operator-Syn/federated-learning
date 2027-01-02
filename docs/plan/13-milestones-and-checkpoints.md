@@ -28,7 +28,7 @@ flowchart TB
     M5["M5 Three mechanisms, floor,<br/>checks 3 and 4: done"]
     M6["M6 Statistics, Experiments 2<br/>and 3: passed on the small version"]
     FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3"])
-    M7["M7 Full Experiments 1 to 3"]
+    M7["M7 Experiments 1 to 3 as one:<br/>passed on the small version"]
     M8["M8 Sensitivity runs"]
     M9["M9 Final tables and figures"]
     M10["M10 Test run at real stations"]
@@ -43,6 +43,7 @@ flowchart TB
     M4 --> FULL
     M6 --> FULL
     M6 --> M7
+    M7 --> FULL
     M7 --> M8
     M8 --> M9
     FULL -->|"needed for every<br/>number in the thesis"| M9
@@ -51,10 +52,10 @@ flowchart TB
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
     class FULL,M10,M11 later
     classDef planned stroke-dasharray:5 4
-    class M7,M8,M9,M10,M11 planned
+    class M8,M9,M10,M11 planned
 ```
 
-Read it from the top; state of January 1, 2027. Dashed milestones are planned. Yellow marks what was added after the
+Read it from the top; state of January 2, 2027. Dashed milestones are planned. Yellow marks what was added after the
 original plan: M10, M11, and the full runs on Yash's laptop, while only small versions run elsewhere. No milestone
 before M9 waits for them, and the numbers of a small version are no results ([below](#small-versions-and-full-runs)). M11
 stands alone because it starts when Yash says so and is not part of the thesis; only its Python package waits for the
@@ -101,6 +102,8 @@ Added on December 27, 2026 (Yash). The cloud computer runs small versions only; 
 On the cloud computer, with 4 cores and three runs at a time, a run took 69 seconds on average, so the 390 are about
 two and a half hours there. Experiment 2 can start without tau: it chooses by participation and validation balanced
 accuracy. On January 1, 2027, the small versions ran once more from a new clone for checkpoint CP6, 124 runs in all.
+The three together are also the rerun of M7 (#119): one pull, then all three, then `ambagai results all` and
+`ambagai results verify` ([steps](../run-experiments.md#all-three-experiments-one-after-the-other)).
 Each milestone that passes on a small version adds its line here, and the line goes when the full set is checked and
 in `results/`.
 
@@ -207,8 +210,14 @@ nothing up ([the list](#full-runs-still-owed)).
 ## M7 Full Experiments 1 to 3 (Ch4 Weeks 10 to 12)
 
 Rerun Experiments 1 to 3 from a clean checkout with frozen settings (after any decision changes from
-CP4 to CP6). CP7: all result tables regenerated from run folders with one command; numbers in
-`results/` match the run folders' summaries.
+CP4 to CP6).
+
+CP7 acceptance:
+- [x] All result tables regenerated from run folders with one command. (Passed on the small version: `ambagai results all`.)
+- [x] Numbers in `results/` match the run folders' summaries. (Passed on the small version: `ambagai results verify`.)
+
+Passed on January 2, 2027, on the small versions, checked at 112525e. The evidence is in `docs/decisions.md`. The rerun with the
+full sets is still owed and holds nothing up ([the list](#full-runs-still-owed)).
 
 ## M8 Sensitivity (Ch4 Weeks 13 to 14)
 
