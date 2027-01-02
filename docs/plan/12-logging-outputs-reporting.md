@@ -731,9 +731,10 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
 - **An archive that is here** has to be the one its list was made with.
 - **With `--chapter FILE`** every number of a plain text file is looked for in the tables and in `configs/base.yaml`. Google Docs saves one under File,
   Download, Plain text. The screen shows each number with the first two places that have it, and the log has all of them.
-- **With `--table T-exp3`** the text is held against that table only, and against the settings. Then far fewer numbers are found by chance: in a small version
-  about a fifth of the 1,000 below, and not nearly all. So save the text of one section and name the tables it is about. The option can be given
-  several times, and takes a place such as `sensitivity_surge13/tables/T-exp3` where a name stands for several files.
+- **With `--table exp3/tables/T-exp3`** the text is held against that table only, and against the settings. Then far fewer numbers are found by chance: in a
+  small version about a fifth of the 1,000 below, and not nearly all. So save the text of one section and name the tables it is about. The option can
+  be given several times. A name without its folder stands for every table that has it: `T-exp3` alone is also the one of each of the seven sensitivity runs, and
+  then more than half are found by chance.
 - **How a number matches:** a table's value is rounded to as many decimals as the text has. The sign is left out, because a text says "0.014 lower"
   where a table has -0.014. A percentage is compared with its fraction.
 - **What is left out and counted:** years, dates, and the numbers of headings, tables, figures, equations and sections. A whole number that no result has is listed
