@@ -166,8 +166,17 @@ def why_not_compared(
     return missing
 
 
-def _values(group: RunGroup, metric: str, tau: TauTimes) -> dict[int, float | None]:
-    """Take one measure of every run, by seed. A run that never reached tau has no time."""
+def measured_values(group: RunGroup, metric: str, tau: TauTimes) -> dict[int, float | None]:
+    """Take one measure of every run.
+
+    Args:
+        group: the runs of one approach in one scenario.
+        metric: the measure.
+        tau: when each run reached tau.
+
+    Returns:
+        Its value by seed. A run that never reached tau has no time.
+    """
     if metric == TIME:
         return {run.seed: tau.of(run).time for run in group.runs}
     return {run.seed: float(MEASURES[metric].read(run.summary)) for run in group.runs}
@@ -190,8 +199,8 @@ def compare_approaches(
         Comparison(
             pair.scenario,
             metric,
-            _values(pair.adapted, metric, tau),
-            _values(pair.baseline, metric, tau),
+            measured_values(pair.adapted, metric, tau),
+            measured_values(pair.baseline, metric, tau),
         )
         for pair in pairs
         for metric in compared_measures(config, tau)
@@ -227,7 +236,7 @@ def verdict_word(verdict: Verdict | None) -> str:
 
 def _side(group: RunGroup, metric: str, tau: TauTimes, method: str) -> MeanInterval | None:
     """Average one measure of one approach over the seeds that have it."""
-    found = [value for value in _values(group, metric, tau).values() if value is not None]
+    found = [value for value in measured_values(group, metric, tau).values() if value is not None]
     return mean_interval(found, method) if found else None
 
 
