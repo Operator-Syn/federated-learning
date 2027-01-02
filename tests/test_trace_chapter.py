@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ambagai.trace.chapter import ChapterError, ChapterResult, trace_chapter
+from ambagai.trace.chapter import ChapterError, ChapterResult, only_from, trace_chapter
 from ambagai.trace.check_text import describe_chapter
 from ambagai.trace.outputs import find_outputs
 from ambagai.trace.quoted import quoted_numbers
@@ -133,3 +133,22 @@ def test_it_says_how_little_a_find_proves(tmp_path: Path) -> None:
     assert 0.25 <= result.by_chance < 0.3
     warning = describe_chapter(result)[-2]
     assert "can still be wrong" in warning and f"{result.by_chance:.0%}" in warning
+
+
+def test_a_text_can_say_which_table_it_is_about(tmp_path: Path) -> None:
+    """A number of another table is then not found, although the results have it."""
+    add_table(tmp_path, named_run(), values="Test BA\n0.7045\n")
+    other = add_table(tmp_path, named_run(), folder="exp2/tables", name="T-exp2")
+    other.write_text("Test BA\n0.8145\n", encoding="utf-8")
+    outputs = find_outputs(tmp_path / "results")
+    assert [one.name for one in only_from(outputs, ["T-exp2"])] == ["T-exp2"]
+    assert [one.name for one in only_from(outputs, ["exp1/tables/T-exp1"])] == ["T-exp1"]
+    assert only_from(outputs, []) == outputs
+    with pytest.raises(ChapterError, match="no output is called T-exp9"):
+        only_from(outputs, ["T-exp1", "T-exp9"])
+
+
+def test_a_place_in_the_sweep_has_its_scenario(tmp_path: Path) -> None:
+    add_table(tmp_path, named_run(), values="Scenario,Test BA\nS4@0.1,0.69151\n")
+    [number] = trace(tmp_path, "It was 0.692.").found
+    assert number.places[0].text == "exp1/tables/T-exp1.csv: row 1 (S4@0.1), Test BA"
