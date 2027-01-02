@@ -168,6 +168,23 @@ None of these starts before CP9 passes. Details and acceptance are in the GitHub
 - [ ] T-DEP-09 Test run at barangay health stations, after a rehearsal and with every approval complete.
 - [ ] T-DEP-10 Dataset profiles so the pipeline serves other medicine categories; LRD first, with unchanged results.
 
+## Open-source readiness [M11, when Yash says so]
+
+None of these starts before Yash says so. Details and acceptance are in the GitHub issues and in M11 of
+`13-milestones-and-checkpoints.md`, which also shows their order.
+
+- [ ] T-OSS-01 Audit the repository in ten areas; write `docs/OPEN_SOURCE_READINESS_AUDIT.md` with evidence, priority and needed approval for each finding (#192).
+- [ ] T-OSS-02 README, package description, GitHub description and topics match what is built; implemented, planned and experimental parts are marked (#193).
+- [ ] T-OSS-03 Record who owns each part and under which license: code, thesis template, papers, logos, dependencies (#194).
+- [ ] T-OSS-04 Recommend a license and add it only after the owners approve it (#195).
+- [ ] T-OSS-05 `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`; maintainers named only after they confirm (#196).
+- [ ] T-OSS-06 `SECURITY.md`; scan for secrets and private data, with the findings to Yash only (#197).
+- [ ] T-OSS-07 Setup, tests, CI and reproduction checked as an outside contributor, with unchanged results (#198).
+- [ ] T-OSS-08 `CHANGELOG.md` and a release draft; no tag and no release (#199).
+- [ ] T-OSS-09 Application brief for Yash, kept out of the repository; read the program's page again first (#200).
+- [ ] T-OSS-10 Final report: status of every item, changes, open decisions, check results, blockers (#201).
+- [ ] T-OSS-11 Installable `ambagai` package for GitHub releases, PyPI later: settings and reference files inside, a made-up dataset for a first run, no papers in the archive (#204). Only once the thesis results are stable.
+
 ## Documentation and decisions [all milestones]
 
 - [ ] T-DOC-01 Keep `docs/decisions.md` current (date, decision, who decided, supporting runs).
