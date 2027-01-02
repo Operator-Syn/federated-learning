@@ -84,6 +84,27 @@ def test_an_archive_that_changed_does_not_pass(project: Path) -> None:
     assert result.damaged_archives == ["exp1.zip"] and not result.passed
 
 
+def test_a_summary_that_changed_after_it_was_listed_does_not_pass(project: Path) -> None:
+    """The hashes of the settings and of the model do not tell, because both stay the same."""
+    archive_runs(project, project / "results")
+    [path] = project.glob("runs/*/*/*/summary.json")
+    path.write_text(path.read_text(encoding="utf-8").replace("0.3", "0.9"), encoding="utf-8")
+    result = trace(project)
+    assert result.changed_summaries == [path.parent.relative_to(project / "runs").as_posix()]
+    assert not result.passed and result.changed_summaries[0] in "\n".join(describe_trace(result))
+
+
+def test_another_run_in_the_folder_is_named_when_a_list_has_the_right_one(project: Path) -> None:
+    archive_runs(project, project / "results")
+    [path] = project.glob("runs/*/*/*/summary.json")
+    path.write_text(path.read_text(encoding="utf-8").replace("model of", "other"), encoding="utf-8")
+    result = trace(project)
+    assert result.runs == {Whereabouts.listed: 1} and len(result.doubles) == 1
+    lines = "\n".join(describe_trace(result))
+    assert result.passed and result.changed_summaries == []
+    assert "1 runs count as listed" in lines and "final_model_hash of the run in exp1" in lines
+
+
 def test_a_trial_passes_only_as_a_small_version(tmp_path: Path) -> None:
     """Tau comes from the full runs, so a small version is not asked for it."""
     add_run(tmp_path)
