@@ -990,6 +990,10 @@ def results_trace(
         Path | None,
         typer.Option(help="A text file, such as the results chapter: look for its numbers too."),
     ] = None,
+    table: Annotated[
+        list[str] | None,
+        typer.Option(help="With --chapter: look only in this table, e.g. T-exp3. Can be repeated."),
+    ] = None,
     trial: TrialOption = False,
     verbose: VerboseOption = False,
 ) -> None:
@@ -1001,6 +1005,7 @@ def results_trace(
 
     Args:
         chapter: a plain text file whose numbers are looked for (``--chapter``).
+        table: the tables that the text is about; all when left out (``--table``).
         trial: look at the trials as well (``--trial``).
         verbose: also show the log on the screen (``--verbose``).
 
@@ -1012,7 +1017,7 @@ def results_trace(
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.study.file_values import UnreadableFileError
     from ambagai.trace import events
-    from ambagai.trace.chapter import ChapterError, trace_chapter
+    from ambagai.trace.chapter import ChapterError, only_from, trace_chapter
     from ambagai.trace.check import trace_results
     from ambagai.trace.check_text import describe_chapter, describe_trace
     from ambagai.trace.guide import GuideError
@@ -1020,14 +1025,15 @@ def results_trace(
 
     resolved, root = _resolve(None, None, None), Path.cwd()
     results = root / "results"
-    options = {"chapter": chapter.name if chapter else None, "trial": trial}
+    options = {"chapter": chapter.name if chapter else None, "table": table or [], "trial": trial}
     errors = (GuideError, RunListError, UnreadableFileError, ChapterError)
     with _logged(results, "results-trace", resolved, options, errors, verbose):
         found = trace_results(root, results, trial)
         events.log_traced(found)
         text = None
         if chapter:
-            text = trace_chapter(chapter, results, [one.output for one in found.outputs])
+            outputs = only_from([one.output for one in found.outputs], table or [])
+            text = trace_chapter(chapter, results, outputs)
             events.log_chapter(text)
         for line in [*(describe_chapter(text) if text else []), *describe_trace(found)]:
             typer.echo(line)
