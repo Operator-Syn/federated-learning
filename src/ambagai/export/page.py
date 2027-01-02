@@ -23,6 +23,7 @@ _CELL = (
     "border: 1pt solid #000; padding: 2pt 4pt; text-align: left; vertical-align: top; "
     "font-family: 'Times New Roman', Times, serif; font-size: {points}pt"
 )
+_TRIAL_COLOUR = "#b00020"
 _OWN_NAME = re.compile(r"^[TF]-[\w-]+:\s*")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _CODE = re.compile(r"`(.+?)`")
@@ -86,17 +87,28 @@ def _points(columns: int) -> int:
     return 9 if columns > _WIDEST else 10 if columns > _WIDE else 12
 
 
-def table(shown: ShownTable) -> str:
+def _trial_row(columns: int, points: int) -> str:
+    """Write the row that says across a whole table that its numbers are no results."""
+    look = _CELL.format(points=points)
+    return (
+        f'<tr><th colspan="{columns}" style="{look}; color: {_TRIAL_COLOUR}">{TRIAL_MARK}</th></tr>'
+    )
+
+
+def table(shown: ShownTable, is_trial: bool = False) -> str:
     """Write a table in the look of the thesis.
 
     Args:
         shown: the table.
+        is_trial: whether its numbers are no results. The first row then says so, because only
+            the table itself comes along when it is copied.
 
     Returns:
         It, with smaller letters when it has many columns.
     """
     points = _points(len(shown.columns))
-    head = _row("th", shown.columns, points)
+    mark = _trial_row(len(shown.columns), points) if is_trial else ""
+    head = mark + _row("th", shown.columns, points)
     rows = "\n".join(_row("td", row, points) for row in shown.rows)
     start = '<table style="border-collapse: collapse">'
     return f"{start}\n<thead>{head}</thead>\n<tbody>\n{rows}\n</tbody>\n</table>"
