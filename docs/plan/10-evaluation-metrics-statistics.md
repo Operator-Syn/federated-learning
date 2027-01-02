@@ -360,6 +360,8 @@ chance of eight equal signs = 2 x (1/2)^8 = 2 / 256 = 0.008
 Each set has one of two signs, so there are 256 patterns, and two of them have the same sign everywhere. That is about 1%. But the main run and
 the variants share their seeds and stations, so their noise is alike. With a correlation of 0.8 between normally distributed results the
 chance is about 50%, and with 0.9 about 64%. So a robust finding is read together with its intervals, which stand in every cell of T-sens.
+And where a variant cannot change a measure at all, it has the main run's numbers and agrees by itself
+([which variant reaches which measure](11-experiments.md#which-variant-can-disagree)).
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
