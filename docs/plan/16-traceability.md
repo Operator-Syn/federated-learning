@@ -120,6 +120,9 @@ that plan, and is built.
 | Check of the results | M6 | [Is every run there and right](12-logging-outputs-reporting.md#completeness-check-ch3-355) | 3.5.5 | `tests/test_completeness.py`, `tests/test_run_table.py` |
 | All results again | M7 | [From all runs to all results](12-logging-outputs-reporting.md#all-results-again-from-one-command) | 3.5.5 | `tests/test_study_remake.py` |
 | Results against their runs | M7 | [Do the results match their runs](12-logging-outputs-reporting.md#do-the-results-match-their-runs) | 3.5.5 | `tests/test_study_verify.py`, `tests/test_study_compare.py`, `tests/test_study_origin.py` |
+| Archive of the runs | M9 | [What is kept of every run](12-logging-outputs-reporting.md#the-archive-of-the-run-summaries) | none | `tests/test_trace_archive.py` |
+| Results back to their runs | M9 | [From a result to its runs](12-logging-outputs-reporting.md#from-a-result-back-to-its-runs) | 3.5.5 | `tests/test_trace_check.py`, `tests/test_trace_chapter.py`, `tests/test_trace_commands.py` |
+| The guide to the results | M9 | [What every table and figure is for](../../results/README.md#how-to-read-this-page) | 3.5.1 to 3.5.5 | `tests/test_trace_guide.py` |
 | Milestones | all | [Where the milestones stand](13-milestones-and-checkpoints.md#where-the-milestones-stand) | Chapter 4 | none |
 | Open-source readiness | M11 | [The order of its tasks](13-milestones-and-checkpoints.md#m11-open-source-readiness-when-yash-says-so) | not in the thesis | none |
 
@@ -127,6 +130,7 @@ The commands `ambagai results check` and `ambagai results collect` belong to the
 experiment's runs are all there and can be compared, the second writes them into one table with a row for every run
 ([12](12-logging-outputs-reporting.md#aggregation-and-reporting)). `ambagai results all` makes the results of all three experiments,
 and of the sensitivity runs once they are begun, again, each with the command of the table below, and `ambagai results verify` checks that the files in `results/` say what the runs say.
+`ambagai results archive` and `ambagai results trace` are the two rows of M9.
 
 ## From a number back to its cause
 
@@ -151,11 +155,16 @@ flowchart TB
 
 Read it from the top. The sidecar lies beside the table and has the same name. It gives the `condition_id` and the
 seed of every run, and those two are the name of its folder: `runs/<experiment>/<condition_id>/seed_<k>/`. The runs
-stay on the computer that made them, because they are not in the repository. The tables of `ambagai data report` have
+stay on the computer that made them, because they are not in the repository; the list in `results/run-summaries/` has each of them with its
+hashes. `ambagai results trace --chapter FILE` takes the first step for every number of a text at once
+([12](12-logging-outputs-reporting.md#from-a-result-back-to-its-runs)). The tables of `ambagai data report` have
 no runs behind them; for those, the log of the data build tells where each row went. How to follow one station through
 a run is in [12](12-logging-outputs-reporting.md), "Following one station".
 
 ## Which table or figure answers which question
+
+[`results/README.md`](../../results/README.md) has the same by output: what each table and figure shows, its measure in Chapter 3, its runs and its
+settings.
 
 | Question | Tables | Figures | Made by | State |
 |---|---|---|---|---|
@@ -248,6 +257,8 @@ unless Yash puts it there.
 | A surge variant makes its own tau at Experiment 1's K, from runs of its own | `experiments/sensitivity.py`, `reporting/tau_times.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | How often selected stations were late in the two noise variants, as a table | `reporting/late_table.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | The commands for all results ask for the sensitivity runs only once one of them is begun | `study/remake.py`, `study/extent.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
+| A command that follows every result, and every number of a text, back to its runs | `trace/check.py`, `trace/chapter.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
+| The list of archived runs is public, and the archives with a value per station are not | `trace/archive.py`, `trace/run_lists.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |
 | The repository made ready for others to use, with an installable package (M11) | planned | no | [2026-12-27](../decisions.md#2026-12-27-open-source-readiness-is-a-milestone-of-its-own-m11) |
 | The diagrams of this plan, and a test that their names exist | `scripts/check_diagrams.py` | no | [2026-12-27](../decisions.md#2026-12-27-the-docs-have-diagrams-to-trace-every-part-by) |
