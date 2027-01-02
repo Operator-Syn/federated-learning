@@ -388,7 +388,8 @@ flowchart TB
     VERIFY -->|"no"| LOG
 ```
 
-**1. Get ready.** One `git pull` at the start and none until step 4 is done, so that all runs come from the same code:
+**1. Get ready.** Pull once, before Experiment 1, and **not again until step 3 has passed**, also when that is days later. Don't
+switch to another branch in between either. Then all runs come from the same code, which the check in step 3 looks at:
 
 ```bash
 git switch main && git pull && uv sync --locked --extra dev
@@ -427,8 +428,33 @@ match their runs`. Each takes a few minutes and trains nothing, so you can give 
 | `... differences:` | A file in `results/` does not say what the runs say, for example because it was edited or is from before. The lines name the file, the row and the column | `ambagai results all` again. If they come back, send the log |
 | `counted again: ...` | The mean worked out straight from the runs is another one than in the table. That is a mistake in the code | Send the log, and use no number |
 | `looked at the origin ...: not in order` | Some runs were made while code or settings were changed, or the settings are not the frozen ones | Send the log. The numbers are not for the thesis before that is settled |
-| `to know: the runs come from 2 versions of the code` | You pulled or committed between the experiments | Read the next line: when no file that can change a run differs, nothing is wrong |
+| `the runs come from 2 versions of the code` | You pulled or switched branches between the experiments, and files that can change a run are not the same. The lines below name the versions, their experiments and the files | [When the runs come from different versions](#when-the-runs-come-from-different-versions) |
+| `to know: the runs come from 2 commits` | Something was committed in between, such as results or documents, and no file that can change a run differs | Nothing |
+| `NOT looked at, because these are files of full sets` | You checked a small version, and files of a full set are stored too | Nothing. To check those, leave out the `--set` values |
 | `NOT checked` | Runs of that experiment are missing | As in the first row |
+
+#### When the runs come from different versions
+
+The check then ends with `the check did NOT pass`, also when every number matches its runs. Nothing is lost, and **no run has to be
+repeated yet**:
+
+1. Send what `ambagai results verify` printed, or its log in `results/logs/`. It names each version with its experiments, and
+   the files that differ.
+2. Whether those files change a number can be tried in minutes: one run with both versions, which have to end with the same
+   model. That needs no laptop.
+3. When it is the same model, the runs can stay, and the reason goes into `docs/decisions.md`. The check goes on saying what it found.
+4. When it is not, one experiment is repeated with the version of the others. Take the one with the fewest runs, here Experiment 3, with
+   the version that ran Experiments 1 and 2 in place of `VERSION`:
+
+```bash
+mv runs/exp3 ~/exp3-other-version
+git switch --detach VERSION && uv sync --locked --extra dev
+uv run ambagai exp exp3
+git switch main && uv sync --locked --extra dev
+```
+
+Then step 3 again. When it says that `this clone does not have all of them`, give `git fetch --all` and check again: the runs were made
+from a commit that Git doesn't know here.
 
 **4. Send it back.** The results of all three go on one branch, one file per commit, and the runs into three packed files for
 the Drive folder:
