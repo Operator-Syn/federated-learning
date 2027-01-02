@@ -834,3 +834,35 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** Yash (Dec 31: "Approved", with the wish to have the reason in `docs/`)
 - **Written down in:** `docs/plan/10-evaluation-metrics-statistics.md`, "How many tests ten seeds can carry"; Q9 in `docs/plan/15-assumptions-and-open-questions.md`; `docs/thesis-additions/paired-tests.md`
 - **Supporting runs:** none needed; `tests/test_stats_compare.py` has the families of 16 and 40 tests
+
+## 2027-01-02: All results of Experiments 1 to 3 come from one command (M7, issue #119)
+
+- **Decision:** `ambagai results all` makes every table and figure of Experiments 1 to 3 again from the run folders, with `results/tau.json` and `results/exp2_choice.json` in between. It trains nothing.
+- **Order:** Experiment 1, 2, 3. Experiment 3 reads tau and the choice that were written just before it.
+- **Nothing is worked out twice:** tau and the choice come from the code that ends `ambagai exp`, the tables from `ambagai results report`. A test compares the bytes.
+- **When runs are missing:** the other experiments are still made. The command names the one that lacks runs, the question it leaves open and the command that goes on, and ends with exit status 5. Files of that experiment from before are not touched, because in a new clone they can be the results of Yash's laptop.
+- **Small versions:** the same `--set` values go to all three experiments, and everything lands in the folders `trial`.
+- **Not in it:** the tuning and the pilot. Their tables were made before any question was asked, and `ambagai exp tuning` and `ambagai exp pilot` write them from their own finished runs.
+- **Decided by:** recorded for Yash (Dec 31: "start working with M7")
+- **Supporting runs:** `tests/test_study_remake.py`
+
+## 2027-01-02: What makes a checkout clean (M7, issue #119)
+
+- **Decision:** a run is recorded as made with uncommitted changes (`dirty` in `provenance.json`) only when a file that a run could use is changed or new. The folders `docs`, `notebooks`, `presentation`, `results` and `thesis` no longer count.
+- **Why:** Experiment 1 ends by writing `results/tau.json` and its tables. With the earlier rule every run of Experiments 2 and 3 after that would have been recorded as made with changed code, although the code was the one of the commit. The record could then not show what M7 asks for, a clean checkout.
+- **Also new:** `ambagai exp` warns before the first run when a file that counts is in no commit, because after the runs it is too late.
+- **What does not change:** no run gets another id or another result, and finished runs still count.
+- **Assumed:** that no run reads those five folders. None does today; a part that would read one has to take it off the list in `logging/provenance.py`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_logging_provenance.py`, `tests/test_experiments_plan_events.py`
+
+## 2027-01-02: Results are checked against their runs (M7, issue #119)
+
+- **Decision:** `ambagai results verify` makes every result of Experiments 1 to 3 again in a folder that is thrown away and compares it with `results/`, value by value. It names each difference with its file, row and column and ends with exit status 6, which no other command has.
+- **A second count:** the main numbers are also averaged straight from `summary.json`, without the code that makes the tables. A table that is made again repeats a mistake of that code, and this would show it.
+- **Clean checkout and frozen settings:** the same command reads what the runs recorded. A run with uncommitted changes, a run without a commit, settings that are in no commit, or a value in `configs/` that is not the one recorded here for the tuning or the pilot end it with exit status 4.
+- **Several commits do not fail it:** the plan has one rerun from one checkout, but results can be committed between two experiments. The command says how many commits there are and whether a file that can change a run differs between them. The tables warn of it too.
+- **Kept small:** intervals, p values and verdicts are not counted a second time here. They are tested against SciPy and statsmodels.
+- **Assumed:** the entries of 2027-01-02 in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash
+- **Supporting runs:** `tests/test_study_verify.py`, `tests/test_study_compare.py`, `tests/test_study_origin.py`
