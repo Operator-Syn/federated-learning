@@ -51,7 +51,7 @@ flowchart LR
 Read each row from left to right: the question, its section of the thesis with the code that answers it, and the check
 or experiment with its tables and figures. All parts are built, and all three
 experiments passed checkpoint CP6 on their small versions on January 1, 2027, and CP7, all results from one command and checked
-against their runs, on January 2. CP8, the sensitivity runs and T-sens, passed on the small version on the same day. The results of all of them wait for their full runs ([13](13-milestones-and-checkpoints.md#small-versions-and-full-runs)).
+against their runs, on January 2. CP8, the sensitivity runs and T-sens, passed on the small version on the same day, and so did CP9, every table and figure traced back to its runs; the results chapter itself is traced once it is written. The results of all of them wait for their full runs ([13](13-milestones-and-checkpoints.md#small-versions-and-full-runs)).
 
 ## How to read the diagrams
 

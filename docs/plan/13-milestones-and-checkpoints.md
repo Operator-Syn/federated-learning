@@ -29,7 +29,7 @@ flowchart TB
     M6["M6 Statistics, Experiments 2<br/>and 3: passed on the small version"]
     M7["M7 Experiments 1 to 3 as one:<br/>passed on the small version"]
     M8["M8 Sensitivity runs and their<br/>table: passed on the small version"]
-    M9["M9 Final tables and figures"]
+    M9["M9 Final tables and figures:<br/>passed on the small version"]
     M10["M10 Test run at real stations"]
     M11["M11 Open-source readiness,<br/>when Yash says so"]
     FULL(["Full runs on Yash's laptop:<br/>Experiments 1, 2 and 3,<br/>then the sensitivity runs"])
@@ -52,7 +52,7 @@ flowchart TB
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
     class FULL,FREEZE,M10,M11 later
     classDef planned stroke-dasharray:5 4
-    class M9,M10,M11,FULL,FREEZE planned
+    class M10,M11,FULL,FREEZE planned
 ```
 
 Read it from the top; state of January 2, 2027. Dashed boxes are planned. Yellow marks what was added after the
@@ -245,11 +245,16 @@ owed and holds nothing up ([the list](#full-runs-still-owed)).
 
 Tag the repository (`v1.0-results`), archive the run summaries (not raw data), export tables and figures
 in thesis style, write a short `results/README.md` mapping each table and figure to its Ch3 metric and RQ.
-CP9: every number in the results chapter traces to a `.meta.json` and run IDs.
 
 Since January 2, 2027 the milestone has two parts, because the full runs come after all milestones. The first is everything that
 makes, maps, archives and traces the results, built and tried on the small version, and CP9 is judged on it. The second is the
 final numbers, their archive and the tag, under the next heading.
+
+CP9 acceptance:
+- [x] Every number in the results chapter traces to a `.meta.json` and run IDs. (Passed on the small version for every table, figure and
+  report: `ambagai results trace --trial`. There is no results chapter yet, so its own numbers can't be traced, and #118 stays open for that.)
+
+Passed on January 2, 2027, on the small version. The evidence, and what it cannot show, is in `docs/decisions.md`. The chapter itself is traced in the final freeze.
 
 ### The final freeze, after all milestones
 
@@ -267,7 +272,7 @@ The last step of the whole plan, on Yash's laptop (Yash, January 2, 2027). Nothi
 The commands, one after the other, are in [the laptop guide](../run-experiments.md#the-last-step-freeze-the-results).
 
 The issues #97, #92, #98, #99, #100, #154 and #119 ask for full results in their own text, so they close as the full sets come in.
-#120, the release itself, closes last.
+#118 closes when the results chapter is written and its numbers are traced. #120, the release itself, closes last.
 
 ## M10 Real deployment and test run (after CP9)
 
