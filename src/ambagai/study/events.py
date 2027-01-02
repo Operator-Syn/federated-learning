@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from ambagai.study.compare import FileCheck
     from ambagai.study.origin_check import Origin
     from ambagai.study.remake import Remade
+    from ambagai.study.robustness import RobustnessMade
     from ambagai.study.verify import Verified
 
 _LOG = logging.getLogger(__name__)
@@ -35,6 +36,26 @@ def log_remade(one: Remade) -> None:
         files=[path.name for path in one.files],
         why=one.why,
         leaves_open=one.leaves_open,
+    )
+
+
+def log_robustness_made(made: RobustnessMade) -> None:
+    """Log which columns of the robustness tables have numbers, and why the others have none.
+
+    Args:
+        made: what became of the tables.
+    """
+    missing = {one.name: one.why_open for one in made.open}
+    log_event(
+        _LOG,
+        "robustness_made",
+        f"robustness tables: {len(made.sets) - len(missing)} of {len(made.sets)} sets of runs have "
+        f"numbers, {len(made.files)} files written"
+        + "".join(f"; {name}: {why}" for name, why in missing.items()),
+        level=logging.WARNING if missing else logging.INFO,
+        runs={name: len(jobs) for name, jobs in made.jobs.items()},
+        without_numbers=missing,
+        files=[path.name for path in made.files],
     )
 
 
@@ -105,5 +126,6 @@ def log_verified(found: Verified) -> None:
         small_version=found.is_small,
         differences=len(found.differences),
         not_checked=[one.name for one in found.not_checked],
+        robustness_not_checked=[one.name for one in found.robustness_open],
         not_looked_at=found.not_looked_at,
     )
