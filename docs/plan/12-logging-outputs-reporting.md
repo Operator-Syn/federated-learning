@@ -90,7 +90,9 @@ With `log.round_level: summary` a run writes `rounds.parquet` and `training_fail
 the other two tables.
 
 `provenance.json` names no person, folder or computer: `host` holds a short code made from the computer's
-name, the system, the processor type and the number of cores. `arithmetic` says what decides the last digits of a
+name, the system, the processor type and the number of cores. `dirty` says whether a file that a run could use was changed or
+new, so that the commit alone is not the code that ran. The folders `docs`, `notebooks`, `presentation`, `results` and `thesis` don't
+count: no run reads them, and every experiment leaves its results there before the next one starts. `arithmetic` says what decides the last digits of a
 result on that computer: the processor's name, the instructions and threads that PyTorch and NumPy use, and the
 environment variables that change them. Two computers can end with slightly different models for the same config,
 seed and data, because their processors add numbers up in another order; compare this part first. `commit` and `dirty` are null when the code
@@ -139,6 +141,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 | `validate check1`, `validate check2`, `validate check3`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of checks 1 and 3 has its own log beside its result in `runs/validation_check1/` and `runs/validation_check3/` too |
 | `results check`, `results collect`, `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
+| `results all`, `results verify` | `results/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -506,6 +509,109 @@ drawn anew for each seed, so that a figure has no one colour for a station.
   `results/<experiment>/trial/`, so it never replaces a result. Another list of seeds than the experiment's own is a
   trial too, also a longer one. `ambagai exp` and `ambagai results report` decide with the same function.
 
+### All results again from one command
+
+`ambagai results all` makes every table and figure of Experiments 1 to 3 again from the run folders, for checkpoint CP7. It
+trains nothing.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    ONE(["Runs of Experiment 1<br/>runs/exp1/"])
+    TWO(["Runs of Experiment 2<br/>runs/exp2/"])
+    THREE(["Runs of Experiment 3<br/>runs/exp3/"])
+    CHECK{"One after the other:<br/>is every run there?<br/>experiments/completeness.py"}
+    LACKS["Named, with what it leaves open.<br/>The others go on<br/>study/remake.py"]
+    TAU(["results/tau.json"])
+    CHOICE(["results/exp2_choice.json"])
+    FIRST["Report of Experiment 1"]
+    SECOND["Report of Experiment 2"]
+    THIRD["Report of Experiment 3"]
+
+    ONE --> CHECK
+    TWO --> CHECK
+    THREE --> CHECK
+    CHECK -->|"no"| LACKS
+    CHECK -->|"Experiment 1"| TAU
+    CHECK -->|"Experiment 2"| CHOICE
+    CHECK -->|"Experiment 3"| THIRD
+    TAU --> FIRST
+    CHOICE --> SECOND
+    TAU --> THIRD
+    CHOICE --> THIRD
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class LACKS later
+```
+
+Read it from the top. Experiment 3 comes last because it reads what the first two have just written: the
+threshold tau for its time to tau, and the mechanism, K and floor that it compares. The yellow box is not in the original plan.
+
+- **One way to a number.** tau and the choice are written by the code that ends `ambagai exp`, and the tables by the code of
+  `ambagai results report`. A test compares the bytes.
+- **Runs that are missing** never stop the other experiments. The screen and the log (`experiment_remade`) say which
+  experiment lacks what, which question that leaves open, and the command that goes on. Files of that experiment
+  from before stay as they are.
+- **A small version** takes the same `--set` values for all three, for example `--set "exp.seeds=[0,1]"` with the three values of
+  `exp3.adapted`. Everything then goes into the folders `trial`.
+- The exit status is 0 when all three were made from every run that was asked for, 5 when runs are missing, and 3 when the runs of an
+  experiment are damaged or cannot be compared. The log is in `results/logs/`.
+
+### Do the results match their runs
+
+`ambagai results verify` answers that for checkpoint CP7. It trains nothing and changes no result.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    STORED(["The files in results/"])
+    RUNS(["The run folders"])
+    AGAIN["Make every file again,<br/>in a folder that is thrown away<br/>study/remake.py"]
+    MEAN["Average the main numbers once<br/>more, straight from summary.json<br/>study/second_count.py"]
+    RECORD["What each run wrote down about<br/>its code: provenance.json<br/>study/origin_check.py"]
+    FROZEN(["Settings that tuning and pilot<br/>fixed: docs/decisions.md"])
+    SAME{"Is every value<br/>the same?<br/>study/compare.py"}
+    CLEAN{"Clean checkout,<br/>frozen settings?"}
+    PASS(["Passed, exit status 0"])
+    DIFFER(["Each difference is named,<br/>exit status 6"])
+    DOUBT(["Each doubt is named,<br/>exit status 4"])
+
+    RUNS --> AGAIN
+    RUNS --> MEAN
+    RUNS --> RECORD
+    STORED --> SAME
+    AGAIN --> SAME
+    MEAN --> SAME
+    RECORD --> CLEAN
+    FROZEN --> CLEAN
+    SAME -->|"no"| DIFFER
+    SAME -->|"yes"| CLEAN
+    CLEAN -->|"no"| DOUBT
+    CLEAN -->|"yes"| PASS
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class MEAN,DOUBT later
+```
+
+Read it from the top. Yellow is what the original plan does not name.
+
+- **Every file** of the three experiments is compared, `tau.json` and `exp2_choice.json` too. Tables are compared cell by cell, JSON field
+  by field, a PNG by its points and a PDF by its drawing. Numbers count as the same when they differ by less than a billionth of
+  themselves, because another processor can add up in another order. The code version in a `.meta.json` is left out:
+  storing the results makes a commit of its own. A table or figure that the runs do not give is named as well.
+- **The second count** is there because a table made again has the same mistake as the code that makes it. It reads only
+  `summary.json` and averages the main columns of T-exp1, T-exp2 and T-exp3-measures, the two differences of T-exp3-verdict, and tau.
+  Intervals and p values are tested against SciPy and statsmodels instead (chapter 10).
+- **A clean checkout** means that every run has a commit and no uncommitted change, and that today's settings are in a commit
+  too. **Frozen settings** means that `configs/` has the values that `docs/decisions.md` records for the tuning and the
+  pilot. That the runs have the settings of `configs/` needs no extra look, because a run is found by the hash of all its settings.
+- **Several commits, processors or sets of packages** are said and do not fail the check, as in the tables. For commits it also says
+  whether a file that can change a run differs between them.
+- **An experiment whose runs are not all here** is named as not checked, and the exit status is 5 when nothing worse was found.
+  The others are checked, with its stored tau or choice.
+- **A small version** is checked with the same `--set` values as its runs. It can pass, as a small version only.
+- The log is in `results/logs/`, with every difference.
+
 ### What the log of a report says about significance
 
 Everything that a table says about significance can be worked out again from the report's log.
@@ -522,12 +628,18 @@ Everything that a table says about significance can be worked out again from the
 | `tau_not_used` | a warning that the time to tau stays open, and why |
 | `runs_expected`, `runs_not_usable`, `paired_runs_compared`, `extra_runs`, `completeness_checked` | the completeness check, which `results check` and `results collect` log in the same way: the planned runs; those that do not count, by state and with the reason; what paired runs should share and do not; what else is in the folder; the verdict with what to do |
 | `run_table_written`, `run_table_left_out` | `results collect`: how many of the planned runs are in the table |
+| `experiment_remade` | `results all`: what became of each experiment, how many runs are behind it, the files, and what it leaves open |
+| `results_compared`, `numbers_counted_again` | `results verify`: how many values of every file were compared with the runs, and how many numbers were worked out once more from the summaries |
+| `results_differ` | a warning for each file that does not say what the runs say, with every place |
+| `runs_origin_checked` | the commits of the runs, the frozen settings, every doubt and every remark |
+| `results_verified` | the verdict, and which experiments could not be checked |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
 ### What the log of an experiment holds
 
 | Event | Says |
 |---|---|
+| `checkout_not_clean` | a warning before the first run that files a run uses are in no commit, so nobody could repeat the runs from GitHub |
 | `plan_made` | the conditions with their settings, the seeds, the engine and how many runs that makes |
 | `adapted_setup` | Experiment 3 only: the mechanism, K and floor that the baseline is compared with, and which of them were given by hand; a warning when K of 47 stations cannot keep that floor |
 | `runs_at_once` | how many runs go side by side, with the cores and the free memory behind the number |
