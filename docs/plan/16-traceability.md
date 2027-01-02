@@ -78,7 +78,8 @@ flowchart LR
 
 All diagrams of the plan look like this. Modules are named from inside `src/ambagai/`, so `data/ingest.py` is
 `src/ambagai/data/ingest.py`. The original plan is the one of December 25, 2026, written from the thesis chapters. A
-box that is neither yellow nor dashed is from the thesis or from that plan, and is built.
+box is yellow as soon as something in it was added. One that is neither yellow nor dashed is from the thesis or from
+that plan, and is built.
 
 ## Where each diagram is
 
@@ -117,8 +118,9 @@ box that is neither yellow nor dashed is from the thesis or from that plan, and 
 | Experiment 3, its verdict | M6 | [From the runs to the verdict](11-experiments.md#from-the-runs-to-the-verdict) | 3.5, 3.5.5 | `tests/test_reporting_exp3.py`, `tests/test_reporting_run_pairs.py` |
 | Check of the results | M6 | [Is every run there and right](12-logging-outputs-reporting.md#completeness-check-ch3-355) | 3.5.5 | `tests/test_completeness.py`, `tests/test_run_table.py` |
 | Milestones | all | [Where the milestones stand](13-milestones-and-checkpoints.md#where-the-milestones-stand) | Chapter 4 | none |
+| Open-source readiness | M11 | [The order of its tasks](13-milestones-and-checkpoints.md#m11-open-source-readiness-when-yash-says-so) | not in the thesis | none |
 
-The commands `ambagai results check` and `ambagai results collect` belong to the last row but one: the first says whether an
+The commands `ambagai results check` and `ambagai results collect` belong to the row "Check of the results": the first says whether an
 experiment's runs are all there and can be compared, the second writes them into one table with a row for every run
 ([12](12-logging-outputs-reporting.md#aggregation-and-reporting)).
 
@@ -215,6 +217,7 @@ unless Yash puts it there.
 | Check 2 notices stations that go offline together | `experiments/check2/` | [draft](../thesis-additions/validation-checks.md) | [2026-12-27](../decisions.md#2026-12-27-validation-check-2-notices-stations-that-go-offline-together-m4) |
 | How many stations of a tier lack a level, and the recall per tier | `metrics/station_scores.py` | [draft](../thesis-additions/tier-scores.md) | [2026-12-27](../decisions.md#2026-12-27-measures-and-tables-that-the-plan-did-not-have-m4) |
 | Full sets of runs on Yash's laptop, small trials elsewhere, and trials never shown as results | `reporting/trial.py` | no | [2026-12-27](../decisions.md#2026-12-27-full-experiments-run-on-yashs-laptop-trials-here) |
+| No experiment counts as built without its tables and figures for the report | `reporting/` | no | [2026-12-27](../decisions.md#2026-12-27-every-experiment-ends-with-tables-and-figures-for-the-report) |
 | A milestone passes on its small version | [13](13-milestones-and-checkpoints.md#small-versions-and-full-runs) | no | [2026-12-27](../decisions.md#2026-12-27-a-milestone-passes-on-its-small-version) |
 | ruff and basedpyright check formatting, docstrings, types and the tests too | `make check` | no | [2026-12-27](../decisions.md#2026-12-27-ruff-and-basedpyright-check-formatting-docstrings-types-and-the-tests-too) |
 | Values of RBCS-F and E3CS that their papers leave open | `selection/rbcs_f.py`, `selection/e3cs.py` | [draft](../thesis-additions/mechanism-review.md) | [2026-12-28](../decisions.md#2026-12-28-values-that-the-papers-of-rbcs-f-and-e3cs-leave-open-m5-issues-62-and-63) |
@@ -230,6 +233,7 @@ unless Yash puts it there.
 | The check of the results also finds damaged, outdated and unequal runs, and stops a result | `experiments/completeness.py`, `experiments/pairing.py` | no | [2026-12-31](../decisions.md#2026-12-31-no-result-without-a-completeness-check-m6-issues-81-and-82) |
 | Experiment 3 tests two measures, not all five | `stats/families.py` | [draft](../thesis-additions/paired-tests.md) | [2026-12-31](../decisions.md#2026-12-31-experiment-3-tests-two-measures-not-all-five-m6) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |
+| The repository made ready for others to use, with an installable package (M11) | planned | no | [2026-12-27](../decisions.md#2026-12-27-open-source-readiness-is-a-milestone-of-its-own-m11) |
 | The diagrams of this plan, and a test that their names exist | `scripts/check_diagrams.py` | no | [2026-12-27](../decisions.md#2026-12-27-the-docs-have-diagrams-to-trace-every-part-by) |
 
 Smaller assumptions, such as how ties are broken, are in [15](15-assumptions-and-open-questions.md), each with its
@@ -267,9 +271,12 @@ milestone, and that nothing is built without a reason in the thesis. Sections re
 M10 (real deployment) has no row on purpose. It starts after the evaluation is frozen at CP9 and answers no
 research question, so nothing it produces is reported as a thesis result (Yash, Dec 26, `docs/decisions.md`).
 
+M11 (open-source readiness) has no row in the table below for the same reason (Yash, Dec 27). Its tasks trace back to
+Yash's brief instead, in "Open-source brief to task" at the end.
+
 | RQ | Objective | Ch3 | Modules | Config keys | Metrics | Experiment / check | Outputs | Milestone |
 |---|---|---|---|---|---|---|---|---|
-| RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 ([its diagram](11-experiments.md#validation-checks-ch3-355-all-before-any-comparison)) | `docs/mechanism_review.md`, `check4.md`, `check4.csv`, `check4.png` | M5 |
+| RQ1 mechanism best suited | SO1 | 3.2 | `selection` (f3ast, rbcs_f, e3cs), `experiments.validation` check 4 | `selection.mechanism`, `selection.<mech>.*` | criteria met per mechanism; reference behaviour | Validation check 4 ([its diagram](11-experiments.md#how-check-4-decides)) | `docs/mechanism_review.md`, `check4.md`, `check4.csv`, `check4.png` | M5 |
 | RQ2 how counts, levels and gaps differ; scenarios supported | SO2 | 3.3, 3.3.2, 3.3.3, 3.3.4, 3.3.5, Table 3.2 | `data.*`, `availability.tiers`, `availability.scenarios` | `labels.*`, `features.*`, `splits.*`, `tiers.*`, `availability.*` | class shares per split; per-station registered counts, level frequencies, zero-allocation share; tier ranges | Data checks; validation check 2 | T-data-1, T-data-2, T-data-3, T-tier, `check2.csv` | M1, M2 |
 | RQ3 baseline under intermittency | SO3 build, SO4(a) | 3.4.1, 3.5 Exp 1 | `selection.baseline`, `engine`, `metrics`, `experiments.exp1` | `availability.scenario`, `fl.K`, `fl.T` | u(s), min u, stations below 0.10, overall BA, station BA (tier means, lowest 10%) | Experiment 1 (S0 to S4), validation check 1 | T-exp1, T-exp1-paired, F-1, F-2, F-3, `tau.json` | M4, M7 |
 | RQ4 configuration meeting the participation target | SO3 floor, SO4(b) | 3.4.5, 3.4.10, 3.5 Exp 2 | `selection.floor`, the three mechanism plugins, `experiments.exp2` (the rule in `exp2/choice.py`), `reporting.exp2` | `selection.floor.rho`, `fl.K`, `exp2.participation_target`, `exp2.feasible_if` | feasibility (u(s) >= 0.10; every seed is an `ASSUMPTION`), overall val BA, floor slot share, rounds with a station behind the floor that waited, floor violations | Experiment 2 (13 configs for each of 3 mechanisms, S2; [how it chooses](11-experiments.md#how-the-configuration-is-chosen)), validation check 3 | T-exp2, T-exp2-best, F-4, `exp2_choice.json`, `check3.md` | M5, M6, M7 |
@@ -329,3 +336,19 @@ has the picture.
 | Table 3.3 Settings of the simulation (incl. the Label series row) | `configs/base.yaml`, `04-config-reference.md` |
 | Table 3.4 Evaluation metrics | `metrics/`, put together by `engine/measures.py` into `summary.json` |
 | Table 3.5 Limitations | reported in results notes; sensitivity runs and checks address them |
+
+## Open-source brief to task (M11)
+
+Yash's brief of Dec 27 has seven phases and asks for one final report. No task here answers a research question.
+
+| Part of the brief | Task | Issue | What comes out |
+|---|---|---|---|
+| Phase 1, repository audit | T-OSS-01 | #192 | `docs/OPEN_SOURCE_READINESS_AUDIT.md` |
+| Phase 2, project identity | T-OSS-02 | #193 | README, description and topics |
+| Phase 3, licensing audit | T-OSS-03, T-OSS-04 | #194, #195 | record of owners and licenses; the owners' decision |
+| Phase 4, documentation and governance | T-OSS-05, T-OSS-06, T-OSS-08 | #196, #197, #199 | contribution guide and code of conduct; security policy; changelog |
+| Phase 5, engineering readiness | T-OSS-06, T-OSS-07 | #197, #198 | scan for secrets and private data; checked setup, tests and reproduction |
+| Phase 6, release readiness | T-OSS-08 | #199 | release draft, no tag |
+| Phase 7, application | T-OSS-09 | #200 | brief for Yash, outside the repository |
+| Not in the brief: Yash's wish for a Python package, Dec 27 | T-OSS-11 | #204 | wheel for a GitHub release, made-up dataset, example |
+| Final report | T-OSS-10 | #201 | final state of the audit file |

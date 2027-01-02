@@ -34,12 +34,15 @@ flowchart TB
     TAU --> EXP3
     EXP3 --> SENS
 
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class EXP2,BEST later
     classDef planned stroke-dasharray:5 4
     class SENS planned
 ```
 
 Read it from the top. A box uses the results of the boxes that point to it. The dashed box is not built yet (M8).
-That Experiment 2 runs all three mechanisms is newer than the original plan (Yash, Dec 29). Tuning, freezing and the
+The yellow boxes hold something newer than the original plan: Experiment 2 runs all three mechanisms and also chooses
+between them (Yash, Dec 29). Tuning, freezing and the
 median bandwidth are described in [08](08-models-and-training.md), "Tuning".
 
 ## Running an experiment
@@ -343,7 +346,7 @@ flowchart TB
     ALL -->|"no"| FAIL
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class BROKEN,CAUGHT later
+    class BROKEN,CAUGHT,PAPER,EXACT later
 ```
 
 The yellow boxes were added after the original plan. Every mechanism plays the clients of its own paper and 47 made-up
@@ -422,10 +425,11 @@ flowchart TB
     MORE --> WINNER
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class AUDIT,STOP,TIE later
+    class RUNS,AUDIT,STOP,TIE,MORE later
 ```
 
-The yellow boxes are not in Ch3 3.5 or the original plan.
+The yellow boxes hold something that is not in Ch3 3.5 or the original plan: three mechanisms and so 39 configurations
+instead of 13, the check of the floor, the order for equal means, and the one step for the winning mechanism only.
 
 1. **Feasible.** Every station's successful participation rate u(s) is at or above the participation target of 0.10 in
    every one of the 10 seeds. Any station below 0.10 in any seed makes the configuration infeasible. `ASSUMPTION`: Ch3 3.5
@@ -472,7 +476,8 @@ flowchart TB
     EDGE{"Did it go past<br/>the edge?"}
     MORE["Read those runs too<br/>and choose again"]
     WAITS["Count again the rounds in which a<br/>station behind the floor waited<br/>metrics/floor_audit.py"]
-    OUT(["T-exp2: every configuration<br/>T-exp2-best: best of each mechanism<br/>F-4: heat maps over K and floor"])
+    OUT(["T-exp2: every configuration<br/>F-4: heat maps over K and floor"])
+    WINNERS(["T-exp2-best:<br/>best of each mechanism"])
 
     RUNS --> GRID
     GRID -->|"no"| PART
@@ -483,7 +488,13 @@ flowchart TB
     MORE --> WAITS
     PART --> WAITS
     WAITS --> OUT
+    WAITS --> WINNERS
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class WINNERS later
 ```
+
+The yellow table was added after the original plan. It is written only when there is a winner.
 
 | File | One row or panel | What it shows |
 |---|---|---|
@@ -572,18 +583,27 @@ flowchart TB
     WAIT["The comparison says<br/>which runs it waits for"]
     TEST["All tests in one call<br/>stats/compare.py"]
     JUDGE["Outperform rule<br/>stats/outperform.py"]
-    OUT["T-exp3-verdict, T-exp3<br/>reporting/exp3_tables.py"]
-    SHOW["T-exp3-measures, T-exp3-tiers<br/>F-1, F-2, F-3, F-5, F-6"]
+    OUT["T-exp3<br/>reporting/exp3_tables.py"]
+    VERDICT["T-exp3-verdict"]
+    FIGURES["F-1, F-2, F-3, F-5, F-6"]
+    MORE["T-exp3-measures, T-exp3-tiers"]
 
     RUNS --> PAIR
     PAIR -->|"no"| STOP
     PAIR -->|"yes"| TAU
     TAU -.->|"without tau"| OPEN
-    TAU --> SHOW
+    TAU --> FIGURES
+    TAU --> MORE
     TAU --> FULL
     FULL -->|"no"| WAIT
     FULL -->|"yes"| TEST --> JUDGE --> OUT
+    JUDGE --> VERDICT
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class VERDICT,MORE later
 ```
+
+The yellow tables were added after the original plan, which had T-exp3 alone.
 
 - **Equal** means: every setting outside `selection.` (K is one of them), who was online in every round, every station's
   speed, bandwidth and round time, the deadline, and the first model. It is read from what the two runs wrote, not from
