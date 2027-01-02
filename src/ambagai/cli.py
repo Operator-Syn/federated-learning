@@ -4,8 +4,8 @@
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
 ``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5), and ``exp`` and
 ``results report`` for exp2 and exp3, ``results check`` and ``results collect`` (M6), and
-``results all`` and ``results verify`` (M7), and ``results archive`` and ``results trace`` (M9) do
-real work.
+``results all`` and ``results verify`` (M7), and ``results archive``, ``results trace`` and
+``results export`` (M9) do real work.
 Every other command exists so that the interface is fixed and discoverable: it validates its config
 options (when it takes any), then exits with status 1 and a message naming the milestone that
 implements it. A stub never exits 0.
@@ -1034,6 +1034,44 @@ def results_trace(
     if not found.is_sound or (text and text.not_found):
         raise typer.Exit(EXIT_CHECK_FAILED)
     if found.waiting:
+        raise typer.Exit(EXIT_UNFINISHED)
+
+
+@results_app.command(
+    "export", help="Put every table and figure on one page in the look of the thesis (M9)."
+)
+def results_export(
+    trial: TrialOption = False,
+    verbose: VerboseOption = False,
+) -> None:
+    """Put every table and figure on one page in the look of the thesis (M9).
+
+    Writes ``results/thesis-tables.html``. A browser opens it, and a table can be copied from there
+    into the thesis document. It calculates nothing.
+
+    Args:
+        trial: show the trials instead, each marked, on a page of their own (``--trial``).
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_DATA`` when the guide or a table cannot be read, or
+            ``EXIT_UNFINISHED`` when there is nothing to show or something had to stay out.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.export.shown_table import ShownTableError
+    from ambagai.export.thesis_page import export_page
+    from ambagai.trace.guide import GuideError
+
+    resolved, root = _resolve(None, None, None), Path.cwd()
+    results = root / "results"
+    errors = (GuideError, ShownTableError)
+    with _logged(results, "results-export", resolved, {"trial": trial}, errors, verbose):
+        done = export_page(results, trial)
+        typer.echo(f"{done.tables} tables and {done.figures} figures on one page")
+        typer.echo(f"wrote {done.path.relative_to(root).as_posix()}")
+        for place, why in done.left_out.items():
+            typer.echo(f"left out: {place}: {'; '.join(why)}")
+    if done.left_out or not done.tables + done.figures:
         raise typer.Exit(EXIT_UNFINISHED)
 
 
