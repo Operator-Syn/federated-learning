@@ -1,0 +1,14 @@
+/* The page around the tables. How a table looks is in its own cells (page.py), because that has to come
+   along when it is copied. What is not for the thesis is grey and has no serifs. */
+body { font-family: "Times New Roman", Times, serif; font-size: 12pt; color: #000; background: #fff;
+       margin: 2em auto; max-width: 60em; }
+h1, h2, .about { font-family: Arial, Helvetica, sans-serif; }
+h2 { margin-top: 3em; border-bottom: 1pt solid #999; }
+.about { color: #555; font-size: 9pt; margin: 2em 0 0.3em; }
+.trial { color: #b00020; font-weight: bold; }
+.caption { margin: 0.3em 0; }
+.notes { font-size: 10pt; max-width: 45em; }
+img { max-width: 100%; }
+thead { display: table-header-group; }
+tr, figure { break-inside: avoid; }
+figure { margin: 0; }
