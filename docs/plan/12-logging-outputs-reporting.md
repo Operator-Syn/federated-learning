@@ -673,7 +673,8 @@ Read it from the top. Yellow was not in the original plan, which asks for an arc
   `.meta.json` beside it has the SHA-256 of the archive. So anyone with a clone can see which run a number came from, and whether an archive is the
   right one. No station is named in either (`tests/test_trace_archive.py` looks for every station id).
 - **Off GitHub:** the archives, because a summary has one value for each station. Put them beside the dataset, as the full runs.
-- **The same runs give the same archive**, byte for byte, because no time and no owner goes in.
+- **The same runs give the same archive**, byte for byte on one computer, because no time and no owner goes in. Another version of zlib can pack the same
+  files differently, so a new archive always comes with a new list.
 - **A small version** is archived with `--trial`, into `results/run-summaries/trial/`, which Git leaves out.
 
 ### From a result back to its runs
