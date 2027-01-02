@@ -80,6 +80,12 @@ REPORTS = Registry("report", "`ambagai results report --experiment`")
 REPORTS.register("exp1", "ambagai.reporting.exp1:REPORT")
 REPORTS.register("exp2", "ambagai.reporting.exp2:REPORT")
 REPORTS.register("exp3", "ambagai.reporting.exp3:REPORT")
+# One report for all of them: what a variant changed stands in the settings of its runs.
+for _name in (
+    "surge13", "surge20", "random_tiers", "deadline_short", "deadline_long",
+    "round_noise_low", "round_noise_high",
+):  # fmt: skip
+    REPORTS.register(f"sensitivity_{_name}", "ambagai.reporting.sensitivity:REPORT")
 
 
 def _runs_used_again(
