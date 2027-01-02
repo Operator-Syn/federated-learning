@@ -79,6 +79,15 @@ def test_a_number_without_a_result_fails_the_check(project: Path) -> None:
     assert found.exit_code == 4 and "1 numbers are in NO result" in found.output
 
 
+def test_a_text_is_held_against_one_table(project: Path) -> None:
+    """An unknown name is an error with the page that has the names."""
+    text = project / "chapter.txt"
+    text.write_text("The baseline reached 0.704.", encoding="utf-8")
+    assert results("trace", "--chapter", str(text), "--table", "T-exp1").exit_code == 0
+    wrong = results("trace", "--chapter", str(text), "--table", "T-exp7")
+    assert wrong.exit_code == 3 and "no output is called T-exp7" in wrong.output
+
+
 @pytest.mark.parametrize("broken", ["results/README.md", "results/exp1/tables/T-exp1.csv"])
 def test_a_file_that_cannot_be_read_is_a_data_error(project: Path, broken: str) -> None:
     """The screen gets one line with the file, and no traceback."""
