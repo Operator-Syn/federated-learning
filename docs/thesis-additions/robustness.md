@@ -54,6 +54,37 @@ That would be rare, but it holds only for sets of runs that have nothing in comm
 alike too. With a correlation of 0.8 between them the chance is about 50%. So the discussion should not rest a claim
 on the word "robust" alone. Every cell of the table has the 95% interval beside the difference and says when zero is inside it.
 
+## Some variants cannot disagree
+
+The deadline and the labels do not reach every measure:
+
+- **Shorter or longer deadline:** the server waits for every station that it can reach. The deadline only caps how long a round counts, when a
+  selected station is offline or slower than the deadline. So participation and balanced accuracy are exactly those of the main run.
+- **Other surge thresholds:** the labels change, but no mechanism looks at them when it picks stations. So participation and round
+  duration are exactly those of the main run.
+
+In the small version every one of these runs had the same values as the main run. Such a variant agrees by itself, which says nothing
+about robustness. What is left for each measure:
+
+| Measure | Variants that can disagree | Number |
+|---|---|---|
+| lowest participation rate | random tiers, both noise levels | 7 - 2 - 2 = 3 |
+| balanced accuracy | both surge thresholds, random tiers, both noise levels | 7 - 2 = 5 |
+| round duration | random tiers, both deadlines, both noise levels | 7 - 2 = 5 |
+
+This makes luck more likely too. For the lowest participation rate only the main run and three variants have numbers of their own:
+
+```
+chance = 2 x (1/2)^4 = 2 / 16 = 0.125
+```
+
+In plain arithmetic: four sets of runs with plus or minus make 2 x 2 x 2 x 2 = 16 patterns, and two of them have the same sign
+everywhere. Two divided by 16 is about 13%, and not 1%. The shared seeds come on top.
+
+In S0 every station is always online, so the tiers do not matter there for participation and time, and the longer deadline changes
+something only when a station is slower than the main one. T-sens names these variants for every
+finding, in the column "Same numbers in". The seven variants of 3.5.5 all stay, and so does its rule.
+
 ## What the tables hold
 
 - **T-sens:** the five measures of Table 3.4 in the eight scenarios, with the main run and the seven variants side by side.
@@ -65,6 +96,7 @@ other three measures the tables give the difference and its interval, and never 
 
 ## Limits
 
+- "Robust" counts all seven variants, as 3.5.5 says, also those that cannot disagree. Read it together with "Same numbers in".
 - A finding that flips is not wrong. It depends on the setting that was changed, and the table says which one that is.
 - A flip between two intervals that both include zero can be luck. T-sens-flips says for each one whether both leave out zero.
 - The time to the threshold uses only seeds in which both approaches reached it, so its direction can rest on a few seeds. The cell then
@@ -75,7 +107,8 @@ other three measures the tables give the difference and its interval, and never 
 
 > A finding was considered robust when the sign of the mean difference between the adapted mechanism and the baseline was the same in
 > the main experiment and in all seven sensitivity configurations. This describes the direction of a difference and not its size or its
-> statistical significance. Findings that changed direction are listed and discussed together with the setting that was
+> statistical significance. The two deadline configurations affect only the round duration and the time to the threshold, and the two
+> surge thresholds do not affect participation or round duration, so their agreement on the other measures was not taken as evidence. Findings that changed direction are listed and discussed together with the setting that was
 > changed.
 
 ## Where it is
