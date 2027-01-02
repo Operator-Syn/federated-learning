@@ -108,8 +108,8 @@ other three measures the tables give the difference and its interval, and never 
 > A finding was considered robust when the sign of the mean difference between the adapted mechanism and the baseline was the same in
 > the main experiment and in all seven sensitivity configurations. This describes the direction of a difference and not its size or its
 > statistical significance. The two deadline configurations affect only the round duration and the time to the threshold, and the two
-> surge thresholds do not affect participation or round duration, so their agreement on the other measures was not taken as evidence. Findings that changed direction are listed and discussed together with the setting that was
-> changed.
+> surge thresholds do not affect participation or round duration, so their agreement on the measures they cannot change was not taken
+> as evidence. Findings that changed direction are listed and discussed together with the setting that was changed.
 
 ## Where it is
 
