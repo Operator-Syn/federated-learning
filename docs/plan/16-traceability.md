@@ -117,12 +117,15 @@ that plan, and is built.
 | Experiment 3, its runs | M6 | [How the runs are planned](11-experiments.md#how-the-runs-are-planned) | 3.5 | `tests/test_experiments_exp3.py` |
 | Experiment 3, its verdict | M6 | [From the runs to the verdict](11-experiments.md#from-the-runs-to-the-verdict) | 3.5, 3.5.5 | `tests/test_reporting_exp3.py`, `tests/test_reporting_run_pairs.py` |
 | Check of the results | M6 | [Is every run there and right](12-logging-outputs-reporting.md#completeness-check-ch3-355) | 3.5.5 | `tests/test_completeness.py`, `tests/test_run_table.py` |
+| All results again | M7 | [From all runs to all results](12-logging-outputs-reporting.md#all-results-again-from-one-command) | 3.5.5 | `tests/test_study_remake.py` |
+| Results against their runs | M7 | [Do the results match their runs](12-logging-outputs-reporting.md#do-the-results-match-their-runs) | 3.5.5 | `tests/test_study_verify.py`, `tests/test_study_compare.py`, `tests/test_study_origin.py` |
 | Milestones | all | [Where the milestones stand](13-milestones-and-checkpoints.md#where-the-milestones-stand) | Chapter 4 | none |
 | Open-source readiness | M11 | [The order of its tasks](13-milestones-and-checkpoints.md#m11-open-source-readiness-when-yash-says-so) | not in the thesis | none |
 
 The commands `ambagai results check` and `ambagai results collect` belong to the row "Check of the results": the first says whether an
 experiment's runs are all there and can be compared, the second writes them into one table with a row for every run
-([12](12-logging-outputs-reporting.md#aggregation-and-reporting)).
+([12](12-logging-outputs-reporting.md#aggregation-and-reporting)). `ambagai results all` makes the results of all three experiments
+again, each with the command of the table below, and `ambagai results verify` checks that the files in `results/` say what the runs say.
 
 ## From a number back to its cause
 
@@ -232,6 +235,10 @@ unless Yash puts it there.
 | Experiment 3's verdict table and its tables of every measure and tier | `reporting/exp3_tables.py` | no | [2026-12-30](../decisions.md#2026-12-30-experiment-3-ends-with-its-tables-and-figures-m6-issues-99-102-and-103) |
 | The check of the results also finds damaged, outdated and unequal runs, and stops a result | `experiments/completeness.py`, `experiments/pairing.py` | no | [2026-12-31](../decisions.md#2026-12-31-no-result-without-a-completeness-check-m6-issues-81-and-82) |
 | Experiment 3 tests two measures, not all five | `stats/families.py` | [draft](../thesis-additions/paired-tests.md) | [2026-12-31](../decisions.md#2026-12-31-experiment-3-tests-two-measures-not-all-five-m6) |
+| A missing experiment leaves the others standing, and what it leaves open is named | `study/remake.py` | no | [2027-01-02](../decisions.md#2027-01-02-all-results-of-experiments-1-to-3-come-from-one-command-m7-issue-119) |
+| The main numbers of the tables are worked out a second time, without the code that made the tables | `study/second_count.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
+| The check of the results asks for a clean checkout and the frozen settings | `study/origin_check.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
+| A run counts as made from a clean checkout while results or papers are changed | `logging/provenance.py` | no | [2027-01-02](../decisions.md#2027-01-02-what-makes-a-checkout-clean-m7-issue-119) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |
 | The repository made ready for others to use, with an installable package (M11) | planned | no | [2026-12-27](../decisions.md#2026-12-27-open-source-readiness-is-a-milestone-of-its-own-m11) |
 | The diagrams of this plan, and a test that their names exist | `scripts/check_diagrams.py` | no | [2026-12-27](../decisions.md#2026-12-27-the-docs-have-diagrams-to-trace-every-part-by) |
