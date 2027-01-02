@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -22,8 +21,9 @@ from ambagai.config.loader import config_dir, load_config
 from ambagai.experiments.catalog import find_experiment
 from ambagai.experiments.freeze import DECISIONS_FILE, recorded_settings
 from ambagai.logging.finished_run import FinishedRun
-from ambagai.logging.provenance import changed_code, code_version
-from ambagai.reporting.sources import differing_sources
+from ambagai.logging.provenance import code_version
+from ambagai.reporting.sources import VERSIONS_OF_THE_CODE, differing_sources
+from ambagai.study.code_versions import CodeVersions, read_versions
 
 # The experiments that fixed settings for all others.
 _FROZE = ("tuning", "pilot")
@@ -42,14 +42,14 @@ class Origin:
         runs: how many runs were looked at, each once.
         doubts: why the results are not from a clean checkout with the frozen settings.
         remarks: what differs between the runs and is no reason against them.
-        commits: how many runs come from each commit.
+        versions: the commits of the runs, and what differs between them.
         frozen: the settings that were compared with the record of their choice.
     """
 
     runs: int
     doubts: list[str] = field(default_factory=list)
     remarks: list[str] = field(default_factory=list)
-    commits: Mapping[str, int] = field(default_factory=dict)
+    versions: CodeVersions = field(default_factory=CodeVersions)
     frozen: Mapping[str, object] = field(default_factory=dict)
 
     @property
@@ -115,26 +115,13 @@ def _not_frozen(frozen: Mapping[str, object]) -> list[str]:
 
 
 # ---------------------------------------------------------------------------- what is not the same
-def _between_commits(commits: Sequence[str]) -> str:
-    """Say whether the commits of the runs differ in a file that can change a run."""
-    changed: set[str] = set()
-    for one, other in pairwise(commits):
-        files = changed_code(_HERE, one, other)
-        if files is None:
-            return "this clone does not have all of these commits, so they cannot be compared"
-        changed |= set(files)
-    if not changed:
-        return "no file that can change a run differs between them"
-    return f"{len(changed)} files that can change a run differ between them"
-
-
-def _remarks(runs: Sequence[FinishedRun], commits: Sequence[str]) -> list[str]:
-    """Say what is not the same in all runs."""
-    remarks = [
+def _other_differences(runs: Sequence[FinishedRun]) -> list[str]:
+    """Say which processors and packages were not the same. They can change only last digits."""
+    return [
         f"the runs come from {len(values)} {name} ({' and '.join(map(str, values.values()))} runs)"
         for name, values in differing_sources(runs).items()
+        if name != VERSIONS_OF_THE_CODE
     ]
-    return [*remarks, *([_between_commits(commits)] if len(commits) > 1 else [])]
 
 
 def check_origin(runs: Sequence[FinishedRun], root: Path) -> Origin:
@@ -147,15 +134,17 @@ def check_origin(runs: Sequence[FinishedRun], root: Path) -> Origin:
     Returns:
         What speaks against them, and what a reader should know.
     """
-    counts: dict[str, int] = {}
-    for run in runs:
-        commit = run.provenance["git"]["commit"]
-        counts[str(commit)] = counts.get(str(commit), 0) + 1
     frozen = _frozen(root)
+    versions = read_versions(runs)
     return Origin(
         runs=len(runs),
-        doubts=[*_unclean_runs(runs), *_unclean_today(), *_not_frozen(frozen)],
-        remarks=_remarks(runs, [one for one in counts if one != "None"]),
-        commits=counts,
+        doubts=[
+            *_unclean_runs(runs),
+            *filter(None, [versions.doubt]),
+            *_unclean_today(),
+            *_not_frozen(frozen),
+        ],
+        remarks=[*filter(None, [versions.remark]), *_other_differences(runs)],
+        versions=versions,
         frozen=frozen,
     )
