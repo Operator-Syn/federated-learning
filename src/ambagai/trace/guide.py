@@ -7,7 +7,7 @@ whose output does not exist.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -155,3 +155,18 @@ def rows_without_output(rows: Sequence[GuideRow], outputs: Sequence[Output]) -> 
         The rows, in the order of the guide.
     """
     return [row for row in rows if not any(row.is_about(one) for one in outputs)]
+
+
+def by_question(rows: Sequence[GuideRow]) -> Mapping[str, list[GuideRow]]:
+    """Group the rows by the heading they stand below.
+
+    Args:
+        rows: the guide.
+
+    Returns:
+        Each heading with its rows, in the order of the guide.
+    """
+    groups: dict[str, list[GuideRow]] = {}
+    for row in rows:
+        groups.setdefault(row.question, []).append(row)
+    return groups
