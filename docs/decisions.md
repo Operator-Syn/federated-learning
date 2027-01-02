@@ -949,3 +949,14 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the entries of 2027-01-02 on the robustness table in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_reporting_robustness.py`, `tests/test_study_robustness.py`
+
+## 2027-01-02: A page on the computer science contribution
+
+- **Decision:** `docs/thesis-additions/cs-contribution.md` explains what the thesis contributes, how the participation floor works, and what of it is ours and what is published.
+- **Why it is here although the plan does not have it:** Yash asked for it (Jan 2): "that is our CS contribution right? Kindly document it properly thanks".
+- **What comes first:** the claim of Chapter 1, adapting a mechanism and testing it on real records. The floor supports it. The overlap with RBCS-F has a part of its own, because Yash saw it too (Jan 2: "So our contribution is close or overlaps with rbcs f").
+- **How far the claim goes:** "among the mechanisms reviewed in this study". RBCS-F and E3CS have minimums of their own, so the floor is not called the first fairness rule.
+- **Trial numbers:** the page has a few from the small version of Experiment 2, marked as a trial. The full runs replace them.
+- **What does not change:** the thesis text, the code and every run.
+- **Decided by:** Yash asked for the page; its wording is for Yash to check
+- **Supporting runs:** the small version of Experiment 2 (the entry of 2027-01-01 on CP6)
