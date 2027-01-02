@@ -53,6 +53,7 @@ def write_origin(
     runs: Sequence[FinishedRun],
     why_trial: Sequence[str],
     data: Mapping[str, object] | None = None,
+    drawn: Mapping[str, object] | None = None,
 ) -> Path:
     """Write ``<name>.meta.json``.
 
@@ -63,6 +64,7 @@ def write_origin(
         runs: every run its numbers come from.
         why_trial: why the numbers are not results; empty for results.
         data: the build of the prepared data, for a table that is read from it and not from runs.
+        drawn: the seed and the settings, for a check that draws its own numbers and trains nothing.
 
     Returns:
         The path of the file.
@@ -76,6 +78,8 @@ def write_origin(
     }
     if data is not None:
         record["data"] = dict(data)
+    if drawn is not None:
+        record["drawn"] = dict(drawn)
     path = folder / f"{name}{META_SUFFIX}"
     text = json.dumps(record, indent=2, allow_nan=False)
     write_whole(path, (text + "\n").encode("utf-8"))
