@@ -338,8 +338,76 @@ significant result, so that "does not outperform" says nothing about the mechani
 it stays true: the mechanism then does not outperform. "Not significantly lower" is no proof of equal accuracy:
 the interval of the difference stands beside the verdict.
 
+### When a finding holds in the sensitivity runs
+
 Robustness rule (Ch3 3.5.5): a comparative finding is robust when the direction of the difference between
-the two approaches stays the same across all sensitivity configurations.
+the two approaches stays the same across all sensitivity configurations. A finding is one measure in one scenario:
+
+```
+direction = sign of (mean of the adapted mechanism - mean of the baseline)
+```
+
+With +0.05 in the main run and +0.04, +0.06 and +0.01 in three variants, the sign is plus everywhere, so the finding is robust.
+With -0.01 in one of them it is not, whatever the others say.
+
+**"Robust" is about the direction only.** It does not say that a difference is large, significant or real. A difference that is only noise is
+robust too when the noise has the same sign in all eight sets of runs. With nothing in common between them that would be rare:
+
+```
+chance of eight equal signs = 2 x (1/2)^8 = 2 / 256 = 0.008
+```
+
+Each set has one of two signs, so there are 256 patterns, and two of them have the same sign everywhere. That is about 1%. But the main run and
+the variants share their seeds and stations, so their noise is alike. With a correlation of 0.8 between normally distributed results the
+chance is about 50%, and with 0.9 about 64%. So a robust finding is read together with its intervals, which stand in every cell of T-sens.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    FINDING(["One measure in one scenario:<br/>mechanism minus baseline"])
+    ZERO{"Is the difference of<br/>the main run zero?"}
+    NOTHING(["No direction:<br/>nothing that could hold"])
+    OTHER{"Has any variant<br/>another sign?"}
+    FLIP(["Not robust: it flips,<br/>named for the discussion"])
+    LOST(["Not robust: the difference<br/>is zero in a variant"])
+    MISSING{"Does a variant<br/>lack its numbers?"}
+    OPEN(["Cannot tell yet"])
+    ROBUST(["Robust"])
+
+    FINDING --> ZERO
+    ZERO -->|"yes"| NOTHING
+    ZERO -->|"no"| OTHER
+    OTHER -->|"the opposite sign"| FLIP
+    OTHER -->|"zero"| LOST
+    OTHER -->|"no"| MISSING
+    MISSING -->|"yes"| OPEN
+    MISSING -->|"no"| ROBUST
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class NOTHING,LOST,OPEN later
+```
+
+Read it from the top. The code is `stats/robustness.py`, and it gets the results of `stats/compare.py` and the verdicts of
+`stats/outperform.py` for the main run and for every variant. Ch3 3.5.5 has only the two boxes "flips" and "Robust". The yellow ones are
+cases that it does not mention. They were settled on January 2, 2027, before any sensitivity run was there
+([15](15-assumptions-and-open-questions.md)):
+
+| Case | What is said | Why |
+|---|---|---|
+| The main run has a difference of exactly zero | no direction | there is no direction that could stay the same |
+| A variant has a difference of exactly zero | not robust, but no flip | the direction of the main run is gone, and no other one took its place |
+| The difference is tiny | it counts like any other | Ch3 has no limit, and one chosen now would be a number without a source. So tiny differences can flip, and they can also agree, by luck |
+| A variant lacks runs, or nobody reached tau | cannot tell | what is not there cannot agree. When another variant has flipped already, the answer is "no" all the same |
+| Some seeds never reached tau | the sign of the seeds that did | as in Experiment 3, a seed without a time is left out of its pair. In the extreme the sign rests on one seed, so T-sens shows the number of pairs |
+
+Beside a flip stands whether the 95% interval **leaves out zero** in the main run and in the variant. This only describes the two intervals. It is
+no test: low-tier balanced accuracy, time to threshold and round duration have no p value, so a flip of theirs is never called significant.
+
+**The verdict** of a scenario stays the same when the mechanism outperforms the baseline in the main run and in every variant, or in none
+of them. A verdict that cannot be decided is no verdict: it repeats nothing and changes nothing, so the answer is then "cannot tell".
+
+**Significance is not part of the rule.** Every set of runs has its own 16 tests, corrected together as in Experiment 3. Only the
+two measures of the outperform rule have a p value there, and a finding can be robust without being significant.
 
 ## Tests
 

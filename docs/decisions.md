@@ -911,3 +911,14 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Still owed:** the rerun itself, which is the full sets of Experiments 1, 2 and 3 on Yash's laptop (list in `docs/plan/13-milestones-and-checkpoints.md`). They hold no milestone up before CP9. #119 stays open until they are in, with #97, #92, #98 and #99.
 - **Decided by:** recorded for Yash, who asked to start M7 (Dec 31) and that full runs block no milestone
 - **Supporting runs:** the commands of `docs/run-experiments.md`, "All three experiments, one after the other", with `exp.seeds=[0,1]`
+
+## 2027-01-02: When a finding counts as robust, settled before the sensitivity runs (M8, issue #87)
+
+- **Decision:** a finding is one measure in one scenario. It is robust when the sign of "adapted mechanism minus baseline" in the main run is the sign in all seven variants (Ch3 3.5.5). The outperform verdict of each scenario is held against the variants in the same way.
+- **What Ch3 leaves open, and what is used:** a zero in the main run is no direction; a zero in a variant makes a finding not robust without being a flip; every sign counts, however small the difference; a variant without all its runs, and a verdict that cannot be decided, leave the answer open; the time to tau has the sign of the seeds that reached it, however few. The reasons are in `docs/plan/15-assumptions-and-open-questions.md`, entries of 2027-01-02.
+- **Why before the runs:** a rule chosen with the numbers at hand could be the one that makes the most findings robust.
+- **What "robust" does not say:** it is about the direction only, as in Ch3. Noise with the same sign in all eight sets of runs is robust as well, and because they share their seeds that is not rare: about half of the cases with a correlation of 0.8 and no true difference at all (`docs/plan/10-evaluation-metrics-statistics.md`). The discussion has to read a robust finding together with its intervals.
+- **No new tests:** significance is not part of the rule. Each variant has the 16 tests of Experiment 3, corrected together, and the other three measures have their difference and interval only.
+- **One way to a number:** the main run and the variants go through the same comparison (`reporting/exp3_compared.py`), which was inside Experiment 3's report before. The tables of Experiment 3 did not change.
+- **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
+- **Supporting runs:** `tests/test_stats_robustness.py`, `tests/test_reporting_exp3.py`

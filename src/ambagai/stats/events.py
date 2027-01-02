@@ -7,6 +7,7 @@ differences, the ranks and the whole family that a p value was corrected with.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,7 @@ from ambagai.stats.wilcoxon import SignedRank
 
 if TYPE_CHECKING:
     from ambagai.stats.compare import PairedResult
+    from ambagai.stats.robustness import Finding, Robustness, SameVerdict
 
 _LOG = logging.getLogger(__name__)
 
@@ -141,4 +143,84 @@ def log_verdict(
         ba_not_lower=ba_not_lower,
         outperforms=outperforms,
         decidable=decidable,
+    )
+
+
+def _named(what: str, variants: Sequence[str]) -> list[str]:
+    """Name the variants that something is true of, or nothing when there are none."""
+    return [f"{what} {', '.join(variants)}"] if variants else []
+
+
+def _mean_of(result: PairedResult | None) -> float | None:
+    """Return the mean difference of a comparison, where there is one."""
+    return None if result is None or result.difference is None else result.difference.mean
+
+
+def log_finding(finding: Finding) -> None:
+    """Log one finding with its mean difference in the main run and in every variant.
+
+    A flip is a warning, because the discussion chapter has to speak of it.
+
+    Args:
+        finding: the finding.
+    """
+    notes = [
+        *_named("flips in", finding.flips),
+        *_named("zero in", finding.lost),
+        *_named("no number in", finding.open),
+    ]
+    log_event(
+        _LOG,
+        "finding_judged",
+        f"{finding.scenario}, {finding.metric}: robust: {finding.robust}"
+        + (f" ({'; '.join(notes)})" if notes else ""),
+        level=logging.WARNING if finding.flips else logging.INFO,
+        scenario=finding.scenario,
+        metric=finding.metric,
+        robust=finding.robust.value,
+        direction=finding.direction and finding.direction.value,
+        main=_mean_of(finding.main),
+        variants={name: _mean_of(one) for name, one in finding.variants.items()},
+        flips=finding.flips,
+        flips_without_zero=[name for name in finding.flips if finding.both_leave_out_zero(name)],
+        zero=finding.lost,
+        without_number=finding.open,
+    )
+
+
+def log_same_verdict(verdict: SameVerdict) -> None:
+    """Log whether the verdict of one scenario stays the same.
+
+    Args:
+        verdict: the verdicts of the main run and of every variant.
+    """
+    notes = [*_named("changes in", verdict.changes), *_named("open in", verdict.open)]
+    log_event(
+        _LOG,
+        "verdict_held_against_variants",
+        f"{verdict.scenario}: same verdict everywhere: {verdict.same}"
+        + (f" ({'; '.join(notes)})" if notes else ""),
+        level=logging.WARNING if verdict.changes else logging.INFO,
+        scenario=verdict.scenario,
+        same=verdict.same.value,
+        changes=verdict.changes,
+        open=verdict.open,
+    )
+
+
+def log_robustness(found: Robustness) -> None:
+    """Log how many findings and verdicts hold, in one line for the whole study.
+
+    Args:
+        found: every finding and every verdict.
+    """
+    findings = Counter(one.robust.value for one in found.findings)
+    verdicts = Counter(one.same.value for one in found.verdicts)
+    log_event(
+        _LOG,
+        "robustness_judged",
+        f"{findings['yes']} of {len(found.findings)} findings are robust and "
+        f"{verdicts['yes']} of {len(found.verdicts)} verdicts stay the same",
+        findings=dict(findings),
+        verdicts=dict(verdicts),
     )

@@ -17,7 +17,8 @@ from ambagai.cli import app
 from ambagai.experiments.adapted_setup import AdaptedSetup
 from ambagai.metrics.tau_file import make_tau, write_tau
 from ambagai.reporting.catalog import ReportInput
-from ambagai.reporting.exp3 import write
+from ambagai.reporting.exp3 import write, write_tables
+from ambagai.reporting.exp3_compared import compare_runs
 from ambagai.reporting.looks import ADAPTED, BASELINE
 from ambagai.reporting.run_groups import group_runs
 from ambagai.reporting.run_pairs import PairedGroup, pair_groups
@@ -188,6 +189,14 @@ def test_a_missing_run_leaves_the_comparison_open(tmp_path: Path) -> None:
     assert len(table(folder, "T-exp3-measures")) == 4
 
 
+def test_a_remark_stands_in_every_title(tmp_path: Path) -> None:
+    """The same tables come from the sensitivity runs, and nobody may take one for the other."""
+    found = compare_runs(report_input(tmp_path, SETUP, ["S2"], [0, 1]))
+    for path in write_tables(tmp_path, found, ["About."], "; sensitivity variant surge13"):
+        assert path.read_text().splitlines()[0].endswith("; sensitivity variant surge13")
+        assert "surge13" in json.loads(path.with_suffix(".meta.json").read_text())["title"]
+
+
 def test_every_file_of_a_trial_is_marked(tmp_path: Path) -> None:
     """The figures too: a picture is the first thing that is copied into a document."""
     write(tmp_path / "exp3", report_input(tmp_path, SETUP, ["S2", "S4@0.1"], [0, 1]))
@@ -254,6 +263,16 @@ def test_tau_of_other_settings_is_not_used(tmp_path: Path) -> None:
     (tmp_path / "other/results").rename(tmp_path / "results")
     times = find_tau_times(data.results, data.runs[0].config, data.runs)
     assert times.tau is None and "settings are not those of these runs" in times.why_open
+
+
+def test_a_run_without_its_partner_is_asked_for_its_time_too(tmp_path: Path) -> None:
+    """A sensitivity variant has such runs: those that only give it a tau of its own."""
+    data = report_input(tmp_path, SETUP, ["S2"], [0, 1])
+    leave_tau(data)
+    found = compare_runs(replace(data, runs=data.runs[:-1]))
+    alone = data.runs[1]
+    assert alone.seed == 1 and alone not in found.runs
+    assert not found.tau.of(alone).reached
 
 
 def pairs_of(data: ReportInput) -> list[PairedGroup]:

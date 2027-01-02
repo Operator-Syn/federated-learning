@@ -603,7 +603,8 @@ flowchart TB
     class VERDICT,MORE later
 ```
 
-The yellow tables were added after the original plan, which had T-exp3 alone.
+The yellow tables were added after the original plan, which had T-exp3 alone. Everything between the runs and the tables is one
+function, `reporting/exp3_compared.py`, so that the sensitivity runs are compared in exactly this way.
 
 - **Equal** means: every setting outside `selection.` (K is one of them), who was online in every round, every station's
   speed, bandwidth and round time, the deadline, and the first model. It is read from what the two runs wrote, not from

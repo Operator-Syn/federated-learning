@@ -106,6 +106,7 @@ that plan, and is built.
 | Files of a run | M3 | [When each file is written](12-logging-outputs-reporting.md#when-each-file-is-written) | 3.4.1, 3.5.5 | `tests/test_logging_run_folder.py` |
 | Measures | M4 | [From the rounds to the measures](10-evaluation-metrics-statistics.md#from-the-rounds-to-the-measures) | 3.5.1 to 3.5.4, Eq 3.17 to 3.20 | `tests/test_engine_measures.py`, `tests/test_metrics_tau_file.py` |
 | Paired statistics | M6 | [From two sets of runs to a verdict](10-evaluation-metrics-statistics.md#from-two-sets-of-runs-to-a-verdict) | 3.5, 3.5.5 | `tests/test_stats_compare.py`, `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py` |
+| Does a finding hold | M8 | [When a finding holds in the sensitivity runs](10-evaluation-metrics-statistics.md#when-a-finding-holds-in-the-sensitivity-runs) | 3.5.5 | `tests/test_stats_robustness.py` |
 | Which measures are tested | M6 | [Why not all five](../thesis-additions/paired-tests.md#why-not-all-five) | 3.5.5 | `tests/test_stats_compare.py` |
 | Order of all runs | M4 to M8 | [Order of work](11-experiments.md#order-of-work) | 3.4.10, 3.5 | `tests/test_experiments_tuning.py`, `tests/test_experiments_pilot.py` |
 | Planner | M4 | [What the planner does with every run](11-experiments.md#what-the-planner-does-with-every-run) | 3.5.5 | `tests/test_experiments_runner.py`, `tests/test_experiments_run_state.py` |
@@ -240,6 +241,7 @@ unless Yash puts it there.
 | The main numbers of the tables are worked out a second time, without the code that made the tables | `study/second_count.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
 | The check of the results asks for a clean checkout, one version of the code and the frozen settings | `study/origin_check.py`, `study/code_versions.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
 | A run counts as made from a clean checkout while results or papers are changed | `logging/provenance.py` | no | [2027-01-02](../decisions.md#2027-01-02-what-makes-a-checkout-clean-m7-issue-119) |
+| What "the same direction" means for a zero, a tiny difference, a missing variant and an open verdict | `stats/robustness.py` | no | [2027-01-02](../decisions.md#2027-01-02-when-a-finding-counts-as-robust-settled-before-the-sensitivity-runs-m8-issue-87) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |
 | The repository made ready for others to use, with an installable package (M11) | planned | no | [2026-12-27](../decisions.md#2026-12-27-open-source-readiness-is-a-milestone-of-its-own-m11) |
 | The diagrams of this plan, and a test that their names exist | `scripts/check_diagrams.py` | no | [2026-12-27](../decisions.md#2026-12-27-the-docs-have-diagrams-to-trace-every-part-by) |

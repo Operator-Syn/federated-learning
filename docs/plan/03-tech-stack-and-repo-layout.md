@@ -91,7 +91,7 @@ thesis-fl-sim/
     reporting/    catalog.py run_groups.py trial.py sources.py tables.py interval_cells.py origin.py figures.py looks.py style.mplstyle
                   exp1.py exp1_tables.py exp1_paired.py paired_table.py curve_figure.py participation_figure.py station_score_figure.py station_means.py
                   exp2.py exp2_tables.py grid_figure.py
-                  exp3.py exp3_tables.py run_pairs.py tau_times.py compared_figures.py sweep_figures.py
+                  exp3.py exp3_compared.py exp3_tables.py run_pairs.py tau_times.py compared_figures.py sweep_figures.py
     study/        remake.py remake_text.py verify.py verify_text.py compare.py file_values.py second_count.py origin_check.py code_versions.py events.py
   tests/
     data/ availability/ timing/ selection/ models/ engine/ metrics/ stats/
