@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,21 @@ def test_the_list_is_enough_when_the_runs_are_elsewhere(project: Path) -> None:
     (project / "results/run-summaries/exp1.zip").unlink()
     result = trace(project)
     assert result.passed and result.runs == {Whereabouts.listed: 1}
+
+
+def test_a_run_counts_once_when_a_file_leaves_out_its_model(project: Path) -> None:
+    """The choice of Experiment 2 names the settings of its runs and not their models."""
+    table = add_table(project, replace(named_run(), final_model_hash=""), name="T-new")
+    result = trace(project)
+    assert table.exists() and len(result.outputs) == 2
+    assert result.runs == {Whereabouts.here: 1}
+
+
+def test_a_run_that_is_named_only_without_its_model_still_counts(tmp_path: Path) -> None:
+    add_run(tmp_path)
+    add_table(tmp_path, replace(named_run(), final_model_hash=""))
+    (tmp_path / "results/README.md").write_text(GUIDE, encoding="utf-8")
+    assert trace(tmp_path).runs == {Whereabouts.here: 1}
 
 
 def test_a_run_that_nobody_has_does_not_pass(project: Path) -> None:
