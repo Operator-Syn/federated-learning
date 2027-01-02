@@ -46,8 +46,11 @@ def test_a_number_that_was_changed_by_hand_is_noticed(tmp_path: Path, changed: s
 def test_the_line_ends_of_windows_are_no_change(tmp_path: Path) -> None:
     """Git for Windows writes them when it checks a table out."""
     path = add_table(tmp_path, named_run())
-    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
-    assert not found(tmp_path)["exp1/tables/T-exp1"].problems
+    # On Windows the table was written with them already, so they are taken off first.
+    unix = path.read_bytes().replace(b"\r\n", b"\n")
+    for text in (unix, unix.replace(b"\n", b"\r\n")):
+        path.write_bytes(text)
+        assert not found(tmp_path)["exp1/tables/T-exp1"].problems
 
 
 def test_a_record_without_hashes_is_a_problem(tmp_path: Path) -> None:
