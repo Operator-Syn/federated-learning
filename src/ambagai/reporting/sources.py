@@ -39,11 +39,13 @@ def _code(record: Provenance) -> str:
     return f"{record['git']['commit']}{changed}"
 
 
+# The name of that difference; the check of the results looks at the code more closely.
+VERSIONS_OF_THE_CODE = "versions of the code"
 # What should be the same in every run, in the words of the warning.
 _SHOULD_BE_ONE: dict[str, Callable[[Provenance], str]] = {
     "kinds of processor": _processor,
     "sets of package versions": _packages,
-    "versions of the code": _code,
+    VERSIONS_OF_THE_CODE: _code,
 }
 
 
