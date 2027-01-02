@@ -95,6 +95,7 @@ thesis-fl-sim/
                   sensitivity.py late_table.py robustness.py robustness_tables.py one_change.py same_numbers.py
     study/        remake.py remake_text.py verify.py verify_text.py compare.py file_values.py second_count.py origin_check.py code_versions.py extent.py robustness.py robustness_count.py events.py
     trace/        outputs.py guide.py run_index.py run_lists.py archive.py check.py quoted.py places.py chapter.py check_text.py events.py
+    export/       thesis_page.py page.py shown_table.py thesis_look.css
   tests/
     data/ availability/ timing/ selection/ models/ engine/ metrics/ stats/
     fixtures/                   # tiny synthetic workbooks and client sets, no real records
