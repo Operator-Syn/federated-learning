@@ -141,7 +141,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 | `validate check1`, `validate check2`, `validate check3`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of checks 1 and 3 has its own log beside its result in `runs/validation_check1/` and `runs/validation_check3/` too |
 | `results check`, `results collect`, `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
-| `results all`, `results verify`, `results archive`, `results trace` | `results/logs/<command>_<time in UTC>/` |
+| `results all`, `results verify`, `results archive`, `results trace`, `results export` | `results/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -736,6 +736,41 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
   Only the other answer is certain: a number that is in no result is wrong, or not from these results.
 - **A small version** is checked with `--trial` too. It can pass, as a small version only, and is not asked for tau, which needs all ten seeds.
 
+### One page for the thesis
+
+`ambagai results export` puts every table and figure on one page, `results/thesis-tables.html`. It calculates nothing: a table comes from its `.md`
+file, with the same rounding, and a figure from its `.png`.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    FILES(["Tables and figures in results/"])
+    GUIDE(["results/README.md:<br/>questions and measures"])
+    SOUND{"Does it say where it<br/>comes from?<br/>trace/outputs.py"}
+    READ["Read each table as it is shown<br/>export/shown_table.py"]
+    LOOK["Give it the look of the thesis<br/>export/page.py"]
+    PAGE(["One page, by research question<br/>export/thesis_page.py"])
+    OUT(["Left out and named,<br/>exit status 5"])
+    DOC(["Copied into the<br/>thesis document by hand"])
+
+    FILES --> SOUND
+    SOUND -->|"no"| OUT
+    SOUND -->|"yes"| READ
+    READ --> LOOK
+    GUIDE --> PAGE
+    LOOK --> PAGE
+    PAGE --> DOC
+```
+
+Read it from the top.
+
+- **The look** is that of the thesis document on January 2, 2027: Times New Roman, 12 points, 10 in a table with more than 6 columns and 9 with more
+  than 9, black lines of one point all round, bold headings, and the caption above a table and below a figure. Figures have had their style since M4
+  (`reporting/style.mplstyle`).
+- **Only for copying:** the grey lines say which file it is, which measure of Chapter 3 it shows, and whether a table is too wide for a page in portrait.
+- **Off GitHub**, because T-data-3 has one row for each station. Everybody with a clone can make the page again.
+- **Trials** get a page of their own with `--trial`, and every caption on it begins with "TRIAL, NOT A RESULT".
+
 ### What the log of a report says about significance
 
 Everything that a table says about significance can be worked out again from the report's log.
@@ -766,6 +801,7 @@ Everything that a table says about significance can be worked out again from the
 | `runs_archived`, `archive_left`, `runs_not_found` | `results archive`: the files of each experiment with the number of their runs; an archive from before that stays, and why; a warning with every run that nobody has |
 | `output_traced` | `results trace`: one table, figure or file with the number of its runs, its question in the guide, and every problem. A problem is a warning |
 | `results_traced` | the verdict, how many runs were found where, and what the guide names and is not there |
+| `thesis_page_written` | `results export`: what is on the page; a warning with everything that was left out, and why |
 | `number_traced`, `chapter_traced` | one number of a text with its line and every place that has it, a warning when none has; then how many were found |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
