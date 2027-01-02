@@ -79,6 +79,35 @@ def test_an_archive_never_loses_runs_that_are_not_here(tmp_path: Path) -> None:
     assert (root / LISTS / "exp1.csv").read_bytes() == before
 
 
+def test_a_run_of_two_experiments_is_kept_for_both(tmp_path: Path) -> None:
+    """Experiment 3 has the chosen configuration of Experiment 2 under S2 too."""
+    root = small_project(tmp_path)
+    for experiment in ("exp2", "exp3"):
+        add_run(root, experiment)
+        add_table(root, named_run(), folder=f"{experiment}/tables", name=f"T-{experiment}")
+    assert [(one.experiment, one.runs) for one in archive(root).archived] == [
+        ("exp1", 1), ("exp2", 1), ("exp3", 1),
+    ]  # fmt: skip
+    for listed in read_lists(root / LISTS):
+        assert [run.name for run in listed.runs] == [named_run().name]
+        inside = everything_in(listed.archive)
+        assert all(name.startswith(f"runs/{listed.experiment}/") for name in inside) and inside
+
+
+def test_an_archive_keeps_a_run_that_only_another_experiment_has_here(tmp_path: Path) -> None:
+    """Written again, Experiment 3's archive would be without it, although the run is known."""
+    root = small_project(tmp_path)
+    own, shared = named_run(seed=1), named_run()
+    add_run(root, "exp3", own)
+    add_run(root, "exp3", shared)
+    add_table(root, own, shared, folder="exp3/tables", name="T-exp3")
+    archive(root)
+    shutil.rmtree(root / "runs/exp3" / CONDITION / "seed_0")
+    left = {one.experiment: one.left for one in archive(root).archived}
+    assert left == {"exp1": "", "exp3": "1 of its 2 runs are not on this computer"}
+    assert [len(one.runs) for one in read_lists(root / LISTS)] == [1, 2]
+
+
 def test_trials_have_an_archive_of_their_own(tmp_path: Path) -> None:
     root = small_project(tmp_path)
     add_run(root, run=named_run(seed=7))
@@ -135,6 +164,9 @@ def test_no_station_of_real_runs_is_in_an_archive_or_a_list(
     result = archive(root)
     assert {one.experiment for one in result.archived} == {"exp1", "exp2", "exp3"}
     assert not result.lost
+    for listed in read_lists(root / LISTS):
+        folders = {path.parent for path in root.glob(f"runs/{listed.experiment}/*/*/summary.json")}
+        assert len(listed.runs) == len(folders)
     written = [path.read_text(encoding="utf-8") for path in (root / LISTS).glob("exp*.[cm]*")]
     written += [
         text for path in (root / LISTS).glob("*.zip") for text in everything_in(path).values()
