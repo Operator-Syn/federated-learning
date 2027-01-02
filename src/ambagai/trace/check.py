@@ -24,7 +24,7 @@ from ambagai.logging.summary import SUMMARY_FILE
 from ambagai.metrics.tau_file import TAU_FILE
 from ambagai.trace.archive import sha256_of_file
 from ambagai.trace.guide import GuideRow, find_row, read_guide, rows_without_output
-from ambagai.trace.outputs import Output, find_outputs
+from ambagai.trace.outputs import NO_HASHES, Output, find_outputs
 from ambagai.trace.run_index import RunIndex, Traced, Whereabouts, summary_of
 from ambagai.trace.run_lists import ListedRun, RunList, lists_folder, read_lists
 
@@ -84,6 +84,11 @@ class TraceResult:
     def broken(self) -> list[TracedOutput]:
         """The outputs that do not lead back to their runs."""
         return [one for one in self.outputs if one.problems]
+
+    @property
+    def made_before(self) -> list[TracedOutput]:
+        """The outputs from before their files had hashes, which have to be made again."""
+        return [one for one in self.outputs if NO_HASHES in one.output.problems]
 
     @property
     def is_small(self) -> bool:
