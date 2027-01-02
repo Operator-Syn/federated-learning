@@ -11,7 +11,7 @@ from ambagai.study.verify import Verified
 
 # So many differences are on the screen; the log has all of them.
 _ON_SCREEN = 20
-# The same for the names of files.
+# The same for the files that differ between versions of the code.
 _FILES_ON_SCREEN = 10
 
 
@@ -36,18 +36,17 @@ def _about_numbers(found: Verified) -> list[str]:
     ]
 
 
-def _some(files: Sequence[str]) -> list[str]:
-    """Name some files, one to a line, and say how many more there are."""
-    more = len(files) - _FILES_ON_SCREEN
-    rest = [f"and {more} more, all in the log"] if more > 0 else []
-    return [*files[:_FILES_ON_SCREEN], *rest]
-
-
 def _about_versions(versions: CodeVersions) -> list[str]:
     """Name the versions of the code with their experiments, and the files that differ."""
     if versions.is_one:
         return []
-    return [*versions.by_commit, *(f"differs: {line}" for line in _some(versions.changed or []))]
+    files = versions.changed or []
+    more = len(files) - _FILES_ON_SCREEN
+    return [
+        *versions.by_commit,
+        *(f"differs: {file}" for file in files[:_FILES_ON_SCREEN]),
+        *([f"and {more} more files, all in the log"] if more > 0 else []),
+    ]
 
 
 def _about_origin(found: Verified) -> list[str]:
