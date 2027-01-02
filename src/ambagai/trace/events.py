@@ -44,8 +44,13 @@ def log_archived(result: ArchiveResult) -> None:
 
 def _in_words(result: TraceResult) -> str:
     """Say in one sentence what the trace check found."""
+    wrong = {
+        "results do not lead back to their runs": len(result.broken),
+        "archives are not the ones that were listed": len(result.damaged_archives),
+        "run folders have another summary than was listed": len(result.changed_summaries),
+    }
     if not result.is_sound:
-        return f"{len(result.broken)} results do not lead back to their runs"
+        return "; ".join(f"{count} {what}" for what, count in wrong.items() if count)
     if not result.passed:
         return f"{len(result.waiting)} outputs of the guide are not there"
     return "every result leads back to its runs"
@@ -84,6 +89,8 @@ def log_traced(result: TraceResult) -> None:
         runs={where.name: count for where, count in result.runs.items()},
         waiting=[f"{row.folder}/{row.output}" for row in result.waiting],
         damaged_archives=list(result.damaged_archives),
+        changed_summaries=list(result.changed_summaries),
+        other_run_in_the_folder=[str(one.run.name) for one in result.doubles],
     )
 
 
