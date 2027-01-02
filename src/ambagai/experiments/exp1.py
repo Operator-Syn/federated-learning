@@ -26,7 +26,7 @@ from ambagai.metrics.tau_file import TAU_FILE, tau_from_runs, write_tau
 _LOG = logging.getLogger(__name__)
 
 # The scenario in which every station is always online.
-_FULL_AVAILABILITY = "S0"
+FULL_AVAILABILITY = "S0"
 
 # The fields of summary.json that the tables and figures of Experiments 1 and 3 read.
 REPORTED_MEASURES = (
@@ -81,9 +81,7 @@ class Experiment1(Experiment):
             )
             return Conclusion(lines=["no tau: this is a trial, and tau needs the full set of runs"])
         reference = [
-            open_run(job.folder)
-            for job in results.jobs
-            if job.condition.label == _FULL_AVAILABILITY
+            open_run(job.folder) for job in results.jobs if job.condition.label == FULL_AVAILABILITY
         ]
         config = results.config
         tau = tau_from_runs(reference, config.metrics.threshold_fraction, planned=config.exp.seeds)
@@ -93,7 +91,7 @@ class Experiment1(Experiment):
         return Conclusion(
             lines=[
                 f"tau: {tau.tau:.4f} = {tau.fraction:g} x {tau.ba_base:.4f}, the mean of "
-                f"{len(tau.seeds)} runs under {_FULL_AVAILABILITY}"
+                f"{len(tau.seeds)} runs under {FULL_AVAILABILITY}"
             ],
             files=[path],
         )
