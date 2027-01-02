@@ -590,10 +590,11 @@ flowchart TB
     CLEAN -->|"yes"| PASS
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class MEAN,DOUBT later
+    class MEAN,RECORD,CLEAN,DOUBT later
 ```
 
-Read it from the top. Yellow is what the original plan does not name.
+Read it from the top. Yellow is not in the original plan: it asks for a rerun from a clean checkout with frozen settings, but not
+for a command that looks whether it was one, nor for a second count.
 
 - **Every file** of the three experiments is compared, `tau.json` and `exp2_choice.json` too. Tables are compared cell by cell, JSON field
   by field, a PNG by its points and a PDF by its drawing. Numbers count as the same when they differ by less than a billionth of
