@@ -16,7 +16,14 @@ from ambagai.export.page import caption_text, table
 from ambagai.export.shown_table import ShownTable, ShownTableError, read_shown_table
 from ambagai.export.thesis_page import PAGE, TRIAL_PAGE, export_page
 from ambagai.reporting.origin import TRIAL_MARK
-from tests.small_archive import GUIDE, add_table, keep_hashes, named_run, small_project
+from tests.small_archive import (
+    GUIDE,
+    add_table,
+    forget_hashes,
+    keep_hashes,
+    named_run,
+    small_project,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = """# T-exp1: the baseline in each scenario
@@ -83,6 +90,20 @@ def test_a_wide_table_has_smaller_letters(columns: int, points: int) -> None:
     assert all(f"font-size: {points}pt" in look and "1pt solid" in look for look in cells)
 
 
+def tables_in(written: str) -> list[str]:
+    """Cut the tables out of a page, as somebody does who copies only them."""
+    return re.findall(r"<table.*?</table>", written, flags=re.DOTALL)
+
+
+def test_the_mark_of_a_trial_is_a_row_across_the_table() -> None:
+    """Only the table comes along when it is copied, so the mark has to be inside."""
+    shown = ShownTable(["a", "b", "c"], [["1", "2", "3"]], [])
+    [first, *others] = re.findall(r"<tr>.*?</tr>", table(shown, is_trial=True))
+    assert 'colspan="3"' in first and TRIAL_MARK in first and "1pt solid" in first
+    assert others == re.findall(r"<tr>.*?</tr>", table(shown))
+    assert TRIAL_MARK not in table(shown)
+
+
 def test_a_caption_has_no_name_of_a_file() -> None:
     assert caption_text("T-exp1: the baseline") == "The baseline"
     assert caption_text("Validation curves: all seeds") == "Validation curves: all seeds"
@@ -123,6 +144,7 @@ def test_trials_are_marked_and_on_a_page_of_their_own(project: Path) -> None:
     assert "0.111" not in read_page(project)
     trial = read_page(project, TRIAL_PAGE)
     assert "0.704" not in trial and f"{TRIAL_MARK}.</span> Table __." in trial
+    assert [TRIAL_MARK in one for one in tables_in(trial)] == [True]
 
 
 def test_what_has_a_problem_stays_out_and_is_named(project: Path) -> None:
@@ -131,6 +153,16 @@ def test_what_has_a_problem_stays_out_and_is_named(project: Path) -> None:
     assert result.exit_code == 5
     assert "left out: exp1/tables/T-new: the guide has no row for it" in result.output
     assert "T-new" not in read_page(project)
+
+
+def test_tables_from_before_the_hashes_get_one_line(project: Path) -> None:
+    """With the command that makes them again, and not the same sentence for each."""
+    for table_file in (project / "results").rglob("*.csv"):
+        forget_hashes(table_file)
+    result = export()
+    assert result.exit_code == 5
+    [line] = [one for one in result.output.splitlines() if one.startswith("left out:")]
+    assert "1 outputs are from before" in line and "ambagai results all" in line
 
 
 def test_an_empty_results_folder_is_unfinished(
