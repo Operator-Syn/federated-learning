@@ -8,7 +8,6 @@ h2 { margin-top: 3em; border-bottom: 1pt solid #999; }
 .trial { color: #b00020; font-weight: bold; }
 .caption { margin: 0.3em 0; }
 .notes { font-size: 10pt; max-width: 45em; }
-img { max-width: 100%; }
 thead { display: table-header-group; }
 tr, figure { break-inside: avoid; }
 figure { margin: 0; }
