@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import shutil
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -22,7 +22,7 @@ from ambagai.experiments.planner import Job
 from ambagai.logging.finished_run import open_run
 from ambagai.metrics.tau_file import TAU_FILE
 from ambagai.study import events
-from ambagai.study.compare import Difference, FileCheck, compare_folders
+from ambagai.study.compare import ONLY_FROM_REPORTS, Difference, FileCheck, compare_folders
 from ambagai.study.origin_check import Origin, check_origin
 from ambagai.study.remake import STUDY, Remade, State, remake_study
 from ambagai.study.second_count import count_again, count_tau_again
@@ -37,12 +37,14 @@ class Verified:
         files: every file that was compared.
         counted: every table whose numbers were worked out again from the summaries.
         origin: where the runs come from.
+        not_looked_at: files of full sets that are there, while only a small version was checked.
     """
 
     remade: list[Remade]
     files: list[FileCheck]
     counted: list[FileCheck]
     origin: Origin
+    not_looked_at: list[str] = field(default_factory=list)
 
     @property
     def differences(self) -> list[Difference]:
@@ -60,9 +62,14 @@ class Verified:
         return any(one.state is State.small for one in self.remade)
 
     @property
+    def numbers_match(self) -> bool:
+        """Whether every experiment was compared, and every number is the one of the runs."""
+        return not (self.differences or self.not_checked)
+
+    @property
     def passed(self) -> bool:
         """Whether everything was checked and nothing speaks against the results."""
-        return not (self.differences or self.not_checked) and self.origin.is_clean
+        return self.numbers_match and self.origin.is_clean
 
 
 def _jobs_of(one: Remade) -> list[Job]:
@@ -106,6 +113,26 @@ def _count_one(one: Remade, place: Path, results: Path) -> list[FileCheck]:
     return counted
 
 
+def _full_files(one: Remade, results: Path) -> list[str]:
+    """List the files of an experiment's full set that are stored beside its small version.
+
+    They look like results, and a check of the small version says nothing about them.
+
+    Args:
+        one: an experiment whose small version was checked.
+        results: the folder ``results/``.
+
+    Returns:
+        What it hands on, its tables and its figures, from the results folder on.
+    """
+    handed = find_experiment(one.name).hands_on
+    there = [
+        *([results / handed] if handed else []),
+        *(path for kind in ONLY_FROM_REPORTS for path in (results / one.name / kind).rglob("*")),
+    ]
+    return [path.relative_to(results).as_posix() for path in sorted(there) if path.is_file()]
+
+
 def verify_study(
     root: Path, results: Path, overrides: Sequence[str] = (), config: Path | None = None
 ) -> Verified:
@@ -131,6 +158,8 @@ def verify_study(
     # Experiment 3 counts runs of Experiment 1, and no run is looked at twice.
     folders = dict.fromkeys(job.folder for one in whole for job in _jobs_of(one))
     origin = check_origin([open_run(one) for one in folders], root)
-    found = Verified(remade, checks, counted, origin)
+    small = [one for one in remade if one.state is State.small]
+    not_looked_at = [file for one in small for file in _full_files(one, results)]
+    found = Verified(remade, checks, counted, origin, not_looked_at)
     events.log_verified(found)
     return found
