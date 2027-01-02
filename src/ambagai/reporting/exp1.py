@@ -19,7 +19,7 @@ from ambagai.logging.events import log_event
 from ambagai.reporting.catalog import Report, ReportInput
 from ambagai.reporting.curve_figure import draw_curves
 from ambagai.reporting.exp1_paired import REFERENCE, compare_with_s0, why_not_compared
-from ambagai.reporting.exp1_tables import check_fields, scenario_rows, tier_rows
+from ambagai.reporting.exp1_tables import check_fields, check_tiers, scenario_rows, tier_rows
 from ambagai.reporting.figures import thesis_style, write_figure
 from ambagai.reporting.interval_cells import Row, for_csv, for_reader
 from ambagai.reporting.paired_table import about_paired, paired_rows
@@ -198,6 +198,7 @@ def write(folder: Path, data: ReportInput) -> list[Path]:
     config = data.config
     groups = group_runs(data.conditions, config.exp.seeds, data.runs)
     check_fields(groups)
+    check_tiers(groups)
     why_trial = [
         *reasons_for_trial(data.own, config, list(data.conditions), groups),
         *data.not_passed,
