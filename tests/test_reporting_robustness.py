@@ -212,9 +212,11 @@ def test_the_verdict_of_every_scenario_in_every_set(complete: Path) -> None:
     }  # fmt: skip
     assert [found["S1"][name] for name in ("Main run", "surge13", "surge20")] == ["no", "yes", "no"]
     assert found["S2"]["Because"] == "changes in surge13"
-    # The same answer stands in every row of the scenario.
-    here = {row["Same verdict here"] for (one, _), row in rows(complete).items() if one == "S2"}
-    assert here == {"no"}
+    # The same answer stands in every row of its own scenario, in the CSV and for a reader.
+    for (scenario, measure), row in rows(complete).items():
+        assert row["Same verdict here"] == found[scenario]["Same verdict"]
+        shown = cells(complete, "T-sens", scenario, measure)
+        assert shown["Same verdict here"] == found[scenario]["Same verdict"]
 
 
 def test_every_flip_is_listed_for_the_discussion(complete: Path) -> None:
