@@ -4,7 +4,7 @@
 {trial}
 {rules}
 
-The limits are an assumption (plan chapter 15) that Yash still has to accept.
+The limits are an assumption (plan chapter 15) that Yash accepted on December 27, 2026.
 
 ## How it is judged
 
