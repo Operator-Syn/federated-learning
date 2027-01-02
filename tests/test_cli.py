@@ -108,16 +108,11 @@ def test_invalid_config_is_a_clear_usage_error(args: list[str], needle: str) -> 
     assert result.exception is None or isinstance(result.exception, SystemExit)
 
 
-STUBS = [
-    (["exp", "sensitivity_surge13", "--dry-run"], "M8"),
-]
-
-
-@pytest.mark.parametrize(("args", "milestone"), STUBS)
-def test_unimplemented_commands_fail_loudly(args: list[str], milestone: str) -> None:
-    result = runner.invoke(app, args)
-    assert result.exit_code == 1
-    assert "not implemented yet" in result.output and milestone in result.output
+def test_settings_that_are_no_experiment_are_named_as_such() -> None:
+    """The validation checks have a file of settings too, and a command of their own."""
+    result = runner.invoke(app, ["exp", "validation_check1", "--dry-run"])
+    assert result.exit_code == 2
+    assert "unknown experiment" in result.output and "sensitivity_surge13" in result.output
     assert "Traceback" not in result.output
 
 
