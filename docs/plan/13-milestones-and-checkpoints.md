@@ -28,7 +28,7 @@ flowchart TB
     M5["M5 Three mechanisms, floor,<br/>checks 3 and 4: done"]
     M6["M6 Statistics, Experiments 2<br/>and 3: passed on the small version"]
     M7["M7 Experiments 1 to 3 as one:<br/>passed on the small version"]
-    M8["M8 Sensitivity runs and<br/>their table: built"]
+    M8["M8 Sensitivity runs and their<br/>table: passed on the small version"]
     M9["M9 Final tables and figures"]
     M10["M10 Test run at real stations"]
     M11["M11 Open-source readiness,<br/>when Yash says so"]
@@ -52,7 +52,7 @@ flowchart TB
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
     class FULL,FREEZE,M10,M11 later
     classDef planned stroke-dasharray:5 4
-    class M8,M9,M10,M11,FULL,FREEZE planned
+    class M9,M10,M11,FULL,FREEZE planned
 ```
 
 Read it from the top; state of January 2, 2027. Dashed boxes are planned. Yellow marks what was added after the
@@ -230,12 +230,16 @@ full sets is still owed and holds nothing up ([the list](#full-runs-still-owed))
 
 ## M8 Sensitivity (Ch4 Weeks 13 to 14)
 
-Seven variants of Experiment 3: the five of Ch3 3.5.5 and two levels of noise between rounds (T-EXP-12). CP8: robustness table T-sens; any finding whose direction flips is listed
-for the discussion chapter.
+Seven variants of Experiment 3: the five of Ch3 3.5.5 and two levels of noise between rounds (T-EXP-12). Each runs, is checked and gives its
+tables with one command ([how](11-experiments.md#how-a-variant-is-run)), and `ambagai results all` holds them against Experiment 3
+([picture](11-experiments.md#the-robustness-table)).
 
-State of January 2, 2027: all seven run, are checked and give their tables with one command each ([how](11-experiments.md#how-a-variant-is-run)),
-and worked on their small version. `ambagai results all` holds them against Experiment 3 in T-sens and lists every flip in
-T-sens-flips ([picture](11-experiments.md#the-robustness-table)). The full set is owed and holds nothing up ([the list](#full-runs-still-owed)).
+CP8 acceptance:
+- [x] Robustness table T-sens. (Passed on the small version: `ambagai results all`.)
+- [x] Any finding whose direction flips is listed for the discussion chapter. (Passed on the small version: T-sens-flips.)
+
+Passed on January 2, 2027, on the small version, made at 493c1e7. The evidence, and what it cannot show, is in `docs/decisions.md`. The full set is
+owed and holds nothing up ([the list](#full-runs-still-owed)).
 
 ## M9 Freeze (Ch4 Week 15)
 
