@@ -8,7 +8,21 @@ Python 3.13, so on Windows run them inside WSL.
 
 Run every command from the `federated-learning` folder.
 
-**In short:** one line to get the newest code, [only before the first of the three experiments](#pull-only-before-the-first-experiment):
+## When the full runs start
+
+The official full runs come after all milestones are done (Yash, January 2, 2027; [the list](plan/13-milestones-and-checkpoints.md#full-runs-still-owed)).
+Nothing before that needs them, so there is no hurry to start one.
+
+1. **When the last milestone is done, pull once.** That is the line below.
+2. **Then don't pull again until all of them are done and checked:** Experiments 1, 2 and 3 and the seven sensitivity runs, also when they
+   take several days. All of them then come from one version of the code ([why](#pull-only-before-the-first-experiment)).
+
+To try something earlier, use a small version, as at the end of [All three experiments](#all-three-experiments-one-after-the-other). Its
+tables are marked as a trial. A full run that was started too early is not lost, but it may have to be done again with the final code.
+
+## In short
+
+One line to get the newest code, [only before the first of the three experiments](#pull-only-before-the-first-experiment):
 
 ```bash
 git switch main && git pull && uv sync --locked --extra dev
@@ -59,7 +73,7 @@ It ends with `8 conditions, 80 runs, 0 of them done`.
 Experiments 1, 2 and 3 and the sensitivity runs are compared with each other, so all their runs have to come from one version of the code. `ambagai results verify`
 looks at that at the end and doesn't pass otherwise. So, whichever experiment you begin with:
 
-- **Before the first one,** pull as above. Runs from earlier tries don't count as begun.
+- **Before the first one,** and after the last milestone, pull as above. Runs from earlier tries don't count as begun.
 - **From then on, don't pull** and don't switch to `main` until all three and the sensitivity runs are done and checked, also when that is days later.
 - **Sending results in between is fine.** Step 7 puts them on a branch. Stay on that branch for the next experiment: on
   `main` the files it reads, `results/tau.json` and `results/exp2_choice.json`, would be gone again.
