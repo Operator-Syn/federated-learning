@@ -13,7 +13,8 @@ from click.testing import Result
 from typer.testing import CliRunner
 
 from ambagai.cli import app
-from ambagai.config.loader import CONFIG_DIR_ENV
+from ambagai.config.loader import CONFIG_DIR_ENV, load_config
+from ambagai.experiments.sensitivity import experiment_of
 from ambagai.reporting import robustness_tables
 from ambagai.study.compare import FileCheck
 from ambagai.study.remake import State, remake_study
@@ -116,6 +117,20 @@ def test_a_difference_is_that_of_the_variants_own_table(finished: Project) -> No
         assert len(ours) == 2 * 5 and len(own) >= 2 * 4
 
 
+def test_what_a_change_cannot_reach_is_named(finished: Project) -> None:
+    """The server waits for everyone it can reach, and no mechanism looks at the labels."""
+    for row in rows_of(finished[0]):
+        if row["Measure"] == "Time to tau":
+            continue
+        # The chapter says which change reaches which measure, and the runs agree.
+        expected = {
+            "Lowest u": {"surge13", "deadline_long"},
+            "Round duration": {"surge13"},
+        }.get(row["Measure"], {"deadline_long"})
+        # So little data gives some other equal scores as well, by chance.
+        assert expected <= set(row["Same numbers in"].split(", ")), row
+
+
 def test_the_record_names_the_runs_behind_every_column(finished: Project) -> None:
     """Two scenarios, two approaches and two seeds for each set. Runs for tau alone are not in."""
     record = json.loads((finished[0] / "results" / TABLES / "T-sens.meta.json").read_text())
@@ -191,6 +206,18 @@ def test_a_variant_with_damaged_runs_is_a_column_that_says_so(project: Project) 
     assert made.exit_code == 3
     assert "surge13, cannot be used: " in made.output
     assert {row["surge13: result"] for row in rows_of(root)} == {"cannot be used"}
+
+
+def test_a_variant_with_only_an_unfinished_run_is_begun(project: Project) -> None:
+    """Otherwise a run that was stopped would hide that the tables are not there yet."""
+    root, quick = project
+    shutil.rmtree(root / f"runs/{experiment_of(VARIANTS[1])}")
+    first = root / f"runs/{experiment_of(VARIANTS[0])}"
+    for run in first.glob("*/seed_*"):
+        (run / "summary.json").unlink()
+    made = make_robustness(remake_study(root, root / "results", quick), root / "results", quick)
+    assert made is not None
+    assert [one.name for one in made.open] == list(load_config().sensitivity.variants)
 
 
 def test_without_a_sensitivity_run_there_is_no_table(project: Project) -> None:
