@@ -120,3 +120,16 @@ def test_a_word_file_is_refused_with_what_to_do(root: Path) -> None:
 def test_a_missing_text_is_an_error(root: Path) -> None:
     with pytest.raises(ChapterError, match="cannot be read"):
         trace_chapter(root / "no.txt", root / "results", [])
+
+
+# ---------------------------------------------------------------------------- how much a find says
+def test_it_says_how_little_a_find_proves(tmp_path: Path) -> None:
+    """A typing mistake that another cell happens to have is found as well."""
+    rows = "\n".join(f"{number / 1000:.3f}" for number in range(500, 750))
+    add_table(tmp_path, named_run(), values=f"Test BA\n{rows}\n")
+    result = trace(tmp_path, "It was 0.740, typed for 0.704.")
+    assert not result.not_found
+    # The settings have a few such numbers too, and the table for readers has one.
+    assert 0.25 <= result.by_chance < 0.3
+    warning = describe_chapter(result)[-2]
+    assert "can still be wrong" in warning and f"{result.by_chance:.0%}" in warning
