@@ -4,8 +4,8 @@
 Experiment 3 with speeds that change every round, and leaves out updates that arrive after the deadline. It
 checks whether the comparison between the two approaches still points the same way.
 
-**State:** the switch is built and off by default. The run belongs with the other sensitivity runs (M8, T-EXP-12
-in `docs/plan/14-todos.md`). There are no results yet; they are added here once the run is done.
+**State, January 2, 2027:** the switch and both runs are built (M8, T-EXP-12 in `docs/plan/14-todos.md`) and worked in a small trial. There
+are no results yet; they are added here once the full set is done.
 
 **Decided by Yash, Dec 26, 2026:** build it, and use both noise levels, 0.2 and 0.5. The dated entry is in
 `docs/decisions.md`.
@@ -270,7 +270,18 @@ The last command prints the table under "The two levels" within seconds. It prin
 of one station. A different model size, given with `--parameters`, prints the same table, because the bandwidth
 follows from it. The shares move only when training and upload no longer take equal time, which `--bandwidth` sets.
 
-To see the settings of the runs themselves:
+To do the runs themselves, after Experiments 1 to 3 ([all steps](../run-experiments.md#the-sensitivity-runs)):
+
+```bash
+uv run ambagai exp sensitivity_round_noise_low
+uv run ambagai exp sensitivity_round_noise_high
+```
+
+Each ends with its tables in `results/sensitivity_round_noise_low/tables/` or `results/sensitivity_round_noise_high/tables/`. `T-late` there says how
+often selected stations were late, for both approaches in every scenario. Its last column counts all stations, selected or
+not, so it is the one to hold against the table under "The two levels".
+
+To see their settings:
 
 ```bash
 uv run ambagai config show --experiment sensitivity_round_noise_low
@@ -286,5 +297,6 @@ uv run ambagai config show --experiment sensitivity_round_noise_high
 | What a run saves about it | `src/ambagai/timing/round_noise_files.py` |
 | Settings | `timing.per_round_jitter` and `timing.timeout_reachable` in `configs/base.yaml` |
 | The two runs | `configs/experiments/sensitivity_round_noise_low.yaml` and `sensitivity_round_noise_high.yaml` |
-| Tests | `tests/test_timing_round_noise.py` |
+| The experiments and the table T-late | `src/ambagai/experiments/sensitivity.py`, `src/ambagai/reporting/late_table.py` |
+| Tests | `tests/test_timing_round_noise.py`, `tests/test_reporting_sensitivity.py` |
 | Plan | `docs/plan/06-availability-and-timing.md`, "Noise between rounds" |
