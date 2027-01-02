@@ -8,7 +8,8 @@ from pathlib import Path
 from ambagai.trace.archive import ArchiveResult
 from ambagai.trace.chapter import ChapterResult, TracedNumber
 from ambagai.trace.check import TraceResult
-from ambagai.trace.guide import GuideRow
+from ambagai.trace.guide import GuideRow, commands_of
+from ambagai.trace.outputs import NO_HASHES
 from ambagai.trace.run_index import Whereabouts
 
 # So many of each kind are on the screen; the log has all of them.
@@ -72,6 +73,25 @@ def _about_waiting(rows: Sequence[GuideRow]) -> list[str]:
     ]
 
 
+def describe_made_before(rows: Sequence[GuideRow | None]) -> list[str]:
+    """Say how the outputs from before the hashes are made again, in one line for all of them.
+
+    Args:
+        rows: the row of each in the guide; None for one that the guide does not have.
+
+    Returns:
+        The line, or nothing when there are none.
+    """
+    if not rows:
+        return []
+    commands = commands_of([row for row in rows if row])
+    return [
+        f"{len(rows)} outputs are from before the files had hashes, which does not mean that a "
+        f"number is wrong. Make them again: {', '.join(commands)}. A small version needs its --set "
+        "values again"
+    ]
+
+
 def _verdict(result: TraceResult) -> str:
     """Say in one line what follows."""
     if not result.is_sound:
@@ -98,8 +118,10 @@ def describe_trace(result: TraceResult) -> list[str]:
         return ["there are no results yet", *_about_waiting(result.waiting), _verdict(result)]
     lines = [f"looked at {len(result.outputs)} outputs, with {_about_runs(result)}"]
     for one in result.broken:
-        lines.append(f"{one.output.place}: {len(one.problems)} problems")
-        lines += _some(one.problems)
+        # Those from before the hashes get one line together, further down.
+        if problems := [problem for problem in one.problems if problem != NO_HASHES]:
+            lines.append(f"{one.output.place}: {len(problems)} problems")
+            lines += _some(problems)
     lines += [
         f"{name} is not the archive that its list was made with" for name in result.damaged_archives
     ]
@@ -114,7 +136,12 @@ def describe_trace(result: TraceResult) -> list[str]:
         )
         lines += _some([f"{one.run.name}: {one.differs} is not the same" for one in result.doubles])
     lines += [f"to know: only the full runs give {row.output}" for row in result.only_full]
-    return [*lines, *_about_waiting(result.waiting), _verdict(result)]
+    return [
+        *lines,
+        *_about_waiting(result.waiting),
+        *describe_made_before([one.row for one in result.made_before]),
+        _verdict(result),
+    ]
 
 
 def _about_number(one: TracedNumber) -> str:
