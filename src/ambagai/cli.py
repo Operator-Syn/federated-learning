@@ -992,7 +992,9 @@ def results_trace(
     ] = None,
     table: Annotated[
         list[str] | None,
-        typer.Option(help="With --chapter: look only in this table, e.g. T-exp3. Can be repeated."),
+        typer.Option(
+            help="With --chapter: only look in this table, such as exp3/tables/T-exp3. Repeatable."
+        ),
     ] = None,
     trial: TrialOption = False,
     verbose: VerboseOption = False,
