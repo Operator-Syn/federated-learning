@@ -657,6 +657,7 @@ Everything that a table says about significance can be worked out again from the
 | `finding_judged` | T-sens: one measure in one scenario, with its mean difference in the main run and in every variant, whether it is robust, and the variants in which it flips, is zero or has no number. Of the flips, those where both intervals leave out zero are named once more. A flip is a warning |
 | `verdict_held_against_variants` | T-sens: whether the outperform verdict of a scenario is the same in every variant, and where it changes or is open. A change is a warning |
 | `robustness_judged` | T-sens: how many findings are robust and how many verdicts stay the same |
+| `same_numbers_as_main_run` | for each variant, the findings in which it has the main run's value in every seed, so that it agrees by itself |
 | `variant_not_comparable` | an error: a variant that is not the main run with its one change, with every difference |
 | `robustness_made`, `robustness_left_out` | which columns of T-sens have numbers, why the others have none, and the files written; or why there is no table at all |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
