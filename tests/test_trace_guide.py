@@ -92,7 +92,8 @@ def test_every_output_has_its_row_in_chapter_16() -> None:
         [there] = [line for start, line in known.items() if start.startswith(named)]
         # The data tables have other names as files: T-data-1 is t_data_1_dataset_summary.
         name = next(iter(re.findall(r"T-data-\d", row.shows)), row.output)
-        if name not in there:
+        # The whole name: T-exp1 is not there only because T-exp1-tiers is.
+        if not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", there):
             missing.append(row.output)
     assert missing == []
 
