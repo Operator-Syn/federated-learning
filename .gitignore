@@ -44,6 +44,8 @@ results/validation/
 # not, because a run's summary has one value per station
 !results/run-summaries/*.csv
 results/run-summaries/*.zip
+# `ambagai results export`: a page to copy from, which can have a row for every station
+results/thesis-tables*.html
 # Logs of the reports
 results/**/logs/
 *.npy
