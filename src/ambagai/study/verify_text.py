@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import PurePosixPath
 
 from ambagai.study.code_versions import CodeVersions
+from ambagai.study.extent import covered, not_started
 from ambagai.study.verify import Verified
 
 # So many differences are on the screen; the log has all of them.
@@ -113,7 +114,7 @@ def _verdict(found: Verified) -> str:
         return "the check did NOT pass"
     if found.is_small:
         return "passed as a small version only; the full sets are still needed for a result"
-    return "passed: the results of Experiments 1 to 3 match their runs"
+    return f"passed: the results of {covered([one.name for one in found.remade])} match their runs"
 
 
 def describe_verified(found: Verified) -> list[str]:
@@ -131,6 +132,7 @@ def describe_verified(found: Verified) -> list[str]:
         *(f"{one.name}: NOT checked, {one.why}" for one in found.not_checked),
         *_about_origin(found),
         *_about_full_files(found),
+        *not_started([one.name for one in found.remade]),
         *(["what to do:"] if steps else []),
         *(f"  {step}" for step in steps),
         _verdict(found),
