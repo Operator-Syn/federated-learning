@@ -9,7 +9,7 @@ files per run, and one committed list (:mod:`ambagai.trace.run_lists`)::
     runs/exp1/<condition>/seed_0/provenance.json        its code, packages and data
 
 The raw data, the records of single rounds and the models are not among them. The same runs give
-the same archive, because no time and no owner goes in.
+the same archive on one computer, because no time and no owner goes in.
 """
 
 from __future__ import annotations
