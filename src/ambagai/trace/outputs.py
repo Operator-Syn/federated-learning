@@ -92,7 +92,9 @@ class Output:
     @property
     def meant_folder(self) -> str:
         """The folder that the same output of a full set has."""
-        return _meant_folder(self.folder)
+        handed_on = any(name in HANDED_ON for name in self.files)
+        # A trial's choice lies in its experiment's folder; the real one is for all experiments.
+        return "." if handed_on else _meant_folder(self.folder)
 
     @property
     def meant_name(self) -> str:
