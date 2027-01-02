@@ -42,7 +42,8 @@ flowchart TB
     class FIND,LIST later
 ```
 
-Read it from the top. Yellow was not in the original plan. The archives are not in the repository, because a summary has a value for each
+Read it from the top. Yellow was not in the original plan. `--chapter` only says where a number stands. Nearly every number with up to three
+decimals stands in some table, so it rarely notices a typing mistake: compare each place with the sentence yourself. The archives are not in the repository, because a summary has a value for each
 station. The list has the hash of each one.
 
 ## RQ1: which mechanism suits the stations (SO1)
@@ -69,6 +70,8 @@ These files are made from the partner's records, so they stay on the computer an
 | `check2` | `validation` | that the stations are online as often as the scenarios say | validation check 2, 3.5.5; Table 3.2, Eq 3.5 | no runs: drawn with the seed in the file; `configs/experiments/validation_check2.yaml` | `ambagai validate check2` |
 
 ## The settings of all experiments (SO3)
+
+In chapter 16: [Settings fixed before any question](../docs/plan/16-traceability.md#every-research-question-in-detail).
 
 They were fixed before any research question was looked at, with the baseline and the validation months only.
 
