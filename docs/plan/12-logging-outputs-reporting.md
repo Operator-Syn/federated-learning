@@ -667,8 +667,11 @@ flowchart TB
 Read it from the top. Yellow was not in the original plan, which asks for an archive of the summaries and no more.
 
 - **Which runs:** those that the tables, figures, `tau.json` and `exp2_choice.json` name, and no others.
-- **What is kept of a run:** `summary.json` with every measure, `config.resolved.yaml` with its settings and `provenance.json` with its code,
+- **What is kept of a run:** `summary.json` with its measures, `config.resolved.yaml` with its settings and `provenance.json` with its code,
   packages and data. The raw data, the single rounds, the logs and the models stay out, and so does `tiers.json`, which has the station ids.
+- **One measure is not in it:** the time to threshold. It needs tau, which is only known after Experiment 1, and the scores of every round. Both stay
+  in the run folders, so keep those too: the packed runs in the Drive folder are what T-exp3 and F-6 can be made from again.
+- **A run that two experiments have** is in the archive and the list of both, such as the chosen configuration of Experiment 2 under S2, which Experiment 3 has too.
 - **The list** has one row per run: `condition_id`, `seed`, `config_hash`, `final_model_hash`, `commit` and the SHA-256 of its `summary.json`. The
   `.meta.json` beside it has the SHA-256 of the archive. So anyone with a clone can see which run a number came from, and whether an archive is the
   right one. No station is named in either (`tests/test_trace_archive.py` looks for every station id).
@@ -727,8 +730,10 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
   where a table has -0.014. A percentage is compared with its fraction.
 - **What is left out and counted:** years, dates, and the numbers of headings, tables, figures, equations and sections. A whole number that no result has is listed
   for a person to look at, and does not fail the check, because it can count anything.
-- **What it cannot tell:** whether a sentence uses the right one of several places. So compare each place with its sentence. A number with one or two
-  decimals is in many places.
+- **What it cannot tell:** whether a number is the right one. Finding a number proves little: the results have so many that nearly every number with
+  up to three decimals is somewhere in them. In a small version it was 978 of the 1,000 numbers from 0.000 to 0.999, and the command prints the
+  share for the results it looked at. So it rarely notices a typing mistake, and a person has to compare every place it names with the sentence.
+  Only the other answer is certain: a number that is in no result is wrong, or not from these results.
 - **A small version** is checked with `--trial` too. It can pass, as a small version only, and is not asked for tau, which needs all ten seeds.
 
 ### What the log of a report says about significance
