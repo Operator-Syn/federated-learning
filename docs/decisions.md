@@ -950,6 +950,30 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_reporting_robustness.py`, `tests/test_study_robustness.py`
 
+## 2027-01-02: Evidence for checkpoint CP8 (M8, issue #117)
+
+- **Date:** 2027-01-02
+- **Result:** both parts are **passed on the small version** (seeds 0 and 1, RBCS-F with K = 10 and a floor of 0.10 given by hand). So M8 passes, by the rule of 2026-12-27 on small versions.
+
+| Point | Result | What was seen |
+|---|---|---|
+| Robustness table T-sens | **Passed on the small version** | `ambagai results all` made it from the run folders in 60 seconds and trained nothing. All eight columns have numbers: Experiment 3 and the seven variants, each in 8 scenarios and 5 measures |
+| Any finding whose direction flips is listed for the discussion chapter | **Passed on the small version** | The signs in T-sens were compared once more, apart from the project's code. Every change of sign between the main run and a variant has its row in T-sens-flips, and no row is there without one |
+
+- **The runs:** 344, made from a new clone at 493c1e7a63dbbadc0d6f16727508375f34b8c2b6 with the packages of `uv.lock` and a new data build: 16 for Experiment 1, 88 for Experiment 2, 16 more for Experiment 3, and 32 for each variant. All 32 commands ended with 0.
+- **The numbers match the runs:** `ambagai results verify` compared 154 files with 42,567 values and worked 2,392 numbers out once more from the summaries. All are the same, and the 344 runs come from one clean checkout with the frozen settings.
+- **Checked by:** a separate check had worked out the whole table once more with its own code before #233 was merged, from small runs made the same day: all 40 findings and 2,000 cells were the same. 256 of the runs here were among those, and their summaries are equal in every number.
+- **What it does not show:** any result. Every table is marked as a trial, and no number of it is quoted here as a finding.
+  - **No verdict.** With two seeds no test can be significant, so each verdict is "cannot decide", and whether it stays the same is "cannot tell" in all 8 scenarios.
+  - **No answer on the time to tau.** tau needs all ten seeds of Experiment 1, so it is open in the main run and in five variants. Only surge13 and surge20 have one, because they make their own.
+  - **"Robust" is the direction only.** It says that the sign is the same in all eight columns, however small the difference, and nothing on its size or significance.
+  - **Not every variant can disagree.** Only three of the seven can turn the lowest participation rate (random tiers and the two levels of noise), and five the balanced accuracy (those three and the two surge thresholds). This is so with ten seeds too ([chapter 11](plan/11-experiments.md#which-variant-can-disagree)).
+- **Not done yet:** #117 also asks to show the tables to Yash. It stays open until that has happened.
+- **Changed after the runs:** documents only. The laptop guide had the last lines of `results all` in the wrong order, and it did not say which files look changed afterwards, how all seven are tried in small, and what stays open then.
+- **Still owed:** the full sets of the seven variants (#100, #154), after those of Experiments 1 to 3. They come when all milestones are done (Yash, January 2, 2027), and no milestone waits for them.
+- **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
+- **Supporting runs:** the commands of `docs/run-experiments.md`, "The sensitivity runs", with `exp.seeds=[0,1]`
+
 ## 2027-01-02: The full runs come after all milestones
 
 - **Decision:** the official full runs start when all milestones are done. No full run exists yet. The final freeze, which is the last numbers, their archive and the tag `v1.0-results`, comes after them as the last step of the plan.
