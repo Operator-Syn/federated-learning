@@ -13,7 +13,7 @@ import pytest
 from matplotlib import image
 
 from ambagai.study.compare import compare_folders
-from ambagai.study.file_values import is_same, read_json, read_pdf
+from ambagai.study.file_values import is_same, read_csv, read_json, read_pdf
 
 TABLE = "status,Scenario,Tier,Test BA,p\ntrial,S0,low,0.71,0.5\ntrial,S2,low,0.683,\n"
 COLOURS = np.linspace(0, 1, 4 * 5 * 3).reshape(4, 5, 3)
@@ -88,6 +88,12 @@ def test_a_difference_says_where_it_is(
 ) -> None:
     replace(both, file, old, new)
     assert any(line.startswith(f"{file}: ") and said in line for line in differences(both))
+
+
+def test_a_row_is_named_by_the_words_it_begins_with() -> None:
+    """A verdict further on is no part of its name."""
+    table = b"Scenario,Difference,Result\nS0,-0.0312,cannot decide\n"
+    assert list(read_csv(table))[0] == "row 1 (S0), Scenario"
 
 
 def test_a_missing_file_and_one_too_many_are_named(both: tuple[Path, Path]) -> None:
