@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -10,9 +11,15 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from ambagai.config.changes import flat_settings
 from ambagai.config.loader import load_config
 from ambagai.experiments.catalog import find_experiment
-from ambagai.experiments.sensitivity import without_change
+from ambagai.experiments.sensitivity import (
+    SensitivityRuns,
+    experiment_of,
+    variant_in,
+    without_change,
+)
 from ambagai.metrics.tau_file import make_tau, write_tau
 from ambagai.reporting.catalog import ReportInput
 from ambagai.reporting.exp3_compared import compare_runs
@@ -140,7 +147,7 @@ def test_rows_are_scenario_by_measure_and_columns_the_sets(complete: Path) -> No
     scenarios = load_config("exp3").exp3.scenarios
     assert len(found) == len(scenarios) * 5
     heads = list(cells(complete, "T-sens", "S2", RATE))
-    assert heads[4:-1] == ["Main run", *CHANGES]
+    assert heads[5:-1] == ["Main run", *CHANGES]
 
 
 def test_the_answers_of_the_findings(complete: Path) -> None:
@@ -223,6 +230,74 @@ def test_every_flip_is_listed_for_the_discussion(complete: Path) -> None:
     row = cells(complete, "T-sens-flips", "S2", RATE)
     assert (row["Main run, difference"][0], row["Variant, difference"][0]) == ("+", "-")
     assert float(found["Main run, difference"][1]) > 0 > float(found["Variant, difference"][1])
+
+
+# --------------------------------------------------------------- what agrees by itself, and by name
+def test_a_variant_with_the_main_runs_numbers_is_named(complete: Path) -> None:
+    """Its agreement is no sign of robustness. Here only the given fates are others."""
+    others = [name for name in CHANGES if name != "surge13"]
+    assert rows(complete)["S2", RATE]["Same numbers in"] == ", ".join(others)
+    assert rows(complete)["S2", SCORE]["Same numbers in"] == ", ".join(CHANGES)
+    note = text(complete)
+    assert "**Agreement that says nothing.**" in note
+    every = "Test BA; Lowest u; Station BA, low; Time to tau; Round duration"
+    assert f"- deadline_short: {every}\n" in note
+    assert "- surge13: Test BA in 7 of 8 scenarios; Lowest u in 7 of 8 scenarios; " in note
+
+
+def test_a_verdict_is_the_same_by_itself_when_no_tested_value_changed(complete: Path) -> None:
+    """All scenarios count: one other p value can change the correction of the rest."""
+    found = {row["Same numbers in"] for row in rows(complete, "T-sens-verdict").values()}
+    unchanged = [name for name in CHANGES if name not in {"surge13", "deadline_long"}]
+    assert found == {", ".join(unchanged)}
+    assert f"In {', '.join(unchanged)} both tested measures have" in text(
+        complete, "T-sens-verdict"
+    )
+
+
+def test_one_other_value_in_one_seed_is_enough_to_count(tmp_path: Path) -> None:
+    main = main_run(compare_runs(small(tmp_path)))
+    data = small(tmp_path, "deadline_long")
+    pair = {one.scenario: one for one in compare_runs(data).pairs}["S2"]
+    [run] = [one for one in pair.adapted.runs if one.seed == 1]
+    run.summary["min_u"] += 1e-6
+    other = as_run_set("deadline_long", compare_runs(data))
+    same = held_to_one_change(main, other, CHANGES["deadline_long"]).same_as_main
+    assert ("S2", "min_u") not in same and ("S0", "min_u") in same
+    # The last digit can come from another processor.
+    run.summary["min_u"] -= 1e-6
+    run.summary["min_u"] *= 1 + 1e-14
+    again = as_run_set("deadline_long", compare_runs(data))
+    again = held_to_one_change(main, again, CHANGES["deadline_long"])
+    assert ("S2", "min_u") in again.same_as_main
+
+
+def test_without_any_shared_number_there_is_no_note(tmp_path: Path) -> None:
+    main = main_run(compare_runs(small(tmp_path)))
+    write_robustness(tmp_path / "out", main, [replace(main, name="surge13")])
+    assert "Agreement that says nothing" not in text(tmp_path / "out" / TRIAL)
+
+
+@pytest.mark.parametrize("name", [one for one in CHANGES if not one.startswith("surge")])
+def test_a_variant_with_the_main_labels_has_the_main_tau(tmp_path: Path, name: str) -> None:
+    """The file is that of the main run, and the variant's change is undone to find it."""
+    main = made_up(tmp_path, scenarios=["S0", "S2"], seeds=[0, 1])
+    data = small(tmp_path, name)
+    data.results.mkdir(parents=True)
+    shutil.copy(main.results / "tau.json", data.results / "tau.json")
+    ours, theirs = compare_runs(data).tau.tau, compare_runs(main).tau.tau
+    assert ours is not None and ours == theirs
+
+
+def test_every_variant_is_listed_under_its_own_name() -> None:
+    """Two of them swapped would put the numbers of one into the column of the other."""
+    for name, change in CHANGES.items():
+        config = load_config(experiment_of(name))
+        assert variant_in(config) == name
+        registered = find_experiment(experiment_of(name))
+        assert isinstance(registered, SensitivityRuns) and registered.name == experiment_of(name)
+        settings = flat_settings(config.to_dict())
+        assert {key: settings[key] for key in change} == change
 
 
 def test_every_table_says_what_each_variant_changes(complete: Path) -> None:
@@ -429,4 +504,4 @@ def test_the_engine_is_no_second_change(tmp_path: Path) -> None:
     main = main_run(compare_runs(small(tmp_path)))
     data = small(tmp_path, "deadline_long", None, "engine.name=native")
     other = as_run_set("deadline_long", compare_runs(data))
-    assert held_to_one_change(main, other, CHANGES["deadline_long"]) is other
+    assert held_to_one_change(main, other, CHANGES["deadline_long"]).progress is Progress.compared
