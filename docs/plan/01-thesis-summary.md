@@ -59,3 +59,6 @@ full experiment runs and writing.
 2. The evaluation method: tiers from real allocation gaps, four intermittent scenarios against full
    availability, paired seeds so both approaches face the same availability and station speeds.
 3. Evidence on real data: inclusion against accuracy measured on 47 real stations.
+
+What each of them is, and how the floor differs from what the three mechanisms already have, is explained in
+[cs-contribution.md](../thesis-additions/cs-contribution.md).

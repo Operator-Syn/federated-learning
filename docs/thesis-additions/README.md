@@ -9,6 +9,7 @@ this folder never edits them.
 
 | File | What it covers | State |
 |---|---|---|
+| [cs-contribution.md](cs-contribution.md) | What the computer science contribution is, how the participation floor works, what is ours and what is published, and where it overlaps with RBCS-F | Built; Yash asked for the page (Jan 2); Chapter 3 needs no change; no results yet |
 | [noisy-sensitivity-run.md](noisy-sensitivity-run.md) | A sensitivity run in which station speeds change every round and late updates are left out | The switch and both runs are built (M8); no results yet, they come with the full sets |
 | [validation-checks.md](validation-checks.md) | How validation checks 1, 2 and 4 of section 3.5.5 are judged | Built. Yash decided how check 1 compares and accepted the rule of check 2; the other rules of check 1 and those of check 4 are still open |
 | [class-weighted-loss.md](class-weighted-loss.md) | What the class-weighted loss of a batch is divided by | Built, and decided by Yash; compared on the validation months |
