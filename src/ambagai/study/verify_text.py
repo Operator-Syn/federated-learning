@@ -1,0 +1,88 @@
+"""Say what the check of the results found, in a few lines."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from ambagai.study.verify import Verified
+
+# So many differences are on the screen; the log has all of them.
+_ON_SCREEN = 20
+
+
+def _about_numbers(found: Verified) -> list[str]:
+    """Say how many values were compared and which ones differ."""
+    if not found.files:
+        return ["nothing could be compared, because no experiment has all of its runs here"]
+    values = sum(check.values for check in found.files)
+    counted = sum(check.values for check in found.counted)
+    lines = [
+        f"compared {len(found.files)} files with the runs: {values:,} values, and {counted:,} "
+        "numbers once more straight from the run folders"
+    ]
+    if not found.differences:
+        return [*lines, "  all the same"]
+    more = len(found.differences) - _ON_SCREEN
+    return [
+        *lines,
+        f"  {len(found.differences)} differences:",
+        *(f"  {one}" for one in found.differences[:_ON_SCREEN]),
+        *([f"  and {more} more, all in the log"] if more > 0 else []),
+    ]
+
+
+def _about_origin(found: Verified) -> list[str]:
+    """Say whether the runs come from a clean checkout with the frozen settings."""
+    origin = found.origin
+    if not origin.runs:
+        return []
+    lines = [
+        f"looked at the origin of {origin.runs} runs: "
+        + ("a clean checkout, with the frozen settings" if origin.is_clean else "not in order")
+    ]
+    return [
+        *lines,
+        *(f"  {doubt}" for doubt in origin.doubts),
+        *(f"  to know: {remark}" for remark in origin.remarks),
+    ]
+
+
+def _steps(found: Verified) -> list[str]:
+    """Say what to do about what was found."""
+    steps = []
+    if found.differences:
+        steps.append("make the results again with `ambagai results all`, and look at what changes")
+    if found.not_checked:
+        steps.append("finish the missing runs; `ambagai results all` names them with the command")
+    if not found.origin.is_clean:
+        steps.append("don't use these numbers for the thesis before that is settled")
+    return steps
+
+
+def _verdict(found: Verified) -> str:
+    """Say whether it passed, and never call a small version a result."""
+    if not found.passed:
+        return "the check did NOT pass"
+    if found.is_small:
+        return "passed as a small version only; the full sets are still needed for a result"
+    return "passed: the results of Experiments 1 to 3 match their runs"
+
+
+def describe_verified(found: Verified) -> list[str]:
+    """Say everything a person needs to know about the check.
+
+    Args:
+        found: what it found.
+
+    Returns:
+        The lines for the screen.
+    """
+    steps: Sequence[str] = _steps(found)
+    return [
+        *_about_numbers(found),
+        *(f"{one.name}: NOT checked, {one.why}" for one in found.not_checked),
+        *_about_origin(found),
+        *(["what to do:"] if steps else []),
+        *(f"  {step}" for step in steps),
+        _verdict(found),
+    ]
