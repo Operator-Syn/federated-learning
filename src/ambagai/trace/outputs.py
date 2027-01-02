@@ -45,6 +45,10 @@ class RunName:
         return f"{self.condition_id}/seed_{self.seed}"
 
 
+# What is wrong with a file from before January 2, 2027. It is no sign that a number changed.
+NO_HASHES = "has no hash of its files, so a changed number would go unnoticed; make it again"
+
+
 @dataclass(frozen=True)
 class NamedRun:
     """A run as an output names it.
@@ -189,7 +193,7 @@ def _changed_files(folder: Path, record: Mapping[str, Any]) -> list[str]:
         One sentence for each. A file that is gone is named too.
     """
     if "files" not in record:
-        return ["has no hash of its files, so a changed number would go unnoticed; make it again"]
+        return [NO_HASHES]
     return [
         f"{name} was changed after it was written"
         if (folder / name).is_file()
