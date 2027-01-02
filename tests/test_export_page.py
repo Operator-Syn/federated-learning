@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import re
 import shutil
 from pathlib import Path
@@ -140,13 +141,14 @@ def test_an_empty_results_folder_is_unfinished(
 
 
 def test_a_finished_study_is_on_the_page_whole(finished_study: Path, tmp_path: Path) -> None:
-    """Every table and every figure, and each picture is where the page looks for it."""
+    """Every table and every figure, and each picture is part of the page."""
     results = tmp_path / "results"
     shutil.copytree(finished_study / "results", results)
     shutil.copy(ROOT / "results/README.md", results)
     done = export_page(results)
     written = done.path.read_text(encoding="utf-8")
-    pictures = re.findall(r'<img src="([^"]+)"', written)
+    pictures = re.findall(r'<img src="data:image/png;base64,([^"]+)"', written)
     assert done.left_out == {} and done.tables == written.count("<table") > 5
     assert done.figures == len(pictures) > 5
-    assert [name for name in pictures if not (results / name).is_file()] == []
+    stored = {path.read_bytes() for path in results.glob("exp*/figures/*.png")}
+    assert {base64.b64decode(picture) for picture in pictures} == stored
