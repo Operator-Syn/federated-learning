@@ -124,6 +124,8 @@ that plan, and is built.
 | Results against their runs | M7 | [Do the results match their runs](12-logging-outputs-reporting.md#do-the-results-match-their-runs) | 3.5.5 | `tests/test_study_verify.py`, `tests/test_study_compare.py`, `tests/test_study_origin.py` |
 | Archive of the runs | M9 | [What is kept of every run](12-logging-outputs-reporting.md#the-archive-of-the-run-summaries) | none | `tests/test_trace_archive.py` |
 | Results back to their runs | M9 | [From a result to its runs](12-logging-outputs-reporting.md#from-a-result-back-to-its-runs) | 3.5.5 | `tests/test_trace_check.py`, `tests/test_trace_chapter.py`, `tests/test_trace_commands.py` |
+| The page for the thesis | M9 | [One page to copy from](12-logging-outputs-reporting.md#one-page-for-the-thesis) | none | `tests/test_export_page.py` |
+| The last step | M9 | [How the results are frozen](../run-experiments.md#the-last-step-freeze-the-results) | none | none |
 | The guide to the results | M9 | [What every table and figure is for](../../results/README.md#how-to-read-this-page) | 3.5.1 to 3.5.5 | `tests/test_trace_guide.py` |
 | Milestones | all | [Where the milestones stand](13-milestones-and-checkpoints.md#where-the-milestones-stand) | Chapter 4 | none |
 | Open-source readiness | M11 | [The order of its tasks](13-milestones-and-checkpoints.md#m11-open-source-readiness-when-yash-says-so) | not in the thesis | none |
@@ -132,7 +134,7 @@ The commands `ambagai results check` and `ambagai results collect` belong to the
 experiment's runs are all there and can be compared, the second writes them into one table with a row for every run
 ([12](12-logging-outputs-reporting.md#aggregation-and-reporting)). `ambagai results all` makes the results of all three experiments,
 and of the sensitivity runs once they are begun, again, each with the command of the table below, and `ambagai results verify` checks that the files in `results/` say what the runs say.
-`ambagai results archive` and `ambagai results trace` are the two rows of M9.
+`ambagai results archive`, `ambagai results trace` and `ambagai results export` are in the rows of M9.
 
 ## From a number back to its cause
 
