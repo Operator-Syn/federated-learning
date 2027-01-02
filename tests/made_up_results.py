@@ -41,6 +41,7 @@ def summary_of(config: ResolvedConfig, seed: int) -> dict[str, Any]:
         "final_model_hash": "f" * 64,
         "has_skipped_trainings": False,
         "overall_test_ba": 0.6 + 0.1 * seed,
+        "overall_val_ba_final": 0.6,
         "u": [0.3, 0.2, 0.1, 0.0],
         "min_u": 0.0,
         "n_below_target": 1,
