@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from ambagai.config.changes import flat_settings
 from ambagai.study.file_values import read_values
@@ -163,8 +164,24 @@ class PlaceIndex:
         Returns:
             The places, in the order they were given.
         """
+        return [self._places[at] for at in np.flatnonzero(self._fits(number))]
+
+    def share_found_by_chance(self) -> float:
+        """Say how many of the numbers from 0.000 to 0.999 are in some place.
+
+        It shows how little it says when a number is found: where nearly all of them are, a typing
+        mistake nearly always gives a number that is found too.
+
+        Returns:
+            The share of the 1,000 numbers, from 0 to 1.
+        """
+        numbers = [numbers_in_line(f"{thousandths / 1000:.3f}")[0] for thousandths in range(1000)]
+        return sum(bool(self._fits(number).any()) for number in numbers) / len(numbers)
+
+    def _fits(self, number: QuotedNumber) -> NDArray[np.bool_]:
+        """Mark every place whose number reads like a quoted one when it is rounded as that is."""
         step = float(Decimal(1).scaleb(-number.decimals - (2 if number.is_percent else 0)))
         distance = np.abs(self._values - _as_fraction(number))
         allowed = np.where(self._shown, 0.0, step / 2)
         edge = _ON_THE_EDGE * np.maximum(1.0, self._values)
-        return [self._places[at] for at in np.flatnonzero(distance <= allowed + edge)]
+        return distance <= allowed + edge
