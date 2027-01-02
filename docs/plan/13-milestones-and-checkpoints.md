@@ -251,8 +251,8 @@ makes, maps, archives and traces the results, built and tried on the small versi
 final numbers, their archive and the tag, under the next heading.
 
 CP9 acceptance:
-- [x] Every number in the results chapter traces to a `.meta.json` and run IDs. (Passed on the small version: `ambagai results trace --trial`. The chapter does
-  not exist yet, so its text was tried with a made-up one.)
+- [x] Every number in the results chapter traces to a `.meta.json` and run IDs. (Passed on the small version for every table, figure and
+  report: `ambagai results trace --trial`. There is no results chapter yet, so its own numbers can't be traced, and #118 stays open for that.)
 
 Passed on January 2, 2027, on the small version. The evidence, and what it cannot show, is in `docs/decisions.md`. The chapter itself is traced in the final freeze.
 
