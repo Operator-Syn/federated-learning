@@ -212,7 +212,9 @@ def test_experiments_from_different_code_do_not_pass(
     assert "the runs come from 2 versions of the code" in result.output
     assert "c0 ran exp1 (" in result.output and "c1 ran exp3 (" in result.output
     assert "differs: src/ambagai/part_09.py" in result.output
-    assert "part_10" not in result.output and "and 2 more, all in the log" in result.output
+    assert (
+        "part_10" not in result.output and "    and 2 more files, all in the log" in result.output
+    )
     assert "When the runs come from different versions" in result.output
     assert last_line(result) == MATCH_AND_NO_PASS
     [found] = [e["data"] for e in newest_events(quick) if e["event"] == "runs_origin_checked"]
