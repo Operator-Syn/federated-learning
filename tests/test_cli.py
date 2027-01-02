@@ -23,7 +23,7 @@ HELP_COMMANDS = {
     (): ["config", "data", "run", "exp", "results", "validate"],
     ("config",): ["show"],
     ("data",): ["build", "report"],
-    ("results",): ["check", "collect", "report"],
+    ("results",): ["all", "check", "collect", "report", "verify"],
     ("validate",): ["check1", "check2", "check3", "check4"],
 }
 
