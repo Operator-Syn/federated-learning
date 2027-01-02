@@ -253,11 +253,14 @@ The last step of the whole plan, on Yash's laptop (Yash, January 2, 2027). Nothi
 `v1.0-results` is not set before:
 
 1. all full runs, from one version of the code, until [the list](#full-runs-still-owed) has no open line;
-2. `ambagai results all` and `ambagai results verify`, both without `--set`, and the second ends with "passed";
+2. `ambagai data report` and the four checks, then `ambagai results all` and `ambagai results verify`, both without `--set`, and the second ends with "passed";
 3. `ambagai results archive`, which keeps the summaries of every run behind the results, and `ambagai results trace`, which has to end with
    "passed" ([12](12-logging-outputs-reporting.md#from-a-result-back-to-its-runs)); with the results chapter it takes `--chapter` too;
-4. the results and the lists of archived runs on a branch, a pull request, and the merge into `main`;
-5. the tag on that merge.
+4. `ambagai results export`, one page with every table and figure in the look of the thesis, to copy from;
+5. the results and the lists of archived runs on a branch, a pull request, and the merge into `main`;
+6. the tag on that merge.
+
+The commands, one after the other, are in [the laptop guide](../run-experiments.md#the-last-step-freeze-the-results).
 
 The issues #97, #92, #98, #99, #100, #154 and #119 ask for full results in their own text, so they close as the full sets come in.
 #120, the release itself, closes last.
