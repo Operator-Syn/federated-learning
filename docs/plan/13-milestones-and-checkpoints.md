@@ -57,7 +57,8 @@ flowchart TB
 Read it from the top; state of January 1, 2027. Dashed milestones are planned. Yellow marks what was added after the
 original plan: M10, M11, and the full runs on Yash's laptop, while only small versions run elsewhere. No milestone
 before M9 waits for them, and the numbers of a small version are no results ([below](#small-versions-and-full-runs)). M11
-stands alone because it needs no other milestone and is not part of the thesis.
+stands alone because it starts when Yash says so and is not part of the thesis; only its Python package waits for the
+thesis results ([its tasks](#m11-open-source-readiness-when-yash-says-so)).
 
 | Milestone | Early track | Ch4 weeks | Objective and RQ | Gate |
 |---|---|---|---|---|
@@ -72,6 +73,7 @@ stands alone because it needs no other milestone and is not part of the thesis.
 | M8 Sensitivity runs and robustness | | W13 to W14 | SO4(c), RQ5 | CP8 |
 | M9 Freeze, final tables and figures, writing support | | W15 | all | CP9 |
 | M10 Real deployment and test run | | after CP9, not in the Ch4 calendar | none (not a thesis result) | CP10 |
+| M11 Open-source readiness | | when Yash says so, not in the Ch4 calendar | none (not a thesis result) | CP11 |
 
 ## Small versions and full runs
 
@@ -259,3 +261,94 @@ CP10 acceptance:
 
 Open before M10 starts (Yash, with the health office where it is theirs to decide): where the server runs
 (OD-5), whether the per-class counts may be sent (OD-8), how many stations join the test run, and its dates.
+
+## M11 Open-source readiness (when Yash says so)
+
+Added on December 27, 2026 (Yash). It prepares the repository for an application to OpenAI's Codex for Open Source
+program. The aim is a credible, maintainable and reproducible open-source research project, and not only a good
+application. M11 changes no research question, method, assumption, experiment or reported result. It has no due date.
+
+**Order.** M11 can start whenever Yash says so, and nothing in it starts before that. Only the Python package (T-OSS-11)
+waits for something else as well: the thesis results have to be stable first.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    GO(["Yash says go"])
+    STABLE(["Thesis results are stable"])
+    AUDIT["T-OSS-01<br/>Audit (#192)"]
+    PUBLIC["T-OSS-02<br/>Public description (#193)"]
+    OWNERS["T-OSS-03<br/>Who owns what (#194)"]
+    GUIDE["T-OSS-05<br/>Contributing, conduct (#196)"]
+    SAFE["T-OSS-06<br/>Security, private data (#197)"]
+    SETUP["T-OSS-07<br/>Setup and tests (#198)"]
+    LICENSE{"T-OSS-04<br/>Owners choose<br/>the license (#195)"}
+    PACKAGE["T-OSS-11<br/>Installable package (#204)"]
+    DRAFT["T-OSS-08<br/>Release draft (#199)"]
+    BRIEF["T-OSS-09<br/>Application brief (#200)"]
+    REPORT["T-OSS-10<br/>Final report (#201)"]
+    CLOSED(["Checkpoint CP11 (#202)"])
+
+    GO --> AUDIT
+    AUDIT --> PUBLIC
+    AUDIT --> OWNERS
+    AUDIT --> GUIDE
+    AUDIT --> SAFE
+    AUDIT --> SETUP
+    OWNERS --> LICENSE
+    LICENSE --> PACKAGE
+    STABLE --> PACKAGE
+    LICENSE --> DRAFT
+    PUBLIC --> DRAFT
+    GUIDE --> DRAFT
+    SAFE --> DRAFT
+    SETUP --> DRAFT
+    DRAFT --> BRIEF
+    BRIEF --> REPORT
+    REPORT --> CLOSED
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class AUDIT,PUBLIC,OWNERS,GUIDE,SAFE,SETUP,LICENSE,PACKAGE,DRAFT,BRIEF,REPORT,CLOSED later
+    classDef planned stroke-dasharray:5 4
+    class AUDIT,PUBLIC,OWNERS,GUIDE,SAFE,SETUP,LICENSE,PACKAGE,DRAFT,BRIEF,REPORT,CLOSED planned
+```
+
+Yellow and dashed: all of it was added after the original plan, and nothing is done yet. The diamond is the step that only
+the owners can take. The rest of T-OSS-05 can go ahead before it; only its sentence on the license of contributions waits
+for the choice.
+
+T-OSS-11 was added the same day: an installable package, given out with a GitHub release first and perhaps on PyPI later.
+Yash agreed to it for the time when the thesis results are stable. `ASSUMPTION`: that means after CP9. The release draft
+does not wait for the package, which goes with the first release made after it is ready. Neither does CP11: if the
+results are not stable by then, #204 stays open and the rest of M11 closes without it.
+
+Deliverables (T-OSS-01 to T-OSS-11 in `14-todos.md`): the audit `docs/OPEN_SOURCE_READINESS_AUDIT.md`; a public
+description that matches the code; a record of who owns what; the license decision; a contribution guide, a code of
+conduct and a security policy; a check of setup, tests and reproduction; an installable Python package; a release draft
+with a changelog; the application brief; the final report. `16-traceability.md` shows which part of the brief each task answers.
+
+Limits, from Yash's brief:
+
+- No LICENSE file before the owners approve one, and no tag or release without Yash's word.
+- Nothing is made up: no users, credentials, endorsements, statistics or results. Facts, assumptions and open
+  questions are kept apart.
+- No dataset or partner information goes into the repository.
+- Each item of the final report is Complete, Partially complete, Requires maintainer approval, Not applicable or Not
+  verified.
+
+Added here, not in the brief: the application brief holds personal details, so it goes to Yash directly and stays out of
+the repository, and so does any secret or private detail that a check finds.
+
+CP11 acceptance:
+- [ ] `docs/OPEN_SOURCE_READINESS_AUDIT.md` exists, and every item has one of the five status words and evidence that can be opened.
+- [ ] The README tells implemented, planned and experimental parts apart, and each implemented one was checked in the code.
+- [ ] The license question is settled: the owners' decision is recorded, and a LICENSE file exists only if they approved it.
+- [ ] The contribution guide, code of conduct, security policy and changelog exist, or the record says why one does not.
+- [ ] A clean clone passes the checks with the written steps only.
+- [ ] The package installs and runs its example outside a clone and holds no paper and no partner data, or #204 stays open because the thesis results are not stable yet.
+- [ ] The release draft exists; no tag or release was made without Yash's word.
+- [ ] Yash has the application brief, and nothing from it is in the repository.
+- [ ] No research question, method, assumption, experiment or result changed, and no partner data was committed.
+
+Open before M11 starts: whether its changes may use branches and pull requests, since the brief says not to push commits
+(default: yes, and never `main`, a tag or a release). The other questions are in the issues they belong to.

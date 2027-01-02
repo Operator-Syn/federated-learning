@@ -30,11 +30,13 @@ flowchart TB
     CHECK -->|"yes, all three"| CHOICE
     CHOICE --> BEST
 
-    classDef planned stroke-dasharray:5 4
-    class BEST planned
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class CHOICE,BEST later
 ```
 
-The dashed box is still to come. The first question is criterion 1. The second is criteria 2 and 3.
+The yellow boxes are newer than the original plan, whose default was to take one mechanism into both experiments. Both
+experiments are built, and their full runs are still owed. The first question is criterion 1. The second is criteria 2
+and 3.
 
 ## Five criteria (Ch3 3.2)
 

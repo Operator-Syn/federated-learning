@@ -39,10 +39,10 @@ Experiment 2 grid and a first Experiment 3 comparison) before the formal schedul
 | `10-evaluation-metrics-statistics.md` | Metrics, threshold, confidence intervals, Wilcoxon, Holm | Modules `metrics`, `stats` |
 | `11-experiments.md` | Tuning, pilot, validation checks, Experiments 1 to 3, sensitivity, run counts | Module `experiments` |
 | `12-logging-outputs-reporting.md` | Log schema, run folders, result tables and figures | Modules `logging`, `reporting` |
-| `13-milestones-and-checkpoints.md` | Milestones M0 to M9 with checkpoints and acceptance criteria, aligned to Chapter 4, and M10 (real deployment) after them | Planning and progress checks |
+| `13-milestones-and-checkpoints.md` | Milestones M0 to M9 with checkpoints and acceptance criteria, aligned to Chapter 4, M10 (real deployment) after them, and M11 (open-source readiness) | Planning and progress checks |
 | `14-todos.md` | Numbered TODO checklists per module and milestone | Day-to-day work |
 | `15-assumptions-and-open-questions.md` | Every assumption, every chapter conflict, questions for Yash | Before locking any result |
-| `16-traceability.md` | The entry page for tracing: overview diagram, a list of all diagrams, what was added to the original plan, and the tables from RQ to Ch3 section, module, config, metric, experiment, output and milestone | Looking for where something is, why it is there or whether something is missing |
+| `16-traceability.md` | The entry page for tracing: overview diagram, a list of all diagrams, what was added to the original plan, and the tables from RQ to Ch3 section, module, config, metric, experiment, output and milestone, and from M11's tasks to Yash's brief | Looking for where something is, why it is there or whether something is missing |
 | `reference/` | Label-count script and output; copies of the `data-check` scripts and summary outputs (no raw records) | Porting the data code and regression targets |
 
 ## Quick facts (from the chapters)

@@ -591,6 +591,19 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Decided by:** Yash (Dec 27: "use ruff llinter basedpywright for consistency and linting"); the choice of rules is an assumption
 - **Supporting runs:** none; no program behaves differently, and the feature and sequence tables built before and after are equal to the byte
 
+## 2026-12-27: Open-source readiness is a milestone of its own (M11)
+
+- **Date:** 2026-12-27
+- **Decision:** a new milestone, M11, prepares the repository for an application to OpenAI's Codex for Open Source program: an audit, a public description that matches the code, the license question, contribution and security documents, a check of the setup, an installable Python package, a release draft, the application brief and a final report. Yash wrote the brief and added the package. Only the milestone and its issues (#192 to #202, #204) exist so far; the work starts when Yash says so.
+- **Not in the plan:** the original plan ends at M9, and M10 was added on Dec 26.
+- **What does not change:** no research question, method, assumption, experiment or result. M11 is not part of the thesis.
+- **For people to decide:** the license belongs to all owners of the code, so no LICENSE file is added before they approve one. Tags, releases and the application itself are Yash's.
+- **Order:** Yash agreed to the package for the time when the thesis results are stable. The other tasks need no other milestone.
+- **No milestone waits for the full runs:** "stable" is taken to mean after CP9, which needs them, so CP11 can pass without the package (Yash's rule that full runs hold up no milestone).
+- **Assumed:** that reading of "stable". The application brief stays out of the repository because it holds personal details; Yash's brief does not ask for that. The changes come as branches and pull requests (`docs/plan/15-assumptions-and-open-questions.md`).
+- **Decided by:** Yash (Dec 27: "This issue is for another milestone and I want you to create them"; "Yes, add it to M11" for the package)
+- **Supporting runs:** none (planning only)
+
 ## 2026-12-28: Values that the papers of RBCS-F and E3CS leave open (M5, issues #62 and #63)
 
 - **Date:** 2026-12-28
