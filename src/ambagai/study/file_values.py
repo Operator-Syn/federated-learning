@@ -145,6 +145,8 @@ def _as_number(value: Any) -> float | None:
 _CLOSE = 1e-9
 # Of the full brightness of one colour. Less than that is how a system rounds, and no eye sees it.
 _SAME_COLOUR = 2 / 255
+# What is left of a zero when another processor adds up in another order, such as 1e-17.
+_NOTHING = 1e-15
 
 
 def is_same(one: Any, other: Any) -> bool:
@@ -155,8 +157,9 @@ def is_same(one: Any, other: Any) -> bool:
         other: the value at the same place of another file.
 
     Returns:
-        True for equal text, for numbers that differ by less than a billionth of themselves, and
-        for pictures of the same size whose points have the same colours.
+        True for equal text, for numbers that differ by less than a billionth of themselves or by
+        no more than the rounding of a zero, and for pictures of the same size whose points have
+        the same colours.
     """
     if isinstance(one, np.ndarray) and isinstance(other, np.ndarray):
         return one.shape == other.shape and np.allclose(one, other, rtol=0, atol=_SAME_COLOUR)
@@ -165,4 +168,4 @@ def is_same(one: Any, other: Any) -> bool:
     first, second = _as_number(one), _as_number(other)
     if first is None or second is None:
         return False
-    return abs(first - second) <= _CLOSE * max(abs(first), abs(second))
+    return abs(first - second) <= max(_CLOSE * max(abs(first), abs(second)), _NOTHING)
