@@ -76,11 +76,11 @@ def _as_table(results: Path, one: Output, row: GuideRow) -> list[str]:
     ]
 
 
-def _as_figure(one: Output, row: GuideRow) -> list[str]:
+def _as_figure(results: Path, one: Output, row: GuideRow) -> list[str]:
     """Give the parts of one figure, whose caption is below it."""
     return [
         _about(one, row),
-        page.figure(f"{one.place}.png", one.title),
+        page.figure((results / f"{one.place}.png").read_bytes(), one.title),
         page.caption("Figure", one.title, one.is_trial),
     ]
 
@@ -104,7 +104,7 @@ def _parts_of(results: Path, rows: Sequence[GuideRow], outputs: Sequence[Output]
         part
         for one, row in _matches(rows, outputs)
         for part in (
-            _as_figure(one, row)
+            _as_figure(results, one, row)
             if Path(one.folder).name == FIGURES
             else _as_table(results, one, row)
         )
