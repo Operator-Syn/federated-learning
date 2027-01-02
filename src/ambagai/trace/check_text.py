@@ -103,6 +103,16 @@ def describe_trace(result: TraceResult) -> list[str]:
     lines += [
         f"{name} is not the archive that its list was made with" for name in result.damaged_archives
     ]
+    if result.changed_summaries:
+        lines.append(
+            f"{len(result.changed_summaries)} summaries are not the ones that were listed:"
+        )
+        lines += _some(result.changed_summaries)
+    if result.doubles:
+        lines.append(
+            f"to know: {len(result.doubles)} runs count as listed; the folder here is another:"
+        )
+        lines += _some([f"{one.run.name}: {one.differs} is not the same" for one in result.doubles])
     lines += [f"to know: only the full runs give {row.output}" for row in result.only_full]
     return [*lines, *_about_waiting(result.waiting), _verdict(result)]
 
@@ -147,8 +157,8 @@ def _how_much_it_says(result: ChapterResult) -> list[str]:
         return []
     return [
         "CAREFUL: a number that is found can still be wrong. "
-        f"{result.by_chance:.0%} of all numbers from 0.000 to 0.999 are in some result, so a "
-        "typing mistake is rarely noticed. Compare each place with its sentence"
+        f"{result.by_chance:.0%} of all numbers from 0.000 to 0.999 are in some result, and about "
+        "as many typing mistakes stay unnoticed. Compare each place with its sentence"
     ]
 
 
