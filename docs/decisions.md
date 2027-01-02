@@ -997,9 +997,9 @@ Entries for later milestones are added in the same format when decisions are mad
 ## 2027-01-02: Every result leads back to its runs (M9, issue #104)
 
 - **Decision:** `results/README.md` says for every table and figure which research question and objective it belongs to, which measure of Chapter 3 it shows, and which runs, settings and command are behind it. `ambagai results trace` reads that page and follows every output back to its runs, and `ambagai results archive` keeps the summaries of those runs.
-- **Not in the plan, which asks for the page and the archive:** the command that checks. CP9 says that every number traces to a `.meta.json` and run IDs, and by hand that would be a few hundred numbers. With `--chapter` it also reads a text and names the places that have each of its numbers.
+- **Not in the plan, which asks for the page and the archive:** the command that checks. CP9 says that every number traces to a `.meta.json` and run IDs, and by hand that would be a few hundred numbers. With `--chapter` it also reads a text and names the places that have each of its numbers. It does not replace reading: nearly every number with up to three decimals is in some table, so a typing mistake is rarely noticed.
 - **What is public:** the list of runs with their hashes. The archives stay beside the dataset, because a summary has one value for each station. A test looks for every station id in both.
-- **An archive never gets smaller by accident:** on a computer without all the runs, the archive and the list from before stay as they are.
+- **An archive never gets smaller by accident:** on a computer without all the runs, the archive and the list from before stay as they are. A run that two experiments have is kept for both.
 - **Checks 2 and 4 now have a `.meta.json`** with their seed and the hash of their settings. They draw their own numbers and have no runs, and nothing said so before.
 - **What does not change:** run ids, settings, training, timing and every number in a table.
 - **No results chapter exists yet**, so `--chapter` could only be tried on a made-up text.
