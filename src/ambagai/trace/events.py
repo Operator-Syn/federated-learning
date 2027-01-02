@@ -122,4 +122,5 @@ def log_chapter(result: ChapterResult) -> None:
         not_found=[one.number.text for one in result.not_found],
         whole_numbers_to_look_at=[one.number.text for one in result.by_hand],
         left_out=dict(result.left_out),
+        found_by_chance=result.by_chance,
     )
