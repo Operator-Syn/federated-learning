@@ -865,8 +865,8 @@ def results_all(
 
     Trains nothing. The experiments come in the order of the study, with what one hands to the
     next: ``results/tau.json`` and ``results/exp2_choice.json``. The sensitivity runs follow as soon
-    as one of them is there. One that lacks runs is named with
-    what it leaves open, and the others are made all the same.
+    as one of them is there, and then the robustness tables, which put them beside Experiment 3. One
+    that lacks runs is named with what it leaves open, and the others are made all the same.
 
     Args:
         config: extra YAML overlay (``--config``), for all three.
@@ -880,14 +880,17 @@ def results_all(
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.study.remake import State, remake_study
     from ambagai.study.remake_text import describe_remade
+    from ambagai.study.robustness import make_robustness
 
     resolved, root = _resolve(None, config, set_), Path.cwd()
     results = root / "results"
     with _logged(results, "results-all", resolved, {"config": config, "set": set_}, (), verbose):
         remade = remake_study(root, results, set_ or [], config)
-        for line in describe_remade(remade, root):
+        robustness = make_robustness(remade, results, set_ or [], config)
+        for line in describe_remade(remade, root, robustness):
             typer.echo(line)
-    if any(one.state is State.unusable for one in remade):
+    is_unusable = robustness is not None and robustness.is_unusable
+    if is_unusable or any(one.state is State.unusable for one in remade):
         raise typer.Exit(EXIT_DATA)
     if not all(one.is_whole for one in remade):
         raise typer.Exit(EXIT_UNFINISHED)
@@ -932,7 +935,7 @@ def results_verify(
         raise typer.Exit(EXIT_RESULTS_DIFFER)
     if not found.origin.is_clean:
         raise typer.Exit(EXIT_CHECK_FAILED)
-    if found.not_checked:
+    if found.not_checked or found.robustness_open:
         raise typer.Exit(EXIT_UNFINISHED)
 
 
