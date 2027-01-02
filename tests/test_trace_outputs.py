@@ -113,3 +113,14 @@ def test_a_handed_on_file_without_runs_is_a_problem(tmp_path: Path) -> None:
     (tmp_path / "results").mkdir()
     (tmp_path / "results/tau.json").write_text('{"tau": 0.6}', encoding="utf-8")
     assert found(tmp_path)["tau"].problems == ("names no run",)
+
+
+def test_the_choice_of_a_trial_stands_for_the_one_of_the_study(tmp_path: Path) -> None:
+    """It lies with the trial, and the real one directly in ``results/``."""
+    (tmp_path / "results/exp2/trial").mkdir(parents=True)
+    source = {"condition_id": CONDITION, "config_hash": "c", "seeds": [0]}
+    choice = json.dumps({"trial": True, "chosen": source})
+    (tmp_path / "results/exp2/trial/exp2_choice.json").write_text(choice, encoding="utf-8")
+    assert found(tmp_path) == {}
+    [trial] = found(tmp_path, trials=True).values()
+    assert trial.is_trial and (trial.meant_folder, trial.problems) == (".", ())
