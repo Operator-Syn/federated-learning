@@ -600,10 +600,11 @@ flowchart TB
     JUDGE --> VERDICT
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class VERDICT,MORE later
+    class PAIR,STOP,VERDICT,MORE later
 ```
 
-The yellow tables were added after the original plan, which had T-exp3 alone.
+Yellow was added after the original plan. The plan only asked for the same K on both sides before pairing, and had T-exp3
+alone.
 
 - **Equal** means: every setting outside `selection.` (K is one of them), who was online in every round, every station's
   speed, bandwidth and round time, the deadline, and the first model. It is read from what the two runs wrote, not from
