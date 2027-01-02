@@ -1056,20 +1056,21 @@ Entries for later milestones are added in the same format when decisions are mad
 ## 2027-01-02: Evidence for checkpoint CP9 (M9, issue #118)
 
 - **Date:** 2027-01-02
-- **Result:** **passed on the small version**, by Yash's decision of the same day that the full runs come after all milestones ([entry](#2027-01-02-the-full-runs-come-after-all-milestones)).
+- **Result:** **passed on the small version**. That small versions count, and that the full runs come after all milestones, is Yash's decision ([entry](#2027-01-02-the-full-runs-come-after-all-milestones)).
+- **Our own assumption, and not Yash's decision:** CP9 passes while there is no results chapter. The chapter needs the final numbers, and those come after all milestones, so waiting for it would hold up M10. What can be checked before is checked: everything that the chapter can quote from. `ASSUMPTION` in [chapter 15](plan/15-assumptions-and-open-questions.md).
 
 | Point | Result | What was seen |
 |---|---|---|
 | Every number in the results chapter traces to a `.meta.json` and run IDs | **Passed on the small version**, for everything the chapter can quote from. The chapter itself does not exist yet | `ambagai results trace --trial` looked at all 61 tables, figures, reports and handed-on files that `results/README.md` names. Each has its `.meta.json`, apart from `exp2_choice.json`, which names its runs itself, and all 694 runs they name were found. It ends with "passed as a small version only". Only tau is left open, because it needs all ten seeds |
 
-- **The set:** the 344 runs of CP8 (made at 493c1e7), in a new clone at eb95811b02f92029b7973d267f556ce7667e2a7b with a new data build (48 checks passed). The data tables, the four checks and every table and figure of the experiments were made there. The tuning and the pilot, 334 runs, are known from their public lists. So 694 runs: 342 of CP8, because Experiments 2 and 3 share two, 334 of the tuning and the pilot, ten of check 1, and eight of check 3, whose other two are also in Experiment 2. The separate check of the pull request before this one counted 677, because it gave checks 1 and 3 one seed in place of ten.
+- **The set:** the 344 runs of CP8 (made at 493c1e7), in a new clone at eb95811b02f92029b7973d267f556ce7667e2a7b with a new data build (48 checks passed). The data tables, the four checks and every table and figure of the experiments were made there. The tuning and the pilot, 334 runs, are known from their public lists.
+- **The 694 runs** were counted with the code of 6f04e4148f17816bc0a3183f677ee2fd1357fc26. At eb95811 the same outputs pass, but the trace says 782, because it counted the 88 runs of Experiment 2 twice: the file with its choice doesn't give their model hashes. 694 are 342 of CP8, because Experiments 2 and 3 share two, 334 of the tuning and the pilot, ten of check 1, and eight of check 3, whose other two are also in Experiment 2. The separate check of the pull request before this one counted 677, because it gave checks 1 and 3 one seed in place of ten.
 - **The numbers match the runs:** `ambagai results verify` compared 154 files with 42,567 values and worked out 2,392 numbers once more from the run folders. All are the same.
-- **It also holds without the run folders:** after `ambagai results archive`, a copy with only the lists passed too, all 694 runs from the lists.
+- **It also holds without the run folders:** after `ambagai results archive`, once with `--trial` and once without, because checks 1 and 3 had all their seeds, a copy with only the lists passed too, all 694 runs from the lists.
 - **A wrong number is noticed:** one digit was changed in each of the 52 CSV files of that copy, and the trace named all 52.
 - **There is no results chapter yet, so its own numbers could not be traced.** #118 stays open for that. The command was tried on a made-up text instead. In four sentences with nine numbers of T-exp3, one had two digits swapped. With `--table exp3/tables/T-exp3` the eight right ones were found and the wrong one was named. Against all tables at once the wrong one was found somewhere by chance. So a section is held against its own tables, and a person compares each place with its sentence.
-- **Found and corrected on the way:** the count of runs had counted those of Experiment 2 twice, because the file with its choice doesn't give their model hashes. What passes did not change.
 - **What it does not show:** any result. Every table of an experiment is marked as a trial.
-- **Shown to Yash:** the page with all 42 tables and 9 figures of this set, on January 2, 2027, marked as a trial, to look at its form and not at its numbers.
+- **Shown to Yash:** the page with all 42 tables and 9 figures of this set, on January 2, 2027, marked as a trial, to look at its form and not at its numbers. There is no answer on the look yet.
 - **Still owed:** the final freeze, as the last step of the plan: the full runs, the final tables, the archive, the trace of the real chapter, and the tag `v1.0-results` ([steps](run-experiments.md#the-last-step-freeze-the-results)). #118 and #120 stay open until then.
 - **Decided by:** recorded for Yash, who asked to go on with M9 within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_trace_check.py`, `tests/test_trace_chapter.py`
