@@ -73,6 +73,30 @@ def test_every_table_and_figure_of_the_experiments_in_the_guide_exists(
     assert of_experiments == []
 
 
+def rows_of_chapter_16() -> dict[str, str]:
+    """The table of every research question in chapter 16: the start of each row with the row."""
+    text = (ROOT / "docs/plan/16-traceability.md").read_text(encoding="utf-8")
+    table = text.split("## Every research question in detail")[1].split("\n## ")[0]
+    lines = [line for line in table.splitlines() if line.startswith("| ")]
+    return {line.split("|")[1].strip(): line for line in lines}
+
+
+def test_every_output_has_its_row_in_chapter_16() -> None:
+    """The line below each heading leads to a row there, and that row names the outputs (#104)."""
+    text = (ROOT / "results/README.md").read_text(encoding="utf-8")
+    below = {part.split("\n")[0]: part for part in text.split("\n## ")}
+    known = rows_of_chapter_16()
+    missing = []
+    for row in REAL:
+        [named] = re.findall(r"In chapter 16: \[([^\]]+)\]", below[row.question])
+        [there] = [line for start, line in known.items() if start.startswith(named)]
+        # The data tables have other names as files: T-data-1 is t_data_1_dataset_summary.
+        name = next(iter(re.findall(r"T-data-\d", row.shows)), row.output)
+        if name not in there:
+            missing.append(row.output)
+    assert missing == []
+
+
 def test_no_output_stands_in_the_guide_twice() -> None:
     counts = Counter((row.folder, row.output) for row in REAL)
     assert [key for key, count in counts.items() if count > 1] == []
