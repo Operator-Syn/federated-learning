@@ -1,6 +1,7 @@
 # Running an experiment on your own computer
 
-From `git pull` to the finished tables, with Experiment 1 as the example and [Experiment 2](#experiment-2) after it. Written for Linux; the package line in step 1
+From `git pull` to the finished tables, with Experiment 1 as the example and [Experiment 2](#experiment-2) after it. To do all three
+in one go, read steps 1 to 7 once and then follow [All three experiments](#all-three-experiments-one-after-the-other). Written for Linux; the package line in step 1
 is for Garuda and other Arch systems. The experiments use the Flower engine, which has no Windows version for
 Python 3.13, so on Windows run them inside WSL.
 
@@ -355,6 +356,104 @@ uv run python -m zipfile -c ~/exp3-runs.zip runs/exp3
 ```
 
 80 runs take about 50 MB on the disk and 160 about 100 MB, so put the file in the Drive folder with the dataset.
+
+## All three experiments, one after the other
+
+This is the full run for the thesis (milestone M7): Experiments 1, 2 and 3 from one version of the code, then all tables
+and figures with one command, then a check that every number matches its runs.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    READY["Get ready: pull once,<br/>build the data, look for changes"]
+    ONE["Experiment 1, 80 runs<br/>gives tau"]
+    TWO["Experiment 2, 390 runs or more<br/>gives mechanism, K and floor"]
+    THREE["Experiment 3, 80 or 160 new runs"]
+    STOPPED(["Stopped? Give the same<br/>command again"])
+    ALL["All tables and figures<br/>ambagai results all"]
+    VERIFY{"Do they match the runs?<br/>ambagai results verify"}
+    SEND(["Commit the results,<br/>send the runs"])
+    LOG(["Send the log"])
+
+    READY --> ONE
+    ONE --> TWO
+    TWO --> THREE
+    ONE -.-> STOPPED
+    TWO -.-> STOPPED
+    THREE -.-> STOPPED
+    STOPPED -.-> ONE
+    THREE --> ALL
+    ALL --> VERIFY
+    VERIFY -->|"yes"| SEND
+    VERIFY -->|"no"| LOG
+```
+
+**1. Get ready.** One `git pull` at the start and none until step 4 is done, so that all runs come from the same code:
+
+```bash
+git switch main && git pull && uv sync --locked --extra dev
+git status --short
+uv run ambagai data build
+```
+
+The second line should print nothing. Names that begin with `docs/`, `notebooks/`, `presentation/`, `results/` or `thesis/` don't
+matter, because no run reads those folders. Anything else would be written into every run as a change that is in no commit, and
+the check at the end would not pass. Commit such files on a branch or put them elsewhere first. `ambagai exp` warns of it too.
+
+**2. Do the runs.** One line for all three. Each experiment starts when the one before is complete:
+
+```bash
+systemd-inhibit --what=sleep:handle-lid-switch sh -c "uv run ambagai exp exp1 && uv run ambagai exp exp2 && uv run ambagai exp exp3"
+```
+
+**It can be stopped at any time**, as in [step 4](#4-stop-it-and-go-on) above, and the same line goes on. Experiments that are
+complete are only looked at again, which takes a minute or two. On the cloud computer all three together are about three and a half to five hours:
+about 25 minutes, then two and a half to three hours, then half an hour to an hour and a half. You can spread them over several days.
+
+**3. Make all tables and figures**, and **check them**:
+
+```bash
+uv run ambagai results all
+uv run ambagai results verify
+```
+
+The first line ends with `every table and figure of Experiments 1 to 3 was made again from the full sets`, the second with `passed: the results of Experiments 1 to 3
+match their runs`. Each takes a few minutes and trains nothing, so you can give them as often as you like.
+
+| It says | Meaning | What to do |
+|---|---|---|
+| `exp2: not made`, or `made from the ... runs there are, as a trial` | Runs are missing. The lines below name what stays open and the command that goes on | Give the line of step 2 again, then this step |
+| `NOT made, its runs cannot be used` | Runs are damaged, or compared runs did not meet the same conditions | `ambagai results check` with the experiment's name says which ones. Then as above |
+| `... differences:` | A file in `results/` does not say what the runs say, for example because it was edited or is from before. The lines name the file, the row and the column | `ambagai results all` again. If they come back, send the log |
+| `counted again: ...` | The mean worked out straight from the runs is another one than in the table. That is a mistake in the code | Send the log, and use no number |
+| `looked at the origin ...: not in order` | Some runs were made while code or settings were changed, or the settings are not the frozen ones | Send the log. The numbers are not for the thesis before that is settled |
+| `to know: the runs come from 2 versions of the code` | You pulled or committed between the experiments | Read the next line: when no file that can change a run differs, nothing is wrong |
+| `NOT checked` | Runs of that experiment are missing | As in the first row |
+
+**4. Send it back.** The results of all three go on one branch, one file per commit, and the runs into three packed files for
+the Drive folder:
+
+```bash
+git switch -c full-results
+git ls-files --others --modified --exclude-standard results/tau.json results/exp2_choice.json results/exp1 results/exp2 results/exp3 | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of Experiments 1 to 3" -- "$0"' FILE
+git push -u origin full-results
+uv run python -m zipfile -c ~/exp1-runs.zip runs/exp1
+uv run python -m zipfile -c ~/exp2-runs.zip runs/exp2
+uv run python -m zipfile -c ~/exp3-runs.zip runs/exp3
+```
+
+To try the whole way in small first, with two seeds and nothing that counts as a result, give the same `--set` values to
+every command:
+
+```bash
+uv run ambagai exp exp1 --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai exp exp2 --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai exp exp3 --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai results all --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai results verify --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+```
+
+These are about 120 runs, 40 minutes or so on the cloud computer. The full set does not do them again later.
 
 ## What each experiment gives for the report
 
