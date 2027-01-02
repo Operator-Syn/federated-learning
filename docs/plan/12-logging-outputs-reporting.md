@@ -529,10 +529,14 @@ flowchart TB
     FIRST["Report of Experiment 1"]
     SECOND["Report of Experiment 2"]
     THIRD["Report of Experiment 3"]
+    SENS(["Runs of the sensitivity variants,<br/>once one of them is begun"])
+    EACH["Report of each variant"]
+    HOLDS["Robustness tables, T-sens<br/>study/robustness.py"]
 
     ONE --> CHECK
     TWO --> CHECK
     THREE --> CHECK
+    SENS --> CHECK
     CHECK -->|"no"| LACKS
     CHECK -->|"Experiment 1"| TAU
     CHECK -->|"Experiment 2"| CHOICE
@@ -541,6 +545,9 @@ flowchart TB
     CHOICE --> SECOND
     TAU --> THIRD
     CHOICE --> THIRD
+    CHECK -->|"variants"| EACH
+    THIRD --> HOLDS
+    EACH --> HOLDS
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
     class LACKS later
@@ -559,6 +566,9 @@ threshold tau for its time to tau, and the mechanism, K and floor that it compar
 - **The sensitivity runs** (M8) come after Experiment 3. While no variant has a run, nothing is asked about them, so Experiments 1 to 3 can be
   closed first, and a line says that they are not started. From the first run of any variant on, all seven are
   asked for, because the question whether the answer holds needs them all ([11](11-experiments.md#how-a-variant-is-run)).
+- **The robustness tables** are the last step, from the same runs as the reports before them. A variant that lacks runs, cannot be used, or is not the
+  main run with one change keeps its column, which says so, and the tables are then marked as not complete
+  ([11](11-experiments.md#the-robustness-table)). The lines under `robustness:` on the screen name each of them.
 - The exit status is 0 when all of them were made from every run that was asked for, 5 when runs are missing, and 3 when the runs of an
   experiment are damaged or cannot be compared. The log is in `results/logs/`.
 
@@ -607,6 +617,8 @@ for a command that looks whether it was one, nor for a second count.
   storing the results makes a commit of its own. A table or figure that the runs do not give is named as well.
 - **The second count** is there because a table made again has the same mistake as the code that makes it. It reads only
   `summary.json` and averages the main columns of T-exp1, T-exp2 and T-exp3-measures, the two differences of T-exp3-verdict, and tau.
+  Of T-sens it works out every difference in every column, its sign, and from the signs whether the finding is robust (`study/robustness_count.py`). The time to tau is not among
+  them, because it is not in `summary.json`.
   Intervals and p values are tested against SciPy and statsmodels instead (chapter 10).
 - **A clean checkout** means that every run has a commit and no uncommitted change, that no file that can change a run
   differs between the commits of the runs, and that today's settings are in a commit too. **Frozen settings** means that `configs/` has the values that `docs/decisions.md` records for the tuning and the
@@ -642,6 +654,12 @@ Everything that a table says about significance can be worked out again from the
 | `results_differ` | a warning for each file that does not say what the runs say, with every place |
 | `runs_origin_checked` | the commits with the runs of each experiment, the files that differ between them, the frozen settings, every doubt and every remark |
 | `results_verified` | the verdict, and which experiments could not be checked |
+| `finding_judged` | T-sens: one measure in one scenario, with its mean difference in the main run and in every variant, whether it is robust, and the variants in which it flips, is zero or has no number. Of the flips, those where both intervals leave out zero are named once more. A flip is a warning |
+| `verdict_held_against_variants` | T-sens: whether the outperform verdict of a scenario is the same in every variant, and where it changes or is open. A change is a warning |
+| `robustness_judged` | T-sens: how many findings are robust and how many verdicts stay the same |
+| `same_numbers_as_main_run` | for each variant, the findings in which it has the main run's value in every seed, so that it agrees by itself |
+| `variant_not_comparable` | an error: a variant that is not the main run with its one change, with every difference |
+| `robustness_made`, `robustness_left_out` | which columns of T-sens have numbers, why the others have none, and the files written; or why there is no table at all |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
 ### What the log of an experiment holds

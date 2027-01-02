@@ -932,7 +932,20 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Late stations (both noise variants):** a table of their own, T-late, says how often selected stations were late, offline or in time. A noise run also keeps the time of every station in every round, and the check of the pairs compares those now.
 - **Together with the rest:** `results all` and `results verify` ask for the variants once one of them has a run, and then for all seven.
 - **What does not change:** the ids, settings and results of Experiments 1 to 3. The names and config hashes of the 1,124 runs that the tuning, the pilot and the three experiments plan were compared before and after, for two choices of mechanism, K and floor, and are the same.
-- **Still open in M8:** the table over all variants, T-sens (issue #87), and the full sets.
+- **Still open in M8 then:** the table over all variants, T-sens (issue #87, in the next entry), and the full sets.
 - **Assumed:** the entries of 2027-01-02 on sensitivity in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_experiments_sensitivity.py`, `tests/test_reporting_sensitivity.py`
+
+## 2027-01-02: The robustness table shows what it lacks (M8, issues #87 and #102)
+
+- **Decision:** `ambagai results all` makes T-sens as its last step, from the comparison that Experiment 3 and each variant already have. Nothing is trained or tested again. `ambagai results verify` compares it with the runs, and works out the differences, their signs and the answer once more straight from `summary.json`.
+- **Not in the plan, which asks for one table:** two small ones beside it. T-sens-verdict has the outperform verdicts, because they belong to a scenario and not to a measure. T-sens-flips is the list for the discussion that CP8 asks for. Each cell of T-sens has the interval, and not only the sign and the significance, because the sign alone says nothing about luck.
+- **A variant with more than its one change is not compared.** The settings that the runs wrote down are held against those of the main run. Otherwise a flip could come from something nobody meant to change. Other data is allowed only in the two surge variants, whose labels are others.
+- **Missing numbers:** a variant without all its runs keeps its column, which says why. The title then says "NOT COMPLETE", no finding counts as robust, and every file is a trial.
+- **When the mean and the test disagree:** the Wilcoxon test looks at ranks, so one seed that is far off can turn the mean the other way. The direction stays that of the mean, as in the rule, and the cell says "significant the other way, by ranks".
+- **Agreement that comes by itself is named.** The small runs showed that both deadline variants train exactly the models of the main run, because the server waits for every station it can reach. Other labels change no participation and no round duration. T-sens says for every finding which variants have the same numbers, and that these say nothing about robustness. The seven variants and the rule of Ch3 3.5.5 stay as they are.
+- **No command of its own:** the table needs all eight sets of runs, and `results all` is the command that has them.
+- **Assumed:** the entries of 2027-01-02 on the robustness table in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
+- **Supporting runs:** `tests/test_reporting_robustness.py`, `tests/test_study_robustness.py`

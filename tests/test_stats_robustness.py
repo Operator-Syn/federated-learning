@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 import pytest
 
 from ambagai.config.loader import load_config
+from ambagai.logging.events import EVENT_DATA
 from ambagai.stats.ci import MeanInterval
 from ambagai.stats.compare import PairedResult
 from ambagai.stats.outperform import Verdict
@@ -223,3 +224,16 @@ def test_a_flip_is_a_warning_in_the_log(caplog: pytest.LogCaptureFixture) -> Non
     [warning] = [one for one in caplog.records if one.levelno == logging.WARNING]
     assert warning.getMessage() == "S2, min_u: robust: no (flips in surge13)"
     assert "1 of 2 findings are robust and 0 of 1 verdicts stay the same" in caplog.text
+
+
+def test_the_log_names_every_flip_and_which_of_them_leave_out_zero(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Two flips, and the wide interval of the second one includes zero."""
+    clear = SetOfResults([result(-0.04), result(-0.02, metric="time_to_tau")], {})
+    wide = SetOfResults([result(-0.04, half=0.1), result(-0.02, metric="time_to_tau")], {})
+    with caplog.at_level(logging.INFO, logger="ambagai"):
+        judge({"surge13": clear, "surge20": wide}, ["S2"])
+    [data] = [getattr(one, EVENT_DATA) for one in caplog.records if one.levelno == logging.WARNING]
+    assert data["flips"] == ["surge13", "surge20"]
+    assert data["flips_without_zero"] == ["surge13"]

@@ -86,6 +86,16 @@ def _about_full_files(found: Verified) -> list[str]:
     ]
 
 
+def _about_robustness(found: Verified) -> list[str]:
+    """Name the columns that keep the robustness tables from being checked."""
+    if not found.robustness_open:
+        return []
+    return [
+        "robustness tables: NOT checked, because these have no numbers:",
+        *(f"  {one.name}, {one.progress.value}: {one.why_open}" for one in found.robustness_open),
+    ]
+
+
 def _steps(found: Verified) -> list[str]:
     """Say what to do about what was found."""
     steps = []
@@ -130,6 +140,7 @@ def describe_verified(found: Verified) -> list[str]:
     return [
         *_about_numbers(found),
         *(f"{one.name}: NOT checked, {one.why}" for one in found.not_checked),
+        *_about_robustness(found),
         *_about_origin(found),
         *_about_full_files(found),
         *not_started([one.name for one in found.remade]),

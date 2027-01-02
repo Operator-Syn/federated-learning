@@ -602,12 +602,34 @@ name what is missing and the command that goes on. That is no error.
 | `T-exp3`, `T-exp3-measures`, `T-exp3-tiers` | The same numbers as in [Experiment 3](#reading-the-tables), under this change |
 | `T-late`, only for the two `round_noise` runs | How often a selected station was too late, and how often it was offline |
 
-There are no figures. What decides is whether each difference points the same way as in Experiment 3.
+There are no figures. What decides is whether each difference points the same way as in Experiment 3. That is in three more tables,
+which `ambagai results all` makes as its last step:
+
+| File in `results/sensitivity/tables/` | Answers |
+|---|---|
+| `T-sens` | Every measure in every scenario, with Experiment 3 and the seven variants side by side: does the difference point the same way everywhere? |
+| `T-sens-verdict` | Does the mechanism outperform the baseline in all of them, or in none? |
+| `T-sens-flips` | Which findings go the other way in a variant. The discussion has to mention each of them |
+
+How to read a cell of `T-sens`, for example `+0.050 ± 0.010, significant`:
+
+- **The sign** says who is higher: plus is the adapted mechanism, minus is the baseline. For the time to tau and the round duration,
+  minus is the better one.
+- **The interval** follows after `±`. `zero inside` means that the sign itself is not sure.
+- **`significant`, `not significant` or `cannot decide`** stands only in the rows of the lowest participation rate and the test balanced accuracy. The
+  other measures are not tested, so call none of their differences significant.
+- **`Robust`: `yes`** means the same sign in all eight, and nothing more. It does not say that a difference is large or real.
+- **`Same numbers in`** names the variants that could not disagree, because their change does not reach this measure. The deadline, for example, changes
+  no model. Their agreement says nothing, so a finding holds only as far as the others agree.
+- **`not finished` or `cannot be used`** in a column means that there are no numbers yet. The title then says `NOT COMPLETE`, and nothing is
+  called robust before every column is filled.
 
 | Message | Meaning | What to do |
 |---|---|---|
 | `results/exp2_choice.json does not exist yet`, or `is only a trial` | Nothing says yet what to compare | Finish Experiment 2, or go back to the branch with its results |
 | `the time to tau stays open` | `results/tau.json` is missing or from a trial. The two surge runs make their own, so there it means that their baseline runs under S0 are not complete | Finish Experiment 1, or the variant, then make the report again |
+| `robustness: 5 of 8 sets of runs have numbers, so the tables are NOT complete` | The lines below it name the variants without numbers, and why | Finish those variants, then `ambagai results all` again |
+| `is not the main run with one change` | A variant was made with another setting than Experiment 3, besides its own change. The line names it | Repeat that variant with the settings of Experiment 3 |
 | `the sensitivity runs (M8) are not started` | No variant has a run yet | Nothing, if you are still at Experiments 1 to 3 |
 | `the runs come from 2 versions of the code` | The code changed between the experiments | [When the runs come from different versions](#when-the-runs-come-from-different-versions) |
 
@@ -617,7 +639,7 @@ All other messages are those of [step 5](#5-what-the-messages-mean).
 
 ```bash
 git switch -c sensitivity-results
-git ls-files --others --modified --exclude-standard results | grep '^results/sensitivity_' | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of a sensitivity run" -- "$0"' FILE
+git ls-files --others --modified --exclude-standard results | grep '^results/sensitivity' | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of a sensitivity run" -- "$0"' FILE
 git push -u origin sensitivity-results
 sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run python -m zipfile -c ~/sensitivity_$v-runs.zip runs/sensitivity_$v; done'
 ```
@@ -643,7 +665,7 @@ Every experiment ends with its tables and figures, made by one command from its 
 | [Experiment 2](#experiment-2) | T-exp2, T-exp2-best, F-4 | RQ4 | ready to run in full |
 | [Experiment 3](#experiment-3) | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers, F-1, F-2, F-3, F-5, F-6 | RQ5 | ready, after the two before it |
 | [Sensitivity runs](#the-sensitivity-runs), seven of them | the four tables of Experiment 3 for each, and T-late for two | RQ5: does the answer hold? | ready, after Experiment 3 |
-| All sensitivity runs together | T-sens | RQ5: which findings are robust | planned (M8) |
+| All sensitivity runs together, `ambagai results all` | T-sens, T-sens-verdict, T-sens-flips | RQ5: which findings are robust | ready, after all seven |
 
 Tuning and pilot write their table by themselves when they end. Every table and figure is explained in
 [`plan/11-experiments.md`](plan/11-experiments.md#result-tables-and-figures-ch3-355-comparative-tables-participation-plots-station-level-ba-distributions-validation-ba-curves).

@@ -32,7 +32,7 @@ flowchart LR
     T3(["Check 1, Experiment 1<br/>T-exp1, F-1 to F-3, tau"])
     T4(["Check 3, Experiment 2<br/>T-exp2, F-4"])
     T5(["Experiment 3<br/>T-exp3, F-1 to F-3, F-5, F-6"])
-    T6(["Sensitivity runs, built<br/>T-late; T-sens planned"])
+    T6(["Sensitivity runs<br/>T-sens, T-late"])
 
     Q1 --> C1
     C1 --> T1
@@ -45,14 +45,10 @@ flowchart LR
     Q5 --> C5
     C5 --> T5
     C5 --> T6
-
-    classDef planned stroke-dasharray:5 4
-    class T6 planned
 ```
 
 Read each row from left to right: the question, its section of the thesis with the code that answers it, and the check
-or experiment with its tables and figures. The dashed box is built in part: the sensitivity runs and their own tables are there, and the table over all of them, T-sens, is the
-other half of M8. The other parts are built, and all three
+or experiment with its tables and figures. All parts are built, and all three
 experiments passed checkpoint CP6 on their small versions on January 1, 2027, and CP7, all results from one command and checked
 against their runs, on January 2. The results of Experiments 1, 2 and 3 wait for their full runs ([13](13-milestones-and-checkpoints.md#small-versions-and-full-runs)).
 
@@ -109,6 +105,7 @@ that plan, and is built.
 | Paired statistics | M6 | [From two sets of runs to a verdict](10-evaluation-metrics-statistics.md#from-two-sets-of-runs-to-a-verdict) | 3.5, 3.5.5 | `tests/test_stats_compare.py`, `tests/test_stats_wilcoxon.py`, `tests/test_stats_holm.py` |
 | Does a finding hold | M8 | [When a finding holds in the sensitivity runs](10-evaluation-metrics-statistics.md#when-a-finding-holds-in-the-sensitivity-runs) | 3.5.5 | `tests/test_stats_robustness.py` |
 | Which measures are tested | M6 | [Why not all five](../thesis-additions/paired-tests.md#why-not-all-five) | 3.5.5 | `tests/test_stats_compare.py` |
+| The robustness table | M8 | [From all sets of runs to T-sens](11-experiments.md#the-robustness-table) | 3.5.5 | `tests/test_reporting_robustness.py`, `tests/test_study_robustness.py` |
 | Order of all runs | M4 to M8 | [Order of work](11-experiments.md#order-of-work) | 3.4.10, 3.5 | `tests/test_experiments_tuning.py`, `tests/test_experiments_pilot.py` |
 | Planner | M4 | [What the planner does with every run](11-experiments.md#what-the-planner-does-with-every-run) | 3.5.5 | `tests/test_experiments_runner.py`, `tests/test_experiments_run_state.py` |
 | Validation check 1 | M4 | [How check 1 decides](11-experiments.md#how-check-1-decides) | 3.5.5 | `tests/test_check1_run.py`, `tests/test_check1_parts.py` |
@@ -168,7 +165,7 @@ a run is in [12](12-logging-outputs-reporting.md), "Following one station".
 | RQ4 | T-exp2, T-exp2-best | F-4 heat maps over K and the floor | `ambagai results report --experiment exp2` | waits for the full run |
 | RQ5 | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers | F-1, F-2 and F-3 with both approaches, F-5 the sweep of S4, F-6 time to tau and round duration | `ambagai results report --experiment exp3` | waits for the full run |
 | RQ5, does it hold: each variant | the four tables of Experiment 3, and T-late for the two noise variants | none | `ambagai results report --experiment sensitivity_surge13`, and the other six names | waits for the full run |
-| RQ5, does it hold: all variants | T-sens | none | `ambagai results all` | planned (M8) |
+| RQ5, does it hold: all variants | T-sens, T-sens-verdict, T-sens-flips | none | `ambagai results all` | waits for the full run |
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
@@ -245,6 +242,9 @@ unless Yash puts it there.
 | The check of the results asks for a clean checkout, one version of the code and the frozen settings | `study/origin_check.py`, `study/code_versions.py` | no | [2027-01-02](../decisions.md#2027-01-02-results-are-checked-against-their-runs-m7-issue-119) |
 | A run counts as made from a clean checkout while results or papers are changed | `logging/provenance.py` | no | [2027-01-02](../decisions.md#2027-01-02-what-makes-a-checkout-clean-m7-issue-119) |
 | What "the same direction" means for a zero, a tiny difference, a missing variant and an open verdict | `stats/robustness.py` | no | [2027-01-02](../decisions.md#2027-01-02-when-a-finding-counts-as-robust-settled-before-the-sensitivity-runs-m8-issue-87) |
+| The verdicts and the flips as tables of their own beside T-sens | `reporting/robustness.py`, `reporting/robustness_tables.py` | no | [2027-01-02](../decisions.md#2027-01-02-the-robustness-table-shows-what-it-lacks-m8-issues-87-and-102) |
+| T-sens names the variants that have the main run's numbers and cannot disagree | `reporting/same_numbers.py` | no | [2027-01-02](../decisions.md#2027-01-02-the-robustness-table-shows-what-it-lacks-m8-issues-87-and-102) |
+| A variant is compared only when it is the main run with its one change | `reporting/one_change.py` | no | [2027-01-02](../decisions.md#2027-01-02-the-robustness-table-shows-what-it-lacks-m8-issues-87-and-102) |
 | A surge variant makes its own tau at Experiment 1's K, from runs of its own | `experiments/sensitivity.py`, `reporting/tau_times.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | How often selected stations were late in the two noise variants, as a table | `reporting/late_table.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | The commands for all results ask for the sensitivity runs only once one of them is begun | `study/remake.py`, `study/extent.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
@@ -296,7 +296,7 @@ Yash's brief instead, in "Open-source brief to task" at the end.
 | RQ2 how counts, levels and gaps differ; scenarios supported | SO2 | 3.3, 3.3.2, 3.3.3, 3.3.4, 3.3.5, Table 3.2 | `data.*`, `availability.tiers`, `availability.scenarios` | `labels.*`, `features.*`, `splits.*`, `tiers.*`, `availability.*` | class shares per split; per-station registered counts, level frequencies, zero-allocation share; tier ranges | Data checks; validation check 2 | T-data-1, T-data-2, T-data-3, T-tier, `check2.csv` | M1, M2 |
 | RQ3 baseline under intermittency | SO3 build, SO4(a) | 3.4.1, 3.5 Exp 1 | `selection.baseline`, `engine`, `metrics`, `experiments.exp1` | `availability.scenario`, `fl.K`, `fl.T` | u(s), min u, stations below 0.10, overall BA, station BA (tier means, lowest 10%) | Experiment 1 (S0 to S4), validation check 1 | T-exp1, T-exp1-paired, F-1, F-2, F-3, `tau.json` | M4, M7 |
 | RQ4 configuration meeting the participation target | SO3 floor, SO4(b) | 3.4.5, 3.4.10, 3.5 Exp 2 | `selection.floor`, the three mechanism plugins, `experiments.exp2` (the rule in `exp2/choice.py`), `reporting.exp2` | `selection.floor.rho`, `fl.K`, `exp2.participation_target`, `exp2.feasible_if` | feasibility (u(s) >= 0.10; every seed is an `ASSUMPTION`), overall val BA, floor slot share, rounds with a station behind the floor that waited, floor violations | Experiment 2 (13 configs for each of 3 mechanisms, S2; [how it chooses](11-experiments.md#how-the-configuration-is-chosen)), validation check 3 | T-exp2, T-exp2-best, F-4, `exp2_choice.json`, `check3.md` | M5, M6, M7 |
-| RQ5 when it outperforms, at what time cost | SO4(c) | 3.5 Exp 3, 3.5.3, 3.5.4, 3.5.5 | `experiments.exp3`, `experiments.sensitivity`, `stats`, `timing` | `exp3.scenarios`, `stats.outperform_rule`, `sensitivity.variants`, `timing.*` | u(s), min u, overall and station BA, time to tau (Eq 3.19), round duration (Eq 3.20); outperform verdict | Experiment 3 (S0 to S4), sensitivity (7 variants; [how one is run](11-experiments.md#how-a-variant-is-run)) | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers, T-late, T-sens, F-1, F-2, F-3, F-5, F-6 | M6, M7, M8 |
+| RQ5 when it outperforms, at what time cost | SO4(c) | 3.5 Exp 3, 3.5.3, 3.5.4, 3.5.5 | `experiments.exp3`, `experiments.sensitivity`, `stats`, `timing` | `exp3.scenarios`, `stats.outperform_rule`, `sensitivity.variants`, `timing.*` | u(s), min u, overall and station BA, time to tau (Eq 3.19), round duration (Eq 3.20); outperform verdict | Experiment 3 (S0 to S4), sensitivity (7 variants; [how one is run](11-experiments.md#how-a-variant-is-run)) | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers, T-late, T-sens, T-sens-verdict, T-sens-flips, F-1, F-2, F-3, F-5, F-6 | M6, M7, M8 |
 
 ## Equation to code
 
