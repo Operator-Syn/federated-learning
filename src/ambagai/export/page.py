@@ -5,6 +5,7 @@ HTML keeps its borders and its font when a table is copied from a browser into G
 
 from __future__ import annotations
 
+import base64
 import html
 import re
 from collections.abc import Sequence
@@ -14,6 +15,8 @@ from ambagai.reporting.origin import TRIAL_MARK
 
 # With more columns than this, the thesis uses 10 and 9 points in place of 12.
 _WIDE, _WIDEST = 6, 9
+# The width of a figure on the page, in pixels: the six inches that a page of the thesis has.
+_FIGURE_WIDTH = 576
 # The look of a cell in the thesis. It stands in the cell itself, so that it is not lost on the way
 # into another document.
 _CELL = (
@@ -112,18 +115,19 @@ def notes(paragraphs: Sequence[str]) -> str:
     return f'<div class="notes">{inside}</div>' if inside else ""
 
 
-def figure(source: str, title: str) -> str:
-    """Show a figure.
+def figure(picture: bytes, title: str) -> str:
+    """Show a figure. The picture is part of the page, so the page can be moved and sent alone.
 
     Args:
-        source: where its picture is, seen from the page.
+        picture: the PNG.
         title: what it shows.
 
     Returns:
         The picture.
     """
     words = html.escape(caption_text(title))
-    return f'<figure><img src="{html.escape(source)}" alt="{words}"></figure>'
+    source = f"data:image/png;base64,{base64.b64encode(picture).decode('ascii')}"
+    return f'<figure><img src="{source}" width="{_FIGURE_WIDTH}" alt="{words}"></figure>'
 
 
 def about(text: str) -> str:
