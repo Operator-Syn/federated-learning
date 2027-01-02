@@ -96,6 +96,34 @@ def read_chapter(path: Path) -> str:
     return text
 
 
+def only_from(outputs: Sequence[Output], tables: Sequence[str]) -> list[Output]:
+    """Keep the outputs that a text is about, so that fewer numbers are found by chance.
+
+    Args:
+        outputs: every output.
+        tables: names such as ``T-exp3``, or places such as ``exp3/tables/T-exp3``; none for all.
+
+    Returns:
+        The outputs with one of them.
+
+    Raises:
+        ChapterError: when one of the names fits no output.
+    """
+    fits = {
+        name: [
+            one
+            for one in outputs
+            if name in (one.meant_name, f"{one.meant_folder}/{one.meant_name}")
+        ]
+        for name in tables
+    }
+    if unknown := [name for name, found in fits.items() if not found]:
+        raise ChapterError(
+            f"no output is called {', '.join(unknown)}; results/README.md has the names"
+        )
+    return [one for found in fits.values() for one in found] if tables else list(outputs)
+
+
 def trace_chapter(path: Path, results: Path, outputs: Sequence[Output]) -> ChapterResult:
     """Look for every number of a text in the results and the settings.
 

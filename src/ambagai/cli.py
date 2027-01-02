@@ -4,8 +4,8 @@
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
 ``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5), and ``exp`` and
 ``results report`` for exp2 and exp3, ``results check`` and ``results collect`` (M6), and
-``results all`` and ``results verify`` (M7), and ``results archive`` and ``results trace`` (M9) do
-real work.
+``results all`` and ``results verify`` (M7), and ``results archive``, ``results trace`` and
+``results export`` (M9) do real work.
 Every other command exists so that the interface is fixed and discoverable: it validates its config
 options (when it takes any), then exits with status 1 and a message naming the milestone that
 implements it. A stub never exits 0.
@@ -990,6 +990,12 @@ def results_trace(
         Path | None,
         typer.Option(help="A text file, such as the results chapter: look for its numbers too."),
     ] = None,
+    table: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="With --chapter: only look in this table, such as exp3/tables/T-exp3. Repeatable."
+        ),
+    ] = None,
     trial: TrialOption = False,
     verbose: VerboseOption = False,
 ) -> None:
@@ -1001,6 +1007,7 @@ def results_trace(
 
     Args:
         chapter: a plain text file whose numbers are looked for (``--chapter``).
+        table: the tables that the text is about; all when left out (``--table``).
         trial: look at the trials as well (``--trial``).
         verbose: also show the log on the screen (``--verbose``).
 
@@ -1012,28 +1019,75 @@ def results_trace(
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.study.file_values import UnreadableFileError
     from ambagai.trace import events
-    from ambagai.trace.chapter import ChapterError, trace_chapter
+    from ambagai.trace.chapter import ChapterError, only_from, trace_chapter
     from ambagai.trace.check import trace_results
     from ambagai.trace.check_text import describe_chapter, describe_trace
     from ambagai.trace.guide import GuideError
     from ambagai.trace.run_lists import RunListError
 
+    if table and not chapter:
+        raise typer.BadParameter("it needs --chapter FILE, the text to hold against the table")
     resolved, root = _resolve(None, None, None), Path.cwd()
     results = root / "results"
-    options = {"chapter": chapter.name if chapter else None, "trial": trial}
+    options = {"chapter": chapter.name if chapter else None, "table": table or [], "trial": trial}
     errors = (GuideError, RunListError, UnreadableFileError, ChapterError)
     with _logged(results, "results-trace", resolved, options, errors, verbose):
         found = trace_results(root, results, trial)
         events.log_traced(found)
         text = None
         if chapter:
-            text = trace_chapter(chapter, results, [one.output for one in found.outputs])
+            outputs = only_from([one.output for one in found.outputs], table or [])
+            text = trace_chapter(chapter, results, outputs)
             events.log_chapter(text)
         for line in [*(describe_chapter(text) if text else []), *describe_trace(found)]:
             typer.echo(line)
     if not found.is_sound or (text and text.not_found):
         raise typer.Exit(EXIT_CHECK_FAILED)
     if found.waiting:
+        raise typer.Exit(EXIT_UNFINISHED)
+
+
+@results_app.command(
+    "export", help="Put every table and figure on one page in the look of the thesis (M9)."
+)
+def results_export(
+    trial: TrialOption = False,
+    verbose: VerboseOption = False,
+) -> None:
+    """Put every table and figure on one page in the look of the thesis (M9).
+
+    Writes ``results/thesis-tables.html``. A browser opens it, and a table can be copied from there
+    into the thesis document. It calculates nothing.
+
+    Args:
+        trial: show the trials instead, each marked, on a page of their own (``--trial``).
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_DATA`` when the guide or a table cannot be read, or
+            ``EXIT_UNFINISHED`` when there is nothing to show or something had to stay out.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.export.shown_table import ShownTableError
+    from ambagai.export.thesis_page import export_page
+    from ambagai.trace.check_text import describe_made_before
+    from ambagai.trace.guide import GuideError
+    from ambagai.trace.outputs import NO_HASHES
+
+    resolved, root = _resolve(None, None, None), Path.cwd()
+    results = root / "results"
+    errors = (GuideError, ShownTableError)
+    with _logged(results, "results-export", resolved, {"trial": trial}, errors, verbose):
+        done = export_page(results, trial)
+        typer.echo(f"{done.tables} tables and {done.figures} figures on one page")
+        typer.echo(f"wrote {done.path.relative_to(root).as_posix()}")
+        for place, why in done.left_out.items():
+            # Those from before the hashes get one line together.
+            if reasons := [reason for reason in why if reason != NO_HASHES]:
+                typer.echo(f"left out: {place}: {'; '.join(reasons)}")
+        for line in describe_made_before(done.made_before):
+            typer.echo(f"left out: {line}")
+    if done.left_out or not done.tables + done.figures:
         raise typer.Exit(EXIT_UNFINISHED)
 
 

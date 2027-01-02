@@ -23,14 +23,16 @@ from ambagai.config.changes import flat_settings
 
 Values = Mapping[str, Any]
 
-# A number with a fraction, such as a mean, makes no name for a row; a word or a count does.
-_IN_A_ROW_NAME = re.compile(r"[^.]*|0\.\d{1,2}")
+# A number with a fraction, such as a mean, makes no name for a row; a word, a count, a floor and a
+# scenario such as S4@0.1 do.
+_IN_A_ROW_NAME = re.compile(r"[^.]*(@0\.\d{1,2})?|0\.\d{1,2}")
 _WORDS_IN_A_ROW_NAME = 3
 # The first cell of every row in the table of a trial.
 _TRIAL = "trial"
 # The code that wrote a file is not a number in it. It changes with every commit, also with the one
-# that stores the results.
-_NOT_COMPARED = "code."
+# that stores the results. The hashes of the files beside it change with the last digit of a number
+# and with the way a picture is packed, and those files are compared themselves.
+_NOT_COMPARED = ("code.", "files.")
 _STREAM = re.compile(rb"stream\r?\n(.*?)\r?\nendstream", re.DOTALL)
 
 
@@ -65,7 +67,7 @@ def _keyed(node: Any) -> Any:
 
 
 def read_json(content: bytes) -> Values:
-    """Read a JSON file: one value for every field, without the version of the code."""
+    """Read a JSON file: one value for every field, without the code version and the hashes."""
     flat = flat_settings(_keyed(json.loads(content)))
     return {key: value for key, value in flat.items() if not key.startswith(_NOT_COMPARED)}
 

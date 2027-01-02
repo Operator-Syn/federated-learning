@@ -265,5 +265,6 @@ def write_files(folder: Path, findings: Findings) -> tuple[Path, ...]:
     ]
     for path, image in figures.items():
         write_whole(path, image)
-    write_origin(folder, stem, "Validation check 1", findings.runs, findings.trial)
+    beside = [f"{stem}_training.png", f"{stem}_curves.csv"]
+    write_origin(folder, stem, "Validation check 1", findings.runs, findings.trial, also=beside)
     return report, *tables, *figures

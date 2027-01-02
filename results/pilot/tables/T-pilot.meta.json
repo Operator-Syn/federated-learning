@@ -3,13 +3,14 @@
   "trial": false,
   "why_trial": [],
   "code": {
-    "commit": "e792433b84f004080b1887e90db1343bd00e414d",
+    "commit": "36f13d010168fd15342ae01afeb9c55871fc6420",
     "dirty": false
   },
   "runs": [
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 0,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "f88451f5d8ed538dd63de3bddda427c25b878f08a0ece55c9d7f887ecba55671",
       "has_skipped_trainings": false
@@ -17,6 +18,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 1,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "3ea1f3f6cecd3e4ec430fbe5833bba55e69c50d3a186f80290942bd8bb9880f5",
       "has_skipped_trainings": false
@@ -24,6 +26,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 2,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "66d9e06515ed242cb0b0581839ea66c8dfaf38a73c41dc53e6a5be8ebd4802cf",
       "has_skipped_trainings": false
@@ -31,6 +34,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 3,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "f7e563bb33f32dd03498e818b673dbbbe80b7e8a9da72757ead587dfdfdee472",
       "has_skipped_trainings": false
@@ -38,6 +42,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 4,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "b2447b2b75adcf9d4a1459a523900987ed4bad7a6053602e1125647afb1605d6",
       "has_skipped_trainings": false
@@ -45,6 +50,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 5,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "59bb9b1fa875ed445eb77a2142dabcbd40477d7c7600a034ee77aa7761f67b5b",
       "has_skipped_trainings": false
@@ -52,6 +58,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 6,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "b8f040f812fe21c4b1ba3e6cc0183e562e11ec7df439073e45ba7d81dc331b95",
       "has_skipped_trainings": false
@@ -59,6 +66,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 7,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "b1e91b1bdc173ed78d0c0afda66507827e9b6a1512c48f841ef09ea9226ee7d0",
       "has_skipped_trainings": false
@@ -66,6 +74,7 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 8,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "8966892002dbd2cec3d9d0eca8f542cdbe067168d6a58b4975431d1d4ee24c46",
       "has_skipped_trainings": false
@@ -73,9 +82,14 @@
     {
       "condition_id": "baseline_fedavg_S0_K10_60248067",
       "seed": 9,
+      "engine": "native",
       "config_hash": "60248067999d3b125df092f06d381ae7e13206f7095356225edd4f58e2d52a86",
       "final_model_hash": "d953c270108386b1d10b8bb81dec4c8fb5b25032651a4fcdd2db1b52b8d91afa",
       "has_skipped_trainings": false
     }
-  ]
+  ],
+  "files": {
+    "T-pilot.csv": "e11e09fa9e564ec829444d9b012a6945430ddc9d755d7734e3881a775a7cec69",
+    "T-pilot.md": "3262919bcb10c000d81e8ae254b1fc3fc25365fe34b71b92533b60825e90f60c"
+  }
 }

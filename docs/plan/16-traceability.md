@@ -124,6 +124,8 @@ that plan, and is built.
 | Results against their runs | M7 | [Do the results match their runs](12-logging-outputs-reporting.md#do-the-results-match-their-runs) | 3.5.5 | `tests/test_study_verify.py`, `tests/test_study_compare.py`, `tests/test_study_origin.py` |
 | Archive of the runs | M9 | [What is kept of every run](12-logging-outputs-reporting.md#the-archive-of-the-run-summaries) | none | `tests/test_trace_archive.py` |
 | Results back to their runs | M9 | [From a result to its runs](12-logging-outputs-reporting.md#from-a-result-back-to-its-runs) | 3.5.5 | `tests/test_trace_check.py`, `tests/test_trace_chapter.py`, `tests/test_trace_commands.py` |
+| The page for the thesis | M9 | [One page to copy from](12-logging-outputs-reporting.md#one-page-for-the-thesis) | none | `tests/test_export_page.py` |
+| The last step | M9 | [How the results are frozen](../run-experiments.md#the-last-step-freeze-the-results) | none | none |
 | The guide to the results | M9 | [What every table and figure is for](../../results/README.md#how-to-read-this-page) | 3.5.1 to 3.5.5 | `tests/test_trace_guide.py` |
 | Milestones | all | [Where the milestones stand](13-milestones-and-checkpoints.md#where-the-milestones-stand) | Chapter 4 | none |
 | Open-source readiness | M11 | [The order of its tasks](13-milestones-and-checkpoints.md#m11-open-source-readiness-when-yash-says-so) | not in the thesis | none |
@@ -132,7 +134,7 @@ The commands `ambagai results check` and `ambagai results collect` belong to the
 experiment's runs are all there and can be compared, the second writes them into one table with a row for every run
 ([12](12-logging-outputs-reporting.md#aggregation-and-reporting)). `ambagai results all` makes the results of all three experiments,
 and of the sensitivity runs once they are begun, again, each with the command of the table below, and `ambagai results verify` checks that the files in `results/` say what the runs say.
-`ambagai results archive` and `ambagai results trace` are the two rows of M9.
+`ambagai results archive`, `ambagai results trace` and `ambagai results export` are in the rows of M9.
 
 ## From a number back to its cause
 
@@ -262,6 +264,7 @@ unless Yash puts it there.
 | The commands for all results ask for the sensitivity runs only once one of them is begun | `study/remake.py`, `study/extent.py` | no | [2027-01-02](../decisions.md#2027-01-02-each-sensitivity-variant-is-an-experiment-of-its-own-m8-issues-100-and-154) |
 | A page that explains the computer science contribution and what it shares with the published methods | `selection/floor.py` | [draft](../thesis-additions/cs-contribution.md) | [2027-01-02](../decisions.md#2027-01-02-a-page-on-the-computer-science-contribution) |
 | A command that follows every result, and every number of a text, back to its runs | `trace/check.py`, `trace/chapter.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
+| The hash of every result file beside it, so that a changed number is noticed | `reporting/origin.py` | no | [2027-01-02](../decisions.md#2027-01-02-a-changed-number-is-noticed-in-every-table-m9-issue-118) |
 | The list of archived runs is public, and the archives with a value per station are not | `trace/archive.py`, `trace/run_lists.py` | no | [2027-01-02](../decisions.md#2027-01-02-every-result-leads-back-to-its-runs-m9-issue-104) |
 | A test run at real stations after the thesis results (M10) | planned | no | [2026-12-26](../decisions.md#2026-12-26-real-deployment-is-the-last-milestone-m10) |
 | The repository made ready for others to use, with an installable package (M11) | planned | no | [2026-12-27](../decisions.md#2026-12-27-open-source-readiness-is-a-milestone-of-its-own-m11) |

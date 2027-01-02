@@ -16,7 +16,7 @@ from typing import Any
 
 from ambagai.experiments.exp2.choice_file import CHOICE_FILE
 from ambagai.metrics.tau_file import TAU_FILE
-from ambagai.reporting.origin import META_SUFFIX
+from ambagai.reporting.origin import META_SUFFIX, content_hash
 from ambagai.reporting.trial import TRIAL_FOLDER
 
 HANDED_ON = (TAU_FILE, CHOICE_FILE)
@@ -43,6 +43,10 @@ class RunName:
     def __str__(self) -> str:
         """Write it as its folder is called."""
         return f"{self.condition_id}/seed_{self.seed}"
+
+
+# What is wrong with a file from before January 2, 2027. It is no sign that a number changed.
+NO_HASHES = "has no hash of its files, so a changed number would go unnoticed; make it again"
 
 
 @dataclass(frozen=True)
@@ -178,6 +182,27 @@ def _missing_siblings(path: Path, name: str) -> list[str]:
     ]
 
 
+def _changed_files(folder: Path, record: Mapping[str, Any]) -> list[str]:
+    """Name the files that are not the ones the record was written for.
+
+    Args:
+        folder: where they lie.
+        record: the ``.meta.json``.
+
+    Returns:
+        One sentence for each. A file that is gone is named too.
+    """
+    if "files" not in record:
+        return [NO_HASHES]
+    return [
+        f"{name} was changed after it was written"
+        if (folder / name).is_file()
+        else f"{name} is missing"
+        for name, code in record["files"].items()
+        if not (folder / name).is_file() or content_hash(folder / name) != code
+    ]
+
+
 def _read_output(path: Path, results: Path) -> Output:
     """Read one output from its ``.meta.json``."""
     name, folder = path.name.removesuffix(META_SUFFIX), path.parent
@@ -193,7 +218,8 @@ def _read_output(path: Path, results: Path) -> Output:
         record = _read_json(path)
         runs = _runs_of_table(record)
         title, is_trial = str(record["title"]), bool(record["trial"])
-    except (ValueError, KeyError, TypeError) as error:
+        changed = _changed_files(folder, record)
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
         return Output(name, where, files, problems=(f"{path.name} cannot be read ({error!r})",))
     without = "" if runs else _made_from(record)
     nothing = [] if runs or without else ["names neither a run nor the data it was made from"]
@@ -205,7 +231,8 @@ def _read_output(path: Path, results: Path) -> Output:
         runs=runs,
         without_runs=without,
         is_trial=is_trial,
-        problems=(*_missing_siblings(path, name), *nothing),
+        # A missing file can be named by both.
+        problems=tuple(dict.fromkeys([*_missing_siblings(path, name), *changed, *nothing])),
     )
 
 

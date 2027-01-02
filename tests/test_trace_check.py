@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,7 @@ from ambagai.trace.archive import archive_runs
 from ambagai.trace.check import TraceResult, trace_results
 from ambagai.trace.check_text import describe_trace
 from ambagai.trace.run_index import Whereabouts
-from tests.small_archive import GUIDE, add_run, add_table, named_run, small_project
+from tests.small_archive import GUIDE, add_run, add_table, forget_hashes, named_run, small_project
 
 
 @pytest.fixture
@@ -45,6 +46,40 @@ def test_the_list_is_enough_when_the_runs_are_elsewhere(project: Path) -> None:
     (project / "results/run-summaries/exp1.zip").unlink()
     result = trace(project)
     assert result.passed and result.runs == {Whereabouts.listed: 1}
+
+
+def test_a_run_counts_once_when_a_file_leaves_out_its_model(project: Path) -> None:
+    """The choice of Experiment 2 names the settings of its runs and not their models."""
+    table = add_table(project, replace(named_run(), final_model_hash=""), name="T-new")
+    result = trace(project)
+    assert table.exists() and len(result.outputs) == 2
+    assert result.runs == {Whereabouts.here: 1}
+
+
+def test_a_run_that_is_named_only_without_its_model_still_counts(tmp_path: Path) -> None:
+    add_run(tmp_path)
+    add_table(tmp_path, replace(named_run(), final_model_hash=""))
+    (tmp_path / "results/README.md").write_text(GUIDE, encoding="utf-8")
+    assert trace(tmp_path).runs == {Whereabouts.here: 1}
+
+
+def test_files_from_before_the_hashes_get_one_line_with_the_command(project: Path) -> None:
+    """Not the same sentence for each of them, which hides what is really wrong."""
+    row = "| `T-new` | `exp1/tables` | a | b | c | `ambagai data report` |\n"
+    (project / "results/README.md").write_text(GUIDE + row, encoding="utf-8")
+    forget_hashes(add_table(project, named_run(), name="T-new"))
+    forget_hashes(project / "results/exp1/tables/T-exp1.csv")
+    lines = describe_trace(trace(project))
+    assert len(lines) == 3 and lines[-1] == "the trace check did NOT pass"
+    assert lines[1].startswith("2 outputs are from before the files had hashes")
+    assert "Make them again: ambagai results all, ambagai data report." in lines[1]
+
+
+def test_a_file_from_before_the_hashes_still_names_its_other_problems(project: Path) -> None:
+    forget_hashes(add_table(project, named_run("nobody"), name="T-exp1"))
+    lines = describe_trace(trace(project))
+    assert lines[1] == "exp1/tables/T-exp1: 1 problems" and "neither its folder" in lines[2]
+    assert lines[3].startswith("1 outputs are from before")
 
 
 def test_a_run_that_nobody_has_does_not_pass(project: Path) -> None:
@@ -82,6 +117,27 @@ def test_an_archive_that_changed_does_not_pass(project: Path) -> None:
     path.write_bytes(path.read_bytes() + b"x")
     result = trace(project)
     assert result.damaged_archives == ["exp1.zip"] and not result.passed
+
+
+def test_a_summary_that_changed_after_it_was_listed_does_not_pass(project: Path) -> None:
+    """The hashes of the settings and of the model do not tell, because both stay the same."""
+    archive_runs(project, project / "results")
+    [path] = project.glob("runs/*/*/*/summary.json")
+    path.write_text(path.read_text(encoding="utf-8").replace("0.3", "0.9"), encoding="utf-8")
+    result = trace(project)
+    assert result.changed_summaries == [path.parent.relative_to(project / "runs").as_posix()]
+    assert not result.passed and result.changed_summaries[0] in "\n".join(describe_trace(result))
+
+
+def test_another_run_in_the_folder_is_named_when_a_list_has_the_right_one(project: Path) -> None:
+    archive_runs(project, project / "results")
+    [path] = project.glob("runs/*/*/*/summary.json")
+    path.write_text(path.read_text(encoding="utf-8").replace("model of", "other"), encoding="utf-8")
+    result = trace(project)
+    assert result.runs == {Whereabouts.listed: 1} and len(result.doubles) == 1
+    lines = "\n".join(describe_trace(result))
+    assert result.passed and result.changed_summaries == []
+    assert "1 runs count as listed" in lines and "final_model_hash of the run in exp1" in lines
 
 
 def test_a_trial_passes_only_as_a_small_version(tmp_path: Path) -> None:

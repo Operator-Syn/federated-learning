@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ambagai.reporting.origin import META_SUFFIX
+from ambagai.reporting.origin import META_SUFFIX, content_hash
 from ambagai.trace.outputs import NamedRun, RunName
 
 CONDITION = "baseline_fedavg_S0_K10_0123abcd"
@@ -95,11 +95,36 @@ def add_table(
             for run in runs
         ],
     }
-    (place / f"{name}{META_SUFFIX}").write_text(json.dumps(record), encoding="utf-8")
     (place / f"{name}.md").write_text("| S0 | 0.704 ± 0.012 |\n", encoding="utf-8")
     path = place / f"{name}.csv"
     path.write_text(values, encoding="utf-8")
+    (place / f"{name}{META_SUFFIX}").write_text(json.dumps(record), encoding="utf-8")
+    keep_hashes(path)
     return path
+
+
+def keep_hashes(table: Path) -> None:
+    """Write the hashes of a table's files into its record, as after a change that is meant.
+
+    Args:
+        table: its CSV.
+    """
+    meta = table.with_suffix(META_SUFFIX)
+    files = {one.name: content_hash(one) for one in (table, table.with_suffix(".md"))}
+    record = json.loads(meta.read_text(encoding="utf-8")) | {"files": files}
+    meta.write_text(json.dumps(record), encoding="utf-8")
+
+
+def forget_hashes(table: Path) -> None:
+    """Make a table one from before the hashes, by taking them out of its record.
+
+    Args:
+        table: its CSV.
+    """
+    meta = table.with_suffix(META_SUFFIX)
+    record = json.loads(meta.read_text(encoding="utf-8"))
+    del record["files"]
+    meta.write_text(json.dumps(record), encoding="utf-8")
 
 
 def small_project(root: Path) -> Path:

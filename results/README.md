@@ -14,7 +14,7 @@ folder `trial` that Git leaves out.
 - **Output:** a table is a `.md` file to read and a `.csv` file with every digit. A figure is a `.pdf` for the thesis and a `.png` at 300 dpi.
 - **Folder:** from `results/` on. `sensitivity_*` stands for the seven folders of the sensitivity runs.
 - **Runs and settings:** where the runs are on the computer that made them, and the file with their settings. The exact runs, with the hash of
-  their settings and of their model, are in the `.meta.json` file beside each output.
+  their settings and of their model, are in the `.meta.json` file beside each output. It also has the hash of each file, so a changed number is noticed.
 - **The heading above a table** names the research question, the objective and the part of it. The line below it leads to the row of
   that question in chapter 16 of the plan, with the modules and the settings in the code.
 

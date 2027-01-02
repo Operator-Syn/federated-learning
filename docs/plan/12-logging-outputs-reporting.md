@@ -141,7 +141,7 @@ output, so each use gets a folder of its own and none is overwritten:
 | `exp <name>` | `runs/<name>/logs/exp-<name>_<time in UTC>/`; every run has its own log in its run folder too |
 | `validate check1`, `validate check2`, `validate check3`, `validate check4` | `results/validation/logs/<command>_<time in UTC>/`; every training of checks 1 and 3 has its own log beside its result in `runs/validation_check1/` and `runs/validation_check3/` too |
 | `results check`, `results collect`, `results report` | `results/<experiment>/logs/<command>_<time in UTC>/` |
-| `results all`, `results verify`, `results archive`, `results trace` | `results/logs/<command>_<time in UTC>/` |
+| `results all`, `results verify`, `results archive`, `results trace`, `results export` | `results/logs/<command>_<time in UTC>/` |
 
 Every log starts with `command_started` (the options, every setting that differs from `configs/base.yaml`, the code and
 package versions) and ends with `command_finished` or `stopped`. One `data build` writes about 25 kB. Old folders
@@ -690,7 +690,7 @@ where they come from.
 flowchart TB
     OUT(["Every table, figure and<br/>handed-on file in results/"])
     TEXT(["A text, such as the results<br/>chapter, with --chapter"])
-    META{"Is there a .meta.json<br/>that names its runs?<br/>trace/outputs.py"}
+    META{"Does a .meta.json name its runs,<br/>and are its files unchanged?<br/>trace/outputs.py"}
     GUIDE{"Does results/README.md<br/>say what it is for?<br/>trace/guide.py"}
     RUNS{"Is every run known, with the<br/>same settings and model?<br/>trace/run_index.py"}
     NUMBERS["Every number of the text that<br/>can be a result<br/>trace/quoted.py"]
@@ -722,10 +722,21 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
 
 - **A run is known** when its folder is here or a list of archived runs has it, with the same `config_hash` and `final_model_hash` as in the
   table. Another run under the same name does not count.
+- **A changed number is noticed in every table, figure and report**, because the `.meta.json` has the SHA-256 of each file as it was written. Line ends
+  of Windows don't count. That covers T-tune, T-pilot, the data tables and the four checks too, which `ambagai results verify` doesn't compare with
+  their runs. It is a guard against mistakes: somebody who changes the file and its hash together is not noticed. `tau.json` and
+  `exp2_choice.json` have no `.meta.json`, and there `ambagai results verify` notices a change.
+- **Files from before January 2, 2027** have no hash and do not pass. One line counts them and names the commands that make them again.
+- **The summary of a run that is here** has to be the one that was listed. When the folder holds another run with the same name, and a list has the right
+  one, the run counts as listed and the folder is named.
 - **The data tables and checks 2 and 4** have no runs. Their `.meta.json` names the build of the data, or the seed and the settings of the draw.
 - **An archive that is here** has to be the one its list was made with.
 - **With `--chapter FILE`** every number of a plain text file is looked for in the tables and in `configs/base.yaml`. Google Docs saves one under File,
   Download, Plain text. The screen shows each number with the first two places that have it, and the log has all of them.
+- **With `--table exp3/tables/T-exp3`** the text is held against that table only, and against the settings. Then far fewer numbers are found by chance: in a
+  small version about a fifth of the 1,000 below, and not nearly all. So save the text of one section and name the tables it is about. The option can
+  be given several times. A name without its folder stands for every table that has it: `T-exp3` alone is also the one of each of the seven sensitivity runs, and
+  then more than half are found by chance.
 - **How a number matches:** a table's value is rounded to as many decimals as the text has. The sign is left out, because a text says "0.014 lower"
   where a table has -0.014. A percentage is compared with its fraction.
 - **What is left out and counted:** years, dates, and the numbers of headings, tables, figures, equations and sections. A whole number that no result has is listed
@@ -735,6 +746,42 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
   share for the results it looked at. So it rarely notices a typing mistake, and a person has to compare every place it names with the sentence.
   Only the other answer is certain: a number that is in no result is wrong, or not from these results.
 - **A small version** is checked with `--trial` too. It can pass, as a small version only, and is not asked for tau, which needs all ten seeds.
+
+### One page for the thesis
+
+`ambagai results export` puts every table and figure on one page, `results/thesis-tables.html`. It calculates nothing: a table comes from its `.md`
+file, with the same rounding, and a figure from its `.png`. The pictures are part of the page, so it can be moved or sent as one file.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    FILES(["Tables and figures in results/"])
+    GUIDE(["results/README.md:<br/>questions and measures"])
+    SOUND{"Does it say where it<br/>comes from?<br/>trace/outputs.py"}
+    READ["Read each table as it is shown<br/>export/shown_table.py"]
+    LOOK["Give it the look of the thesis<br/>export/page.py"]
+    PAGE(["One page, by research question<br/>export/thesis_page.py"])
+    OUT(["Left out and named,<br/>exit status 5"])
+    DOC(["Copied into the<br/>thesis document by hand"])
+
+    FILES --> SOUND
+    SOUND -->|"no"| OUT
+    SOUND -->|"yes"| READ
+    READ --> LOOK
+    GUIDE --> PAGE
+    LOOK --> PAGE
+    PAGE --> DOC
+```
+
+Read it from the top.
+
+- **The look** is that of the thesis document on January 2, 2027: Times New Roman, 12 points, 10 in a table with more than 6 columns and 9 with more
+  than 9, black lines of one point all round, bold headings, and the caption above a table and below a figure. Figures have had their style since M4
+  (`reporting/style.mplstyle`).
+- **Only for copying:** the grey lines say which file it is, which measure of Chapter 3 it shows, and whether a table is too wide for a page in portrait.
+- **Off GitHub**, because T-data-3 has one row for each station. Everybody with a clone can make the page again.
+- **Trials** get a page of their own with `--trial`, and every caption on it begins with "TRIAL, NOT A RESULT". The first row of each table says it too,
+  across its whole width, because only the table itself comes along when it is copied. A figure has the mark in the picture.
 
 ### What the log of a report says about significance
 
@@ -766,6 +813,7 @@ Everything that a table says about significance can be worked out again from the
 | `runs_archived`, `archive_left`, `runs_not_found` | `results archive`: the files of each experiment with the number of their runs; an archive from before that stays, and why; a warning with every run that nobody has |
 | `output_traced` | `results trace`: one table, figure or file with the number of its runs, its question in the guide, and every problem. A problem is a warning |
 | `results_traced` | the verdict, how many runs were found where, and what the guide names and is not there |
+| `thesis_page_written` | `results export`: what is on the page; a warning with everything that was left out, and why |
 | `number_traced`, `chapter_traced` | one number of a text with its line and every place that has it, a warning when none has; then how many were found |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 

@@ -44,6 +44,8 @@ def in_git_repo() -> bool:
         "results/exp1/runs.parquet",
         "results/exp1/runs.meta.json",
         "results/run-summaries/exp1.zip",
+        "results/thesis-tables.html",
+        "results/thesis-tables_trial.html",
         "results/run-summaries/trial/exp1.csv",
         "results/run-summaries/trial/exp1.meta.json",
         "results/exp1/logs/results-report_2026-12-27T000000Z/log.txt",
