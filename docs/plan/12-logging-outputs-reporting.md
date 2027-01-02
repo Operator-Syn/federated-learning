@@ -739,7 +739,7 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
 ### One page for the thesis
 
 `ambagai results export` puts every table and figure on one page, `results/thesis-tables.html`. It calculates nothing: a table comes from its `.md`
-file, with the same rounding, and a figure from its `.png`.
+file, with the same rounding, and a figure from its `.png`. The pictures are part of the page, so it can be moved or sent as one file.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
