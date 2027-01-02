@@ -43,6 +43,9 @@ def in_git_repo() -> bool:
         "results/exp1/trial/tables/T-exp1.md",
         "results/exp1/runs.parquet",
         "results/exp1/runs.meta.json",
+        "results/run-summaries/exp1.zip",
+        "results/run-summaries/trial/exp1.csv",
+        "results/run-summaries/trial/exp1.meta.json",
         "results/exp1/logs/results-report_2026-12-27T000000Z/log.txt",
         "data/interim/station_ids.csv",
         "some/dir/scratch.xlsx",
@@ -69,6 +72,9 @@ def test_path_is_ignored(path: str) -> None:
         "docs/spec/technical-spec.tex",
         "data/reference/medicine_groups.csv",
         "results/exp1.csv",
+        "results/README.md",
+        "results/run-summaries/exp1.csv",
+        "results/run-summaries/exp1.meta.json",
     ],
 )
 def test_source_is_not_ignored(path: str) -> None:
