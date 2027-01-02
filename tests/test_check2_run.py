@@ -5,6 +5,7 @@ A check is only worth something when it can fail, so most tests here break the s
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -122,6 +123,9 @@ def test_a_trial_says_so_and_leaves_the_real_report_alone(finished: CheckResult)
     ]  # fmt: skip
     text = finished.files[0].read_text(encoding="utf-8")
     assert "This is a trial, not the result of the study" in text and "`data.raw_dir`" in text
+    path = finished.files[0].with_suffix(".meta.json")
+    origin = json.loads(path.read_text(encoding="utf-8"))
+    assert origin["trial"] and set(origin["drawn"]) == {"seed", "config_hash"}
 
 
 # ------------------------------------------------------------------------------ broken simulators
