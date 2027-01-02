@@ -1069,6 +1069,7 @@ Entries for later milestones are added in the same format when decisions are mad
 - **There is no results chapter yet, so its own numbers could not be traced.** #118 stays open for that. The command was tried on a made-up text instead. In four sentences with nine numbers of T-exp3, one had two digits swapped. With `--table exp3/tables/T-exp3` the eight right ones were found and the wrong one was named. Against all tables at once the wrong one was found somewhere by chance. So a section is held against its own tables, and a person compares each place with its sentence.
 - **Found and corrected on the way:** the count of runs had counted those of Experiment 2 twice, because the file with its choice doesn't give their model hashes. What passes did not change.
 - **What it does not show:** any result. Every table of an experiment is marked as a trial.
+- **Shown to Yash:** the page with all 42 tables and 9 figures of this set, on January 2, 2027, marked as a trial, to look at its form and not at its numbers.
 - **Still owed:** the final freeze, as the last step of the plan: the full runs, the final tables, the archive, the trace of the real chapter, and the tag `v1.0-results` ([steps](run-experiments.md#the-last-step-freeze-the-results)). #118 and #120 stay open until then.
 - **Decided by:** recorded for Yash, who asked to go on with M9 within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_trace_check.py`, `tests/test_trace_chapter.py`
