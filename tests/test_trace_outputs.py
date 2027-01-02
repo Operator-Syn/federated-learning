@@ -34,6 +34,31 @@ def test_a_missing_file_of_a_table_is_a_problem(tmp_path: Path, lost: str) -> No
     assert found(tmp_path)["exp1/tables/T-exp1"].problems == (f"{lost} is missing",)
 
 
+@pytest.mark.parametrize("changed", ["T-exp1.csv", "T-exp1.md"])
+def test_a_number_that_was_changed_by_hand_is_noticed(tmp_path: Path, changed: str) -> None:
+    """In every table, also in those that no command compares with its runs."""
+    path = add_table(tmp_path, named_run()).parent / changed
+    path.write_text(path.read_text(encoding="utf-8").replace("0.704", "0.740"), encoding="utf-8")
+    problems = found(tmp_path)["exp1/tables/T-exp1"].problems
+    assert problems == (f"{changed} was changed after it was written",)
+
+
+def test_the_line_ends_of_windows_are_no_change(tmp_path: Path) -> None:
+    """Git for Windows writes them when it checks a table out."""
+    path = add_table(tmp_path, named_run())
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    assert not found(tmp_path)["exp1/tables/T-exp1"].problems
+
+
+def test_a_record_without_hashes_is_a_problem(tmp_path: Path) -> None:
+    """It is from before January 2, 2027, and a changed number in its table would go unnoticed."""
+    meta = add_table(tmp_path, named_run()).with_suffix(".meta.json")
+    record = json.loads(meta.read_text(encoding="utf-8"))
+    del record["files"]
+    meta.write_text(json.dumps(record), encoding="utf-8")
+    assert "make it again" in found(tmp_path)["exp1/tables/T-exp1"].problems[0]
+
+
 def test_a_figure_needs_both_pictures(tmp_path: Path) -> None:
     add_table(tmp_path, named_run(), folder="exp1/figures", name="F-1")
     problems = found(tmp_path)["exp1/figures/F-1"].problems
