@@ -573,7 +573,7 @@ flowchart TB
     RECORD["What each run wrote down about<br/>its code: provenance.json<br/>study/origin_check.py"]
     FROZEN(["Settings that tuning and pilot<br/>fixed: docs/decisions.md"])
     SAME{"Is every value<br/>the same?<br/>study/compare.py"}
-    CLEAN{"Clean checkout,<br/>frozen settings?"}
+    CLEAN{"One clean checkout,<br/>frozen settings?"}
     PASS(["Passed, exit status 0"])
     DIFFER(["Each difference is named,<br/>exit status 6"])
     DOUBT(["Each doubt is named,<br/>exit status 4"])
@@ -600,19 +600,22 @@ for a command that looks whether it was one, nor for a second count.
 
 - **Every file** of the three experiments is compared, `tau.json` and `exp2_choice.json` too. Tables are compared cell by cell, JSON field
   by field, a PNG by its points and a PDF by its drawing. Numbers count as the same when they differ by less than a billionth of
-  themselves, because another processor can add up in another order. The code version in a `.meta.json` is left out:
+  themselves, or by no more than 1e-15, which is what rounding leaves of a zero, because another processor can add up in another order. The code version in a `.meta.json` is left out:
   storing the results makes a commit of its own. A table or figure that the runs do not give is named as well.
 - **The second count** is there because a table made again has the same mistake as the code that makes it. It reads only
   `summary.json` and averages the main columns of T-exp1, T-exp2 and T-exp3-measures, the two differences of T-exp3-verdict, and tau.
   Intervals and p values are tested against SciPy and statsmodels instead (chapter 10).
-- **A clean checkout** means that every run has a commit and no uncommitted change, and that today's settings are in a commit
-  too. **Frozen settings** means that `configs/` has the values that `docs/decisions.md` records for the tuning and the
+- **A clean checkout** means that every run has a commit and no uncommitted change, that no file that can change a run
+  differs between the commits of the runs, and that today's settings are in a commit too. **Frozen settings** means that `configs/` has the values that `docs/decisions.md` records for the tuning and the
   pilot. That the runs have the settings of `configs/` needs no extra look, because a run is found by the hash of all its settings.
-- **Several commits, processors or sets of packages** are said and do not fail the check, as in the tables. For commits it also says
-  whether a file that can change a run differs between them.
+- **Several versions of the code** fail the check with exit status 4, also when every number matches its runs: that is not one
+  checkout. The versions are named with their experiments, and so are the files. Files that can change a run are `src/ambagai/`, `configs/`,
+  `pyproject.toml` and `uv.lock`. Several commits with the same code, for example because results were committed in between, are
+  only said. So are several processors or sets of packages, as in the tables. [What to do](../run-experiments.md#when-the-runs-come-from-different-versions).
 - **An experiment whose runs are not all here** is named as not checked, and the exit status is 5 when nothing worse was found.
   The others are checked, with its stored tau or choice.
 - **A small version** is checked with the same `--set` values as its runs. It can pass, as a small version only.
+  Files of full sets that are stored beside it are named as not looked at.
 - The log is in `results/logs/`, with every difference.
 
 ### What the log of a report says about significance
@@ -634,7 +637,7 @@ Everything that a table says about significance can be worked out again from the
 | `experiment_remade` | `results all`: what became of each experiment, how many runs are behind it, the files, and what it leaves open |
 | `results_compared`, `numbers_counted_again` | `results verify`: how many values of every file were compared with the runs, and how many numbers were worked out once more from the summaries |
 | `results_differ` | a warning for each file that does not say what the runs say, with every place |
-| `runs_origin_checked` | the commits of the runs, the frozen settings, every doubt and every remark |
+| `runs_origin_checked` | the commits with the runs of each experiment, the files that differ between them, the frozen settings, every doubt and every remark |
 | `results_verified` | the verdict, and which experiments could not be checked |
 | `figure_left_out` | a figure that these runs have nothing for, such as F-5 without S4 |
 
