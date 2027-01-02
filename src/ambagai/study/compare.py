@@ -14,7 +14,7 @@ from typing import Any
 from ambagai.study.file_values import UnreadableFileError, Values, is_same, read_values
 
 # The folders in which everything comes from a report. Beside them lie logs and trials.
-_ONLY_FROM_REPORTS = ("tables", "figures")
+ONLY_FROM_REPORTS = ("tables", "figures")
 # Longer values, such as a whole drawing, are no help in a message.
 _LONGEST_SHOWN = 60
 
@@ -106,7 +106,7 @@ def _check_file(file: str, stored: Path, made: Path) -> FileCheck:
 
 def _left_over(files: Sequence[str], stored: Path) -> list[FileCheck]:
     """Find tables and figures that the runs do not give, in the folders of those they give."""
-    folders = {Path(file).parent for file in files if Path(file).parent.name in _ONLY_FROM_REPORTS}
+    folders = {Path(file).parent for file in files if Path(file).parent.name in ONLY_FROM_REPORTS}
     there = [path for folder in sorted(folders) for path in sorted((stored / folder).glob("*"))]
     extra = [name for path in there if (name := path.relative_to(stored).as_posix()) not in files]
     return [
