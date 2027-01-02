@@ -55,6 +55,9 @@ def scenario_condition(label: str) -> Condition:
 class Experiment1(Experiment):
     """The baseline under all eight scenario conditions."""
 
+    hands_on = TAU_FILE
+    leaves_open = "RQ3, tau, and with it every time to tau in Experiment 3"
+
     def needed_measures(self, config: ResolvedConfig) -> tuple[str, ...]:
         """Name what the tables and figures read."""
         return REPORTED_MEASURES
