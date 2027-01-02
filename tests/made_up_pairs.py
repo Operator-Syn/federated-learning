@@ -44,14 +44,14 @@ def write_shared(folder: Path) -> None:
 
 
 def conditions_of(
-    setup: AdaptedSetup, scenarios: Sequence[str], *overrides: str
+    setup: AdaptedSetup, scenarios: Sequence[str], *overrides: str, experiment: str = "exp3"
 ) -> dict[str, ResolvedConfig]:
     """The complete config of both approaches in every scenario, by short name."""
     parts = {"mechanism": setup.mechanism, "K": setup.K, "rho": setup.rho}
     given = [f"exp3.adapted.{part}={value}" for part, value in parts.items()]
     return {
         one.label: load_config(
-            "exp3", overrides=[*given, *overrides, *as_overrides({**one.settings})]
+            experiment, overrides=[*given, *overrides, *as_overrides({**one.settings})]
         )
         for one in compared_conditions(scenarios, setup)
     }
@@ -102,6 +102,7 @@ def report_input(
     seeds: Sequence[int] = range(10),
     *overrides: str,
     fates: Mapping[str, Fate] | None = None,
+    experiment: str = "exp3",
 ) -> ReportInput:
     """What the report of Experiment 3 gets when every planned run is finished.
 
@@ -113,8 +114,9 @@ def report_input(
         *overrides: further ``--set`` values.
         fates: how the mechanism does in some scenarios. In the others it reaches more stations and
             is as accurate as the baseline, but for luck.
+        experiment: whose settings the runs have: Experiment 3, or a sensitivity variant.
     """
-    own = load_config("exp3")
+    own = load_config(experiment)
     names = list(scenarios or own.exp3.scenarios)
     parts = {"mechanism": setup.mechanism, "K": setup.K, "rho": setup.rho}
     given = [f"exp3.adapted.{part}={parts[part]}" for part in setup.by_hand]
@@ -122,8 +124,8 @@ def report_input(
         given.append(f"exp.seeds={list(seeds)}")
     if scenarios:
         given.append(f"exp3.scenarios={json.dumps(names)}")
-    config = load_config("exp3", overrides=[*given, *overrides])
-    conditions = conditions_of(setup, names, *given, *overrides)
+    config = load_config(experiment, overrides=[*given, *overrides])
+    conditions = conditions_of(setup, names, *given, *overrides, experiment=experiment)
     return ReportInput(
         own=own,
         config=config,
