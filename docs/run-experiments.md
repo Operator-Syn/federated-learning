@@ -728,7 +728,8 @@ leads back to its runs`.
 | `the archive from before stays` | The list has runs that are not here. Nothing was lost | As above, when the archive has to be made again |
 | `... outputs of the guide are not there` | A table or figure is missing. Beside it stands its command | Give that command |
 | `was changed after it was written` | A number or a picture in that file is not the one the command wrote | Make it again with its command, which `results/README.md` has. Don't correct a number by hand |
-| `has no hash of its files` | It was made before January 2, 2027 | Make it again with its command |
+| `... outputs are from before the files had hashes` | They were made before January 2, 2027. Nothing says that a number is wrong | Give the commands that the line names, such as `uv run ambagai results all` |
+| `... summaries are not the ones that were listed`, or `is not the archive that its list was made with` | Runs were made again after the archive | Give `uv run ambagai results archive` again |
 | `the trace check did NOT pass` | The lines above it name the file and the run | Send the log from `results/logs/` |
 
 The tuning and the pilot were run before the others. Their lists are in the repository already, so their runs need not be here.
