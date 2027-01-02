@@ -102,8 +102,14 @@ class TraceResult:
 
     @property
     def different_runs(self) -> list[Traced]:
-        """Every run behind the outputs, once."""
-        return list({one.run: one for of in self.outputs for one in of.runs}.values())
+        """Every run behind the outputs, once, also when only some of them give its model hash."""
+        every = {one.run: one for of in self.outputs for one in of.runs}
+        with_model = {(run.name, run.config_hash) for run in every if run.final_model_hash}
+        return [
+            one
+            for run, one in every.items()
+            if run.final_model_hash or (run.name, run.config_hash) not in with_model
+        ]
 
     @property
     def runs(self) -> Counter[Whereabouts]:
