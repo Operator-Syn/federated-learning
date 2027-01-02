@@ -690,7 +690,7 @@ where they come from.
 flowchart TB
     OUT(["Every table, figure and<br/>handed-on file in results/"])
     TEXT(["A text, such as the results<br/>chapter, with --chapter"])
-    META{"Is there a .meta.json<br/>that names its runs?<br/>trace/outputs.py"}
+    META{"Does a .meta.json name its runs,<br/>and are its files unchanged?<br/>trace/outputs.py"}
     GUIDE{"Does results/README.md<br/>say what it is for?<br/>trace/guide.py"}
     RUNS{"Is every run known, with the<br/>same settings and model?<br/>trace/run_index.py"}
     NUMBERS["Every number of the text that<br/>can be a result<br/>trace/quoted.py"]
@@ -722,10 +722,18 @@ Read it from the top. Yellow was not in the original plan: CP9 asks that every n
 
 - **A run is known** when its folder is here or a list of archived runs has it, with the same `config_hash` and `final_model_hash` as in the
   table. Another run under the same name does not count.
+- **A changed number is noticed in every table, figure and report**, because the `.meta.json` has the SHA-256 of each file as it was written. Line ends
+  of Windows don't count. That covers T-tune, T-pilot, the data tables and the four checks too, which `ambagai results verify` doesn't compare with
+  their runs. It is a guard against mistakes: somebody who changes the file and its hash together is not noticed.
+- **The summary of a run that is here** has to be the one that was listed. When the folder holds another run with the same name, and a list has the right
+  one, the run counts as listed and the folder is named.
 - **The data tables and checks 2 and 4** have no runs. Their `.meta.json` names the build of the data, or the seed and the settings of the draw.
 - **An archive that is here** has to be the one its list was made with.
 - **With `--chapter FILE`** every number of a plain text file is looked for in the tables and in `configs/base.yaml`. Google Docs saves one under File,
   Download, Plain text. The screen shows each number with the first two places that have it, and the log has all of them.
+- **With `--table T-exp3`** the text is held against that table only, and against the settings. Then far fewer numbers are found by chance: in a small version
+  about a fifth of the 1,000 below, and not nearly all. So save the text of one section and name the tables it is about. The option can be given
+  several times, and takes a place such as `sensitivity_surge13/tables/T-exp3` where a name stands for several files.
 - **How a number matches:** a table's value is rounded to as many decimals as the text has. The sign is left out, because a text says "0.014 lower"
   where a table has -0.014. A percentage is compared with its fraction.
 - **What is left out and counted:** years, dates, and the numbers of headings, tables, figures, equations and sections. A whole number that no result has is listed
