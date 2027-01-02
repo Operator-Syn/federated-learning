@@ -19,7 +19,7 @@ flowchart TB
     EXP2["Experiment 2, 390 runs, pilot first<br/>ambagai exp exp2"]
     BEST(["Best mechanism, K and floor<br/>results/exp2_choice.json"])
     EXP3["Experiment 3, adapted against<br/>baseline: ambagai exp exp3"]
-    SENS["Sensitivity runs"]
+    SENS["Sensitivity runs: Experiment 3<br/>again, in seven variants"]
 
     DATA --> TUNE
     TUNE --> BASE
@@ -35,14 +35,12 @@ flowchart TB
     EXP3 --> SENS
 
     classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
-    class EXP2,BEST later
-    classDef planned stroke-dasharray:5 4
-    class SENS planned
+    class EXP2,BEST,SENS later
 ```
 
-Read it from the top. A box uses the results of the boxes that point to it. The dashed box is not built yet (M8).
-The yellow boxes hold something newer than the original plan: Experiment 2 runs all three mechanisms and also chooses
-between them (Yash, Dec 29). Tuning, freezing and the
+Read it from the top. A box uses the results of the boxes that point to it. The yellow boxes hold something newer than the original plan: Experiment 2 runs all three mechanisms and also chooses
+between them (Yash, Dec 29), and two of the seven sensitivity variants have station speeds that change every round
+(Yash, Dec 26). Tuning, freezing and the
 median bandwidth are described in [08](08-models-and-training.md), "Tuning".
 
 ## Running an experiment
@@ -630,7 +628,63 @@ These runs check whether the answer to RQ5 holds. Repeat Experiment 3, changing 
 | `round_noise_high` | `timing.per_round_jitter = 0.5`, `timing.timeout_reachable = true` | as above |
 
 The two noise variants change two settings, because they stand for one thing: a deployment where speeds vary
-and the server does not wait. Report how often selected stations were late (`timeouts` in `rounds.parquet`).
+and the server does not wait. Report how often selected stations were late (`timeouts` in `rounds.parquet`): the table T-late.
+
+### How a variant is run
+
+Each variant is an experiment of its own, for example `ambagai exp sensitivity_surge13`, with its own folder in `runs/` and
+`results/`. The code is Experiment 3's. Only what the picture shows is different.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    SETUP["Mechanism, K and floor, as in<br/>Experiment 3<br/>experiments/adapted_setup.py"]
+    CHANGE["One thing changed<br/>sensitivity.variants"]
+    LABELS{"Are the labels others?<br/>surge13, surge20"}
+    MAIN(["Main build<br/>data/processed/"])
+    OTHER["Label the data again, beside it<br/>experiments/data_variants.py"]
+    PLAN["8 scenarios, 2 approaches, 10 seeds,<br/>all new: experiments/sensitivity.py"]
+    TAU(["Main tau<br/>results/tau.json"])
+    OWN["Own tau, from the baseline<br/>under S0 with K = 10"]
+    PAIRS["The comparison of Experiment 3<br/>reporting/exp3_compared.py"]
+    TABLES(["Its four tables<br/>reporting/sensitivity.py"])
+    LATE(["T-late, for the noise variants<br/>reporting/late_table.py"])
+    ALL["With the other results<br/>study/remake.py, study/verify.py"]
+
+    SETUP --> CHANGE
+    CHANGE --> LABELS
+    LABELS -->|"no"| MAIN
+    LABELS -->|"yes"| OTHER
+    MAIN --> PLAN
+    OTHER --> PLAN
+    PLAN --> PAIRS
+    TAU -->|"same labels"| PAIRS
+    PLAN -->|"other labels"| OWN
+    OWN --> PAIRS
+    PAIRS --> TABLES
+    PAIRS --> LATE
+    TABLES --> ALL
+
+    classDef later fill:#fff1c2,stroke:#9a6700,color:#24292f
+    class LATE later
+```
+
+Read it from the top. The yellow table came with the noise variants, which are not in the original plan.
+
+- **Seven variants, 1,120 runs.** No run of Experiment 1 or 3 counts again, because each has another setting. With
+  `K` other than 10 the two surge variants have 10 more each, 1,140 in all: their own tau needs the baseline under S0 with
+  K = 10, as the main tau does. Those runs are in no table.
+- **Both approaches still meet the same conditions** inside a variant: the same online rounds, tiers, speeds, slow rounds and
+  first model for every seed. The check of the pairs looks at each, the changing round times included.
+- **The labels** are made again in `data/variants/<hash>/` with new features and class weights. The main build, and every
+  name and result of Experiments 1 to 3, stay as they are (`tests/test_experiments_sensitivity.py`).
+- **The tiers** of `random_tiers` are drawn again for every seed, in the sizes 16, 15 and 16. So a station has no fixed tier there, and the
+  number of stations that lack a level is a mean over the seeds.
+- **No figures.** Ch3 3.5.5 asks whether the direction stays the same, and the tables answer that.
+- **T-late** says for both approaches and every scenario which share of the places went to a station that was too late, to one that was
+  offline, and to one whose update counted. Beside it stands how often all stations were late, selected or not.
+
+### When a finding holds
 
 A finding is robust when the sign of the adapted-minus-baseline difference matches the main run in every
 variant; also report whether the outperform verdict per scenario stays the same. Output one robustness table: rows = metric x scenario, columns = main and each variant, cells =
@@ -655,6 +709,7 @@ sign and significance.
 | T-exp3 | Per scenario and measure: both means, the difference with interval, Wilcoxon p, Holm corrected p, result and verdict |
 | T-exp3-measures | The columns of T-exp1 for both approaches, with the time to tau and what the floor did |
 | T-exp3-tiers | The columns of T-exp1-tiers for both approaches |
+| T-late | Noise variants only: how often a selected station was late, offline or in time, per scenario and approach |
 | T-sens | Robustness table |
 | F-1 | Validation BA curves per round, both approaches, per scenario (mean with CI band) |
 | F-2 | Participation per station (sorted bars, coloured by tier), both approaches |
