@@ -8,6 +8,7 @@ from pathlib import Path
 from ambagai.experiments.completeness_text import next_steps
 from ambagai.study.extent import covered, not_started
 from ambagai.study.remake import Remade, State
+from ambagai.study.robustness import RobustnessMade
 
 _HEADLINES = {
     State.complete: "made again from all {runs} runs",
@@ -63,18 +64,35 @@ def _verdict(remade: Sequence[Remade]) -> str:
     return f"every table and figure of {names} was made again from the full sets"
 
 
-def describe_remade(remade: Sequence[Remade], root: Path) -> list[str]:
-    """Say what became of every experiment.
+def _describe_robustness(made: RobustnessMade | None, root: Path) -> list[str]:
+    """Say what became of the robustness tables; nothing while no sensitivity run is there."""
+    if made is None:
+        return []
+    done = len(made.sets) - len(made.open)
+    return [
+        f"robustness: {done} of {len(made.sets)} sets of runs have numbers"
+        + ("" if made.is_whole else ", so the tables are NOT complete"),
+        *(f"  {one.name}, {one.progress.value}: {one.why_open}" for one in made.open),
+        *(f"  wrote {_place(path, root)}" for path in made.files),
+    ]
+
+
+def describe_remade(
+    remade: Sequence[Remade], root: Path, robustness: RobustnessMade | None = None
+) -> list[str]:
+    """Say what became of every experiment and of the robustness tables.
 
     Args:
         remade: the experiments, in the order of the study.
         root: the repository root.
+        robustness: what became of the robustness tables; None while no sensitivity run is there.
 
     Returns:
         The lines for the screen.
     """
     return [
         *(line for one in remade for line in _describe_one(one, root)),
+        *_describe_robustness(robustness, root),
         *not_started([one.name for one in remade]),
         _verdict(remade),
     ]
