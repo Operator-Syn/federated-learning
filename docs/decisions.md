@@ -1006,3 +1006,13 @@ Entries for later milestones are added in the same format when decisions are mad
 - **Assumed:** the entries of 2027-01-02 on the archive and the trace in `docs/plan/15-assumptions-and-open-questions.md`.
 - **Decided by:** recorded for Yash, who asked to go on with M9 within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_trace_archive.py`, `tests/test_trace_check.py`, `tests/test_trace_guide.py`, `tests/test_trace_chapter.py`
+
+## 2027-01-02: Tables in the look of the thesis, on one page (M9, issue #120)
+
+- **Decision:** `ambagai results export` writes one HTML page with every table and figure, in the order of the research questions and in the look of the thesis document. Tables are copied from there by hand, and figures come from their PDF or PNG, which have had their style since M4.
+- **Why a page:** the thesis is a Google Doc. A table copied from a browser keeps its lines and its font there, and in Word. It needs no new package.
+- **What it leaves alone:** the numbers, their rounding and the thesis document itself.
+- **The last steps of the plan** are in `docs/run-experiments.md`, "The last step: freeze the results". They wait for the full runs, and so does the tag `v1.0-results`.
+- **Assumed:** the entry of 2027-01-02 on the export in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash, who asked to go on with M9 within the implementation plan (Jan 2)
+- **Supporting runs:** `tests/test_export_page.py`
