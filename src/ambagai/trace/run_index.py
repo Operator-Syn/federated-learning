@@ -35,7 +35,8 @@ class Traced:
         where: where it was found.
         folders: its folders, when it is here. Two experiments can have the same run, and then each
             has a folder of its own.
-        differs: what is not the same when another run has its name.
+        differs: what is not the same in another run that has its name. Such a run can be here while
+            a list has the right one.
     """
 
     run: NamedRun
@@ -86,7 +87,7 @@ class RunIndex:
     def _find(self, run: NamedRun) -> Traced:
         """Look in the run folders first, because they have everything about the run."""
         looked_at = {
-            folder: _hash_differences(run, _summary_of(folder))
+            folder: _hash_differences(run, summary_of(folder))
             for folder in self._folders.get(run.name, [])
         }
         if same := [folder for folder, differs in looked_at.items() if not differs]:
@@ -99,7 +100,7 @@ class RunIndex:
         if listed is not None:
             differs = _hash_differences(run, _hashes_of(listed))
             if not differs:
-                return Traced(run, Whereabouts.listed)
+                return Traced(run, Whereabouts.listed, differs=", ".join(differences))
             differences.append(f"{differs} in the list of archived runs")
         if differences:
             return Traced(run, Whereabouts.another, differs=", ".join(differences))
@@ -111,8 +112,15 @@ def _hashes_of(listed: ListedRun) -> dict[str, str]:
     return {"config_hash": listed.config_hash, "final_model_hash": listed.final_model_hash}
 
 
-def _summary_of(folder: Path) -> Mapping[str, Any]:
-    """Read a run's summary; a damaged one has no hash that fits."""
+def summary_of(folder: Path) -> Mapping[str, Any]:
+    """Read a run's summary.
+
+    Args:
+        folder: the run folder.
+
+    Returns:
+        Its fields. A damaged one has none, so no hash fits it.
+    """
     try:
         summary = json.loads((folder / SUMMARY_FILE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
