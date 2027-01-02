@@ -619,6 +619,8 @@ How to read a cell of `T-sens`, for example `+0.050 ± 0.010, significant`:
 - **`significant`, `no significant difference` or `cannot decide`** stands only in the rows of the lowest participation rate and the test balanced accuracy. The
   other measures are not tested, so call none of their differences significant.
 - **`Robust`: `yes`** means the same sign in all eight, and nothing more. It does not say that a difference is large or real.
+- **`Same numbers in`** names the variants that could not disagree, because their change does not reach this measure. The deadline, for example, changes
+  no model. Their agreement says nothing, so a finding holds only as far as the others agree.
 - **`not finished` or `cannot be used`** in a column means that there are no numbers yet. The title then says `NOT COMPLETE`, and nothing is
   called robust before every column is filled.
 
