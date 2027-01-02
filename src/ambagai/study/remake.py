@@ -1,4 +1,4 @@
-"""Make every result of Experiments 1 to 3 again from the finished runs (M7, T-M7-01).
+"""Make every result of the study again from the finished runs (M7, T-M7-01).
 
 ``ambagai results all`` is this module. It trains nothing. The experiments come in the order of the
 study, because each one leaves something for the next::
@@ -9,6 +9,10 @@ study, because each one leaves something for the next::
 What an experiment hands on is written by its own ``conclude``, the same code that ``ambagai exp``
 ends with, and its tables and figures by its report. So there is one way to a number, whichever
 command asked for it.
+
+The sensitivity runs (M8) come after them, because they repeat Experiment 3 with the same choice and
+most of them with the same tau. They take longer than the three together, so Experiments 1 to 3 can
+be finished and checked before any of them exists. Once one variant has a run, all are asked for.
 
 An experiment whose runs are missing or unusable never stops the others. It is named, with what
 that leaves open.
@@ -21,12 +25,14 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 
+from ambagai.config.loader import load_config
 from ambagai.experiments.catalog import Results, find_experiment
 from ambagai.experiments.completeness import Completeness, check_completeness
 from ambagai.experiments.completeness_events import log_completeness
 from ambagai.experiments.completeness_text import summary_line
-from ambagai.experiments.planner import PlanError
-from ambagai.logging.finished_run import FinishedRunError
+from ambagai.experiments.planner import PlanError, experiment_folder
+from ambagai.experiments.sensitivity import sensitivity_experiments
+from ambagai.logging.finished_run import FinishedRunError, run_folders, unfinished_runs
 from ambagai.reporting.catalog import write_report
 from ambagai.reporting.checked import UncheckedRunsError, input_of, require_sound
 from ambagai.reporting.run_groups import GroupError
@@ -160,25 +166,59 @@ def _remake(
     return Remade(name, state, [*handed, *written], why, result)
 
 
+def is_started(experiment: str, runs_root: Path) -> bool:
+    """Say whether an experiment has a run, finished or not.
+
+    Args:
+        experiment: its name.
+        runs_root: the folder of all experiments' runs.
+
+    Returns:
+        False for a folder that holds only logs, such as after a look at the plan.
+    """
+    folder = runs_root / experiment
+    return bool(run_folders(folder) or unfinished_runs(folder))
+
+
+def study_experiments(
+    root: Path, overrides: Sequence[str] = (), config: Path | None = None
+) -> list[str]:
+    """List the experiments whose results belong to the study as far as it is.
+
+    Args:
+        root: the repository root, where the runs are.
+        overrides: the ``--set`` values that were used for the runs.
+        config: an extra YAML file that was used for them.
+
+    Returns:
+        Experiments 1 to 3, and every sensitivity variant as soon as one of them has a run.
+    """
+    runs_root = experiment_folder(load_config(None, config, overrides), "", root)
+    variants = sensitivity_experiments()
+    started = any(is_started(name, runs_root) for name in variants)
+    return [*STUDY, *(variants if started else [])]
+
+
 def remake_study(
     root: Path, results: Path, overrides: Sequence[str] = (), config: Path | None = None
 ) -> list[Remade]:
-    """Make the results of Experiments 1 to 3 again, one after the other.
+    """Make the results of the study again, one experiment after the other.
 
     Args:
         root: the repository root, where the runs are.
         results: the folder for all results, ``results/`` or another one to compare with it.
-        overrides: the ``--set`` values that were used for the runs of all three.
+        overrides: the ``--set`` values that were used for the runs of all of them.
         config: an extra YAML file that was used for them.
 
     Returns:
-        What became of each, in the order of the study.
+        What became of each, in the order of the study: Experiments 1 to 3, and the sensitivity
+        variants once one of them has a run.
 
     Raises:
         ConfigError: when a setting is not valid.
     """
     remade = []
-    for name in STUDY:
+    for name in study_experiments(root, overrides, config):
         try:
             one = _remake(name, root, results, overrides, config)
         except PlanError as error:
