@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from ambagai.reporting.exp3_compared import Compared
-from ambagai.reporting.exp3_tables import verdict_word
+from ambagai.reporting.exp3_tables import EXPERIMENT, verdict_word
 from ambagai.reporting.interval_cells import Row, cell_text
 from ambagai.stats.ci import MeanInterval
 from ambagai.stats.compare import CANNOT_DECIDE, HIGHER, LOWER, NO_DIFFERENCE, PairedResult
@@ -57,12 +57,15 @@ class RunSet:
         progress: whether it has numbers.
         compared: both approaches in every scenario; None when nothing could be read.
         why_open: why it has no numbers; empty when it has.
+        same_as_main: the scenario and measure of every finding in which a variant has the values of
+            the main run in every seed, so that it cannot disagree.
     """
 
     name: str
     progress: Progress
     compared: Compared | None = None
     why_open: str = ""
+    same_as_main: frozenset[tuple[str, str]] = frozenset()
 
     @property
     def results(self) -> SetOfResults:
@@ -159,6 +162,12 @@ def _names(finding: Finding) -> Row:
     return {"Scenario": finding.scenario, "Measure": MEASURES[finding.metric].label}
 
 
+def _same_numbers_in(finding: Finding, sets: Sequence[RunSet]) -> str:
+    """Name the variants that agree by themselves, because they have the main run's numbers."""
+    key = (finding.scenario, finding.metric)
+    return _listed([one.name for one in sets if key in one.same_as_main])
+
+
 def finding_rows_to_read(found: Robustness, sets: Sequence[RunSet]) -> list[Row]:
     """Build T-sens for a reader, one cell for each set of runs.
 
@@ -176,6 +185,7 @@ def finding_rows_to_read(found: Robustness, sets: Sequence[RunSet]) -> list[Row]
             "Because": _reason(
                 [("flips in", one.flips), ("zero in", one.lost), ("no number in", one.open)]
             ),
+            "Same numbers in": _same_numbers_in(one, sets),
             **{column.name: _text_of(column, result) for column, result in _in_each_set(one, sets)},
             "Same verdict here": found.verdict_of(one.scenario).same.value,
         }
@@ -201,6 +211,7 @@ def finding_rows_to_use(found: Robustness, sets: Sequence[RunSet]) -> list[Row]:
             "Flips in": _listed(one.flips),
             "Zero in": _listed(one.lost),
             "No number in": _listed(one.open),
+            "Same numbers in": _same_numbers_in(one, sets),
             "Same verdict here": found.verdict_of(one.scenario).same.value,
         }
         for column, result in _in_each_set(one, sets):
@@ -215,6 +226,29 @@ def _verdict_text(one: RunSet, verdict: Verdict | None) -> str:
     return verdict_word(verdict) if one.progress is Progress.compared else one.progress.value
 
 
+def same_tests_in(sets: Sequence[RunSet], scenarios: Sequence[str]) -> list[str]:
+    """Name the variants in which every tested value is that of the main run.
+
+    Their verdicts are then the same by themselves. All scenarios count, because the tests of a set
+    of runs are corrected together.
+
+    Args:
+        sets: the main run and then the variants.
+        scenarios: the scenarios that are judged.
+
+    Returns:
+        The names of the variants.
+    """
+    tested = {
+        (scenario, metric)
+        for one in sets[:1]
+        if one.compared
+        for metric in one.compared.config.stats.tested.get(EXPERIMENT, [])
+        for scenario in scenarios
+    }
+    return [one.name for one in sets[1:] if tested and tested <= one.same_as_main]
+
+
 def verdict_rows(found: Robustness, sets: Sequence[RunSet]) -> list[Row]:
     """Build T-sens-verdict.
 
@@ -225,6 +259,7 @@ def verdict_rows(found: Robustness, sets: Sequence[RunSet]) -> list[Row]:
     Returns:
         One row per scenario: does the mechanism outperform the baseline in each set of runs.
     """
+    same_in = same_tests_in(sets, [one.scenario for one in found.verdicts])
 
     def row(one: SameVerdict) -> Row:
         """Build the row of one scenario."""
@@ -233,6 +268,7 @@ def verdict_rows(found: Robustness, sets: Sequence[RunSet]) -> list[Row]:
             "Scenario": one.scenario,
             "Same verdict": one.same.value,
             "Because": _reason([("changes in", one.changes), ("open in", one.open)]),
+            "Same numbers in": _listed(same_in),
             **{column.name: _verdict_text(column, verdict) for column, verdict in verdicts},
         }
 
