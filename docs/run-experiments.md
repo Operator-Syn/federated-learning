@@ -467,8 +467,8 @@ uv run ambagai results all
 uv run ambagai results verify
 ```
 
-The first line ends with `every table and figure of Experiments 1 to 3 was made again from the full sets`, then a line that the
-sensitivity runs are not started, which is right at this point. The second ends with `passed: the results of Experiments 1 to 3
+The first line ends with a line that the sensitivity runs are not started, which is right at this point, and then with
+`every table and figure of Experiments 1 to 3 was made again from the full sets`. Only the place of its log comes after that. The second ends with `passed: the results of Experiments 1 to 3
 match their runs`. Each takes a few minutes and trains nothing, so you can give them as often as you like.
 
 | It says | Meaning | What to do |
@@ -530,6 +530,11 @@ uv run ambagai results verify --set "exp.seeds=[0,1]" --set exp3.adapted.mechani
 ```
 
 These are about 120 runs, 40 minutes or so on the cloud computer. The full set does not do them again later.
+
+Two things stay open in a small version, and both are as they should be:
+
+- **The time to tau.** A trial writes no `results/tau.json`, because tau needs all ten seeds. The command says `the time to tau stays open`.
+- **The verdicts.** With two seeds no test can be significant, so each of them says `cannot decide`.
 
 ## The sensitivity runs
 
@@ -655,14 +660,37 @@ All other messages are those of [step 5](#5-what-the-messages-mean).
 git switch -c sensitivity-results
 git ls-files --others --modified --exclude-standard results | grep '^results/sensitivity' | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of a sensitivity run" -- "$0"' FILE
 git push -u origin sensitivity-results
+git restore results/exp1 results/exp2 results/exp3
 sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run python -m zipfile -c ~/sensitivity_$v-runs.zip runs/sensitivity_$v; done'
 ```
 
-To try one in small first, with two seeds and values given by hand, which makes a trial and no result:
+The `git restore` line is there because `ambagai results all` made the files of Experiments 1 to 3 again too. `git status` then shows their
+`.meta.json` files as changed. Only what they say about the commit is different, the numbers are the same, and the line puts them back.
+
+**To try them in small first**, with two seeds and values given by hand, which makes a trial and no result. One of them:
 
 ```bash
 uv run ambagai exp sensitivity_surge13 --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
 ```
+
+Or all seven, about 9 minutes for each on the cloud computer:
+
+```bash
+sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run ambagai exp sensitivity_$v --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10 || exit 1; done'
+```
+
+**Every command after that needs the same four `--set` values**, for all seven: `results check`, `results collect`, `results report`, `results all` and
+`results verify`. Without them a command looks for the full set, and says that runs or the choice of Experiment 2 are missing. For T-sens the small versions of Experiments 1 and 3 have to be
+there as well, with the same values ([their lines](#all-three-experiments-one-after-the-other)):
+
+```bash
+sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run ambagai results check sensitivity_$v --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10 || exit 1; done'
+uv run ambagai results all --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+uv run ambagai results verify --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+```
+
+In such a small version the time to tau has numbers only in `surge13` and `surge20`, which make a tau of their own. Its rows in T-sens then say
+`no tau` in the other columns and `cannot tell` under `Robust`. All verdicts say `cannot decide`. Both change with the full sets only.
 
 The full set does not do those runs again later, if the choice turns out the same. But they count as the first run of a
 variant, so `results all` then asks for all seven.
