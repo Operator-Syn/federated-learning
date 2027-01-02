@@ -1,7 +1,8 @@
 # Running an experiment on your own computer
 
 From `git pull` to the finished tables, with Experiment 1 as the example and [Experiment 2](#experiment-2) after it. To do all three
-in one go, read steps 1 to 7 once and then follow [All three experiments](#all-three-experiments-one-after-the-other). Written for Linux; the package line in step 1
+in one go, read steps 1 to 7 once and then follow [All three experiments](#all-three-experiments-one-after-the-other). [The
+sensitivity runs](#the-sensitivity-runs) come after them, with the same code. Written for Linux; the package line in step 1
 is for Garuda and other Arch systems. The experiments use the Flower engine, which has no Windows version for
 Python 3.13, so on Windows run them inside WSL.
 
@@ -55,11 +56,11 @@ It ends with `8 conditions, 80 runs, 0 of them done`.
 
 ### Pull only before the first experiment
 
-Experiments 1, 2 and 3 are compared with each other, so all their runs have to come from one version of the code. `ambagai results verify`
+Experiments 1, 2 and 3 and the sensitivity runs are compared with each other, so all their runs have to come from one version of the code. `ambagai results verify`
 looks at that at the end and doesn't pass otherwise. So, whichever experiment you begin with:
 
 - **Before the first one,** pull as above. Runs from earlier tries don't count as begun.
-- **From then on, don't pull** and don't switch to `main` until all three are done and checked, also when that is days later.
+- **From then on, don't pull** and don't switch to `main` until all three and the sensitivity runs are done and checked, also when that is days later.
 - **Sending results in between is fine.** Step 7 puts them on a branch. Stay on that branch for the next experiment: on
   `main` the files it reads, `results/tau.json` and `results/exp2_choice.json`, would be gone again.
 
@@ -83,7 +84,7 @@ yourself, add `--workers 3`. It changes the time and no result.
 together. All 80 are then about 20 to 25 minutes. Your laptop can be faster or slower.
 
 **Leave the code alone meanwhile.** Don't pull and don't edit files under `src/` or `configs/` before the runs of all three
-experiments are done. They would come from different versions of the code, and the command warns about that at the end.
+experiments and the sensitivity runs are done. They would come from different versions of the code, and the command warns about that at the end.
 
 ## 3. See how far it is
 
@@ -405,6 +406,7 @@ flowchart TB
     ALL["All tables and figures<br/>ambagai results all"]
     VERIFY{"Do they match the runs?<br/>ambagai results verify"}
     SEND(["Commit the results,<br/>send the runs"])
+    SENS["Sensitivity runs,<br/>with the same code"]
     LOG(["Send the log"])
 
     READY --> ONE
@@ -418,9 +420,10 @@ flowchart TB
     ALL --> VERIFY
     VERIFY -->|"yes"| SEND
     VERIFY -->|"no"| LOG
+    SEND --> SENS
 ```
 
-**1. Get ready.** Pull once, before Experiment 1, and **not again until step 3 has passed**, also when that is days later. Don't
+**1. Get ready.** Pull once, before Experiment 1, and **not again until step 3 has passed and [the sensitivity runs](#the-sensitivity-runs) are done too**, also when that is days later. Don't
 switch to another branch in between either. Then all runs come from the same code, which the check in step 3 looks at:
 
 ```bash
@@ -450,7 +453,8 @@ uv run ambagai results all
 uv run ambagai results verify
 ```
 
-The first line ends with `every table and figure of Experiments 1 to 3 was made again from the full sets`, the second with `passed: the results of Experiments 1 to 3
+The first line ends with `every table and figure of Experiments 1 to 3 was made again from the full sets`, then a line that the
+sensitivity runs are not started, which is right at this point. The second ends with `passed: the results of Experiments 1 to 3
 match their runs`. Each takes a few minutes and trains nothing, so you can give them as often as you like.
 
 | It says | Meaning | What to do |
@@ -513,6 +517,120 @@ uv run ambagai results verify --set "exp.seeds=[0,1]" --set exp3.adapted.mechani
 
 These are about 120 runs, 40 minutes or so on the cloud computer. The full set does not do them again later.
 
+## The sensitivity runs
+
+Does the answer of Experiment 3 hold when one thing is different? These runs repeat it seven times, each time with one change
+(milestone M8). They are 1,120 runs, or 1,140 when Experiment 2 did not choose K = 10.
+
+| Command | What is different from Experiment 3 |
+|---|---|
+| `ambagai exp sensitivity_surge13` | a month counts as a surge from 1.3 times the usual, not 1.5 |
+| `ambagai exp sensitivity_surge20` | a month counts as a surge from 2 times the usual |
+| `ambagai exp sensitivity_random_tiers` | the stations are put into the high, medium and low tier by lot, again for every seed |
+| `ambagai exp sensitivity_deadline_short` | the deadline of a round is half as long |
+| `ambagai exp sensitivity_deadline_long` | the deadline is one and a half times as long |
+| `ambagai exp sensitivity_round_noise_low` | every station is a little faster or slower in every round, and updates that come too late are left out |
+| `ambagai exp sensitivity_round_noise_high` | the same with larger changes |
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    PULL["Pull once, build the data"]
+    THREE["Experiments 1, 2 and 3<br/>give tau and the best K and floor"]
+    FIRST["ambagai results all<br/>ambagai results verify"]
+    SEVEN["The seven sensitivity runs,<br/>in any order"]
+    STOPPED(["Stopped? Give the same<br/>line again"])
+    LAST["ambagai results all<br/>ambagai results verify<br/>now with all ten"]
+    SEND(["Commit the results,<br/>send the runs"])
+    AGAIN["Only now pull again"]
+
+    PULL --> THREE
+    THREE --> FIRST
+    FIRST --> SEVEN
+    SEVEN -.-> STOPPED
+    STOPPED -.-> SEVEN
+    SEVEN --> LAST
+    LAST --> SEND
+    SEND --> AGAIN
+```
+
+**1. First finish Experiments 1 to 3.** These runs take the mechanism, K and floor from `results/exp2_choice.json` and the
+threshold tau from `results/tau.json`. **Don't pull in between, and stay on the branch** that you made for the results
+([why](#pull-only-before-the-first-experiment)). A look at the plan, which runs nothing:
+
+```bash
+uv run ambagai exp sensitivity_surge13 --dry-run
+```
+
+It ends with `16 conditions, 160 runs, 0 of them done`, or with 17 and 170 when K is not 10. No run of Experiment 1 or 3 counts here,
+because each of these has another setting.
+
+**2. Do the runs.** One line for all seven:
+
+```bash
+systemd-inhibit --what=sleep:handle-lid-switch sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run ambagai exp sensitivity_$v || exit 1; done'
+```
+
+It can be stopped with Ctrl+C and goes on with the same line, as in [step 4](#4-stop-it-and-go-on). You can also give the seven
+commands of the table one by one, on different days. The first two label the data again before they start, which takes
+about a minute, in a folder of their own in `data/variants/`. The data of the other experiments is not touched.
+
+**How long.** On the cloud computer with 4 cores, 32 runs took 8 to 12 minutes, three at a time and partly with other work beside them, which is 16 to 21
+seconds for each. All 1,120 are then about five to seven hours there, so 45 minutes to an hour for one variant. Your laptop can be
+faster or slower. The runs take about 750 MB on the disk.
+
+**3. Check them and make the tables.** Each variant writes its tables when it ends. For one of them by itself:
+
+```bash
+uv run ambagai results check sensitivity_surge13
+uv run ambagai results report --experiment sensitivity_surge13
+```
+
+And everything together, with Experiments 1 to 3:
+
+```bash
+uv run ambagai results all
+uv run ambagai results verify
+```
+
+Once one variant is begun, these two ask for all seven. Until all are done, the first ends with `not everything was made again`, and both
+name what is missing and the command that goes on. That is no error.
+
+| File in `results/sensitivity_<name>/tables/` | Answers |
+|---|---|
+| `T-exp3-verdict` | Does the mechanism outperform the baseline in each scenario, under this change? |
+| `T-exp3`, `T-exp3-measures`, `T-exp3-tiers` | The same numbers as in [Experiment 3](#reading-the-tables), under this change |
+| `T-late`, only for the two `round_noise` runs | How often a selected station was too late, and how often it was offline |
+
+There are no figures. What decides is whether each difference points the same way as in Experiment 3.
+
+| Message | Meaning | What to do |
+|---|---|---|
+| `results/exp2_choice.json does not exist yet`, or `is only a trial` | Nothing says yet what to compare | Finish Experiment 2, or go back to the branch with its results |
+| `the time to tau stays open` | `results/tau.json` is missing or from a trial. The two surge runs make their own, so there it means that their baseline runs under S0 are not complete | Finish Experiment 1, or the variant, then make the report again |
+| `the sensitivity runs (M8) are not started` | No variant has a run yet | Nothing, if you are still at Experiments 1 to 3 |
+| `the runs come from 2 versions of the code` | The code changed between the experiments | [When the runs come from different versions](#when-the-runs-come-from-different-versions) |
+
+All other messages are those of [step 5](#5-what-the-messages-mean).
+
+**4. Send it back.** As before: the results on a branch, one file per commit, and the runs in packed files for the Drive folder.
+
+```bash
+git switch -c sensitivity-results
+git ls-files --others --modified --exclude-standard results | grep '^results/sensitivity_' | xargs -I FILE sh -c 'git add "$0" && git commit -q -m "$0: result of a sensitivity run" -- "$0"' FILE
+git push -u origin sensitivity-results
+sh -c 'for v in surge13 surge20 random_tiers deadline_short deadline_long round_noise_low round_noise_high; do uv run python -m zipfile -c ~/sensitivity_$v-runs.zip runs/sensitivity_$v; done'
+```
+
+To try one in small first, with two seeds and values given by hand, which makes a trial and no result:
+
+```bash
+uv run ambagai exp sensitivity_surge13 --set "exp.seeds=[0,1]" --set exp3.adapted.mechanism=rbcs_f --set exp3.adapted.K=10 --set exp3.adapted.rho=0.10
+```
+
+The full set does not do those runs again later, if the choice turns out the same. But they count as the first run of a
+variant, so `results all` then asks for all seven.
+
 ## What each experiment gives for the report
 
 Every experiment ends with its tables and figures, made by one command from its finished runs:
@@ -524,8 +642,8 @@ Every experiment ends with its tables and figures, made by one command from its 
 | [Experiment 1](#7-the-check-the-tables-and-what-to-send-back) | T-exp1, T-exp1-tiers, T-exp1-paired, F-1, F-2, F-3 | RQ3 | ready to run in full |
 | [Experiment 2](#experiment-2) | T-exp2, T-exp2-best, F-4 | RQ4 | ready to run in full |
 | [Experiment 3](#experiment-3) | T-exp3-verdict, T-exp3, T-exp3-measures, T-exp3-tiers, F-1, F-2, F-3, F-5, F-6 | RQ5 | ready, after the two before it |
-| Sensitivity runs | T-sens | RQ5: does the answer hold? | planned (M8) |
+| [Sensitivity runs](#the-sensitivity-runs), seven of them | the four tables of Experiment 3 for each, and T-late for two | RQ5: does the answer hold? | ready, after Experiment 3 |
+| All sensitivity runs together | T-sens | RQ5: which findings are robust | planned (M8) |
 
-Tuning and pilot write their table by themselves when they end. The sensitivity runs will use the same commands with their
-own names. Every table and figure is explained in
+Tuning and pilot write their table by themselves when they end. Every table and figure is explained in
 [`plan/11-experiments.md`](plan/11-experiments.md#result-tables-and-figures-ch3-355-comparative-tables-participation-plots-station-level-ba-distributions-validation-ba-curves).
