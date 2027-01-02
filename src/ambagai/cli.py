@@ -4,7 +4,8 @@
 ``run`` (M3), ``exp`` for tuning, pilot and exp1, ``validate check1``, ``validate check2`` and
 ``results report`` for exp1 (M4), ``validate check3`` and ``validate check4`` (M5), and ``exp`` and
 ``results report`` for exp2 and exp3, ``results check`` and ``results collect`` (M6), and
-``results all`` and ``results verify`` (M7) do real work.
+``results all`` and ``results verify`` (M7), and ``results archive`` and ``results trace`` (M9) do
+real work.
 Every other command exists so that the interface is fixed and discoverable: it validates its config
 options (when it takes any), then exits with status 1 and a message naming the milestone that
 implements it. A stub never exits 0.
@@ -12,9 +13,10 @@ implements it. A stub never exits 0.
 Exit statuses: 0 success, 1 command not implemented yet, 2 usage or configuration error,
 3 data error (raw workbooks missing or unreadable, a data check failed, or prepared data or runs
 that cannot be used), 4 a check that ran to its end and did not pass (``validate``,
-``results check`` and ``results verify``), 5 an experiment that is not finished (the same command
-goes on where it stopped), 6 results that do not say what their runs say (``results verify``),
-130 stopped with Ctrl+C, 143 stopped by the computer (:mod:`ambagai.stop_signal`).
+``results check``, ``results verify`` and ``results trace``), 5 an experiment that is not finished
+(the same command goes on where it stopped) or results that are not all there, 6 results that do not
+say what their runs say (``results verify``), 130 stopped with Ctrl+C, 143 stopped by the computer
+(:mod:`ambagai.stop_signal`).
 
 Config options shared by the commands that take them:
 
@@ -936,6 +938,102 @@ def results_verify(
     if not found.origin.is_clean:
         raise typer.Exit(EXIT_CHECK_FAILED)
     if found.not_checked or found.robustness_open:
+        raise typer.Exit(EXIT_UNFINISHED)
+
+
+TrialOption = Annotated[
+    bool, typer.Option("--trial", help="For a small version: look at the trials too.")
+]
+
+
+@results_app.command(
+    "archive", help="Keep the summaries of every run that the results name, and list them (M9)."
+)
+def results_archive(
+    trial: TrialOption = False,
+    verbose: VerboseOption = False,
+) -> None:
+    """Keep the summaries of every run that the results name, and list them (M9).
+
+    Writes one archive and one list for each experiment into ``results/run-summaries/``. The list
+    is for the repository and the archive is not. An archive from before stays when some of its runs
+    are not on this computer.
+
+    Args:
+        trial: archive the runs of the trials instead, into a folder ``trial`` (``--trial``).
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_DATA`` when a list from before is damaged, or ``EXIT_UNFINISHED``
+            when there are no results yet, or runs that they name are not to be found.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.trace.archive import archive_runs
+    from ambagai.trace.check_text import describe_archive
+    from ambagai.trace.run_lists import RunListError
+
+    resolved, root = _resolve(None, None, None), Path.cwd()
+    results = root / "results"
+    with _logged(results, "results-archive", resolved, {"trial": trial}, (RunListError,), verbose):
+        result = archive_runs(root, results, trial)
+        for line in describe_archive(result, root):
+            typer.echo(line)
+    if result.lost or not result.outputs:
+        raise typer.Exit(EXIT_UNFINISHED)
+
+
+@results_app.command(
+    "trace", help="Check that every table, figure and quoted number leads back to its runs (M9)."
+)
+def results_trace(
+    chapter: Annotated[
+        Path | None,
+        typer.Option(help="A text file, such as the results chapter: look for its numbers too."),
+    ] = None,
+    trial: TrialOption = False,
+    verbose: VerboseOption = False,
+) -> None:
+    """Check that every table, figure and quoted number leads back to its runs (M9).
+
+    Changes nothing. Every output in ``results/`` needs a row in ``results/README.md`` and a
+    ``.meta.json`` whose runs are known, from their folders or from the lists of archived runs. With
+    a text, each of its numbers is looked for in the tables.
+
+    Args:
+        chapter: a plain text file whose numbers are looked for (``--chapter``).
+        trial: look at the trials as well (``--trial``).
+        verbose: also show the log on the screen (``--verbose``).
+
+    Raises:
+        typer.Exit: with ``EXIT_DATA`` when the guide, a list, a result file or the text cannot be
+            read, ``EXIT_CHECK_FAILED`` when something does not lead back to its runs, or
+            ``EXIT_UNFINISHED`` when something that the guide names is missing.
+    """
+    # Imported here for the same start-up reason as in ``data_build``.
+    from ambagai.study.file_values import UnreadableFileError
+    from ambagai.trace import events
+    from ambagai.trace.chapter import ChapterError, trace_chapter
+    from ambagai.trace.check import trace_results
+    from ambagai.trace.check_text import describe_chapter, describe_trace
+    from ambagai.trace.guide import GuideError
+    from ambagai.trace.run_lists import RunListError
+
+    resolved, root = _resolve(None, None, None), Path.cwd()
+    results = root / "results"
+    options = {"chapter": chapter.name if chapter else None, "trial": trial}
+    errors = (GuideError, RunListError, UnreadableFileError, ChapterError)
+    with _logged(results, "results-trace", resolved, options, errors, verbose):
+        found = trace_results(root, results, trial)
+        events.log_traced(found)
+        text = None
+        if chapter:
+            text = trace_chapter(chapter, results, [one.output for one in found.outputs])
+            events.log_chapter(text)
+        for line in [*(describe_chapter(text) if text else []), *describe_trace(found)]:
+            typer.echo(line)
+    if not found.is_sound or (text and text.not_found):
+        raise typer.Exit(EXIT_CHECK_FAILED)
+    if found.waiting:
         raise typer.Exit(EXIT_UNFINISHED)
 
 
