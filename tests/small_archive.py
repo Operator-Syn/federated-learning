@@ -115,6 +115,18 @@ def keep_hashes(table: Path) -> None:
     meta.write_text(json.dumps(record), encoding="utf-8")
 
 
+def forget_hashes(table: Path) -> None:
+    """Make a table one from before the hashes, by taking them out of its record.
+
+    Args:
+        table: its CSV.
+    """
+    meta = table.with_suffix(META_SUFFIX)
+    record = json.loads(meta.read_text(encoding="utf-8"))
+    del record["files"]
+    meta.write_text(json.dumps(record), encoding="utf-8")
+
+
 def small_project(root: Path) -> Path:
     """Build a project with one run, one table that names it, and the guide.
 
