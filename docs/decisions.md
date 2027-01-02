@@ -921,3 +921,17 @@ Entries for later milestones are added in the same format when decisions are mad
 - **One way to a number:** the main run and the variants go through the same comparison (`reporting/exp3_compared.py`), which was inside Experiment 3's report before. The tables of Experiment 3 did not change.
 - **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
 - **Supporting runs:** `tests/test_stats_robustness.py`, `tests/test_reporting_exp3.py`
+
+## 2027-01-02: Each sensitivity variant is an experiment of its own (M8, issues #100 and #154)
+
+- **Decision:** the seven variants of Ch3 3.5.5 and of the decision of 2026-12-26 on noise are `ambagai exp sensitivity_surge13`, `_surge20`, `_random_tiers`, `_deadline_short`, `_deadline_long`, `_round_noise_low` and `_round_noise_high`. Each is Experiment 3 with one thing changed: the same code, mechanism, K, floor, scenarios, seeds, checks and tables. They take the setup from `results/exp2_choice.json`, or from values given by hand, as Experiment 3 does.
+- **Runs:** 7 x 8 scenarios x 2 approaches x 10 seeds = 1,120. When Experiment 2 picks another K than 10, the two surge variants need 10 more each for their threshold, 1,140 in all.
+- **Labels (surge13, surge20):** the data is labelled again in a build beside the main one, with its own features and class weights. tau comes from the baseline under S0 with the same labels at K = 10, and is worked out from the runs each time (Q16).
+- **Tiers (random_tiers):** drawn again for every seed. The report had refused tiers that differ between seeds, because three of its figures and one table need fixed ones. It still does for Experiments 1 and 3.
+- **Late stations (both noise variants):** a table of their own, T-late, says how often selected stations were late, offline or in time. A noise run also keeps the time of every station in every round, and the check of the pairs compares those now.
+- **Together with the rest:** `results all` and `results verify` ask for the variants once one of them has a run, and then for all seven.
+- **What does not change:** the ids, settings and results of Experiments 1 to 3. The names and config hashes of the 1,124 runs that the tuning, the pilot and the three experiments plan were compared before and after, for two choices of mechanism, K and floor, and are the same.
+- **Still open in M8:** the table over all variants, T-sens (issue #87), and the full sets.
+- **Assumed:** the entries of 2027-01-02 on sensitivity in `docs/plan/15-assumptions-and-open-questions.md`.
+- **Decided by:** recorded for Yash, who asked to continue the milestones within the implementation plan (Jan 2)
+- **Supporting runs:** `tests/test_experiments_sensitivity.py`, `tests/test_reporting_sensitivity.py`
