@@ -56,12 +56,17 @@ def test_every_epoch_is_logged_and_the_model_learns() -> None:
 
 
 def test_the_last_logged_score_belongs_to_the_returned_parameters() -> None:
-    """Loading the result and scoring it again gives the last number of the curve."""
-    result = run()
+    """Loading the result and scoring it again gives the last numbers of both curves."""
+    result = run(epochs=2, lr=0.05)  # half learned, so the two scores differ
     model = new_model()
     set_params(model, result.params)
-    score = balanced_accuracy(VALIDATION.labels, predict(model, VALIDATION))
-    assert result.epochs[-1].val_ba == score
+    training = pool_examples("pooled", STATIONS)
+    in_training, in_validation = (
+        balanced_accuracy(rows.labels, predict(model, rows)) for rows in (training, VALIDATION)
+    )
+    assert in_training != in_validation  # otherwise mixing them up would go unnoticed
+    assert result.epochs[-1].train_ba == in_training
+    assert result.epochs[-1].val_ba == in_validation
 
 
 @pytest.mark.parametrize("dropout", [0.0, 0.5])
