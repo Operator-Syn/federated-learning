@@ -1025,6 +1025,8 @@ def results_trace(
     from ambagai.trace.guide import GuideError
     from ambagai.trace.run_lists import RunListError
 
+    if table and not chapter:
+        raise typer.BadParameter("it needs --chapter FILE, the text to hold against the table")
     resolved, root = _resolve(None, None, None), Path.cwd()
     results = root / "results"
     options = {"chapter": chapter.name if chapter else None, "table": table or [], "trial": trial}
@@ -1068,7 +1070,9 @@ def results_export(
     # Imported here for the same start-up reason as in ``data_build``.
     from ambagai.export.shown_table import ShownTableError
     from ambagai.export.thesis_page import export_page
+    from ambagai.trace.check_text import describe_made_before
     from ambagai.trace.guide import GuideError
+    from ambagai.trace.outputs import NO_HASHES
 
     resolved, root = _resolve(None, None, None), Path.cwd()
     results = root / "results"
@@ -1078,7 +1082,11 @@ def results_export(
         typer.echo(f"{done.tables} tables and {done.figures} figures on one page")
         typer.echo(f"wrote {done.path.relative_to(root).as_posix()}")
         for place, why in done.left_out.items():
-            typer.echo(f"left out: {place}: {'; '.join(why)}")
+            # Those from before the hashes get one line together.
+            if reasons := [reason for reason in why if reason != NO_HASHES]:
+                typer.echo(f"left out: {place}: {'; '.join(reasons)}")
+        for line in describe_made_before(done.made_before):
+            typer.echo(f"left out: {line}")
     if done.left_out or not done.tables + done.figures:
         raise typer.Exit(EXIT_UNFINISHED)
 
