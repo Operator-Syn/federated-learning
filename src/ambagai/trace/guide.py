@@ -18,6 +18,8 @@ GUIDE_FILE = "README.md"
 # The headings of the guide's tables, in their order.
 COLUMNS = ("Output", "Folder", "Shows", "Measure, Chapter 3", "Runs and settings", "Command")
 _HEADING = "## "
+# ``results all`` does what ``results report`` does for one experiment, for all of them.
+_FROM_RUNS, _ALL_AGAIN = "ambagai results ", "ambagai results all"
 
 
 class GuideError(ValueError):
@@ -129,6 +131,22 @@ def read_guide(results: Path) -> list[GuideRow]:
     if not rows:
         raise GuideError(f"{path} has no table with the columns {', '.join(COLUMNS)}")
     return rows
+
+
+def commands_of(rows: Sequence[GuideRow]) -> list[str]:
+    """Name the commands that make some outputs again, each once.
+
+    Args:
+        rows: their rows in the guide.
+
+    Returns:
+        The commands. One line makes every output that comes from finished runs of an experiment.
+    """
+    return list(
+        dict.fromkeys(
+            _ALL_AGAIN if row.command.startswith(_FROM_RUNS) else row.command for row in rows
+        )
+    )
 
 
 def find_row(rows: Sequence[GuideRow], output: Output) -> GuideRow | None:
