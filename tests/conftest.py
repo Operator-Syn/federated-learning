@@ -34,3 +34,22 @@ def small_experiments(
     play("exp1", root, changed)
     play("exp3", root, [*changed, *BY_HAND])
     return root, changed
+
+
+@pytest.fixture(scope="session")
+def finished_study(
+    small_experiments: tuple[Path, list[str]], tmp_path_factory: pytest.TempPathFactory
+) -> Path:
+    """Make every result of a small study once for all tests. Read it only; copy it to change it.
+
+    Returns:
+        The project root with the runs of Experiments 1 to 3, their settings and their results.
+    """
+    from ambagai.study.remake import remake_study
+    from tests.small_study import build_study, enter_study
+
+    root = build_study(small_experiments, tmp_path_factory.mktemp("finished_study") / "project")
+    with pytest.MonkeyPatch.context() as patch:
+        enter_study(root, patch)
+        remake_study(root, root / "results")
+    return root
