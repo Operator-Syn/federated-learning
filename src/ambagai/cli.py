@@ -190,19 +190,6 @@ def _logged(
     typer.echo(f"log: {folder}")
 
 
-def _not_implemented(command: str, milestone: str) -> NoReturn:
-    """Exit with status 1 and a message naming the milestone that will implement ``command``.
-
-    Args:
-        command: the command as typed, for example ``run`` or ``validate check1``.
-        milestone: the milestone that implements it, for example ``M3``.
-
-    Raises:
-        typer.Exit: always, with ``EXIT_NOT_IMPLEMENTED``.
-    """
-    _fail(f"`{command}` is not implemented yet (planned for {milestone})", EXIT_NOT_IMPLEMENTED)
-
-
 @config_app.command(
     "show",
     help="Print the resolved config (base, experiment, --config, --set) with derived values.",
@@ -607,19 +594,17 @@ def exp(
         freeze: write what the experiment chose into the base config (``--freeze``).
 
     Raises:
-        typer.Exit: with ``EXIT_USAGE`` on a config error, ``EXIT_NOT_IMPLEMENTED`` for an
-            experiment of a later milestone, ``EXIT_DATA`` when the prepared data cannot be used,
-            or ``EXIT_UNFINISHED`` when the experiment could not be finished.
+        typer.Exit: with ``EXIT_USAGE`` on a config error or an unknown experiment, ``EXIT_DATA``
+            when the prepared data cannot be used, or ``EXIT_UNFINISHED`` when the experiment could
+            not be finished.
     """
     _resolve(name, None, set_)
     # Imported here so that commands which never train stay quick to start.
-    from ambagai.experiments.catalog import EXPERIMENTS
     from ambagai.experiments.planner import PlanError
     from ambagai.experiments.runner import plan_jobs, run_experiment, why_trial
     from ambagai.training.prepared import PreparedDataError
 
-    if name not in EXPERIMENTS:
-        _not_implemented(f"exp {name}", "M6 to M8")
+    _known_experiment(name)
     overrides, root = set_ or [], Path.cwd()
     try:
         if freeze and why_trial(name, overrides):
@@ -869,17 +854,18 @@ def results_report(
 
 
 @results_app.command(
-    "all", help="Make every table and figure of Experiments 1 to 3 again from the runs (M7)."
+    "all", help="Make every table and figure of the study again from the runs (M7, M8)."
 )
 def results_all(
     config: ConfigOption = None,
     set_: SetOption = None,
     verbose: VerboseOption = False,
 ) -> None:
-    """Make every table and figure of Experiments 1 to 3 again from the finished runs (M7).
+    """Make every table and figure of the study again from the finished runs (M7, M8).
 
     Trains nothing. The experiments come in the order of the study, with what one hands to the
-    next: ``results/tau.json`` and ``results/exp2_choice.json``. One that lacks runs is named with
+    next: ``results/tau.json`` and ``results/exp2_choice.json``. The sensitivity runs follow as soon
+    as one of them is there. One that lacks runs is named with
     what it leaves open, and the others are made all the same.
 
     Args:
@@ -908,14 +894,14 @@ def results_all(
 
 
 @results_app.command(
-    "verify", help="Check that the results of Experiments 1 to 3 match their runs (M7)."
+    "verify", help="Check that the results of the study match their runs (M7, M8)."
 )
 def results_verify(
     config: ConfigOption = None,
     set_: SetOption = None,
     verbose: VerboseOption = False,
 ) -> None:
-    """Check that the results of Experiments 1 to 3 match their runs (M7).
+    """Check that the results of the study match their runs (M7, M8).
 
     Changes nothing in ``results/``. Makes every file again in a folder that is thrown away and
     compares them value by value, works the main numbers out once more straight from the run
