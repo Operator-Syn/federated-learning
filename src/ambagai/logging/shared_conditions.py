@@ -18,6 +18,7 @@ from ambagai.availability.files import AVAILABILITY_FILE, TIERS_FILE
 from ambagai.logging.fingerprint import fingerprint
 from ambagai.logging.log_files import EVENTS_FILE
 from ambagai.logging.read_events import read_events
+from ambagai.timing.round_noise_files import ROUND_TIMES_FILE
 from ambagai.timing.timing_file import TIMING_FILENAME
 
 # As long as the codes of ``fingerprint``.
@@ -58,13 +59,19 @@ def tiers_code(folder: Path) -> str:
 def timing_code(folder: Path) -> str:
     """Return the code of every station's speed, bandwidth and time, and of the deadline.
 
+    Where the speeds change from round to round, the times of every round are part of it.
+
     Args:
         folder: a finished run folder.
 
     Returns:
         Twelve hexadecimal characters. The order of the fields in the file does not matter.
     """
-    return _short_code(json.loads((folder / TIMING_FILENAME).read_text(encoding="utf-8")))
+    usual = json.loads((folder / TIMING_FILENAME).read_text(encoding="utf-8"))
+    by_round = folder / ROUND_TIMES_FILE
+    if not by_round.is_file():
+        return _short_code(usual)
+    return _short_code([usual, fingerprint(np.load(by_round, allow_pickle=False))])
 
 
 def first_model_hash(folder: Path) -> str | None:
