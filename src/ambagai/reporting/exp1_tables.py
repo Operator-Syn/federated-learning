@@ -89,6 +89,16 @@ def _recall_cell(
     return None if None in recalls else mean_interval(recalls, method)
 
 
+def _stations_that_lack_a_level(group: RunGroup, tier: str, method: str) -> int | MeanInterval:
+    """Count the stations of a tier that lack a demand level in their test months.
+
+    With tiers from the records the number is a fact of the data and the same under every seed.
+    Where the tiers are drawn for each seed, it is a mean over the seeds.
+    """
+    counts = [run.summary["tier_n_flagged"][tier] for run in group.runs]
+    return counts[0] if len(set(counts)) == 1 else mean_interval(counts, method)
+
+
 def _tier_row(group: RunGroup, tier: str, method: str) -> Row:
     """Build the row of one tier in one scenario."""
     first = group.runs[0]
@@ -96,7 +106,7 @@ def _tier_row(group: RunGroup, tier: str, method: str) -> Row:
         "Scenario": group.label,
         "Tier": tier,
         "Stations": first.tiers.count(tier),
-        "Stations that lack a level": first.summary["tier_n_flagged"][tier],
+        "Stations that lack a level": _stations_that_lack_a_level(group, tier, method),
         "Station BA": _over_seeds(group.runs, lambda run: run["tier_mean_ba"][tier], method),
         **{
             f"Recall, {name.replace('_', ' ')}": _recall_cell(group.runs, tier, level, method)
@@ -126,8 +136,18 @@ def check_fields(groups: Sequence[RunGroup]) -> None:
 
     Raises:
         FinishedRunError: when a run lacks a value, naming the fields and the runs.
-        GroupError: when the stations change their tier from seed to seed.
     """
     require_fields([run for group in groups for run in group.runs], REPORTED_MEASURES)
+
+
+def check_tiers(groups: Sequence[RunGroup]) -> None:
+    """Stop before anything is written when no figure can colour a station by its tier.
+
+    Args:
+        groups: the runs of each scenario.
+
+    Raises:
+        GroupError: when the stations change their tier from seed to seed.
+    """
     for group in groups:
         common_tiers(group.runs)
