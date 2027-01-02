@@ -156,7 +156,7 @@ names its milestone. `make check` and `make test` are real from M0.
 | M6 Runner, statistics, reporting | `ambagai exp exp2`, `ambagai exp exp3`, `ambagai results check exp3`, `ambagai results report --experiment exp3`, `ambagai results collect exp3` |
 | M7 Full experiments | pull once, then rerun `ambagai exp exp1`, `ambagai exp exp2`, `ambagai exp exp3` from a clean checkout, then `ambagai results all` and `ambagai results verify` |
 | M8 Sensitivity | after Experiment 3 and with the same code: `ambagai exp sensitivity_surge13` and the other six `sensitivity_*` names, then `ambagai results all` and `ambagai results verify` |
-| M9 Freeze | `ambagai results report --experiment exp3`; tag `v1.0-results` |
+| M9 Freeze | after `ambagai results verify`: `ambagai results archive`, then `ambagai results trace`, with `--chapter FILE` for the numbers of a text; [`results/README.md`](results/README.md) says what every table and figure is for; the tag `v1.0-results` comes last |
 
 The full runs of M7 and M8 and the tag of M9 come after all milestones, and that is when to pull once. Until then only small versions run
 ([When the full runs start](docs/run-experiments.md#when-the-full-runs-start)).
